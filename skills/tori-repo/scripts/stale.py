@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Flag map cards whose cited source changed since they were verified.
+
+    python3 -I developer-docs/map/_tools/stale.py            # check: verified -> stale when a cited file changed
+    python3 -I developer-docs/map/_tools/stale.py --stamp F  # after re-verifying card F (or a folder): record its stamp
+
+A card's frontmatter holds `cites: [repo/relative/path, ...]`, `status:` and `stamp:` (sha256 of the cited
+files' bytes, first 12 hex). Paths are relative to the repo root. A missing cited file counts as changed.
+Hashing content, not commits, keeps uncommitted work from looking stale. Standard library only.
+"""
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+MAP = Path(__file__).resolve().parent.parent
+REPO = MAP.parent.parent
+FIELD = re.compile(r"^(\w+):\s*(.*?)\s*(?:#.*)?$")
+
+
+def front(text):
+    if not text.startswith("---\n"):
+        return None, None
+    end = text.find("\n---", 4)
+    return (text[4:end], end) if end != -1 else (None, None)
+
+
+def fields(block):
+    out = {}
+    for line in block.splitlines():
+        m = FIELD.match(line)
+        if m:
+            out[m.group(1)] = m.group(2)
+    return out
+
+
+def cites(value):
+    return [c.strip().strip("'\"") for c in value.strip("[]").split(",") if c.strip()]
+
+
+def stamp(paths):
+    h = hashlib.sha256()
+    for p in sorted(paths):
+        f = REPO / p
+        h.update(p.encode() + b"\0" + (f.read_bytes() if f.is_file() else b"<missing>") + b"\0")
+    return h.hexdigest()[:12]
+
+
+def setfield(block, key, value):
+    pat = re.compile(rf"^{key}:.*$", re.M)
+    return pat.sub(f"{key}: {value}", block) if pat.search(block) else block + f"\n{key}: {value}"
+
+
+def cards(target):
+    return [target] if target.is_file() else sorted(p for p in target.rglob("*.md") if not p.name.startswith("_"))
+
+
+def main(argv):
+    stamping = argv[:1] == ["--stamp"]
+    targets = [Path(a).resolve() for a in argv[1:]] if stamping else [MAP / "objects", MAP / "processes"]
+    changed = 0
+    for t in targets:
+        for card in cards(t):
+            text = card.read_text(encoding="utf-8")
+            block, end = front(text)
+            if block is None:
+                continue
+            f = fields(block)
+            if "cites" not in f:
+                continue
+            now = stamp(cites(f["cites"]))
+            if stamping:
+                block = setfield(setfield(block, "stamp", now), "status", "verified")
+            elif f.get("status") == "verified" and f.get("stamp") != now:
+                block = setfield(block, "status", "stale")
+                print(f"stale: {card.relative_to(MAP)}")
+                changed += 1
+            else:
+                continue
+            card.write_text("---\n" + block + text[end:], encoding="utf-8")
+    if not stamping:
+        print(f"{changed} card(s) went stale")
+
+
+def selftest():
+    b = "type: object\ncites: [a.ts, 'b.rs']\nstatus: verified # note"
+    f = fields(b)
+    assert cites(f["cites"]) == ["a.ts", "b.rs"] and f["status"] == "verified"
+    assert setfield(b, "stamp", "x").endswith("stamp: x") and "status: stale" in setfield(b, "status", "stale")
+    assert stamp(["nope/missing"]) == stamp(["nope/missing"]) != stamp(["nope/other"])
+
+
+if __name__ == "__main__":
+    selftest()
+    main(sys.argv[1:])

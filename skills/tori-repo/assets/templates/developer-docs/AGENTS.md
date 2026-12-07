@@ -1,0 +1,41 @@
+# developer-docs — private docs, plans and releasing
+
+Git-ignored and local only. Every doc of the repo lives here and nowhere else. `README.md` here is for the human; it is not a source of rules.
+
+## Where to go
+
+| If | Open |
+| --- | --- |
+| a change a user can see, or a breaking change | `MANIFESTO.md` (binding) |
+| writing a plan | `updates/AGENTS.md` |
+| a design iteration (wireframes, mascot, logo) | `design/AGENTS.md` |
+| what a change hits | `map/AGENTS.md` (if present) |
+| a blank starter | `_templates/` |
+
+## Where things stand
+
+- Version: root `package.json`. Shipped and next: root `CHANGELOG.md`; `[Unreleased]` is the next release.
+- In flight: `updates/`. Only `AGENTS.md` and `CLAUDE.md` there means nothing is planned. Shipped: `archive/X.Y.Z/`, frozen.
+
+## Changelog
+
+One plain bullet per user-visible change under `## [Unreleased]`:
+
+| Section | For | Next bump |
+| --- | --- | --- |
+| Added / Removed | a feature appears or goes away | minor |
+| Changed | a feature works differently | minor, or patch if small |
+| Fixed | bugs, polish, dependency upgrades | patch |
+
+Major = a breaking change. Internal-only work gets no bullet.
+
+## Releasing (only when the user asks)
+
+1. Put a one-line summary under `## [Unreleased]`; it becomes the release title.
+2. The tree must be clean on `main`.
+3. `pnpm release` (or `minor` / `patch` / `major`); try `--dry-run` first. It stamps the changelog, bumps the version, commits, tags and pushes.
+4. Set the plan's `status: shipped YYYY-MM-DD` and move it to `archive/X.Y.Z/`.
+
+## Checks
+
+- `python3 -I developer-docs/_tools/links.py developer-docs --skip archive`: every link inside resolves.

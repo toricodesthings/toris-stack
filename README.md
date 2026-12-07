@@ -21,6 +21,7 @@ To update, run `claude plugin update tori-design@toricodesthings`.
 
 - `skills/tori-design/SKILL.md`: the entry point the skill loads
 - `skills/tori-review/`: a critical, scored design review done as Tori (`/tori-review <target>`), with a rubric and two scripts: `scan.mjs` checks source and `measure.mjs` measures the rendered page
+- `skills/tori-repo/`: the repo conventions every Tori repo shares (agent files, `developer-docs/`, mirrored tests, skills), with `scan.mjs` to catch drift (`/tori-repo <path>`)
 - `skills/tori-design/references/`: philosophy, tokens, typography, motion, layout flows, RTL and redline checklists
 - `skills/tori-design/resources/`: `backbone.css`, the token and utility stylesheet
 - `skills/tori-design/scripts/`: helper scripts for snapshots and story paths
