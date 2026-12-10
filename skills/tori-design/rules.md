@@ -2,7 +2,7 @@
 
 Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home in the references (the **Source** column). SKILL.md, the references, the rubric and the scripts cite the ID and never restate the threshold elsewhere.
 
-- **Check:** `scan` = `tori-design-review/scripts/scan.mjs` (source), `measure` = `measure.mjs` + `probe.js` (rendered page), `judgment` = a reviewer decides, `a+b` = both scripts emit it.
+- **Check:** `scan` = `tori-design-review/scripts/scan.mjs` (source), `measure` = `measure.mjs` + `probe.js` (rendered page), `lint` = the shared `tori/*` plugin only (`lint/tori.mjs`), `judgment` = a reviewer decides, `a+b` = both scripts emit it.
 - **HL:** hard line in `tori-design-review/SKILL.md`; empty when none.
 - **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive` or `token` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`.
 - The scripts print the ID from this table (`scripts/rules.mjs`), and `tests/rules.test.mjs` fails when a check a script can emit has no row, or a `scan` or `measure` row has no implementation.
@@ -37,6 +37,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `copy.trailing-period` | 7 | | measure | No trailing period on a UI string outside multi-sentence prose. | type §5 |
 | `copy.verbose-placeholder` | 7 | | scan+measure | Placeholders carry no `...`. | type §5 |
 | `copy.placeholder-data` | 7 | | scan+measure | No `Lorem ipsum`, `[X]`, `123,456`. | type §5 |
+| `copy.vocabulary` | 7 | | lint | UI copy never uses a word the app's contract bans (`## Vocabulary`), and says the word it names instead (Law 7). | design-contract |
 | `copy.unanchored-delta` | 7 | | measure | A delta names its baseline (`+12% vs last month`). | type §5 |
 | `copy.repeated-text` | 7 | 8 | measure | The same text twice on screen is an element to cut or merge. | philosophy §7 |
 | `space.off-grid-px` | 9 | | scan | Margin, padding, gap and fixed sizes are multiples of 4px (2px only inside micro-controls). | tokens §5 |

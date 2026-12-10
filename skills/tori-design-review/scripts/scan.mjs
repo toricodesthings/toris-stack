@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { extname, join, relative, resolve } from "node:path";
-import { findContract, parseContract } from "./contract.mjs";
+import { findContract, parseContract } from "../../tori-design/scripts/contract.mjs";
 import { idOf } from "./rules.mjs";
 
 const args = process.argv.slice(2);

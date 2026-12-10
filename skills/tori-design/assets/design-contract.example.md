@@ -53,4 +53,11 @@ DropdownMenu: src/ui/primitives/DropdownMenu.tsx
 Select: src/ui/primitives/Select.tsx
 Tabs: src/ui/primitives/Tabs.tsx
 
+## Vocabulary
+login: sign in
+authorize: allow
+grant: allow
+oauth: say what happens, such as sign in
+token: say what happens, never the mechanism
+
 ## Deviations

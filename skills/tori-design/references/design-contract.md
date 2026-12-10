@@ -15,6 +15,7 @@ Tori's rules are shared; an app's names are its own. The contract is the one sma
 | `## Shape` | `radius` (tier tokens), `corner` | The radius tiers. |
 | `## Motion` | `durations`, `easings`, `springs` | Token names only. |
 | `## Primitives` | `<Name>: <file>` | The inventory. "Make a new dropdown" becomes "extend `DropdownMenu`". |
+| `## Vocabulary` | `<banned word>: <say instead>` | Words that must not appear in UI copy (Law 7), checked by `tori/ui-vocabulary`. |
 | `## Deviations` | `<rule-id>: <app value> \| <reason>` | A registry rule ID the app breaks on purpose, the value it uses and why. The scanner suppresses that ID and prints the reason. |
 
 **Rules for writing one**

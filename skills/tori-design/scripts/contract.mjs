@@ -36,6 +36,9 @@ export function parseContract(path) {
     tokenFiles: list(files.tokens).map((f) => resolve(dir, f)),
     tokenNames: [...new Set(tokenNames)],
     foreign: new Set(Object.entries(get("Colours")).filter(([k]) => k.startsWith("foreign.")).map(([, v]) => v.split("|")[0].trim().toLowerCase())),
+    primitivesDir: files.primitives ? resolve(dir, files.primitives) : null,
+    fonts: list(get("Type").fonts),
+    vocabulary: new Map(Object.entries(get("Vocabulary")).map(([word, use]) => [word.toLowerCase(), use])),
     deviations: new Map(Object.entries(get("Deviations")).map(([id, v]) => [id, v])),
   };
 }

@@ -102,21 +102,27 @@ Sidebar, rail and settings link lists keep their `2px–4px` row gap, but the ga
 
 ---
 
-## 3. Automated Lint / AST Enforcement Blueprint
+## 3. The Shared `tori/*` Lint Plugin
 
-Encode deterministic Tori Design and anti-slop laws directly into Oxlint (`jsPlugins`), ESLint, or Stylelint so violations fail CI automatically. Until a project has them, `tori-design-review`'s `scripts/scan.mjs` (source) and `scripts/measure.mjs` (rendered page) report every deterministic rule:
+One plugin, [`../lint/tori.mjs`](../lint/tori.mjs), for every app (Oxlint `jsPlugins`, ESLint-plugin format). It reads JSX, TSX, JS, TS and Svelte (`<script>`, markup and `<style>`), expands on the default linter rules rather than replacing them, and is application-agnostic: per-app inputs (token files, the primitives folder, font tokens, foreign colours, banned words) come from the app's [design contract](./design-contract.md), found upward from each linted file. `scan.mjs` and the plugin report the same rule IDs (`rules.md`).
 
-| Rule ID | AST / CSS / Template Check | Enforcement Purpose |
+| Rule | Registry IDs | Flags |
 | --- | --- | --- |
-| `tori/surface-tokens` | Flag raw hexes (`#...`), non-neutral `rgb/hsl/oklch(...)` literals, `-(white\|black)(\/\|$)`, and default Tailwind palette classes (`-(slate\|zinc\|blue\|violet\|purple\|...)-\d{2,3}`) in components. | Enforce global CSS tokens and the semantic surface ladder across dark, daylight, and wallpaper modes. |
-| `tori/layers` | Flag `z-index` values outside `-1..10` unless referencing `var(--z-*)` / `.layer-*`. | Eliminate arbitrary `z-50` / `z-[9999]` stacking wars. |
-| `tori/focus-ring` | Flag `outline-none` / `outline: 0` unless paired with `:focus-visible` or `[data-focus-container]`, or centralize focus rings in global CSS. | Guarantee keyboard focus visibility on every interactive control. |
-| `tori/motion` | Flag `transition: all` / `transition-all`, entering `ease-in`, and animated components missing `@media (prefers-reduced-motion: reduce)` handling. | Keep transitions compositor-clean, snappy on frame 1, and accessible. |
-| `tori/fonts` | Flag component `font-family` declarations not referencing `var(--font-display)`, `var(--font-sans)`, `var(--font-mono)`, or `inherit`. | Enforce the two-voice typographic system. |
-| `tori/primitive-boundary` | `no-restricted-imports` on `@radix-ui/react-*` (except `react-icons`) everywhere, with an override that allows it inside `ui/primitives/`. | Only primitives touch the headless base; everything else inherits. |
-| `tori/no-raw-control` | Flag intrinsic `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>` in JSX/templates outside `ui/primitives/`. | One implementation per control: change `Button` once, the whole app updates. |
-| `tori/no-dom-title` | Flag `title="..."` on intrinsic HTML elements (except `<iframe>`) and button primitives. | Replace broken native tooltips with `aria-label` + `<Tip>`. |
-| `tori/icon-label` | Flag icon-only `<Button>` / `<button>` elements lacking `aria-label` or `aria-labelledby`. | Guarantee screen-reader names on compact icon controls. |
-| `tori/no-arbitrary-grid` | Flag ad-hoc bracket spacing/sizing utilities (`mt-[13px]`, `py-[11px]`, `w-[31px]`). | Enforce the `4px` spatial rhythm scale and shared primitive sizes. |
-| `tori/no-ui-emoji` | Flag pictographic emoji characters (`\p{Extended_Pictographic}`) inside navigation, button, badge, and heading templates. | Prevent vibecoded emoji chrome (`New ✨`, `🚀`) from entering production UI. |
-| `tori/ui-vocabulary` | Flag banned hype words (*supercharge, seamless, revolutionize, AI-powered*) and leaked backend schema nouns in user-facing strings. | Enforce calm domain copy and Law 7 mental-model vocabulary. |
+| `tori/surface-tokens` | `color.tailwind-palette`, `color.stark-white-black`, `color.raw-colour`, `color.not-in-contract` | Palette and `white`/`black` classes, bracket colours, colour literals in CSS and in any string (`.ts` included); the contract's `foreign.*` colours and its token files are exempt. |
+| `tori/focus-ring` | `access.outline-removed` | `outline-none` / `outline: none` with no `focus-visible` replacement in the same class list or rule. |
+| `tori/layers` | `surface.raw-z-index` | `z-index` outside `-1..10` that is not a `var()`. |
+| `tori/motion` | `motion.transition-all`, `motion.ease-in-entry` | `transition: all`, entering `ease-in`. |
+| `tori/fonts` | `type.off-system-font` | `font-family` that is not the contract's font tokens (or `--font-*`) or `inherit`. |
+| `tori/raw-size` | `type.raw-size` | `text-sm`, `text-[13px]`, `font-size: 13px`: every size comes from a `--t-*` token. |
+| `tori/no-dom-title` | `access.dom-title` | `title=` on intrinsic elements and the `Button` primitive. |
+| `tori/icon-label` | `access.unnamed-icon-control` | An icon-only `<button>` / `<Button>` without `aria-label`. |
+| `tori/no-arbitrary-grid` | `space.off-grid-px` | Bracket spacing and sizing off the 4px grid. |
+| `tori/primitive-boundary` | `primitive.raw-control`, `primitive.headless-outside-primitives` | Raw `<button>`/`<input>`/`<select>`/`<textarea>`/`<dialog>` and headless-base imports (Radix, Bits UI, Melt, Reka, Kobalte, Headless UI, Ark) outside the contract's primitives folder. |
+| `tori/no-ui-emoji` | `icon.emoji` | Pictographic emoji in UI text and label attributes. |
+| `tori/ui-vocabulary` | `copy.hype-word`, `copy.vocabulary` | Hype words, plus every word in the contract's `## Vocabulary`. |
+
+**Wire it:** `"jsPlugins": ["<path to>/tori-design/lint/tori.mjs"]` in `.oxlintrc.json`, and `"tori/<rule>": "error"` for each rule on UI source. Svelte files need `svelte/compiler` resolvable from the file or the working directory (the plugin fails loudly otherwise, never silently skipping).
+
+**Baseline for existing drift:** an unmigrated app does not turn every rule on as an error. List its legacy paths in an `overrides` block with the `tori/*` rules at `"warn"` (visible, non-blocking), then shrink that list as files are migrated; it never grows. A rule an app breaks on purpose is a contract deviation, not a baseline entry. Before any edit hook, pair this with `scan.mjs --since <ref>` so only changed lines report.
+
+App conventions that are not Tori rules (Wisp's `Segmented`/`Search` guards, banner comments, test placement) stay in that app's own plugin.
