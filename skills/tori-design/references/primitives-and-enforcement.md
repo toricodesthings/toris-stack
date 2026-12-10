@@ -1,16 +1,18 @@
 # UI Primitives, Accessibility Floor & Lint Enforcement
 
+**Specs here are CSS values and roles, in any framework.** Tailwind utilities, Svelte scoped CSS and plain CSS are different spellings of the same value; the mapping table at the end of §1 translates them, and a spec never depends on one spelling.
+
 Every interactive control in Tori Design is built **once** as a shared primitive (`ui/primitives/`) and reused everywhere. Feature components supply **layout placement, size choice, and content** — never restyling a primitive's fill, border, focus ring, or hover physics ad hoc.
 
-**Inheritance chain (hard rule).** Headless base (Radix) → primitive (`ui/primitives/Button`, `Dialog`) → shared component (`Navbar`, `SettingsDialog`, which compose `Button`) → feature. Only a primitive imports the headless base or renders a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>`. A missing look is a new prop or variant on the primitive, never a copy. Change the primitive once and every screen follows. A second implementation of a primitive is banned; lint enforces it (`tori/primitive-boundary`, `tori/no-raw-control` below) and `jscpd` (≤ 0.7%) catches the copies that slip past. Repo-side detail: `tori-repo` convention 11.
+**Inheritance chain (hard rule).** Headless base (Radix, Bits UI, Melt, Reka, Kobalte or the framework's equivalent) → primitive (`ui/primitives/Button`, `Dialog`) → shared component (`Navbar`, `SettingsDialog`, which compose `Button`) → feature. Only a primitive imports the headless base or renders a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>`. A missing look is a new prop or variant on the primitive, never a copy. Change the primitive once and every screen follows. A second implementation of a primitive is banned; lint enforces it (`tori/primitive-boundary`, §3) and `jscpd` (≤ 0.7%) catches the copies that slip past. Repo-side detail: `tori-repo` convention 11.
 
 ---
 
 ## 1. Core Primitive Specifications
 
 ### A. Buttons (`Button` & Editorial `ButtonLink`)
-- **Base Contract:** `.btn` (from `backbone.css`) `whitespace-nowrap cursor-pointer select-none` + `.press` tactile physics + global `:focus-visible` ring. All buttons on a screen share consistent geometry — never drop sharp rectangular buttons beside capsule/squircle controls.
-- **Padding Formula (`.btn`) — every button that fits its label:** never fixed pixel padding (`padding: 8px 16px`, `px-4`), never side padding set by eye, never a hardcoded icon margin (`-ml-1.5`).
+- **Base Contract:** `.btn` (from `backbone.css`) with `white-space: nowrap; cursor: pointer; user-select: none` + `.press` tactile physics + global `:focus-visible` ring. All buttons on a screen share consistent geometry — never drop sharp rectangular buttons beside capsule/squircle controls.
+- **Padding Formula (`.btn`) — every button that fits its label:** never fixed pixel padding (`padding: 8px 16px`), never side padding set by eye, never a hardcoded icon margin (`margin-inline-start: -6px`).
 
   ```css
   .btn { --py: 0.5em; --px: calc(var(--py) + (1lh - 1cap) / 2); gap: var(--px); padding: var(--py) var(--px); }
@@ -33,14 +35,14 @@ Every interactive control in Tori Design is built **once** as a shared primitive
   - `danger`: `10%–15%` `--feedback-error` wash + `--feedback-error` label; solid `--feedback-error` fill reserved strictly for the final destructive confirmation button.
 - **Sizes & Optical Icon Balance:**
   - `chip` (`data-size="chip"`): `28px` height (`12px–13px` `Sora` `500` label) on fine-pointer desktop instruments; expand hit area to `44px` on coarse touch.
-  - `sm`: `32px` fine-pointer toolbar height (`44px` on coarse touch), `rounded-lg` (`8px`) or capsule, `14px` `Outfit` `520`.
-  - `md`: `40px` (`44px` on coarse touch), `rounded-xl` (`12px`) or capsule, `15px–16px`.
-  - `lg`: `48px`, `rounded-2xl` (`16px`) or capsule, `16px–17px`, `--press-scale: 1.025`.
+  - `sm`: `32px` fine-pointer toolbar height (`44px` on coarse touch), `8px` radius or capsule, `14px` `Outfit` `520`.
+  - `md`: `40px` (`44px` on coarse touch), `12px` radius or capsule, `15px–16px`.
+  - `lg`: `48px`, `16px` radius or capsule, `16px–17px`, `--press-scale: 1.025`.
   - Side padding and icon spacing always come from the formula above, never per size.
-  - `round` / `icon` (`number` diameter or `size-11`): True `9999px` circular button (`38px–58px` on desktop stages, `≥ 44×44px` on touch; frosted `.glass` orb on `< 768px` headers).
+  - `round` / `icon` (`number` diameter, or `44px` square): True `9999px` circular button (`38px–58px` on desktop stages, `≥ 44×44px` on touch; frosted `.glass` orb on `< 768px` headers).
 
 ### B. Segmented Switcher (`Segmented` + `Glide` / `LensScrub`)
-- **Outer Track:** Recessed `.surface-control` or `--track` capsule/squircle (`p-1`, `role="radiogroup"` or `role="tablist"` where semantically appropriate; use dedicated `Tabs` for top-level page navigation).
+- **Outer Track:** Recessed `.surface-control` or `--track` capsule/squircle (`4px` padding, `role="radiogroup"` or `role="tablist"` where semantically appropriate; use dedicated `Tabs` for top-level page navigation).
 - **Active Glider:** Sliding `.glass-edge` / specular indicator driven by `LensScrub` / `Glide` (`translate` + `width` over `200ms–220ms`), supporting click, roving arrow keys, and coarse-touch horizontal scrubbing.
 
 ### C. Keycaps (`<kbd>`) & Passive Counts
@@ -48,19 +50,19 @@ Every interactive control in Tori Design is built **once** as a shared primitive
 - Render sidebar/tab counts and metadata as quiet `tabular-nums` `--ink-muted` text — **never** glowing neon badge pills.
 
 ### D. Floating Menus & The `⋮` Overflow Grammar
-`DropdownMenu`, `ContextMenu`, `Select`, and `Popover` share `.surface-floating .layer-floating-ui .glass-edge .morph-surface` (`12px` outer radius, `4px` padding → `8px` concentric item radius, `min-w-[200px]`, `8px` viewport collision margin):
-- **Menu Item:** `flex items-center gap-2 px-3 py-2 min-h-10 text-[15px] rounded-lg` + `8%` `--ink-primary` hover/highlight wash. The primitive owns the `8px` icon–label gap and `16px` icon box — callers never add ad-hoc icon margins.
+`DropdownMenu`, `ContextMenu`, `Select`, and `Popover` share `.surface-floating .layer-floating-ui .glass-edge .morph-surface` (`12px` outer radius, `4px` padding → `8px` concentric item radius, `min-width: 200px`, `8px` viewport collision margin):
+- **Menu Item:** `display: flex; align-items: center; gap: 8px; padding-inline: 12px; padding-block: 8px; min-height: 40px; font-size: 15px` (the row size), `8px` radius, + `8%` `--ink-primary` hover/highlight wash. The primitive owns the `8px` icon–label gap and `16px` icon box — callers never add ad-hoc icon margins.
 - **At most one `⋮` (`EllipsisVertical`) menu per view header**, ordered strictly:
   1. `.micro` (`--t-fine`) uppercase `--ink-muted` group label (**no icon**)
   2. Embedded `Segmented` view switcher (if applicable)
   3. Radio sort items (`Check`)
-  4. Inline `Switch` visibility rows (`pointer-events-none` thumb track on `inline-end` — never nested bordered boxes)
+  4. Inline `Switch` visibility rows (`pointer-events: none` thumb track on `inline-end` — never nested bordered boxes)
   5. `1px` `--border-subtle` divider + bottom `--feedback-error` destructive row
 
 ### E. Dialogs vs. AlertDialogs
-- Share `.surface-dialog .layer-system-dialog` (`rounded-[28px]`, `p-6`, `gap-4`) above a `--scrim` scrim (a world-ink mix at `55%`, never a `bg-black/*` class) (`200ms` in / `150ms` out).
-- **Desktop:** Centered (`max-w-lg`), `scale: 0.96 -> 1` + fade.
-- **Touch Phone:** Standard `Dialog` docks as a draggable bottom sheet (`rounded-t-[28px]`); destructive `AlertDialog` floats inset (`inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))]`) so high-consequence choices feel unmistakably distinct. Never render two `Cancel`/`✕` controls simultaneously (`:has([data-dialog-footer]) > [data-dialog-x] { display: none; }`).
+- Share `.surface-dialog .layer-system-dialog` (`28px` radius, `24px` padding, `16px` gap) above a `--scrim` scrim (a world-ink mix at `55%`, never a `bg-black/*` class) (`200ms` in / `150ms` out).
+- **Desktop:** Centered (`max-width: 32rem`), `scale: 0.96 -> 1` + fade.
+- **Touch Phone:** Standard `Dialog` docks as a draggable bottom sheet (`28px` top radius); destructive `AlertDialog` floats inset (`inset-inline: 16px; bottom: max(1rem, env(safe-area-inset-bottom))`) so high-consequence choices feel unmistakably distinct. Never render two `Cancel`/`✕` controls simultaneously (`:has([data-dialog-footer]) > [data-dialog-x] { display: none; }`).
 
 ### F. Composite Focus Containers (`[data-focus-container]`)
 Mark composite input shells (search bars, command boxes, inline duration editors) with `data-focus-container`: suppress inner `<input>:focus-visible` rings and illuminate the **outer** shell via `:focus-within` (`1px` accent/specular rim + `4px` `10%` accent halo). Auto-focus inside `requestAnimationFrame` with `{ preventScroll: true }`.
@@ -91,6 +93,24 @@ Sidebar, rail and settings link lists keep their `2px–4px` row gap, but the ga
 - **`::after`, not `::before`:** `.glass-edge` owns `::before` on the active row.
 - **No `overflow: hidden` on the row:** it clips the pseudo sticking out above it. Clip inner content instead (`truncate` on the label).
 - **Logical `inset-inline`:** the strip follows RTL mirroring for free.
+
+### J. Framework Mapping
+
+Specs above are written in CSS values. This table is the only place a spelling is chosen.
+
+| Spec value | Tailwind | Scoped or plain CSS |
+| --- | --- | --- |
+| `padding: 4px` / `16px` / `24px` | `p-1` / `p-4` / `p-6` | `padding: 4px` |
+| `border-radius: 8px` / `12px` / `16px` | `rounded-lg` / `rounded-xl` / `rounded-2xl` | the app's radius tier token |
+| `44px` square | `size-11` | `inline-size: 44px; block-size: 44px` |
+| `min-width: 200px` / `max-width: 32rem` | `min-w-[200px]` / `max-w-lg` | the same declaration |
+| `display: flex; align-items: center; gap: 8px` | `flex items-center gap-2` | the same declarations |
+| `pointer-events: none`, `white-space: nowrap` | `pointer-events-none`, `whitespace-nowrap` | the same declarations |
+| `inset-inline: 16px` | `inset-x-4` | `inset-inline: 16px` |
+| Headless base | Radix (React, Preact) | Bits UI or Melt (Svelte), Reka (Vue), Kobalte (Solid); native `<dialog>` and popover where enough |
+| Primitive | a component wrapping the headless part, skinned by the app's classes | a component in the contract's `primitives` folder |
+
+A Tailwind app uses the middle column and a plain-CSS or Svelte app the right one; neither changes the value. Never write a Tailwind utility into a rule above: add the value and, if it recurs, a row here.
 
 ---
 
