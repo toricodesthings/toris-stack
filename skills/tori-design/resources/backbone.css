@@ -21,6 +21,7 @@
   --t-body: 16px;
   --t-label: 14px;
   --t-fine: 12px;
+  --scrim: color-mix(in oklab, var(--ground-void) 55%, transparent);
 
   /* Example world: Twilight (Cadence), dark default. Swap for your own world. */
   --ground-void: #070e1a;
@@ -325,7 +326,7 @@ kbd {
   font-family: var(--font-sans);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: 7px;
   background: color-mix(in oklab, var(--ink-primary) var(--item-tint), transparent);
   color: var(--ink-soft);
@@ -340,7 +341,7 @@ kbd {
 }
 
 .micro {
-  font-size: 10.5px;
+  font-size: var(--t-fine);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-muted);

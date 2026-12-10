@@ -44,21 +44,21 @@ Every interactive control in Tori Design is built **once** as a shared primitive
 - **Active Glider:** Sliding `.glass-edge` / specular indicator driven by `LensScrub` / `Glide` (`translate` + `width` over `200ms–220ms`), supporting click, roving arrow keys, and coarse-touch horizontal scrubbing.
 
 ### C. Keycaps (`<kbd>`) & Passive Counts
-- Render keyboard shortcuts as tactile `<kbd>` caps (`12px`, `padding: 3px 8px`, `border-radius: 7px`, `.surface-item` fill, `--ink-soft`, `inset 0 -1px 0 var(--glass-edge-line)`).
+- Render keyboard shortcuts as tactile `<kbd>` caps (`12px`, `padding: 2px 8px`, `border-radius: 7px`, `.surface-item` fill, `--ink-soft`, `inset 0 -1px 0 var(--glass-edge-line)`).
 - Render sidebar/tab counts and metadata as quiet `tabular-nums` `--ink-muted` text — **never** glowing neon badge pills.
 
 ### D. Floating Menus & The `⋮` Overflow Grammar
 `DropdownMenu`, `ContextMenu`, `Select`, and `Popover` share `.surface-floating .layer-floating-ui .glass-edge .morph-surface` (`12px` outer radius, `4px` padding → `8px` concentric item radius, `min-w-[200px]`, `8px` viewport collision margin):
-- **Menu Item:** `flex items-center gap-2 px-3 py-2.5 text-[15px] rounded-lg` + `8%` `--ink-primary` hover/highlight wash. The primitive owns the `8px` icon–label gap and `16px` icon box — callers never add ad-hoc icon margins.
+- **Menu Item:** `flex items-center gap-2 px-3 py-2 min-h-10 text-[15px] rounded-lg` + `8%` `--ink-primary` hover/highlight wash. The primitive owns the `8px` icon–label gap and `16px` icon box — callers never add ad-hoc icon margins.
 - **At most one `⋮` (`EllipsisVertical`) menu per view header**, ordered strictly:
-  1. `11px` uppercase `--ink-muted` group label (**no icon**)
+  1. `.micro` (`--t-fine`) uppercase `--ink-muted` group label (**no icon**)
   2. Embedded `Segmented` view switcher (if applicable)
   3. Radio sort items (`Check`)
   4. Inline `Switch` visibility rows (`pointer-events-none` thumb track on `inline-end` — never nested bordered boxes)
   5. `1px` `--border-subtle` divider + bottom `--feedback-error` destructive row
 
 ### E. Dialogs vs. AlertDialogs
-- Share `.surface-dialog .layer-system-dialog` (`rounded-[28px]`, `p-6`, `gap-4`) above a `bg-black/55` scrim (`200ms` in / `150ms` out).
+- Share `.surface-dialog .layer-system-dialog` (`rounded-[28px]`, `p-6`, `gap-4`) above a `--scrim` scrim (a world-ink mix at `55%`, never a `bg-black/*` class) (`200ms` in / `150ms` out).
 - **Desktop:** Centered (`max-w-lg`), `scale: 0.96 -> 1` + fade.
 - **Touch Phone:** Standard `Dialog` docks as a draggable bottom sheet (`rounded-t-[28px]`); destructive `AlertDialog` floats inset (`inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))]`) so high-consequence choices feel unmistakably distinct. Never render two `Cancel`/`✕` controls simultaneously (`:has([data-dialog-footer]) > [data-dialog-x] { display: none; }`).
 
@@ -68,7 +68,7 @@ Mark composite input shells (search bars, command boxes, inline duration editors
 ### G. Toasts (`.tori-toast`) & The "Where Did It Go?" Rule
 - **Silence when obvious:** Never toast actions whose result is already visible at the pointer (toggling a switch, editing text in place).
 - **Toast only when:** (1) an action fails (`Couldn't <verb> <noun>` + retry), (2) an item leaves the active view (name it, state where it went, and attach a `7000ms` **Undo** chip), or (3) an invisible background job completes (copied, exported, update ready).
-- **Anatomy:** `.tori-toast` (`16px–20px` squircle, `blur(18px)`, subtle corner wash, `14.4px` `Outfit` title, `≤ 38ch` `Sora` detail, capsule action chip, and a `2px` bottom progress bar that pauses on hover, focus, or touch hold).
+- **Anatomy:** `.tori-toast` (`16px–20px` squircle, `blur(18px)`, subtle corner wash, `--t-label` `Outfit` title, `≤ 38ch` `Sora` detail, capsule action chip, and a `2px` bottom progress bar that pauses on hover, focus, or touch hold).
 
 ### H. Accessible Tooltips (`<Tip>`)
 - **Ban native HTML `title="..."` attributes** everywhere except `<iframe>` (native tooltips lag, lack styling, fail on touch, and drop keyboard users).

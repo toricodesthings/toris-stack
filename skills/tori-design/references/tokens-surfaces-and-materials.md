@@ -9,7 +9,7 @@ All visual styling in Tori Design flows from a single global CSS source of truth
 Tori Design does not ship one palette. Each app chooses a **world** (its environment, the place its story happens) and derives every surface from it. The tone goals never change: cozy, warm-hearted, never sterile or corporate, a fantasy world with its own environment. What makes a screen feel alive is **light**, not slab hue. Mix every translucent step in **`oklab`** (`color-mix(in oklab, ...)`) so it never turns muddy.
 
 ### A. Choose a World
-1. **One base hue** at very low chroma (`oklch` C ≤ 0.02), or C = 0 for a neutral world. Pick one for dark and one for light.
+1. **One base hue**, base chroma `oklch` C ≤ 0.07 (C = 0 for a neutral world). The base is the world or canvas: it may be tinted but never jarring, and every element above it (accent, supporting hues, live content) must be more vivid than the base. Pick one base for dark and one for light.
 2. **Ground ladder:** derive `--ground-void` … `--ground-elevated` by `oklab` lightness steps from that base. Never introduce a second surface hue.
 3. **Ink (3 roles):** `--ink-primary`, `--ink-soft`, `--ink-muted` from the same base, each `≥ 4.5:1` on the surface it sits on.
 4. **Edges and shadows:** from the base too: black (dark) or black at a low alpha (light) for a neutral world; the base darkened for a tinted world (umber in parchment).

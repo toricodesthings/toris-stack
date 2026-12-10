@@ -64,8 +64,8 @@ const RULES = [
   [13, null, "default-font", "all", /\b(Inter|Arial|Roboto|Helvetica Neue)\b/, (m, line) => /font|family/i.test(line)],
   [13, null, "ui-italic", "all", /\bitalic\b|font-style\s*:\s*italic/, (m, line) => !/<(em|i)\b/.test(line)],
   [13, null, "heavy-weight", "all", /\bfont-(extrabold|black)\b|font-weight\s*:\s*(800|900)\b/],
-  [13, null, "negative-tracking", "all", /\btracking-(tight|tighter)\b|letter-spacing\s*:\s*-/],
-  [13, null, "uppercase", "all", /\buppercase\b|text-transform\s*:\s*uppercase/],
+  [13, null, "negative-tracking", "all", /\btracking-(tight|tighter)\b|letter-spacing\s*:\s*-/, (m, line) => !/text-\[(3[2-9]|[4-9]\d|\d{3,})px\]|text-[3-9]xl|font-size\s*:\s*(3[2-9]|[4-9]\d)px|clamp\(|\bdisplay\b/.test(line)],
+  [13, null, "uppercase", "all", /\buppercase\b|text-transform\s*:\s*uppercase/, (m, line, text, file, i, lines) => !/\bmicro\b/.test(line) && !(/\.micro\b/.test(lines.slice(Math.max(0, i - 4), i + 1).join("\n")))],
   // 14 Surfaces
   [14, null, "raw-z-index", "all", /\bz-(\[\d+\]|20|30|40|50)\b|z-index\s*:\s*(?!var)(\d+)/, (m) => !m[2] || +m[2] > 10],
   [14, null, "backdrop-without-webkit", "style", /^\s*backdrop-filter\s*:/, (m, line, text, file, i, lines) => !lines.slice(Math.max(0, i - 3), i + 4).some((l) => /-webkit-backdrop-filter/.test(l))],

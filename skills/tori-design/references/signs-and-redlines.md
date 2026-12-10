@@ -28,7 +28,7 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | --- | --- |
 | Bloated `800`–`900` ultra-bold headings or chunky oversized figures | `Outfit Variable` at `450`–`550` for poised figures/readouts and `500`–`600` for headings/CTAs (`650` max for prose `<strong>`); let scale and contrast create hierarchy. |
 | Gradient-clipped text (`bg-clip-text text-transparent`) on titles, stats, or wordmarks | Solid `--ink-primary` (or `--accent-primary` only on an active live figure, such as a running timer). |
-| `UPPERCASE TRACKED LABELS` spammed on every stat card, nav item, button, and chart axis (`MON TUE`) | Sentence case (`Paid this month`, `Mon`, `Tue`). Reserve `10.5px–11px` uppercase (`--ink-muted`, never with an icon) strictly for rare structural dividers or drill-down context. |
+| `UPPERCASE TRACKED LABELS` spammed on every stat card, nav item, button, and chart axis (`MON TUE`) | Sentence case (`Paid this month`, `Mon`, `Tue`). Reserve `--t-fine` uppercase (`--ink-muted`, never with an icon) strictly for rare structural dividers or drill-down context. |
 | Unchosen default `Inter` / `Arial` or 4+ competing font families | Two-voice `Outfit Variable` (`--font-display`) + `Sora Variable` (`--font-sans`), plus `--font-mono` only for code/technical tokens (or script-native pairs in RTL). |
 | Mixed number precision (`$48,210` beside `$124,860.40`) or proportional jittering digits | Uniform precision per context + `font-variant-numeric: tabular-nums` everywhere numbers appear. |
 | Negative letter-spacing (`tracking-tight`) on `< 16px` body/caption text | `0` tracking at `13px–18px` (`+0.01em` on small metadata); negative tracking (`-0.015em` to `-0.035em`) belongs only to display text. |
