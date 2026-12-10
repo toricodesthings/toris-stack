@@ -1,4 +1,4 @@
-# Tori Review Rubric
+# Tori Design Review Rubric
 
 What to check for each of the 16 dimensions, which script check covers it, where it fails and which rule it comes from.
 

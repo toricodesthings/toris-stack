@@ -1,0 +1,3 @@
+# Codex: manual-only, like disable-model-invocation in SKILL.md. Explicit $tori-design-review still works.
+policy:
+  allow_implicit_invocation: false

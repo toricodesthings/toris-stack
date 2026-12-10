@@ -3,7 +3,7 @@ name: tori-design
 description: >-
   Tori Design, the binding UI design system for every Tori frontend. Load before writing or changing anything a user sees: a component, primitive, page, layout, style, CSS or Tailwind class, colour, font, icon, spacing, motion, state, empty or loading screen, UI copy, image or visual, in any web or hybrid frontend (React, Svelte, Vue, Solid, Astro, plain HTML/CSS, Tauri, Electron, PWA; desktop apps, widgets, dashboards, mobile shells, docs, landing pages), including RTL and localisation. Less is more: one clear purpose per screen, never busy or overwhelming. Brings the tokens and surface ladder, Outfit + Sora type, glass and spring physics, primitives built once and inherited, the accessibility floor and tori/* lint rules, and the anti-slop redlines (no purple gradients, neon glows, emoji chrome, hype copy, off-grid spacing or sterile SaaS templates). Not for terminal TUIs, native non-WebView toolkits or pure WebGL engines.
 when_to_use: >-
-  "build a page", "make a component", "style this", "make it look better", "fix the layout", "add a dialog", "add a button", "unslop", "polish", "dark mode", "animate this", "landing page", "pick colours", "pick icons", "change the font", "write the button copy", "make it RTL". Load it even for a one-class or one-string change in UI code. A full scored review is /tori-review, which only the user starts.
+  "build a page", "make a component", "style this", "make it look better", "fix the layout", "add a dialog", "add a button", "unslop", "polish", "dark mode", "animate this", "landing page", "pick colours", "pick icons", "change the font", "write the button copy", "make it RTL". Load it even for a one-class or one-string change in UI code. A full scored review is /tori-design-review, which only the user starts.
 ---
 
 # Tori Design
@@ -97,7 +97,7 @@ Apply passes **in this exact dependency order** across the whole screen (when bu
 9. **Pass 7 — Visuals & Focal Moments:** Build code-crafted dials/medallions/charts or generate a World Scene / studio object ([`visuals-effects-and-refs.md`](./references/visuals-effects-and-refs.md)), blending edges cleanly into the ground.
 10. **Pass 8 — Motion, Accessibility & Gate Check:** Wire compositor-only transitions, `.press` / `.morph-surface`, lifecycle pausing, `prefers-reduced-motion` / `[data-calm="true"]`, `:focus-visible`, and run the checklist below. *(Render `story.mjs` video only when requested.)*
 
-When presenting **UI Audit / Review** findings, always use a single **`Before` | `After` | `Rule / Why`** Markdown table. A full scored review is `/tori-review <target>`: only the user starts it, so suggest it rather than invoking it. Its `scan.mjs` and `measure.mjs` may be run directly by path to check every deterministic rule here.
+When presenting **UI Audit / Review** findings, always use a single **`Before` | `After` | `Rule / Why`** Markdown table. A full scored review is the `tori-design-review` skill: only the user starts it, so suggest it rather than invoking it. Its `scan.mjs` and `measure.mjs` may be run directly by path to check every deterministic rule here.
 
 ---
 

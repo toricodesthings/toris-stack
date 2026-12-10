@@ -104,7 +104,7 @@ Sidebar, rail and settings link lists keep their `2px–4px` row gap, but the ga
 
 ## 3. Automated Lint / AST Enforcement Blueprint
 
-Encode deterministic Tori Design and anti-slop laws directly into Oxlint (`jsPlugins`), ESLint, or Stylelint so violations fail CI automatically. Until a project has them, `tori-review`'s `scripts/scan.mjs` (source) and `scripts/measure.mjs` (rendered page) report every deterministic rule:
+Encode deterministic Tori Design and anti-slop laws directly into Oxlint (`jsPlugins`), ESLint, or Stylelint so violations fail CI automatically. Until a project has them, `tori-design-review`'s `scripts/scan.mjs` (source) and `scripts/measure.mjs` (rendered page) report every deterministic rule:
 
 | Rule ID | AST / CSS / Template Check | Enforcement Purpose |
 | --- | --- | --- |
