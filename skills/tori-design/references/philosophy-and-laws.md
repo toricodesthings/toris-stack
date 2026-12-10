@@ -31,6 +31,19 @@ Inspect the rendered screen visually before planning edits, then classify honest
 
 ---
 
+### D. Less Is More: One Screen, One Purpose
+
+Restraint is the default, not a style. Removing is the first move; adding needs a reason the user would agree with.
+
+- **Name the purpose first.** Before laying out a screen, write its purpose in one sentence ("Capture a task in under three seconds", "Show what's due today"). A second "and" means a second screen, a Layer 2 alcove, or a cut.
+- **Important screens get exactly one purpose:** landing pages above all, then home/today views, each step of a primary flow, editors and focus modes. One headline, one focal point, one primary action.
+- **Hubs may hold several:** settings, account, a dashboard that links out, a help index. Each purpose sits in its own calm group (Gestalt region, generous gaps), none competing for the eye, and the page still reads as one place.
+- **Everything else earns its place or leaves.** Not every helpful thing belongs on the screen where it might help. Defer to Layer 2 (§5), move it to the screen whose purpose it serves, or drop it.
+- **Never overwhelming, never busy. Ever.** Not on a power-user screen, not with real data at full density, not in an error state. Density comes from calm rhythm and progressive layers, never from more on screen. The squint test: blur the screen; if more than one thing calls for attention, or it reads as noise, it fails.
+- **When in doubt, take it out.** A missing element can be added later on evidence; a busy screen teaches users to stop looking.
+
+---
+
 ## 2. Designing for Real Human Energy (Neurodivergent-First)
 
 Conventional software assumes a mythical user with uniform daily energy, tidy taxonomies, and endless patience for configuration modals. Tori Design builds for **real, overloaded human brains**:

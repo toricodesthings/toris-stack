@@ -238,11 +238,28 @@
       }
     };
     for (const line of lines) check(line, column ? "y" : "x");
+    // Proportional symmetry: a mark beside a text stack is the stack's height; controls in one row share one height.
+    // rows here group by vertical overlap, not equal tops: a centred mark starts lower than its stack
+    const rows = [];
+    if (!column) for (const it of items) {
+      const row = rows.find((l) => it.r.top < l[0].r.bottom && it.r.bottom > l[0].r.top);
+      row ? row.push(it) : rows.push([it]);
+    }
+    for (const line of rows) {
+      const isMark = (k) => k.textContent.trim().length <= 2 && Math.abs(k.getBoundingClientRect().width - k.getBoundingClientRect().height) <= 2 && (k.matches("svg,img,picture,canvas") || !!k.querySelector("svg,img") || cs(k).backgroundImage !== "none" || cs(k).backgroundColor !== "rgba(0, 0, 0, 0)");
+      const isStack = (k) => { const t = [...k.children].filter((c) => visible(c) && c.textContent.trim()).map((c) => c.getBoundingClientRect()); return t.length >= 2 && t[1].top >= t[0].bottom - 1; };
+      const mark = line.find((it) => isMark(it.k)), stack = line.find((it) => isStack(it.k));
+      if (mark && stack && Math.abs(mark.r.height - stack.r.height) > 1) add(9, null, "mark-stack-mismatch", mark.k, `mark ${+mark.r.height.toFixed(1)}px beside a ${+stack.r.height.toFixed(1)}px text stack`);
+      const ctrls = line.filter((it) => it.k.matches("button,input,select,textarea,[role=button],[role=combobox],[role=tablist],[role=radiogroup]"));
+      const ch = ctrls.map((c) => +c.r.height.toFixed(1));
+      if (ctrls.length >= 2 && Math.max(...ch) - Math.min(...ch) > 0.5) add(9, null, "uneven-row-controls", ctrls[0].k, `controls in one row at ${ch.join(" / ")}px`);
+    }
     if (!column && lines.length > 2) check(lines.map((l) => l[0]), "y");
   }
   // 4px grid
   const offGrid = new Map();
   for (const el of els) {
+    if (el.matches(".btn, .btn > *")) continue; // .btn padding is derived from cap height, off-grid by design
     const s = cs(el);
     const box = el.getBoundingClientRect();
     const props = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "marginTop", "marginRight", "marginBottom", "marginLeft"];
@@ -262,11 +279,7 @@
     if (el instanceof SVGElement) continue;
     const s = cs(el);
     const [pl, pr, pt, pb] = [s.paddingLeft, s.paddingRight, s.paddingTop, s.paddingBottom].map(num);
-    if (pl > 0 && pr > 0 && Math.abs(pl - pr) > 0.5) {
-      const first = el.firstElementChild, last = el.lastElementChild;
-      const optical = el.matches(INTERACTIVE) && ((first && first.tagName.toLowerCase() === "svg" && Math.abs(pr - pl - 4) < 0.6) || (last && last.tagName.toLowerCase() === "svg" && Math.abs(pl - pr - 4) < 0.6));
-      if (!optical) add(9, 2, "uneven-inline-padding", el, `${pl} / ${pr}px`);
-    }
+    if (pl > 0 && pr > 0 && Math.abs(pl - pr) > 0.5) add(9, 2, "uneven-inline-padding", el, `${pl} / ${pr}px`);
     if (isBox(s) && pt > 0 && pb > 0 && Math.abs(pt - pb) > 0.5) add(9, 2, "uneven-block-padding", el, `${pt} / ${pb}px`);
     // a single centred child is centred to the half pixel
     const kids = [...el.children].filter((k) => visible(k) && !["absolute", "fixed"].includes(cs(k).position));
@@ -356,6 +369,8 @@
       if (weight > 650) add(13, null, "weight-over-650", el, `${weight} "${snippet(text)}"`);
       if (!/outfit|sora|mono|menlo|consolas|courier|cascadia|jetbrains|monaco/i.test(family)) add(13, null, "off-system-font", el, family);
       if (num(s.letterSpacing) < 0 && size < 16) add(13, null, "negative-tracking-small", el, `${s.letterSpacing} at ${size}px`);
+      // Outfit closes up when small or heavy: control labels stay >= 14px and <= 520 under 16px (Mistwood .btn).
+      if (/outfit/i.test(family) && el.closest(INTERACTIVE) && (size < 14 || (size < 16 && weight > 560))) add(13, null, "cramped-control-label", el, `${size}px/${weight} "${snippet(text)}"`);
       if (/italic|oblique/.test(s.fontStyle) && !prose) add(13, null, "ui-italic", el, `"${snippet(text)}"`);
       if (s.textTransform === "uppercase" || /\b[A-Z]{2,}\s+[A-Z]{2,}\b/.test(text)) {
         uppercase.push(sel(el));
@@ -431,6 +446,12 @@
       if (!UNIVERSAL.test(name)) add(12, null, "icon-only-not-universal", control, name || "unknown glyph");
     }
   }
+  // Five-size ladder (Mistwood): the view as it stands shows <= 5 text sizes, none within 1.5px of another.
+  const textSizes = Object.keys(histogram).map(Number).sort((a, b) => a - b);
+  const sizeList = textSizes.map((k) => `${k}px x${histogram[k]}`).join(", ");
+  if (textSizes.length > 5) add(13, null, "too-many-sizes", null, `${textSizes.length} sizes: ${sizeList}`);
+  const crowded = textSizes.slice(1).filter((k, i) => k - textSizes[i] < 1.5).map((k) => `${textSizes[textSizes.indexOf(k) - 1]}/${k}px`);
+  if (crowded.length) add(13, null, "crowded-sizes", null, crowded.join(", "));
   if (Object.keys(strokes).length > 1) add(12, null, "mixed-stroke-width", null, Object.entries(strokes).map(([k, v]) => `${k} x${v}`).join(", "));
   const chromeSizes = Object.keys(iconSizes).filter((k) => k <= 24);
   if (chromeSizes.length > 2) add(12, null, "mixed-icon-sizes", null, Object.entries(iconSizes).map(([k, v]) => `${k}px x${v}`).join(", "));

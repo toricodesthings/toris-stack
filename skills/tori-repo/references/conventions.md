@@ -1,6 +1,6 @@
 # Conventions — the detail
 
-The ten conventions from `SKILL.md`, one section each. `assets/templates/` holds copies to start from. `scripts/scan.mjs` enforces every rule here that a script can check; each rule names its check id in brackets.
+The twelve conventions from `SKILL.md`, one section each. `assets/templates/` holds copies to start from. `scripts/scan.mjs` enforces every rule here that a script can check; each rule names its check id in brackets.
 
 ## The canonical tree
 
@@ -61,7 +61,7 @@ The placement rules are in `SKILL.md` §4.
 - Each file's first line is `# <path or name> — <its job>` [`heading`], so `grep -rm1 '^# ' --include=AGENTS.md .` lists the whole waterfall.
 - Each parent lists its children under "Where to go", one line each.
 - An area file opens with one paragraph: the stack, what the area owns, what it never does, and where its tests live. Rules follow, grouped under headings by concern.
-- Budgets [`budget`]: root ≤ 800 words, area ≤ 1,200, sub-folder ≤ 500, every line ≤ 400 characters. A file inside `developer-docs/` counts as an area.
+- Budgets [`budget`]: root ≤ 900 words, area ≤ 1,200, sub-folder ≤ 500, every line ≤ 400 characters. A file inside `developer-docs/` counts as an area.
 
 ## 4. The root is small
 
@@ -136,9 +136,20 @@ archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 
 ## 9. Deterministic first
 
+- Every repo has a linter, a formatter and a duplicate gate, whatever its language [`gates`]. The rule exists before the first feature does.
+
+| Stack | Linter | Formatter | Duplicates | Complexity (§12) |
+| --- | --- | --- | --- | --- |
+| JS / TS | `oxlint` (+ the repo plugin) | `oxfmt` | `jscpd` | `eslint/complexity` max 10, `eslint/max-depth` max 3, `eslint/max-params` max 7 |
+| Rust | `cargo clippy -- -D warnings` | `cargo fmt --check` | `jscpd` | `clippy::cognitive_complexity`, `cognitive-complexity-threshold = 10`, `too-many-arguments-threshold = 7` in `clippy.toml` |
+| Python | `ruff check` | `ruff format --check` | `jscpd` | `C901` `max-complexity = 10`, `PLR0913` `max-args = 7` |
+| Go | `golangci-lint` | `gofmt -l` | `jscpd` | `gocyclo` `min-complexity: 10`, `revive` `argument-limit: 7` |
+
+- The duplicate gate is `jscpd` with `.jscpd.json` at the root: `threshold` ≤ `0.7` (percent), `minTokens` 35, `mode` `weak`, tests and generated code ignored (Cadence). `lint` runs it on every change. 0.7% is the ceiling, never a budget: lower `threshold` whenever duplication drops, never raise it, and never add an `ignore` to pass. A failure is fixed by extracting to the nearest shared home (§11).
+- **What lint can check, lint checks.** Each rule a script can decide (an import boundary, a banned element, a token, a threshold) becomes a lint rule, a test or a `scan.mjs` check. `AGENTS.md` holds only the residue no script can decide: where to look, what a word means, which shared home owns what. A rule stated in both places is drift; delete the prose.
 - Each repo has one lint plugin, `tools/oxlint-<repo>.mjs`, that holds its code conventions. Each rule comes with a case in a failing fixture (`tests/fixtures/lint-bad.*`).
 - A new convention a script can check becomes a rule there, a test, or a `scan.mjs` check, never a new `AGENTS.md` paragraph. `AGENTS.md` may name an enforced rule in one line, so an agent writes it right the first time.
-- Gates that must pass before a change is done: `typecheck`, `lint` (including format check and the duplicate checker), `test`, and per stack `lint:rust` and any repo checks (`check:time`). Name them in the root's "Commands and gates".
+- Gates that must pass before a change is done: `typecheck`, `lint` (including the format check and `jscpd`), `test`, and per stack `lint:rust` and any repo checks (`check:time`). Name them in the root's "Commands and gates".
 - Agent review covers what scripts can't: wrong placement, wrong depth, prose posing as rules, missing gotchas.
 
 ## 10. Change by proposal
@@ -149,3 +160,31 @@ archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 - Moving tests updates their relative imports and any `include` globs in test configs (`vitest.config.*`). Then the test run proves the move.
 - Making a `CONTEXT.md` the folder's `AGENTS.md`: merge its contract into the existing `AGENTS.md` if there is one, add the `CLAUDE.md` pointer, and update every path that named it.
 - Never align a repo that has uncommitted work in the files you would move. Ask the user to commit or stash first.
+
+## 11. Build once, inherit everywhere
+
+Every shared look or behaviour has exactly one implementation, and everything else inherits it. Change one file and the whole app follows.
+
+```
+headless base (Radix, a driver, a framework)  →  primitive  →  shared component  →  feature
+@radix-ui/react-dialog                         →  Dialog     →  SettingsDialog    →  page
+<button>                                       →  Button     →  Navbar, Dialog    →  page
+fetch / db client                              →  api client →  domain service    →  route
+```
+
+- **Primitive:** the only file that touches the headless base and owns the look (fill, border, focus, motion, type) or the mechanics (retries, errors, auth, idempotency). Frontend: `components/primitives/` (Cadence, Mistwood). Backend: the shared client, repository or middleware in `packages/` or the area's `lib/`.
+- **Shared component:** composes primitives and adds structure. A `Navbar` uses `Button`; a `Dialog` uses `Button` for its actions. It never restyles a primitive's fill, border, focus or motion; it picks a prop (`size`, `variant`, `tone`).
+- **Feature:** composes shared components and primitives, and supplies placement and content only.
+- **Banned:** a second implementation of a primitive (a hand-rolled `<button>`, a second dialog shell, a second fetch wrapper), importing the headless base outside `primitives/`, and copying a component to change one detail. Add a prop or variant to the primitive instead.
+- **Enforced by lint**, not prose: the headless base (`@radix-ui/*`, the DB driver) is a restricted import everywhere but its primitive folder (`no-restricted-imports` with an override); raw controls (`<button>`, `<input>`, `<select>`, `<dialog>`) are banned outside `primitives/` by the repo plugin; `jscpd` catches the copy that slips past both. The area `AGENTS.md` lists the primitives by name so an agent finds one before writing one.
+- Rule of two: the second time a shape appears, it moves to the nearest shared home that both callers already depend on. Never across apps sideways; up into `packages/`.
+
+## 12. One job per function
+
+No god functions. A function achieves one goal, two at most: parse *or* validate *or* persist; render *or* fetch. A function that does more is split by goal, and each piece is named for its goal.
+
+- **Lint holds the line, not review** [`gates`]: cyclomatic complexity ≤ 10, nesting depth ≤ 3 and parameters ≤ 7, set to `error` in the root lint config (§9 table). Every `if`, `case`, loop, `&&`, `||`, `??` and `?:` adds a path. More than 10 paths is more than two goals. Past 7 parameters, pass one named object.
+- Over the limit: split by goal (guard clauses, a lookup table in place of a `switch`, extract each branch's body into a named function). Never raise the limit, never disable the rule inline, never fold branches into a cleverer one-liner to dodge the count.
+- **Adopting it in an existing repo:** turn the rule on, then list today's offending files in one override that turns it off (Cadence's pattern for `cadence/surface-tokens`). That list is a baseline. It only shrinks: a file you touch leaves it in the same change, and no file is ever added.
+- What lint can't see, review checks: a function under the limit that still does three things (a short `saveAndNotifyAndLog`). The name gives it away: an `And` in a function name is two goals.
+

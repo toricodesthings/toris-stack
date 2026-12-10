@@ -73,6 +73,8 @@ Every container sits on **one** explicit rung from ground to floating overlay:
 | 6 | `.surface-control` | Neutral buttons, chips, segmented tracks (`item` / `35%` mix + `inset 0 1px 0` `8%` white catchlight + `6%–8%` ink hover lift). |
 | 7 | `.surface-dialog` / `.surface-floating` | Modals, popovers, menus, tooltips, toasts (`64%–80%` raised mix, `blur(12px–20px) saturate(≤1.4)`, `inset 0 1px 0` catchlight, deep ambient shadow). Mounted only while open, never inside another blur, opaque fallback under reduced transparency. Each blurred layer is a GPU pass on every frame it changes. |
 
+**Hover Must Read (from Mistwood):** A hovered surface at least **doubles** its resting fill alpha (`5.5%` → `12%` white) **and** gains or strengthens a `1px` inset ring (`9%` → `22%`). A `2%` tint shift alone is invisible on glass and over a busy ground. Keep both as tokens (`--hover-fill`, `--hover-ring`) so every control and row hovers the same way.
+
 **Wallpaper / Photo Contrast Boost (`[data-bg-image="on"]`):** Globally step up `--card-tint`, `--item-tint`, `--row-tint`, `--control-tint`, and `--floating-tint` on `:root[data-bg-image="on"]` so every rung stays effortlessly legible without per-component overrides.
 
 ---
@@ -123,7 +125,13 @@ Spacing is the first pass of every layout and audit because typography, color, a
 
 Cue strength when they conflict: **connectedness > common region > proximity > similarity**. Resolve a conflict by making the cues agree (adjust spacing, then styling, then add a region), never by adding explanatory labels.
 
-7. **Symmetry to the Pixel:** Anything side by side lines up exactly: equal-role siblings share size and gap within `0.5px`, boxes carry equal start and end padding (the `+4px` trailing pad on icon-led buttons is the one optical exception), centred content is centred, flanking alcoves mirror each other. A near miss is a bug. **Asymmetry is welcome as a style** when it follows a rule you can state in one sentence (`2/3` split, content offset one column); asymmetry without a nameable rule is a defect.
+7. **Symmetry to the Pixel:** Anything side by side lines up exactly: equal-role siblings share size and gap within `0.5px`, boxes carry equal start and end padding (an icon-led button stays symmetric: `.btn` pulls the icon in with its derived margin, never with extra padding on one side), centred content is centred, flanking alcoves mirror each other. A near miss is a bug. **Asymmetry is welcome as a style** when it follows a rule you can state in one sentence (`2/3` split, content offset one column); asymmetry without a nameable rule is a defect.
+8. **Proportional Symmetry (Size to Your Neighbour):** Anything placed beside something else takes its size from it. A gap between neighbours is fine; a size mismatch is a defect.
+   - **Mark beside a text stack:** an icon, medallion, avatar, app badge or thumbnail next to a title and subtext is **exactly as tall as the stack** (first line box top to last line box bottom, within `1px`). Example: `15px/20px` title + `4px` + `13px/16px` subtext = `40px` stack, so the mark is `40px`. Choose line-heights that make the stack a whole `4px` step, and centre the glyph inside the mark at about `0.5×` the mark. Never centre a `24px` icon against a `40px` stack, or let a `48px` avatar overhang a two-line row.
+   - **Mark beside one line:** the icon box equals the line box (`20px` line, so a `20px` box holding a `16–18px` glyph), centred on it, never on the baseline.
+   - **Controls in one row** (input + button, search + filter, segmented + action) share one height. Trailing values, chevrons and switches centre on the whole stack, not its first line.
+   - **Scale together:** when the text steps up (phone, `lg`, user scaling), the mark steps with it. Size marks in the same `--t-*` / line-height terms as their text, never a fixed `px` that stops matching.
+   - **Never by eye:** derive the size from the neighbour's line-heights and gap, and measure it.
 
 ---
 

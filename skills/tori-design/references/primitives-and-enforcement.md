@@ -2,22 +2,41 @@
 
 Every interactive control in Tori Design is built **once** as a shared primitive (`ui/primitives/`) and reused everywhere. Feature components supply **layout placement, size choice, and content** — never restyling a primitive's fill, border, focus ring, or hover physics ad hoc.
 
+**Inheritance chain (hard rule).** Headless base (Radix) → primitive (`ui/primitives/Button`, `Dialog`) → shared component (`Navbar`, `SettingsDialog`, which compose `Button`) → feature. Only a primitive imports the headless base or renders a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>`. A missing look is a new prop or variant on the primitive, never a copy. Change the primitive once and every screen follows. A second implementation of a primitive is banned; lint enforces it (`tori/primitive-boundary`, `tori/no-raw-control` below) and `jscpd` (≤ 0.7%) catches the copies that slip past. Repo-side detail: `tori-repo` convention 11.
+
 ---
 
 ## 1. Core Primitive Specifications
 
 ### A. Buttons (`Button` & Editorial `ButtonLink`)
-- **Base Contract:** `inline-flex items-center justify-center gap-2 font-display font-medium whitespace-nowrap cursor-pointer select-none` + `.press` tactile physics + global `:focus-visible` ring. All buttons on a screen share consistent geometry — never drop sharp rectangular buttons beside capsule/squircle controls.
+- **Base Contract:** `.btn` (from `backbone.css`) `whitespace-nowrap cursor-pointer select-none` + `.press` tactile physics + global `:focus-visible` ring. All buttons on a screen share consistent geometry — never drop sharp rectangular buttons beside capsule/squircle controls.
+- **Padding Formula (`.btn`) — every button that fits its label:** never fixed pixel padding (`padding: 8px 16px`, `px-4`), never side padding set by eye, never a hardcoded icon margin (`-ml-1.5`).
+
+  ```css
+  .btn { --py: 0.5em; --px: calc(var(--py) + (1lh - 1cap) / 2); gap: var(--px); padding: var(--py) var(--px); }
+  .btn > :is(svg, .icon) { height: 1lh; aspect-ratio: 1; margin-inline: calc(var(--py) - var(--px)); }
+  ```
+
+  - `--py` is the real top/bottom padding. Sizes set it from the height token, `--py: calc((40px - 1lh) / 2)`, so heights stay on the `4px` grid and the coarse-touch `44px` floor is one variable; with no size it is `0.5em` and scales with the font.
+  - `--px` adds half the empty band above the cap height, so the **visual** side inset equals the **visual** top inset at any size. With Tori's `line-height: 1` label the band is small, and the formula still holds when an app changes the leading.
+  - `gap: var(--px)` keeps icon spacing on the same rule. The icon fills the line box (`1lh`, so it scales with the label) and its negative margin pulls it in by exactly the extra side padding, leaving it `--py` from the edge and from the label. This replaces the old `+4px` trailing-pad trick.
+  - **Exception — long and wide buttons:** full-width or layout-sized CTAs (`.w-full`, `data-press="wide"`) and long multi-word labels (Mistwood's `Send me a code`) get their width from the layout or a `min-inline-size`, with the label centred. Keep `.btn` for height and icon spacing, and never widen them by bumping `--px` or hand-padding the sides.
+- **Label Legibility (calibrated on Mistwood's `.btn`: `font: 520 16px/1 Outfit; letter-spacing: 0.005em`):** `Outfit` is geometric and tight-set, so it closes up and goes muddy when small and heavy. The primitive owns these rules, so callers never set label type:
+  - **`Outfit` floor `14px`.** At `≥ 14px` the label is `font-display`, weight `500–520`, tracking `+0.005em` to `+0.01em`, `line-height: 1` (the flex box centres it; never pad the text with leading).
+  - **Below `14px` the label switches to `Sora`** (`font-sans`, `500`, `+0.01em`). Never shrink `Outfit` to fit a chip.
+  - **`560–600` only at `≥ 16px`**, and only for a `.lit` primary label. Never go heavier to make a small label stand out; size it up or give it `--ink-primary`.
+  - **Never negative tracking, `font-synthesis`, or `transform: scale()` on a label.** Use the real variable weight; a tight label is fixed with size or face, never by squeezing.
 - **Variants:**
   - `lit` / `primary` (`.accent-fill` / `.lit`): `--primary-foreground` / `--accent-ink` over `180deg` `oklab` top-lit gradient, `inset 0 1px 0` specular top highlight, subtle bottom lip, and soft tone-tinted shadow. *(Used **once** per view/stage for the primary action!)*
   - `control` / `secondary` (`.surface-control`): Calm neutral surface tint + `inset 0 1px 0` `8%` white catchlight + `6%–8%` ink hover lift (`selected` state adds a crisp `1px` `50%` `--accent-primary` inner ring, never a neon outer glow).
   - `ghost` / `quiet`: Transparent fill, `--ink-soft` → `--ink-primary` + subtle hover wash (marketing `Log in` links stay quiet text beside one primary nav button; editorial links reveal a `1px` underline).
   - `danger`: `10%–15%` `--feedback-error` wash + `--feedback-error` label; solid `--feedback-error` fill reserved strictly for the final destructive confirmation button.
 - **Sizes & Optical Icon Balance:**
-  - `chip`: `26px–28px` height (`padding: 0 10px`, `12px` type) on fine-pointer desktop instruments; expand hit area to `44px` on coarse touch.
-  - `sm`: `32px–36px` fine-pointer toolbar height (`44px` on coarse touch), `px-3.5`, `rounded-lg` (`8px`) or capsule.
-  - `md`: `40px–44px`, `px-4` to `px-5`, `rounded-xl` (`12px`) or capsule, `14px–15px`. *(Optical padding rule: when a button leads with an icon, add `+4px` trailing padding on the far side — e.g., `14px` start / `18px` end — so the glyph's visual weight balances!)*
-  - `lg`: `44px–48px`, `px-6` to `px-8`, `rounded-2xl` (`16px`) or capsule, `15px–16px`, `--press-scale: 1.025`.
+  - `chip` (`data-size="chip"`): `28px` height (`12px–13px` `Sora` `500` label) on fine-pointer desktop instruments; expand hit area to `44px` on coarse touch.
+  - `sm`: `32px` fine-pointer toolbar height (`44px` on coarse touch), `rounded-lg` (`8px`) or capsule, `14px` `Outfit` `520`.
+  - `md`: `40px` (`44px` on coarse touch), `rounded-xl` (`12px`) or capsule, `15px–16px`.
+  - `lg`: `48px`, `rounded-2xl` (`16px`) or capsule, `16px–17px`, `--press-scale: 1.025`.
+  - Side padding and icon spacing always come from the formula above, never per size.
   - `round` / `icon` (`number` diameter or `size-11`): True `9999px` circular button (`38px–58px` on desktop stages, `≥ 44×44px` on touch; frosted `.glass` orb on `< 768px` headers).
 
 ### B. Segmented Switcher (`Segmented` + `Glide` / `LensScrub`)
@@ -55,6 +74,24 @@ Mark composite input shells (search bars, command boxes, inline duration editors
 - **Ban native HTML `title="..."` attributes** everywhere except `<iframe>` (native tooltips lag, lack styling, fail on touch, and drop keyboard users).
 - Pair every icon-only button with an explicit `aria-label` and optional `<Tip>` (`140ms` `scale(0.96 -> 1)`, `0ms` instant handoff between warm adjacent controls, `pointer-events: none` on wrapper, suppressed on touch-first pointers, and **never** hiding essential information solely inside a tooltip).
 
+### I. Nav Lists (`.nav-list`) & No Dead Gaps
+Sidebar, rail and settings link lists keep their `2px–4px` row gap, but the gap is never dead space: the pointer moving down the list must never fall through to nothing, flicker the hover wash off, or miss a click. Every gap belongs to the link **below** it, via a pseudo-element on every row except the first. Use `.nav-list` from `backbone.css`:
+
+```css
+.nav-list { --nav-gap: 4px; display: grid; gap: var(--nav-gap); }
+.nav-list > li > :is(a, button) { position: relative; }
+.nav-list > li + li > :is(a, button)::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 100%; height: var(--nav-gap);
+}
+```
+
+- **One value:** change the gap only through `--nav-gap` (`style="--nav-gap: 2px"`); never set `gap` or the pseudo's `height` to a different literal.
+- **`position: relative` on the row**, or the pseudo anchors to the wrong ancestor.
+- **`li + li`:** the first row gets no pseudo — there is no gap above it.
+- **`::after`, not `::before`:** `.glass-edge` owns `::before` on the active row.
+- **No `overflow: hidden` on the row:** it clips the pseudo sticking out above it. Clip inner content instead (`truncate` on the label).
+- **Logical `inset-inline`:** the strip follows RTL mirroring for free.
+
 ---
 
 ## 2. Non-Negotiable Accessibility Floor
@@ -76,6 +113,8 @@ Encode deterministic Tori Design and anti-slop laws directly into Oxlint (`jsPlu
 | `tori/focus-ring` | Flag `outline-none` / `outline: 0` unless paired with `:focus-visible` or `[data-focus-container]`, or centralize focus rings in global CSS. | Guarantee keyboard focus visibility on every interactive control. |
 | `tori/motion` | Flag `transition: all` / `transition-all`, entering `ease-in`, and animated components missing `@media (prefers-reduced-motion: reduce)` handling. | Keep transitions compositor-clean, snappy on frame 1, and accessible. |
 | `tori/fonts` | Flag component `font-family` declarations not referencing `var(--font-display)`, `var(--font-sans)`, `var(--font-mono)`, or `inherit`. | Enforce the two-voice typographic system. |
+| `tori/primitive-boundary` | `no-restricted-imports` on `@radix-ui/react-*` (except `react-icons`) everywhere, with an override that allows it inside `ui/primitives/`. | Only primitives touch the headless base; everything else inherits. |
+| `tori/no-raw-control` | Flag intrinsic `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>` in JSX/templates outside `ui/primitives/`. | One implementation per control: change `Button` once, the whole app updates. |
 | `tori/no-dom-title` | Flag `title="..."` on intrinsic HTML elements (except `<iframe>`) and button primitives. | Replace broken native tooltips with `aria-label` + `<Tip>`. |
 | `tori/icon-label` | Flag icon-only `<Button>` / `<button>` elements lacking `aria-label` or `aria-labelledby`. | Guarantee screen-reader names on compact icon controls. |
 | `tori/no-arbitrary-grid` | Flag ad-hoc bracket spacing/sizing utilities (`mt-[13px]`, `py-[11px]`, `w-[31px]`). | Enforce the `4px` spatial rhythm scale and shared primitive sizes. |

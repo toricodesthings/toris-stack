@@ -16,6 +16,12 @@
   --font-display: "Outfit Variable", "Outfit", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  /* Type ladder: at most five sizes on screen, none within 1.5px of another. Every text size comes from here. */
+  --t-title: 27px;
+  --t-body: 16px;
+  --t-label: 14px;
+  --t-fine: 12px;
+
   /* Example world: Twilight (Cadence), dark default. Swap for your own world. */
   --ground-void: #070e1a;
   --ground-deep: #0a1628;
@@ -599,6 +605,52 @@ button:disabled,
 }
 .press:is(.w-full, [data-press="wide"]) {
   --press-scale: 1.025;
+}
+
+/* Button padding: side padding and icon spacing derive from the top padding, never set by eye.
+   --px adds the empty band above cap height, (1lh - 1cap) / 2, so the visual side inset matches the visual top inset.
+   Sizes set --py from Tori's 4px-grid height (height = 1lh + 2 * --py); the default 0.5em scales with the font. */
+.btn {
+  --py: 0.5em;
+  --px: calc(var(--py) + (1lh - 1cap) / 2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--px);
+  padding: var(--py) var(--px);
+}
+.btn[data-size="chip"] { --py: calc((28px - 1lh) / 2); }
+.btn[data-size="sm"] { --py: calc((32px - 1lh) / 2); }
+.btn[data-size="md"] { --py: calc((40px - 1lh) / 2); }
+.btn[data-size="lg"] { --py: calc((48px - 1lh) / 2); }
+@media (pointer: coarse) {
+  .btn:is([data-size="sm"], [data-size="md"]) { --py: calc((44px - 1lh) / 2); }
+}
+/* The icon fills the line box and pulls in by exactly the extra side padding. */
+.btn > :is(svg, .icon) {
+  height: 1lh;
+  width: auto;
+  aspect-ratio: 1;
+  flex: none;
+  margin-inline: calc(var(--py) - var(--px));
+}
+
+/* Nav lists: every gap belongs to the link below it, so the pointer never falls into dead space.
+   ::after, not ::before: .glass-edge owns ::before on the active row. */
+.nav-list {
+  --nav-gap: 4px;
+  display: grid;
+  gap: var(--nav-gap);
+}
+.nav-list > li > :is(a, button) {
+  position: relative;
+}
+.nav-list > li + li > :is(a, button)::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: var(--nav-gap);
 }
 
 .morph-surface {

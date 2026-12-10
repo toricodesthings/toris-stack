@@ -29,7 +29,7 @@ export function getShellMode(width: number, isTouch: boolean): ShellMode {
 
 | Architectural Slot | Desktop (`wide` / `laptop`) | Compact Touch (`tablet` / `phone`) |
 | --- | --- | --- |
-| **Primary Navigation** | Left `Sidebar` (`240px–280px`, dense `32px–36px` rows with `2px–4px` gap, section headers `24px` above / `8px` below; collapsible to an icon rail on `laptop`). | Floating `.glass .glass-edge` capsule **Bottom Dock** (`FloatingDock`) above the home indicator + hub route for secondary destinations. |
+| **Primary Navigation** | Left `Sidebar` (`240px–280px`, dense `32px–36px` rows with `2px–4px` gap owned by the rows via `.nav-list`, section headers `24px` above / `8px` below; collapsible to an icon rail on `laptop`). | Floating `.glass .glass-edge` capsule **Bottom Dock** (`FloatingDock`) above the home indicator + hub route for secondary destinations. |
 | **View Header** | `56px–72px` (`3.5rem–4.5rem`) bar, `20px` `Outfit` title + `·` inline metadata left, compact controls right. | `safe-header-top`, `min-h-[52px]`, `< Back` or micro context eyebrow above **`22px` `Outfit` title**, circular `.glass` icon buttons right. |
 | **Primary Action** | Header button, inline composer, or keyboard shortcut. | Optional bottom-right `.accent-fill` action orb (`bottom: calc(6.5rem + env(safe-area-inset-bottom))`) or docked header CTA. |
 | **Detail / Inspector** | Resizable right split rail (`320px–420px`) on `wide`, or slide-over panel on `laptop`. | Touch-draggable bottom `Sheet` (`rounded-t-[28px]`, `min(92dvh, 50rem)`). |

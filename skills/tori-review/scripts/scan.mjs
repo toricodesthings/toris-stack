@@ -29,7 +29,11 @@ roots.forEach(walk);
 // [dim, hard line, check, where it applies ("ui" | "style" | "all"), regex, optional filter(match, line, text)]
 const PALETTE = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
 const offGrid = (n) => n > 2 && Math.abs(n - Math.round(n / 4) * 4) > 0.01;
+const PRIMITIVES = /(^|\/)primitives\//; // the one folder allowed to touch the headless base and raw controls
 const RULES = [
+  // 3 Harmony: build once, inherit everywhere
+  [3, null, "headless-outside-primitives", "ui", /from\s+["']@radix-ui\/react-(?!icons)/, (m, line, text, file) => !PRIMITIVES.test(file.split("\\").join("/"))],
+  [3, null, "raw-control", "ui", /<(button|input|select|textarea|dialog)\b/, (m, line, text, file) => !PRIMITIVES.test(file.split("\\").join("/")) && /\.(tsx|jsx|svelte|vue|astro)$/.test(file)],
   // 15 Motion
   [15, null, "transition-all", "all", /\btransition-all\b|transition(-property)?\s*:\s*all\b/],
   [15, null, "ease-in-entry", "all", /\bease-in\b(?!-out)/, (m, line) => !/pop-out|exit|leave|close/i.test(line)], // --pop-out exits are the one allowed ease-in
@@ -115,7 +119,7 @@ if (repo.strokes.size > 1) findings.push({ dim: 12, hl: null, check: "mixed-stro
 
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ files: files.length, lucide: [...repo.lucide], findings }, null, 2));
 
-const DIMS = { 2: "Never sterile", 4: "Color & accent", 7: "Element economy & copy", 9: "Spacing & symmetry", 10: "Geometry", 11: "Size & legibility", 12: "Icons", 13: "Typography", 14: "Surfaces & light", 15: "Motion", 16: "States, shell & access" };
+const DIMS = { 3: "Harmony", 2: "Never sterile", 4: "Color & accent", 7: "Element economy & copy", 9: "Spacing & symmetry", 10: "Geometry", 11: "Size & legibility", 12: "Icons", 13: "Typography", 14: "Surfaces & light", 15: "Motion", 16: "States, shell & access" };
 console.log(`Tori scan · ${files.length} files · icon packages: ${[...repo.lucide].join(", ") || "no Lucide import found"}`);
 console.log(`${findings.length} findings, ${findings.filter((f) => f.hl).length} on hard lines. Evidence, not verdicts: judge each in context.`);
 const byDim = new Map();

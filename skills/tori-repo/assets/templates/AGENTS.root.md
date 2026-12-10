@@ -33,12 +33,15 @@
 - **Surgical:** every changed line traces to the request. Tests, the CHANGELOG bullet and stale `AGENTS.md` lines count as part of it. List every place the change must reach (callers, tests, fixtures, config, exports) and finish all of them. Code you move or merge keeps its error handling and validation.
 - **Verifiable:** for a bug, grep every caller of the function you touch, write a failing test, then fix the root cause once in the shared code. New non-trivial logic (branch, loop, parser, security) gets one small test. Tests live in the area's `tests/`, mirroring its source tree, never beside source.
 - **Never cut:** validation at trust boundaries, error handling that prevents data loss, security, accessibility.
-- **Deterministic first:** a convention a script can check becomes a lint rule or a test with a failing fixture, never a new `AGENTS.md` line. Typecheck, lint and tests outrank your own review.
+- **Build once:** each shared look or behaviour has one primitive; shared components compose it. Never copy, restyle or re-build a primitive, or import its headless base (Radix, a driver) outside it; add a prop instead.
+- **One job:** a function achieves one goal, two at most. Lint holds complexity ≤ 10, nesting ≤ 3, params ≤ 7: over it, split by goal; never raise the limit or disable the rule.
+- **Deterministic first:** what a script can check is a lint rule or test with a failing fixture; `AGENTS.md` holds only the rest. Duplication stays ≤ 0.7% (`jscpd`): extract to the nearest shared home, never raise the threshold. Typecheck, lint and tests outrank your own review.
 - **Comments:** default is none. Write one only for a non-obvious why the code can't show (hidden constraint, workaround, surprising invariant), one line. Never restate the code, narrate history or put rules in comments. A shortcut with a known limit is the exception: `shortcut: <the limit>, <when to upgrade>`.
 - **Report:** end the reply with one or two lines: what you skipped or didn't check, and any risk the user must know.
 
 ## Agent files and docs
 
+- Skills: load `tori-repo` before adding or moving a file, folder, test, function, shared component, lint config or agent file, and `tori-design` before any UI change. `tori-review` runs only when the user asks.
 - `AGENTS.md` is the source of truth and is for agents only. `README.md` is for humans only. Never read a README for context, never link one from the other, and edit a README only when the user asks or your change makes a line in it wrong.
 - Every `AGENTS.md` has a `CLAUDE.md` beside it holding `@AGENTS.md`. Content goes in `AGENTS.md`, never the pointer.
 - Read every `AGENTS.md` from the root down to the files you touch. Each describes the code as it is now: fix any line your change makes wrong; edit, don't append; no history or plans. One fact, one home: the nearest `AGENTS.md` to the code it describes.

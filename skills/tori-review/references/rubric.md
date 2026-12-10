@@ -34,9 +34,9 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Over-correction:** a screen unslopped into flat grey, flat white buttons, lifeless motion. This is sterile too.
 
 ### 3. Harmony · *mostly judgment*
-*Sources: philosophy §4; tokens §5 (similarity), §6; primitives §1; visuals §2* · **measure:** `off-system-font`, `non-lucide-icon`, `mixed-icon-sizes`
+*Sources: philosophy §4; tokens §5 (similarity), §6; primitives §1; visuals §2* · **measure:** `off-system-font`, `non-lucide-icon`, `mixed-icon-sizes`, `headless-outside-primitives`, `raw-control`
 
-- One look per role: every button, input, menu and card comes from the shared primitive, never restyled ad hoc.
+- One look per role: every button, input, menu and card comes from the shared primitive, never restyled ad hoc. Shared components (`Dialog`, `Navbar`) compose primitives too; a second implementation of a primitive is HL-grade drift.
 - One radius family, one shadow language, one font pair, one icon family, one visual language for imagery.
 - Third-party widgets (date pickers, embeds, toasts) are re-skinned into the world.
 - **Odd-one-out scan:** blur the screenshot and find what pops for the wrong reason. Each hit is HL 9.
@@ -76,6 +76,8 @@ What to check for each of the 16 dimensions, which script check covers it, where
 ### 7. Element Economy & Copy
 *Sources: philosophy §7; type §5; signs §5; unslop* · **measure:** `repeated-text`, `exclamation`, `trailing-period`, `chatty-greeting`, `unanchored-delta`, `hype-word`, `placeholder-data`, `verbose-placeholder` · **scan:** same copy IDs
 
+**The purpose trial (judgment), first.** Name the screen's purpose in one sentence. An important screen (landing, home, primary flow step, editor) with more than one purpose → split or cut (HL 8). A hub (settings, account) may hold several, each in its own calm group. A screen that reads as busy or overwhelming at a squint fails here, whatever its parts score.
+
 **The element trial (judgment).** For every visible element ask: *what job does this do that nothing else on screen already does?*
 - No answer → **cut** (HL 8).
 - Same job as another element → **merge** (HL 8).
@@ -106,15 +108,17 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 ## Lens III. Measure
 
 ### 9. Spacing & Symmetry
-*Sources: tokens §5 (incl. 7 Symmetry); signs §4; shell §4A; primitives §1A* · **measure:** `unequal-gaps`, `unequal-sibling-size`, `uneven-inline-padding`, `uneven-block-padding`, `off-centre`, `off-4px-grid` · **scan:** `off-grid-px`, `half-step-spacing`
+*Sources: tokens §5 (incl. 7 Symmetry); signs §4; shell §4A; primitives §1A* · **measure:** `unequal-gaps`, `unequal-sibling-size`, `uneven-inline-padding`, `uneven-block-padding`, `mark-stack-mismatch`, `uneven-row-controls`, `off-centre`, `off-4px-grid` · **scan:** `off-grid-px`, `half-step-spacing`
 
 - `4px` grid on margins, paddings, gaps and fixed heights (`2px` steps only inside micro-controls or for optical centring).
 - **Equal role = equal size, padding and gap** within `0.5px`. Over that → HL 2.
 - Inner gap visibly smaller than outer gap; group labels closer to their own items.
 - Columnar axes: fixed icon box, fixed label gap, labels on one line, numbers in one end-aligned column.
 - **Symmetry:** equal start and end padding; centred items centred within `0.5px`; flanking alcoves mirror; sheet titles stay centred (spacer when there's no confirm button).
+- **Proportional symmetry:** a mark (icon, medallion, avatar, badge) beside a text stack is the stack's exact height (`1px`); beside one line, its box is the line box; controls in one row share one height; marks scale with their text. A mismatch is an accident, never a style.
 - **Asymmetry as style:** state the rule in one sentence (`2/3 split`, `content offset one column`). Can't → HL 2.
-- **Not defects:** the `+4px` trailing pad on icon-led buttons (the probe already skips it); optical nudges of play glyphs; push-apart gaps (`ml-auto`), which the probe ignores when over 3× the median gap.
+- **Buttons:** padding comes from the `.btn` formula (primitives §1A); fixed px padding, eyeballed sides, or a hardcoded icon margin → HL 2. Its derived, off-grid values are not grid defects (the probe skips `.btn`). Long and full-width CTAs may be wider than the formula.
+- **Not defects:** optical nudges of play glyphs; push-apart gaps (`ml-auto`), which the probe ignores when over 3× the median gap.
 
 ### 10. Geometry
 *Sources: tokens §6; signs §4* · **measure:** `not-concentric`, `radius-under-4`, `no-squircle` · **scan:** `tiny-radius`, `no-squircle`
@@ -148,9 +152,9 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - **Zero emoji** and zero `✨` in chrome → HL 1.
 
 ### 13. Typography
-*Sources: type §1–2; signs §2; rtl* · **measure:** `off-system-font`, `weight-over-650`, `negative-tracking-small`, `ui-italic`, `uppercase-control`, `uppercase-with-icon`, `no-tabular-nums` · **scan:** `off-system-font`, `default-font`, `ui-italic`, `heavy-weight`, `negative-tracking`, `uppercase`
+*Sources: type §1–2; signs §2; rtl* · **measure:** `off-system-font`, `weight-over-650`, `negative-tracking-small`, `ui-italic`, `uppercase-control`, `cramped-control-label`, `too-many-sizes`, `crowded-sizes`, `uppercase-with-icon`, `no-tabular-nums` · **scan:** `off-system-font`, `default-font`, `ui-italic`, `heavy-weight`, `negative-tracking`, `uppercase`
 
-`Outfit` for display, buttons and figures (`450–600`); `Sora` for UI and prose (`400–500`); mono only for code and readouts; weights `400–650`; `tabular-nums` everywhere with one format per context; sentence case; `.micro` uppercase rare and icon-free; no negative tracking under `16px`; no UI italics; no gradient text; truncation paired with `min-width: 0`. RTL script overrides win.
+`Outfit` for display, buttons and figures (`450–600`); a control label in `Outfit` is `≥ 14px`, `500–520`, `+0.005em` (`560–600` only `≥ 16px` on `.lit`), and is `Sora` below `14px`; `Sora` for UI and prose (`400–500`); **at most `5` text sizes in the view as it stands (open overlays included), none within `1.5px` of another, all from named `--t-*` tokens** (hard limit; a sixth size is always a finding); mono only for code and readouts; weights `400–650`; `tabular-nums` everywhere with one format per context; sentence case; `.micro` uppercase rare and icon-free; no negative tracking under `16px`; no UI italics; no gradient text; truncation paired with `min-width: 0`. RTL script overrides win.
 
 ### 14. Surfaces & Light
 *Sources: tokens §2–4, §7; signs §1* · **measure:** `raw-z-index`, `nested-blur` · **scan:** `raw-z-index`, `backdrop-without-webkit`

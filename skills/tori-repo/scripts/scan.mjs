@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = readFileSync(join(HERE, "../assets/templates/AGENTS.root.md"), "utf8");
 const SKIP = new Set(["node_modules", ".git", "target", "dist", "build", ".turbo", ".wrangler", ".svelte-kit", ".tanstack", ".output", "coverage", "output", "graphify-out", ".playwright-mcp", ".vscode", ".github", ".codacy", "pkg"]);
-const BUDGET = { root: 800, area: 1200, sub: 500, line: 400 };
+const BUDGET = { root: 900, area: 1200, sub: 500, line: 400 };
 const ALLOWED_MD = new Set(["AGENTS.md", "CLAUDE.md", "GEMINI.md", "README.md", "CHANGELOG.md", "LICENSE.md", "NOTICE.md", "THIRD_PARTY_NOTICES.md", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"]);
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
 const KINDS = new Set(["unit", "integration"]);
@@ -167,6 +167,36 @@ function scan(rootArg) {
     }
     const off = list.filter(({ stem }) => !keys.has(loose(stem)));
     if (off.length) add("warn", "tests-mirror", `${base}tests/`, `${off.length} of ${list.length} test files don't mirror a source path, e.g. ${off.slice(0, 3).map(({ f }) => f.slice(base.length)).join(", ")}`);
+  }
+
+  // [gates] every repo: a linter, a formatter and a duplicate gate at ≤ 0.7%, wired into lint
+  const json = (rel) => { try { return JSON.parse(read(rel)); } catch { return null; } };
+  const jscpd = has(".jscpd.json") ? json(".jscpd.json") : null;
+  if (!jscpd) add("error", "gates", ".jscpd.json", "no readable duplicate gate config (jscpd, threshold ≤ 0.7)");
+  else if (!(typeof jscpd.threshold === "number" && jscpd.threshold <= 0.7)) add("error", "gates", ".jscpd.json", `threshold is ${jscpd.threshold ?? "unset"}: it must be ≤ 0.7 and is only ever lowered`);
+  if (has("package.json")) {
+    const deps = files.filter((f) => basename(f) === "package.json").map(read).join("\n");
+    const lint = json("package.json")?.scripts?.lint ?? "";
+    if (!deps.includes('"oxlint"')) add("error", "gates", "package.json", "no oxlint dependency: every repo has a linter");
+    if (!deps.includes('"oxfmt"')) add("error", "gates", "package.json", "no oxfmt dependency: every repo has a formatter");
+    if (!/\bjscpd\b/.test(lint)) add("error", "gates", "package.json", "scripts.lint doesn't run jscpd");
+    if (!/--check\b|format:check/.test(lint)) add("error", "gates", "package.json", "scripts.lint doesn't run the format check");
+  }
+  if (has("pyproject.toml") && !/^\[tool\.ruff/m.test(read("pyproject.toml")) && !has("ruff.toml")) add("error", "gates", "pyproject.toml", "no ruff config: every repo has a linter and formatter");
+  // [gates] no god functions: complexity ≤ 10, params ≤ 7, both set to error
+  const lintCfg = [".oxlintrc.json", ".oxlintrc.jsonc"].find(has);
+  if (has("package.json") && !lintCfg) add("error", "gates", ".oxlintrc.json", "no oxlint config at the root");
+  else if (has("package.json")) for (const [name, limit] of [["complexity", 10], ["max-params", 7]]) {
+    const rule = Object.entries(json(lintCfg)?.rules ?? {}).find(([k]) => k === name || k === `eslint/${name}`)?.[1];
+    const [level, opt] = Array.isArray(rule) ? rule : [rule];
+    const max = typeof opt === "number" ? opt : opt?.max;
+    if (!["error", 2].includes(level) || !(max <= limit)) add("error", "gates", lintCfg, `rules["eslint/${name}"] must be ["error", { "max": ≤ ${limit} }], got ${JSON.stringify(rule ?? "unset")}`);
+  }
+  for (const py of ["pyproject.toml", "ruff.toml"].filter(has)) {
+    const t = read(py), m = t.match(/max-complexity\s*=\s*(\d+)/);
+    if (/ruff/.test(py + t) && (!/C901|"C9"|"C"/.test(t) || !m || +m[1] > 10)) add("error", "gates", py, "ruff must select C901 with max-complexity ≤ 10");
+    const a = t.match(/max-args\s*=\s*(\d+)/); // ruff's default with PLR0913 is 5, within the limit
+    if (/ruff/.test(py + t) && (!/PLR0913|"PLR"|"PL"/.test(t) || (a && +a[1] > 7))) add("error", "gates", py, "ruff must select PLR0913 with max-args ≤ 7");
   }
 
   // [skills]

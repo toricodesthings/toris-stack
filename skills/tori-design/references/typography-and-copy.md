@@ -17,7 +17,7 @@ Tori Design achieves warmth, poise, and razor-sharp UI legibility by pairing **t
 
 - **`Outfit Variable` (`--font-display`):** Geometric warmth with poised circular bowls. Use exclusively for:
   - Page titles (`<h1>`), sheet/dialog headings (`<h2>`), toast titles, and wordmarks
-  - **Tactile buttons** (`font-display` at `500–600` gives controls unmistakable presence without shouting in uppercase)
+  - **Tactile button and tab labels at `≥ 14px`** (`500–520`, `+0.005em`; `560–600` only on a `≥ 16px` `.lit` primary). Below `14px` a control label is `Sora` `500`: small `Outfit` closes up and goes muddy
   - **Numerical readouts, dials, clocks, and stat figures** (`tabular-nums`, poised `450–550` weight)
 - **`Sora Variable` (`--font-sans`):** Open apertures and crisp clarity at small sizes. Default on `html` for:
   - List/table rows, card bodies, navigation items, menus, form inputs, chips, captions, and long-form prose
@@ -34,11 +34,14 @@ Hierarchy comes from **scale, placement, and ink contrast (`--ink-primary` / `--
 
 **Comfort Is Contextual:** Tori's eyes are not great, so nothing may make a reader squint or lean in. That is a judgment in context, never one fixed number. The ladder below is the reference, and Cadence at its default (unscaled) size is the calibration of comfortable: a `10–11px` count badge or eyebrow is fine there because of its role, weight and spacing, while the same size on a sentence someone has to read is not. Size up where the context asks for it: text read at a glance or from a distance, phones, long reading, low-contrast grounds, and anything the task depends on. Keep user scaling (`root font-size` × a user setting) so people can go bigger still.
 
+**Five Sizes, Hard Limit (from Mistwood):** Whatever is on screen at one moment, open menus, dialogs and toasts included, shows **at most `5` distinct text sizes**, and no two of them within `1.5px` of each other. With fewer sizes, each step is clearly different, so hierarchy stays obvious. The table below lists roles to choose from, not sizes to stack. Each app defines its ladder once as named tokens (Mistwood: `--t-title: 27px`, `--t-body: 16px`, `--t-label: 14px`, `--t-fine: 12px`), and every text size comes from a token: no raw `px`/`rem` or `text-[13px]` in components, and floating surfaces use the same ladder. Use weight, ink role or face to separate two things that share a size; never add a sixth size, or a size `0.5px` from an existing one, to do it. Glyphs that are not text (a monogram in an app badge, an icon font) are exempt. User scaling multiplies the whole ladder and never adds steps.
+
 | Role | Size | Face & Weight | Leading & Tracking | Discipline & Hidden Rules |
 | --- | --- | --- | --- | --- |
 | **Micro Structural Eyebrow (`.micro`)** | `10.5px` – `11px` | `sans`, `500–600`, `uppercase` | `1`, `+0.12em` to `+0.22em` | `--ink-muted`. **Use sparingly** (group headers in menus, timezone/date anchors, drill-down context). **Never** pair with an icon, and **never** spam on stat cards, chart axes, or buttons! |
 | **Chips, Keycaps, Counts & Meta** | `11.5px` – `12.5px` | `sans`, `400–600` | `1.2–1.35`, `0` to `+0.01em` | Apply `tabular-nums` to all counts, percentages, and TOC indices (`01`, `02`). |
 | **Secondary Captions & Sub-lines** | `13px` – `14px` | `sans`, `400–500` | `1.35–1.45`, `0` | Constrain toast/helper lines to `max-width: 38ch`. Base size for compact density controls (`13.5px`). |
+| **Button / Tab Label** | `14px` – `16px` (`md` `15–16px`) | `display`, **`500–520`** | `1`, `+0.005em` to `+0.01em` | `Outfit` floor is `14px`; chip labels under it are `Sora` `500`. `560–600` only at `≥ 16px` on `.lit`. Never negative tracking, synthetic bold or `scale()` on a label. |
 | **Signature UI Row / Card / Menu** | **`15px`** | `sans`, `400–500` | `1.35–1.45`, `0` | **The Tori sweet spot** for list rows, navigation items, settings rows, and card titles. |
 | **Mobile Form Input Floor** | **`max(1rem, 16px)`** | `sans`, `400` | `1.4`, `0` | **Mandatory on `< 768px` / coarse sheets** (`input`, `select`, `textarea`) to prevent iOS Safari viewport auto-zoom on focus. |
 | **Long-Form Prose** | `17px` → **`18px`** | `sans`, `400` (`strong`: **`650`**) | `1.70` → `1.72`, `0` | Steps to `18px / 1.72` at `@media (pointer: fine) and (min-width: 768px)`. `650` avoids dark-mode halation bloops. |

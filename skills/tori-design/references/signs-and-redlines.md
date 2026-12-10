@@ -54,6 +54,8 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | --- | --- |
 | Arbitrary off-grid values (`mt-[13px]`, `ml-[7px]`, `py-[11px]`, `h-[31px]`) | Snap to the `4px` spatial scale (`2px` allowed only inside micro-controls or exact optical centering). |
 | Sibling list rows or stat alcoves with uneven heights, paddings, or gaps | Equal role = identical height, padding, and gap. |
+| Buttons with fixed px padding (`padding: 8px 16px`, `px-4`), side padding set by eye, or a hardcoded icon nudge (`-ml-1.5`) | `.btn` padding formula: `--px` derives from `--py` and the cap height; the `1lh` icon pulls in by `--py − --px` ([`primitives-and-enforcement.md`](./primitives-and-enforcement.md) §1A). Long or full-width CTAs size by layout or `min-inline-size` instead. |
+| Dead gaps between nav rows: hover wash flickers off and clicks miss as the pointer crosses the `2–4px` gap | `.nav-list`: each gap belongs to the row below it via a `::after` strip sized by `--nav-gap` ([`primitives-and-enforcement.md`](./primitives-and-enforcement.md) §1I). |
 | Section headers floating equidistant between groups (or closer to the group above), or one gap used everywhere | Gestalt proximity: inner gap strictly tighter than outer group gap (e.g., `24px` above section label, `6–8px` below). |
 | Box-in-box: cards inside cards, or a border around every group | Group by proximity first; add a surface-ladder region only where spacing alone can't separate groups. |
 | Same-kind controls styled differently, or unrelated items sharing one style | Gestalt similarity: one look per role; break similarity only for the single deliberate focal point. |
