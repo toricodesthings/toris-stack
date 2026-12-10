@@ -16,7 +16,7 @@ No other types. `effects/index.md` is a catalog, not a node.
 ## Fields
 
 - `universe`: `live` (in force), `leftover` (present, no longer the main path), `ghost` (named, not wired: never implement against it).
-- `status`: `draft` (written, not stamped), `verified` (set only by `_tools/stale.py --stamp` after a check), `stale` (a cited file changed since; re-read the cites before trusting the card).
+- `status`: `draft` (written, not stamped), `verified` (set only by `stale.py --stamp` after a check), `stale` (a cited file changed since; re-read the cites before trusting the card).
 - `cites`: every source file the card's claims depend on, repo-relative. The stamp hashes exactly these.
 - `description`: one line, under 100 chars.
 

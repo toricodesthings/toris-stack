@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """List every relative link and input path that does not resolve. Exit 1 if there are any.
 
-Copy to _tools/ in a workspace and run from anywhere:
-    python -I _tools/links.py [ROOT] [--skip FOLDER ...] [--graph FILE]
-ROOT defaults to the folder that holds _tools/. Standard library only.
+Run it from the tori-repo skill folder; ROOT is the folder to check (default: the current folder):
+    python3 -I <tori-repo>/scripts/links.py [ROOT] [--skip FOLDER ...] [--graph FILE]
+Standard library only.
 
 Checks every .md file outside dot-folders, node_modules/, _archive/, _templates/, raw/ and any
 folder named with --skip:

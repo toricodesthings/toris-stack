@@ -1,5 +1,6 @@
 {
   "name": "tori-design",
+  "version": "0.1.0",
   "description": "Universal, framework-agnostic CSS design system and redline workflow (\"Tori Design\") for luminous, anime-inspired interfaces",
   "author": {
     "name": "toricodesthings",

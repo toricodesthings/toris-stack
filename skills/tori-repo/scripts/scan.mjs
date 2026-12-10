@@ -1,5 +1,5 @@
 // Tori Repo scan: every repo convention a script can check (references/conventions.md, ids in brackets there).
-// usage: node scan.mjs [repo ...]   (default: .)   exit 1 when any error is found
+// usage: node scan.mjs [--json] [repo ...]   (default: .)   exit 1 when any error is found
 // Evidence, not verdicts: confirm each flag in the file before it becomes a finding.
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync } from "node:fs";
@@ -8,13 +8,23 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = readFileSync(join(HERE, "../assets/templates/AGENTS.root.md"), "utf8");
-const SKIP = new Set(["node_modules", ".git", "target", "dist", "build", ".turbo", ".wrangler", ".svelte-kit", ".tanstack", ".output", "coverage", "output", "graphify-out", ".playwright-mcp", ".vscode", ".github", ".codacy", "pkg"]);
+const SKIP = new Set(["node_modules", ".git", "target", "dist", "build", ".turbo", ".wrangler", ".svelte-kit", ".tanstack", ".output", "coverage", "output", "graphify-out", ".playwright-mcp", ".vscode", ".github", ".codacy"]);
 const BUDGET = { root: 900, area: 1200, sub: 500, line: 400 };
 const ALLOWED_MD = new Set(["AGENTS.md", "CLAUDE.md", "GEMINI.md", "README.md", "CHANGELOG.md", "LICENSE.md", "NOTICE.md", "THIRD_PARTY_NOTICES.md", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md"]);
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
 const KINDS = new Set(["unit", "integration"]);
 const FLOWS = new Set(["e2e", "evals", "fixtures", "support", "__snapshots__"]);
 const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
+
+// Severity of each finding id, shared by the report in tori-repo-review (never copy this table).
+export const SEVERITY = {
+  Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
+  Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin"],
+  Minor: ["heading", "npm-prose"],
+};
+// A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor.
+const severityOf = (id, msg) => (id === "budget" ? (/^\d+ words \(root/.test(msg) ? "Major" : "Minor") : id === "pnpm" ? (/lockfile/.test(msg) ? "Blocker" : "Minor")
+  : Object.keys(SEVERITY).find((k) => SEVERITY[k].includes(id)) ?? "Minor");
 
 const posix = (p) => p.split(sep).join("/");
 const loose = (k) => k.toLowerCase().replace(/[-_]/g, ""); // add-task-input.test.tsx mirrors AddTaskInput.tsx
@@ -28,10 +38,10 @@ const sections = (text) => {
 };
 const SHARED = [...sections(TEMPLATE)].filter(([, body]) => !body.includes("{"));
 
-function scan(rootArg) {
+export function scan(rootArg) {
   const root = resolve(rootArg);
   const findings = [];
-  const add = (level, id, where, msg) => findings.push({ level, id, where, msg });
+  const add = (level, id, where, msg) => findings.push({ level, severity: severityOf(id, msg), id, where, msg });
   const git = (args, input) => {
     try { return execFileSync("git", ["-C", root, ...args], { input, encoding: "utf8", stdio: ["pipe", "pipe", "ignore"] }); }
     catch (e) { return e.stdout ?? ""; } // check-ignore exits 1 when nothing matches
@@ -44,7 +54,7 @@ function scan(rootArg) {
     for (const ent of readdirSync(abs, { withFileTypes: true })) {
       const p = join(abs, ent.name), rel = posix(relative(root, p));
       if (ent.name === ".agents" || ent.name === ".claude") { skillBases.add(posix(relative(root, abs)) || "."); continue; }
-      if (SKIP.has(ent.name)) continue;
+      if (SKIP.has(ent.name) || /(^|\/)assets\/templates$/.test(rel)) continue; // templates hold placeholders, not repo content
       if (ent.isDirectory()) { dirs.push(rel); walk(p); }
       else files.push(rel);
     }
@@ -74,13 +84,14 @@ function scan(rootArg) {
 
   // [heading] [budget] [shared]
   const depth = (a) => {
+    if (a.startsWith("developer-docs/")) return 1; // a file inside developer-docs/ counts as an area
     let n = 0;
     for (let d = dirOf(a); d !== "."; d = posix(dirname(d))) if (has(`${d}/AGENTS.md`)) n++;
     return n; // 0 = root, 1 = area, 2+ = sub-folder
   };
   for (const a of agents) {
     const text = read(a), d = a === "AGENTS.md" ? 0 : depth(a);
-    if (!/^# /.test(text.trimStart())) add("warn", "heading", a, "first line should be `# <path> — <its job>`");
+    if (!/^# .+ — .+/.test(text.trimStart())) add("warn", "heading", a, "first line should be `# <path> — <its job>`");
     const words = text.split(/\s+/).filter(Boolean).length, kind = d === 0 ? "root" : d === 1 ? "area" : "sub";
     if (words > BUDGET[kind]) add("warn", "budget", a, `${words} words (${kind} ≤ ${BUDGET[kind]}): split downward or move facts into code`);
     const long = text.split("\n").map((l, i) => [i + 1, l.length]).filter(([, n]) => n > BUDGET.line);
@@ -94,7 +105,19 @@ function scan(rootArg) {
       const i = b.findIndex((l, k) => l !== a[k]);
       if (i >= 0 || a.length !== b.length) add("error", "shared", "AGENTS.md", `"## ${head}" differs from the template at its line ${i >= 0 ? i + 1 : b.length + 1}: "${(a[i >= 0 ? i : b.length] ?? "").slice(0, 70)}"`);
     }
-  } else add("error", "pointer", ".", "no root AGENTS.md");
+    // [root-sections] the placeholder sections too; [principles] at most five
+    for (const head of sections(TEMPLATE).keys()) if (!mine.has(head) && !SHARED.some(([h]) => h === head)) add("error", "root-sections", "AGENTS.md", `missing section "## ${head}" (copy its heading from the tori-repo template)`);
+    const principles = (mine.get("Principles") ?? "").split("\n").filter((l) => /^\s*(-|\*|\d+\.)\s/.test(l)).length;
+    if (principles > 5) add("warn", "principles", "AGENTS.md", `${principles} principles (≤ 5): the rest are gotchas, or belong in the manifesto`);
+  } else add("error", "root", ".", "no root AGENTS.md");
+
+  // [context-cost] a cold agent reads the file and every ancestor: ceil(chars/4) tokens, ≤ 8,000
+  const tokens = (a) => Math.ceil(read(a).length / 4);
+  for (const a of agents) {
+    let sum = 0;
+    for (const f of agents) if (f === a || dirOf(a) === dirOf(f) || dirOf(a).startsWith(dirOf(f) === "." ? "" : `${dirOf(f)}/`)) sum += tokens(f);
+    if (sum > 8000) add("warn", "context-cost", a, `~${sum} tokens with its ancestors (≤ 8,000): split downward or move facts into code`);
+  }
 
   // [cross-link]
   for (const a of agents) if (/\]\([^)]*README\.md/i.test(read(a))) add("error", "cross-link", a, "links a README; agents never read READMEs");
@@ -115,6 +138,28 @@ function scan(rootArg) {
   const straysIgnored = ignoredSet(strays);
   for (const f of strays) if (!straysIgnored.has(f)) add("warn", "stray-docs", f, "a doc outside developer-docs/");
 
+  // [npm-prose] pnpm only, in prose too
+  for (const f of files) if (/(^|\/)(AGENTS|README)\.md$/.test(f) || (f.startsWith("developer-docs/") && f.endsWith(".md"))) {
+    if (!frozen(f) && /\b(npm|npx) /.test(read(f))) add("warn", "npm-prose", f, "names npm/npx: write pnpm add, pnpm exec or pnpm dlx");
+  }
+
+  // [plans] updates/ and archive/ hold well-formed plans (SKILL.md and updates/AGENTS.md rules)
+  const ver = (s) => s.split(".").map(Number), newer = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
+  const shipped = files.filter((f) => /^developer-docs\/archive\/\d+\.\d+\.\d+\/\d+\.\d+\.\d+\.md$/.test(f));
+  const front = (f) => Object.fromEntries([...(read(f).match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "").matchAll(/^(\w+):[ \t]*([^#\n]*?)[ \t]*(#.*)?$/gm)].map((m) => [m[1], m[2]]));
+  for (const f of shipped) if (!/^shipped \d{4}-\d{2}-\d{2}$/.test(front(f).status ?? "")) add("error", "plans", f, "archived plan must have `status: shipped YYYY-MM-DD`");
+  const highest = shipped.map((f) => ver(basename(f, ".md"))).reduce((m, v) => (newer(v, m) ? v : m), [0, 0, 0]);
+  for (const f of files.filter((f) => /^developer-docs\/updates\/[^/]+\.md$/.test(f) && !["AGENTS.md", "CLAUDE.md"].includes(basename(f)))) {
+    const name = basename(f), fm = front(f);
+    if (!/^\d+\.\d+\.\d+\.md$/.test(name)) add("error", "plans", f, "a plan is named X.Y.Z.md");
+    else if (!newer(ver(name.slice(0, -3)), highest)) add("error", "plans", f, "version must be above every archived version");
+    if (!["planned", "in progress"].includes(fm.status)) add("error", "plans", f, `status "${fm.status ?? ""}" must be planned or in progress (shipped plans move to archive/)`);
+    if (!["patch", "minor", "major"].includes(fm.type)) add("error", "plans", f, `type "${fm.type ?? ""}" must be patch, minor or major`);
+  }
+
+  // [lint-plugin] a JS repo's conventions live in one oxlint plugin
+  if (has("package.json") && !has(`tools/oxlint-${basename(root).toLowerCase()}.mjs`)) add("warn", "lint-plugin", "tools/", `no tools/oxlint-${basename(root).toLowerCase()}.mjs: the repo's code conventions belong in one lint plugin`);
+
   // [stale-path]
   const known = new Set();
   for (const p of [...files, ...dirs]) for (const q of [p, p.replace(/\.[^./]+$/, "")]) { const s = q.split("/"); for (let i = 0; i < s.length; i++) known.add(s.slice(i).join("/")); }
@@ -131,14 +176,25 @@ function scan(rootArg) {
     for (const p of missing) add("warn", "stale-path", a, `\`${p}\` matches no file or folder`);
   }
 
-  // [area]
+  // [area] workspace packages from pnpm, npm/yarn/bun, Cargo and Go workspaces
+  const globs = [];
   if (has("pnpm-workspace.yaml")) {
     const block = read("pnpm-workspace.yaml").split(/^packages:\s*$/m)[1]?.split(/^\S/m)[0] ?? "";
-    for (const [, glob] of block.matchAll(/^\s*-\s*["']?([^"'#\s]+)["']?/gm)) {
-      const pkgs = glob.endsWith("/*") ? (has(glob.slice(0, -2)) ? readdirSync(join(root, glob.slice(0, -2)), { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".")).map((e) => `${glob.slice(0, -2)}/${e.name}`) : []) : [glob];
-      for (const p of pkgs) if (!has(`${p}/AGENTS.md`) && (dirname(p) === "." || !has(`${posix(dirname(p))}/AGENTS.md`))) add("warn", "area", p, "workspace package with no AGENTS.md (itself or its group folder)");
-    }
+    for (const [, g] of block.matchAll(/^\s*-\s*["']?([^"'#\s]+)["']?/gm)) globs.push(g);
   }
+  if (has("package.json")) {
+    let ws = null; try { ws = JSON.parse(read("package.json")).workspaces; } catch {}
+    globs.push(...(Array.isArray(ws) ? ws : ws?.packages ?? []));
+  }
+  if (has("Cargo.toml")) {
+    const m = read("Cargo.toml").match(/^\[workspace\][^[]*?members\s*=\s*\[([^\]]*)\]/ms);
+    if (m) for (const [, g] of m[1].matchAll(/["']([^"']+)["']/g)) globs.push(g);
+  }
+  if (has("go.work")) for (const [, g] of read("go.work").matchAll(/^\s*(?:use\s+)?(\.\/?[^\s()]*)\s*$/gm)) globs.push(g);
+  const subdirs = (d) => (has(d) ? readdirSync(join(root, d), { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".") && !SKIP.has(e.name)).map((e) => `${d}/${e.name}`) : []);
+  const workspace = [...new Set(globs.filter((g) => !g.startsWith("!")).map((g) => g.replace(/^\.\/?/, "").replace(/\/$/, "")).filter(Boolean)
+    .flatMap((g) => (/\/\*{1,2}$/.test(g) ? subdirs(g.replace(/\/\*{1,2}$/, "")) : [g])))].sort();
+  for (const p of workspace) if (!has(`${p}/AGENTS.md`) && (dirname(p) === "." || !has(`${posix(dirname(p))}/AGENTS.md`))) add("warn", "area", p, "workspace package with no AGENTS.md (itself or its group folder)");
 
   // [tests-beside-source] [tests-mirror]
   const code = files.filter((f) => !f.startsWith("developer-docs/"));
@@ -182,11 +238,17 @@ function scan(rootArg) {
     if (!/\bjscpd\b/.test(lint)) add("error", "gates", "package.json", "scripts.lint doesn't run jscpd");
     if (!/--check\b|format:check/.test(lint)) add("error", "gates", "package.json", "scripts.lint doesn't run the format check");
   }
+  // [pnpm] JS repos use pnpm, never npm
+  for (const f of files.filter((f) => basename(f) === "package-lock.json")) add("error", "pnpm", f, "npm lockfile: run `pnpm import`, then delete it");
+  for (const f of files.filter((f) => basename(f) === "package.json")) {
+    const bad = Object.entries(json(f)?.scripts ?? {}).filter(([, cmd]) => /(^|[\s;&|(])(npm|npx)\s/.test(cmd)).map(([k]) => k);
+    if (bad.length) add("warn", "pnpm", f, `scripts call npm/npx (${bad.join(", ")}): use pnpm / pnpm exec / pnpm dlx`);
+  }
   if (has("pyproject.toml") && !/^\[tool\.ruff/m.test(read("pyproject.toml")) && !has("ruff.toml")) add("error", "gates", "pyproject.toml", "no ruff config: every repo has a linter and formatter");
   // [gates] no god functions: complexity ≤ 10, params ≤ 7, both set to error
   const lintCfg = [".oxlintrc.json", ".oxlintrc.jsonc"].find(has);
   if (has("package.json") && !lintCfg) add("error", "gates", ".oxlintrc.json", "no oxlint config at the root");
-  else if (has("package.json")) for (const [name, limit] of [["complexity", 10], ["max-params", 7]]) {
+  else if (has("package.json")) for (const [name, limit] of [["complexity", 10], ["max-depth", 3], ["max-params", 7]]) {
     const rule = Object.entries(json(lintCfg)?.rules ?? {}).find(([k]) => k === name || k === `eslint/${name}`)?.[1];
     const [level, opt] = Array.isArray(rule) ? rule : [rule];
     const max = typeof opt === "number" ? opt : opt?.max;
@@ -199,7 +261,32 @@ function scan(rootArg) {
     if (/ruff/.test(py + t) && (!/PLR0913|"PLR"|"PL"/.test(t) || (a && +a[1] > 7))) add("error", "gates", py, "ruff must select PLR0913 with max-args ≤ 7");
   }
 
+  // [gates] Rust and Go: complexity ≤ 10, arguments ≤ 7
+  if (files.some((f) => basename(f) === "Cargo.toml")) {
+    const t = files.filter((f) => basename(f) === "clippy.toml").map(read).join("\n");
+    const c = t.match(/cognitive-complexity-threshold\s*=\s*(\d+)/), a = t.match(/too-many-arguments-threshold\s*=\s*(\d+)/);
+    if (!c || +c[1] > 10 || !a || +a[1] > 7) add("error", "gates", "clippy.toml", "needs cognitive-complexity-threshold ≤ 10 and too-many-arguments-threshold ≤ 7");
+  }
+  if (has("go.mod") || has("go.work")) {
+    const cfg = [".golangci.yml", ".golangci.yaml", ".golangci.toml"].find(has);
+    if (!cfg || !/gocyclo/.test(read(cfg)) || !/argument-limit/.test(read(cfg))) add("error", "gates", cfg ?? ".golangci.yml", "needs golangci-lint with gocyclo (min-complexity 10) and revive argument-limit 7");
+  }
+
   // [skills]
+  // Agent Skills standard: every agent scans only the direct children of .agents/skills/
+  const skillShape = (dir, name) => {
+    const file = join(dir, "SKILL.md");
+    if (!existsSync(file)) return [existsSync(dir) && readdirSync(dir).some((d) => existsSync(join(dir, d, "SKILL.md")))
+      ? "groups nested skills: no agent finds them; give each skill its own top-level folder (shared name prefix, e.g. tori-*)"
+      : "no SKILL.md"];
+    const fm = (readFileSync(file, "utf8").match(/^---\n([\s\S]*?)\n---/) || [])[1] || "";
+    const field = (k) => { const m = fm.match(new RegExp(`^${k}:[ \\t]*(.*)\\n?((?:[ \\t]+.*\\n?)*)`, "m")); return m ? (/^[>|]/.test(m[1]) ? m[2].replace(/\s+/g, " ").trim() : m[1].trim().replace(/^["']|["']$/g, "")) : ""; };
+    const out = [], n = field("name"), desc = field("description");
+    if (n !== name) out.push(`name "${n}" must equal its folder "${name}"`);
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n) || n.length > 64) out.push(`name "${n}": a-z, 0-9 and single hyphens, ≤ 64 chars`);
+    if (!desc || desc.length > 1024) out.push(`description is ${desc.length} chars: 1–1024, and it alone must say when to use the skill`);
+    return out;
+  };
   const pluginRoot = (target) => existsSync(join(target, "../../.claude-plugin/plugin.json"));
   for (const base of skillBases) {
     const B = base === "." ? "" : `${base}/`, agentsDir = `${B}.agents/skills`, claudeDir = `${B}.claude/skills`;
@@ -218,6 +305,7 @@ function scan(rootArg) {
         links.push(p);
         if (has(`${claudeDir}/${name}`) && pluginRoot(target)) add("error", "skills", wholeFolder ? claudeDir : `${claudeDir}/${name}`, wholeFolder ? `links the whole ${agentsDir}, so plugin skill ${name} loads twice; link each skill instead` : "plugin skill also listed for Claude: it loads twice; delete this entry");
       } else if (!has(`${claudeDir}/${name}`)) add("error", "skills", p, `no ${claudeDir}/${name} symlink`);
+      for (const msg of skillShape(target, name)) add("error", "skills", p, msg);
     }
     const ign = ignoredSet(links);
     for (const p of links) if (!ign.has(p)) add("error", "skills", p, "symlink leaves the repo but is not git-ignored (broken on every other machine)");
@@ -230,18 +318,23 @@ function scan(rootArg) {
       else if (resolve(dirname(abs), readlinkSync(abs)) !== want && !pluginRoot(realpathSync(abs))) add("warn", "skills", p, `points elsewhere than ../../.agents/skills/${name}`);
     }
   }
-  return { root, findings };
+  const waterfall = agents.filter((a) => !a.startsWith("developer-docs/")).map(dirOf).sort();
+  return { root, findings, waterfall, workspace };
 }
 
-const roots = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-let errors = 0;
-for (const r of roots.length ? roots : ["."]) {
-  const { root, findings } = scan(r);
-  const e = findings.filter((f) => f.level === "error").length;
-  errors += e;
-  console.log(`\n== ${basename(root)}  (${root})`);
-  for (const f of findings.sort((a, b) => (a.level === b.level ? a.id.localeCompare(b.id) : a.level === "error" ? -1 : 1)))
-    console.log(`${f.level === "error" ? "ERROR" : "warn "}  ${f.id.padEnd(19)} ${f.where}: ${f.msg}`);
-  console.log(`-- ${basename(root)}: ${e} error(s), ${findings.length - e} warning(s)`);
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2), asJson = args.includes("--json");
+  const roots = args.filter((a) => !a.startsWith("--")), results = (roots.length ? roots : ["."]).map(scan);
+  const errors = results.reduce((n, r) => n + r.findings.filter((f) => f.level === "error").length, 0);
+  if (asJson) console.log(JSON.stringify(results, null, 2));
+  else for (const { root, findings, waterfall, workspace } of results) {
+    const e = findings.filter((f) => f.level === "error").length;
+    console.log(`\n== ${basename(root)}  (${root})`);
+    console.log(`waterfall (${waterfall.length} AGENTS.md): ${waterfall.join(", ") || "none"}`);
+    console.log(`workspace (${workspace.length} packages): ${workspace.join(", ") || "none: single-app repo, areas are its stack folders"}`);
+    for (const f of findings.sort((a, b) => (a.level === b.level ? a.id.localeCompare(b.id) : a.level === "error" ? -1 : 1)))
+      console.log(`${f.level === "error" ? "ERROR" : "warn "}  ${f.severity.padEnd(7)} ${f.id.padEnd(15)} ${f.where}: ${f.msg}`);
+    console.log(`-- ${basename(root)}: ${e} error(s), ${findings.length - e} warning(s)`);
+  }
+  process.exit(errors ? 1 : 0);
 }
-process.exit(errors ? 1 : 0);

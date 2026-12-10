@@ -38,4 +38,4 @@ Major = a breaking change. Internal-only work gets no bullet.
 
 ## Checks
 
-- `python3 -I developer-docs/_tools/links.py developer-docs --skip archive`: every link inside resolves.
+- `python3 -I <tori-repo>/scripts/links.py developer-docs --skip archive`: every link inside resolves.

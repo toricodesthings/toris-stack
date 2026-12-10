@@ -12,7 +12,8 @@ Subjects are what gets designed: `wireframes/`, `mascot/`, `logo/`. Create a sub
 
 - **Stages:** `drafts/` (in review) → `final/` (approved) → `archive/` (lost or superseded). Move folders between stages; never delete one, never edit `archive/`.
 - **Numbers:** `NN` never repeats within a subject: the highest in `drafts/` + `archive/`, plus one.
-- **Options:** a new user-visible feature gets at least **3** genuinely different options in `drafts/<feature>/`, before any plan.
+- **Options:** design work (a request that adds or changes a screen, component or visual asset) starts with **3** genuinely different options in `drafts/<feature>/`, unless the user names another number.
+- **Narrowing:** when the user keeps one option, move the others to `archive/<feature>/` at once. Refine the kept draft in place until the user approves it.
 - **Paths:** a draft loads only its own files and the subject's shared kit; nothing in `final/` reaches into `drafts/` or `archive/`.
-- **Approval:** winner → `final/<feature>/`, the rest → `archive/<feature>/`. The plan in `../updates/` then links the final by path.
+- **Approval:** the kept draft → `final/<feature>/`. The plan in `../updates/` links it by path.
 - Moving or renaming a folder: first check every path to it in `../updates/` and `../archive/`.

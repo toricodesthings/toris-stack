@@ -25,8 +25,8 @@ Inputs: `_meta/schema.md`, `_templates/object.md`, `_templates/process.md`, the 
 
 1. Copy a template and fill it from source only. Every claim gets `path:line`.
 2. **Hits** is first-order only. **Does not hit** names the obvious next noun that is the wrong one.
-3. After a batch: `python3 -I developer-docs/map/_tools/index.py developer-docs/map/objects/<cluster> developer-docs/map/processes`.
+3. After a batch: `python3 -I <tori-repo>/scripts/index.py developer-docs/map/objects/<cluster> developer-docs/map/processes`.
 
 ## Check
 
-A person or a second agent confirms three `path:line` citations of a card say what it claims, then `python3 -I developer-docs/map/_tools/stale.py --stamp <card>`. `python3 -I developer-docs/map/_tools/links.py developer-docs/map` passes.
+A person or a second agent confirms three `path:line` citations of a card say what it claims, then `python3 -I <tori-repo>/scripts/stale.py --stamp <card>`. `python3 -I <tori-repo>/scripts/links.py developer-docs/map` passes.

@@ -26,8 +26,7 @@ The twelve conventions from `SKILL.md`, one section each. `assets/templates/` ho
    ├─ archive/X.Y.Z/    shipped plans, frozen
    ├─ design/           AGENTS.md; <subject>/{drafts,final,archive}/; wireframes/
    ├─ map/              optional code map (references/map.md)
-   ├─ _templates/       update.md and every other blank starter
-   └─ _tools/           links.py and other doc scripts
+   └─ _templates/       update.md and every other blank starter
 ```
 
 In a single-app repo (no `apps/`), the areas are the top-level source folders that have their own stack: `src/` (UI), `src/server/` (backend), a native crate such as `meter/`.
@@ -55,13 +54,14 @@ In a single-app repo (no `apps/`), the areas are the top-level source folders th
 
 ## 3. The waterfall
 
-The placement rules are in `SKILL.md` §4.
+The placement rules are in `SKILL.md` §4 (The Waterfall).
 
-- Every workspace package matched by `pnpm-workspace.yaml` has an `AGENTS.md` in its own folder or in its parent group folder [`area`]. If an area has nothing to say, it still gets three lines: what it is, its stack, its commands.
+- Every workspace package (matched by `pnpm-workspace.yaml`, `package.json` `workspaces`, a Cargo `[workspace]` or `go.work`) has an `AGENTS.md` in its own folder or in its parent group folder [`area`]. If an area has nothing to say, it still gets three lines: what it is, its stack, its commands.
 - Each file's first line is `# <path or name> — <its job>` [`heading`], so `grep -rm1 '^# ' --include=AGENTS.md .` lists the whole waterfall.
 - Each parent lists its children under "Where to go", one line each.
 - An area file opens with one paragraph: the stack, what the area owns, what it never does, and where its tests live. Rules follow, grouped under headings by concern.
 - Budgets [`budget`]: root ≤ 900 words, area ≤ 1,200, sub-folder ≤ 500, every line ≤ 400 characters. A file inside `developer-docs/` counts as an area.
+- A cold agent reads a file and every `AGENTS.md` above it: their sum stays ≤ 8,000 tokens, counted as `ceil(chars / 4)` [`context-cost`].
 
 ## 4. The root is small
 
@@ -72,14 +72,14 @@ Copy `assets/templates/AGENTS.root.md`. Its sections:
 | title + first paragraph | the product in one sentence; the manifesto is binding | repo |
 | Where to go | task → `AGENTS.md` or skill | repo |
 | Terms | product word = code word (Routines = `habit`), one line each | repo |
-| Principles | at most five repo-wide non-negotiables the manifesto doesn't already state (a shared time model, "never lose a bounce") | repo |
+| Principles | at most five repo-wide non-negotiables the manifesto doesn't already state (a shared time model, "never lose a bounce") [`principles`] | repo |
 | Gotchas | cross-area traps an agent hits unless told: mirrors, generated files, a wrong-looking-but-right choice | repo |
 | Commands and gates | dev and verify commands; what must pass | repo |
 | Before planning, coding or fixing | the working rules | **shared** |
 | Agent files and docs | conventions 1, 2, 5, 6 in short | **shared** |
 | Versions and changelog | where the version lives, the bullet rule | **shared** |
 
-A **shared** section has no `{placeholder}` in the template. It must appear in every root `AGENTS.md` word for word [`shared`]. To change one, change the template in this skill and then copy it into every repo. That is how the working rules stop drifting between repos.
+A **shared** section has no `{placeholder}` in the template. It must appear in every root `AGENTS.md` word for word [`shared`]. A repo with no root `AGENTS.md` fails [`root`], and one missing any template heading, placeholder sections included, fails [`root-sections`]. To change one, change the template in this skill and then copy it into every repo. That is how the working rules stop drifting between repos.
 
 ## 5. Now, once
 
@@ -87,6 +87,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - History, plans, dates and "we used to" stay out of it. They belong in `CHANGELOG.md`, `developer-docs/updates/` and `developer-docs/archive/`.
 - Every backticked path in an `AGENTS.md` must exist [`stale-path`]. A stale path is the first sign of drift.
 - One fact, one home: put it in the nearest `AGENTS.md` to the code it describes. Anywhere else, refer to it by path.
+- Keep what is true now; drop what only records a change. Drop "we moved from npm to pnpm in March", keep "`pnpm` only; no `package-lock.json`". Drop "temporary until 1.4 ships", and move it to `updates/X.Y.Z.md`.
 - Comments in code never carry rules (Wisp, Cadence). Rules live in `AGENTS.md` or the manifesto, and lint enforces them.
 
 ## 6. `developer-docs/` holds every doc
@@ -100,17 +101,24 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 **The plan line** (`updates/AGENTS.md`, from `assets/templates/developer-docs/updates/AGENTS.md`):
 
 ```
-design/<subject>/drafts → final   (user picks; ≥3 options for a new user-visible feature)
+request → plan agent        (reads only what the plan touches; sweeps go to read-only subagents)
+        ↓ design work only
+design/<subject>/drafts/<feature>/   3 options → user keeps 1, rest → archive/ → refine in place → user approves → final/
         ↓
-updates/X.Y.Z.md                  (copied from _templates/update.md; implementation-ready; user approves)
+updates/X.Y.Z.md            (type: user's, else derived; links final/; no open questions; status: planned)
+        ↓ optional: plan review by a second agent
+        ↓ user approves
+build                       (one agent, every step, one commit per concern, status: in progress)
         ↓
-code + tests + CHANGELOG bullet   (gates pass)
+build review                (Playwright for UI + ## Check; a second agent if the builder lacks the tools)
         ↓
-archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
+push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 ```
 
 - One file per release. Audits and follow-ups become dated sections under `## Notes` in that file, never new files.
-- Agents write every plan here on their own, without being asked. Plans are implementation-ready: decisions made, each step names its files, symbols and test.
+- Every plan an agent writes, including plan-mode output, is saved here.
+- Plans are implementation-ready: decisions made, ambiguity recorded as `Assumed: …`, and each step names its files, symbols and test.
+- Every file in `updates/` is named `X.Y.Z.md`, has `status:` `planned` or `in progress` and a `type:` of `patch`, `minor` or `major`, and sits above every archived version; every archived plan says `status: shipped YYYY-MM-DD` [`plans`].
 - Status lives on disk: the `status:` line in the plan, and which folder the plan sits in.
 
 **Design** (`design/AGENTS.md`): every subject (mascot, wireframes, logo) stages `drafts/` → `final/` → `archive/`. Draft numbers never repeat. Folders move between stages and are never deleted, and `archive/` is never edited. Only the user approves. Anything specific to one repo (a wireframe index schema, a rig export) goes below the template's sections in that repo's file.
@@ -122,7 +130,8 @@ archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 - An optional kind folder comes first and the mirror continues beneath it: `tests/unit/…`, `tests/integration/…`.
 - Flow tests aren't mirrored because they cross files: `tests/e2e/`, `tests/evals/`. Name each one for the flow (`capture-to-done.test.ts`).
 - Shared helpers go in `tests/support/` and data in `tests/fixtures/`. No `helpers/`, no `utils/`.
-- Rust: cargo needs integration tests to be flat files in the crate's `tests/`, so mirror by module name: `src/waveform.rs` ↔ `tests/waveform.rs`.
+- Rust: cargo needs integration tests to be flat files in the crate's `tests/`, so mirror by module name: `src/waveform.rs` ↔ `tests/waveform.rs`. Inline `#[cfg(test)] mod tests` is allowed.
+- Go: `_test.go` files sit beside the source, because the language requires it. Every other test follows this convention unchanged.
 - A `packages/` group with one shared `tests/` mirrors the group folder: `packages/domain/src/time.ts` → `packages/tests/domain/time.test.ts`.
 
 ## 8. Skills live at the repo root
@@ -130,24 +139,35 @@ archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 | Skill | Lives in | Claude entry |
 | --- | --- | --- |
 | local (repo-wide or area-specific) | `.agents/skills/<name>/` (committed) | `.claude/skills/<name>` → `../../.agents/skills/<name>` |
-| from a plugin (`tori-design`, `tori-review`, `tori-repo`) | `.agents/skills/<name>` → symlink into the plugin's repo, git-ignored | none: the plugin serves Claude, and a second entry loads it twice |
+| from a plugin (`tori-design`, `tori-design-review`, `tori-repo`, `tori-repo-review`) | `.agents/skills/<name>` → symlink into the plugin's repo, git-ignored | none: the plugin serves Claude, and a second entry loads it twice |
 
 [`skills`] enforces both rows and rejects nested `<area>/.agents/skills/` or `<area>/.claude/skills/` folders: every `.claude/skills/` entry is a symlink to its `.agents/skills/` twin, every local skill has one, and a symlink that leaves the repo is git-ignored and has no `.claude/skills/` entry. Keep all skills at the root because Antigravity, Gemini CLI and Codex do not walk down into `<area>/.agents/skills/` when opened at the repo root; progressive disclosure keeps startup cost low as long as each skill's description scopes when it applies. Edit a plugin skill only in its own repo.
+
+**One folder per skill, never grouped** [`skills`]. Every agent scans only the direct children of `.agents/skills/`, so a family of skills shares a name prefix (`tori-*`) instead of a parent folder, and never merges into one skill: each keeps its own description, trigger and slash command. Ignore a plugin family with one glob (`.agents/skills/tori-*`) and link all of it, because a skill may read its siblings.
+
+**Every skill works in every agent.** The open standard is the contract; Claude-only frontmatter is an extra on top of it.
+
+- `name` equals the folder: `a-z`, `0-9` and single hyphens, ≤ 64 characters [`skills`].
+- `description` is 1–1,024 characters and on its own says when to use the skill [`skills`]. `when_to_use` is read only by Claude Code: it may add phrases, never the only trigger.
+- Manual-only takes three switches: `disable-model-invocation: true` (Claude Code), `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (Codex), and a "use it only when the user asks for <name> by name" line in the description (Gemini CLI, Antigravity).
+- The body never depends on `$ARGUMENTS`, which only Claude Code fills in. It says "what the user wrote with the request" and may add the variable after that. It names other skills bare (`tori-repo-review`), never with one agent's syntax (`/x`, `$x`).
 
 ## 9. Deterministic first
 
 - Every repo has a linter, a formatter and a duplicate gate, whatever its language [`gates`]. The rule exists before the first feature does.
 
-| Stack | Linter | Formatter | Duplicates | Complexity (§12) |
+| Stack | Linter | Formatter | Duplicates | Complexity (convention 12) |
 | --- | --- | --- | --- | --- |
 | JS / TS | `oxlint` (+ the repo plugin) | `oxfmt` | `jscpd` | `eslint/complexity` max 10, `eslint/max-depth` max 3, `eslint/max-params` max 7 |
 | Rust | `cargo clippy -- -D warnings` | `cargo fmt --check` | `jscpd` | `clippy::cognitive_complexity`, `cognitive-complexity-threshold = 10`, `too-many-arguments-threshold = 7` in `clippy.toml` |
 | Python | `ruff check` | `ruff format --check` | `jscpd` | `C901` `max-complexity = 10`, `PLR0913` `max-args = 7` |
 | Go | `golangci-lint` | `gofmt -l` | `jscpd` | `gocyclo` `min-complexity: 10`, `revive` `argument-limit: 7` |
 
-- The duplicate gate is `jscpd` with `.jscpd.json` at the root: `threshold` ≤ `0.7` (percent), `minTokens` 35, `mode` `weak`, tests and generated code ignored (Cadence). `lint` runs it on every change. 0.7% is the ceiling, never a budget: lower `threshold` whenever duplication drops, never raise it, and never add an `ignore` to pass. A failure is fixed by extracting to the nearest shared home (§11).
+- The duplicate gate is `jscpd` with `.jscpd.json` at the root: `threshold` ≤ `0.7` (percent), `minTokens` 35, `mode` `weak`, tests and generated code ignored (Cadence). `lint` runs it on every change. 0.7% is the ceiling, never a budget: lower `threshold` whenever duplication drops, never raise it, and never add an `ignore` to pass. A failure is fixed by extracting to the nearest shared home (convention 11).
+- **pnpm, never npm** [`pnpm`]: every JS/TS repo uses `pnpm` (`pnpm-lock.yaml`, `pnpm-workspace.yaml` for a monorepo). No `package-lock.json`, and no `npm`/`npx` in scripts [`pnpm`], docs or `AGENTS.md` [`npm-prose`]: write `pnpm add`, `pnpm exec`, `pnpm dlx`. Migrate with `pnpm import`, then delete the npm lockfile.
+- **Put each rule on the strongest rung available.** In order: a type that cannot represent the bad state; an oxlint repo-plugin rule with a failing fixture; a primitive or prop (convention 11); a `scan.mjs` check; one `AGENTS.md` line.
 - **What lint can check, lint checks.** Each rule a script can decide (an import boundary, a banned element, a token, a threshold) becomes a lint rule, a test or a `scan.mjs` check. `AGENTS.md` holds only the residue no script can decide: where to look, what a word means, which shared home owns what. A rule stated in both places is drift; delete the prose.
-- Each repo has one lint plugin, `tools/oxlint-<repo>.mjs`, that holds its code conventions. Each rule comes with a case in a failing fixture (`tests/fixtures/lint-bad.*`).
+- Each repo has one lint plugin, `tools/oxlint-<repo>.mjs`, that holds its code conventions [`lint-plugin`]. Each rule comes with a case in a failing fixture (`tests/fixtures/lint-bad.*`).
 - A new convention a script can check becomes a rule there, a test, or a `scan.mjs` check, never a new `AGENTS.md` paragraph. `AGENTS.md` may name an enforced rule in one line, so an agent writes it right the first time.
 - Gates that must pass before a change is done: `typecheck`, `lint` (including the format check and `jscpd`), `test`, and per stack `lint:rust` and any repo checks (`check:time`). Name them in the root's "Commands and gates".
 - Agent review covers what scripts can't: wrong placement, wrong depth, prose posing as rules, missing gotchas.
@@ -183,7 +203,7 @@ fetch / db client                              →  api client →  domain servi
 
 No god functions. A function achieves one goal, two at most: parse *or* validate *or* persist; render *or* fetch. A function that does more is split by goal, and each piece is named for its goal.
 
-- **Lint holds the line, not review** [`gates`]: cyclomatic complexity ≤ 10, nesting depth ≤ 3 and parameters ≤ 7, set to `error` in the root lint config (§9 table). Every `if`, `case`, loop, `&&`, `||`, `??` and `?:` adds a path. More than 10 paths is more than two goals. Past 7 parameters, pass one named object.
+- **Lint holds the line, not review** [`gates`]: cyclomatic complexity ≤ 10, nesting depth ≤ 3 and parameters ≤ 7, set to `error` in the root lint config (convention 9 table). Every `if`, `case`, loop, `&&`, `||`, `??` and `?:` adds a path. More than 10 paths is more than two goals. Past 7 parameters, pass one named object.
 - Over the limit: split by goal (guard clauses, a lookup table in place of a `switch`, extract each branch's body into a named function). Never raise the limit, never disable the rule inline, never fold branches into a cleverer one-liner to dodge the count.
 - **Adopting it in an existing repo:** turn the rule on, then list today's offending files in one override that turns it off (Cadence's pattern for `cadence/surface-tokens`). That list is a baseline. It only shrinks: a file you touch leaves it in the same change, and no file is ever added.
 - What lint can't see, review checks: a function under the limit that still does three things (a short `saveAndNotifyAndLog`). The name gives it away: an `And` in a function name is two goals.
