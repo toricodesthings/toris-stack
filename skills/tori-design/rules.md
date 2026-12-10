@@ -4,7 +4,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 
 - **Check:** `scan` = `tori-design-review/scripts/scan.mjs` (source), `measure` = `measure.mjs` + `probe.js` (rendered page), `judgment` = a reviewer decides, `a+b` = both scripts emit it.
 - **HL:** hard line in `tori-design-review/SKILL.md`; empty when none.
-- **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`.
+- **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive` or `token` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`.
 - The scripts print the ID from this table (`scripts/rules.mjs`), and `tests/rules.test.mjs` fails when a check a script can emit has no row, or a `scan` or `measure` row has no implementation.
 - A rule an app deliberately breaks is a **deviation** declared in that app's design contract (`contract.md`), by ID, with a reason.
 
@@ -16,12 +16,14 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `color.gradient-text` | 2 | 5 | scan | No gradient-filled text (`bg-clip-text`, `background-clip: text`). | signs §1 |
 | `color.neon-glow` | 2 | 5 | scan | No neon outer glow: `box-shadow: 0 0 Npx` with blur ≥ 10px, `shadow-[0_0_Npx…]`. | signs §1 |
 | `color.raw-colour` | 4 | | scan | No colour literal in markup or script (`#hex`, `rgb()`, `oklch()`); use a token. | tokens §1 |
+| `color.not-in-contract` | 4 | | scan | With a contract: a colour literal outside the token files is only a listed `foreign.*` colour; anything else is a breach (replaces the two raw-colour rows). | design-contract |
 | `color.raw-colour-outside-token` | 4 | | scan | No colour literal in a stylesheet outside a `--token:` declaration. | tokens §1 |
 | `color.no-accent` | 4 | 6 | measure | Some colour on screen reaches accent chroma (`oklch` C ≥ 0.07). | tokens §1G |
 | `color.competing-accents` | 4 | 6 | measure | One primary accent: two hues of near-equal weight compete. | tokens §1G |
 | `color.accent-not-scarce` | 4 | | measure | The accent covers a few percent of the view, not a wash. | tokens §1G |
 | `color.base-chroma` | 4 | | judgment | Base ground chroma ≤ 0.07, tinted but never jarring; every element above the base is more vivid than it. | tokens §1A |
 | `color.world` | 4 | | judgment | Every hue traces to the world base, the one accent, or live content. | tokens §1D |
+| `token.undeclared` | 3 | | scan | With a contract: a `--token:` is declared only in the contract's token files (runtime vars `--radix-*`, `--vt*`, `--app*` excepted), and every token the contract lists is declared there. | design-contract |
 | `primitive.headless-outside-primitives` | 3 | | scan | A headless-base import (`@radix-ui/react-*`) sits only in the primitives folder. | primitives §0 |
 | `primitive.raw-control` | 3 | | scan | A raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>` in a component sits only in the primitives folder. | primitives §0 |
 | `primitive.one-look` | 3 | 9 | judgment | One look per role: no restyled or second implementation of a primitive. | primitives §0 |
@@ -68,6 +70,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `type.weight-over-650` | 13 | | measure | Rendered weight ≤ 650. | type §4 |
 | `type.negative-tracking` | 13 | | scan | Negative tracking only on display text ≥ 32px. | type §4 |
 | `type.negative-tracking-small` | 13 | | measure | No negative tracking under 16px. | type §4 |
+| `type.raw-size` | 13 | | scan | Every `font-size`, `text-[Npx]` and `text-xs…xl` comes from a `--t-*` token; no raw size outside the token files. | type §2 |
 | `type.uppercase` | 13 | | scan | Uppercase only through `.micro`. | type §2 |
 | `type.uppercase-control` | 13 | | measure | No uppercase control labels. | type §2 |
 | `type.uppercase-with-icon` | 13 | | measure | `.micro` is never paired with an icon. | type §2 |

@@ -1,17 +1,28 @@
 // Tori Review source scan: every Tori rule that can be read straight from code.
 // usage: node scan.mjs [dir or file ...] [--json out.json]
 // Evidence, not verdicts: global token files may legitimately hold raw colours, and so on.
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { extname, join, relative } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { extname, join, relative, resolve } from "node:path";
+import { findContract, parseContract } from "./contract.mjs";
 import { idOf } from "./rules.mjs";
 
 const args = process.argv.slice(2);
-const jsonAt = args.indexOf("--json");
-const jsonOut = jsonAt >= 0 ? args[jsonAt + 1] : null;
+const valueOf = (flag) => { const at = args.indexOf(flag); return at >= 0 ? args[at + 1] ?? "" : null; };
+const jsonOut = valueOf("--json");
+const contractArg = valueOf("--contract");
+const since = valueOf("--since");
 // Only a .json path may be overwritten, so `--json src/App.svelte` can't clobber source.
-if (jsonAt >= 0 && !jsonOut?.endsWith(".json")) { console.error(`--json needs an output path ending in .json, got "${jsonOut ?? ""}"`); process.exit(1); }
-const roots = args.filter((a, i) => !a.startsWith("--") && (jsonAt < 0 || i !== jsonAt + 1));
+if (jsonOut !== null && !jsonOut.endsWith(".json")) { console.error(`--json needs an output path ending in .json, got "${jsonOut}"`); process.exit(1); }
+if (since === "") { console.error("--since needs a git ref"); process.exit(1); }
+const flagValues = new Set(["--json", "--contract", "--since"].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
+const roots = args.filter((a, i) => !a.startsWith("--") && !flagValues.has(i));
 if (!roots.length) roots.push(".");
+const contractPath = contractArg ?? findContract(roots.map((r) => (statSync(r, { throwIfNoEntry: false })?.isFile() ? resolve(r, "..") : r)).find(Boolean) ?? ".") ?? findContract(".");
+const contract = contractPath ? parseContract(contractPath) : null;
+const tokenFiles = new Set(contract?.tokenFiles);
+const TOKEN_DECL = /(?:^|[{;\s])(--[\w-]+)\s*:/g;
+const RUNTIME_VAR = /^--(radix-|vt\b|app\b|tw-)/; // set by libraries or at runtime, never declared by the app
 
 const UI = new Set([".tsx", ".jsx", ".ts", ".js", ".mjs", ".svelte", ".vue", ".astro", ".html"]);
 const STYLE = new Set([".css", ".scss", ".pcss"]);
@@ -66,6 +77,7 @@ const RULES = [
   [13, null, "ui-italic", "all", /\bitalic\b|font-style\s*:\s*italic/, (m, line) => !/<(em|i)\b/.test(line)],
   [13, null, "heavy-weight", "all", /\bfont-(extrabold|black)\b|font-weight\s*:\s*(800|900)\b/],
   [13, null, "negative-tracking", "all", /\btracking-(tight|tighter)\b|letter-spacing\s*:\s*-/, (m, line) => !/text-\[(3[2-9]|[4-9]\d|\d{3,})px\]|text-[3-9]xl|font-size\s*:\s*(3[2-9]|[4-9]\d)px|clamp\(|\bdisplay\b/.test(line)],
+  [13, null, "raw-size", "all", /\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])|\btext-\[\d+(?:\.\d+)?(?:px|rem|em)\]|font-size\s*:\s*(?!var\(|inherit|initial|unset|0\b|100%|1em)[^;}]+/, (m, line) => !/^\s*--/.test(line)],
   [13, null, "uppercase", "all", /\buppercase\b|text-transform\s*:\s*uppercase/, (m, line, text, file, i, lines) => !/\bmicro\b/.test(line) && !(/\.micro\b/.test(lines.slice(Math.max(0, i - 4), i + 1).join("\n")))],
   // 14 Surfaces
   [14, null, "raw-z-index", "all", /\bz-(\[\d+\]|20|30|40|50)\b|z-index\s*:\s*(?!var)(\d+)/, (m) => !m[2] || +m[2] > 10],
@@ -90,6 +102,21 @@ const toPx = (m) => {
   return unit === "rem" ? +n * 16 : +n;
 };
 
+// Lines added or changed since `ref`, per absolute path (`true` = a new file, every line). Findings elsewhere are legacy.
+function changedLines(ref) {
+  const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 });
+  const top = git("rev-parse", "--show-toplevel").trim();
+  const out = new Map(git("ls-files", "--others", "--exclude-standard", "--full-name").split("\n").filter(Boolean).map((f) => [join(top, f), true]));
+  let cur = null;
+  for (const l of git("diff", "-U0", "--no-color", "--no-ext-diff", ref).split("\n")) {
+    const file = l.match(/^\+\+\+ b\/(.+)$/);
+    if (file) { cur = new Set(); out.set(join(top, file[1]), cur); continue; }
+    const hunk = cur && l.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/);
+    if (hunk) for (let n = 0; n < +(hunk[2] ?? 1); n++) cur.add(+hunk[1] + n);
+  }
+  return out;
+}
+
 const findings = [];
 const repo = { css: 0, motion: 0, reduced: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), sizes: new Map() };
 for (const file of files) {
@@ -104,7 +131,9 @@ for (const file of files) {
   if (/transition|animation|animate|motion/.test(text)) repo.motion++;
   for (const m of text.matchAll(/from\s+["'](lucide(-react|-svelte|-vue-next|-solid|-preact|-static)?|@lucide\/[\w-]+)["']/g)) repo.lucide.add(m[1]);
   for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)/g)) repo.strokes.set(m[1], (repo.strokes.get(m[1]) || 0) + 1);
+  const tokenHome = !contract || tokenFiles.has(resolve(file));
   lines.forEach((line, i) => {
+    if (!tokenHome && kinds.has("style")) for (const [, name] of line.matchAll(TOKEN_DECL)) if (!RUNTIME_VAR.test(name)) findings.push({ dim: 3, hl: null, check: "undeclared", where: `${where}:${i + 1}`, detail: `${name} declared outside the contract's token files` });
     if (line.length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(line)) return; // minified, generated or a comment
     for (const [dim, hl, check, scope, re, keep] of RULES) {
       if (scope !== "all" && !kinds.has(scope)) continue;
@@ -118,12 +147,44 @@ if (repo.motion && !repo.reduced) findings.push({ dim: 15, hl: null, check: "no-
 if (repo.radius && !repo.cornerShape) findings.push({ dim: 10, hl: null, check: "no-squircle", where: "(project)", detail: "rounded corners but no corner-shape: superellipse(1.3) anywhere (desktop squircles)" });
 if (repo.strokes.size > 1) findings.push({ dim: 12, hl: null, check: "mixed-stroke-width", where: "(project)", detail: [...repo.strokes].map(([k, v]) => `${k} x${v}`).join(", ") });
 
+if (contract) {
+  const declared = new Set(contract.tokenFiles.flatMap((f) => (existsSync(f) ? [...readFileSync(f, "utf8").matchAll(TOKEN_DECL)].map((m) => m[1]) : [])));
+  for (const t of contract.tokenNames) if (!declared.has(t)) findings.push({ dim: 3, hl: null, check: "undeclared", where: relative(process.cwd(), contract.path), detail: `${t} is listed in the contract but declared in no token file` });
+  // A colour literal is allowed only as a listed foreign colour; the rest is a contract breach, not just a raw colour.
+  for (let i = findings.length - 1; i >= 0; i--) {
+    const f = findings[i];
+    if (f.check !== "raw-colour" && f.check !== "raw-colour-outside-token") continue;
+    const hexes = [...f.detail.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase());
+    if (hexes.length && !/\b(rgba?|hsla?|oklch|oklab)\(/i.test(f.detail) && hexes.every((h) => contract.foreign.has(h))) findings.splice(i, 1);
+    else f.check = "not-in-contract";
+  }
+}
 for (const f of findings) f.id = idOf(f.check);
+// Deviations the contract declares: suppressed by rule ID, the reason printed below.
+const suppressed = new Map();
+if (contract) for (let i = findings.length - 1; i >= 0; i--) {
+  const reason = contract.deviations.get(findings[i].id);
+  if (reason === undefined) continue;
+  const entry = suppressed.get(findings[i].id) ?? [reason, 0];
+  entry[1]++;
+  suppressed.set(findings[i].id, entry);
+  findings.splice(i, 1);
+}
+if (since) {
+  const changed = changedLines(since);
+  for (let i = findings.length - 1; i >= 0; i--) {
+    const m = findings[i].where.match(/^(.*):(\d+)$/);
+    const lines = m && changed.get(resolve(m[1]));
+    if (!lines || (lines !== true && !lines.has(+m[2]))) findings.splice(i, 1);
+  }
+}
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ files: files.length, lucide: [...repo.lucide], findings }, null, 2));
 
 const DIMS = { 3: "Harmony", 2: "Never sterile", 4: "Color & accent", 7: "Element economy & copy", 9: "Spacing & symmetry", 10: "Geometry", 11: "Size & legibility", 12: "Icons", 13: "Typography", 14: "Surfaces & light", 15: "Motion", 16: "States, shell & access" };
 console.log(`Tori scan · ${files.length} files · icon packages: ${[...repo.lucide].join(", ") || "no Lucide import found"}`);
 console.log(`${findings.length} findings, ${findings.filter((f) => f.hl).length} on hard lines. Evidence, not verdicts: judge each in context.`);
+if (contract) console.log(`contract: ${relative(process.cwd(), contract.path)}${since ? ` · only lines changed since ${since}` : ""}`);
+for (const [id, [reason, n]] of suppressed) console.log(`suppressed by contract deviation: ${id} x${n} (${reason})`);
 const byDim = new Map();
 for (const f of findings) byDim.set(f.dim, [...(byDim.get(f.dim) || []), f]);
 for (const dim of [...byDim.keys()].sort((a, b) => a - b)) {
