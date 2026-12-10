@@ -3,9 +3,9 @@
 // Evidence, not verdicts: global token files may legitimately hold raw colours, and so on.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { extname, join, relative, resolve } from "node:path";
+import { basename, extname, join, relative, resolve } from "node:path";
 import { findContract, parseContract } from "../../tori-design/scripts/contract.mjs";
-import { idOf } from "./rules.mjs";
+import { T, idOf } from "./rules.mjs";
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => { const at = args.indexOf(flag); return at >= 0 ? args[at + 1] ?? "" : null; };
@@ -40,7 +40,8 @@ roots.forEach(walk);
 
 // [dim, hard line, check, where it applies ("ui" | "style" | "all"), regex, optional filter(match, line, text)]
 const PALETTE = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
-const offGrid = (n) => n > 2 && Math.abs(n - Math.round(n / 4) * 4) > 0.01;
+const GRID = T("space.off-grid-px", "grid"), MICRO = T("space.off-grid-px", "micro");
+const offGrid = (n) => n > MICRO && Math.abs(n - Math.round(n / GRID) * GRID) > 0.01;
 const PRIMITIVES = /(^|\/)primitives\//; // the one folder allowed to touch the headless base and raw controls
 const RULES = [
   // 3 Harmony: build once, inherit everywhere
@@ -58,16 +59,17 @@ const RULES = [
   [4, null, "raw-colour", "ui", /(["'`\s:(])#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|oklab)\(\s*[\d.]/i],
   [4, null, "raw-colour-outside-token", "style", /^(?!\s*--)[^{}]*:\s*[^;]*(#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|oklab)\(\s*[\d.])/i],
   [2, 5, "gradient-text", "all", /\bbg-clip-text\b|background-clip\s*:\s*text/],
-  [2, 5, "neon-glow", "all", /shadow-\[0_0_\d+px|box-shadow\s*:\s*0\s+0\s+\d{2,}px/],
+  [2, 5, "neon-glow", "all", /shadow-\[0_0_(\d+)px|box-shadow\s*:\s*0\s+0\s+(\d+)px/, (m) => +(m[1] ?? m[2]) >= T("color.neon-glow", "blur")],
+  [4, null, "mix-srgb", "all", /color-mix\(\s*in\s+srgb\b/],
   // 9 Spacing
   [9, null, "off-grid-px", "all", /\b-?(m|mx|my|mt|mb|ml|mr|ms|me|p|px|py|pt|pb|pl|pr|ps|pe|gap|gap-x|gap-y|space-x|space-y|w|h|size|min-w|min-h|max-w|max-h|top|left|right|bottom|inset|start|end)-\[(\d+(?:\.\d+)?)px\]/, (m) => offGrid(+m[2])],
   [9, null, "off-grid-px", "style", /\b(margin|padding|gap|row-gap|column-gap)(-[a-z-]+)?\s*:\s*([^;]+)/, (m) => m[3].split(/\s+/).some((v) => /^\d+(\.\d+)?px$/.test(v) && offGrid(parseFloat(v)))],
   [9, null, "half-step-spacing", "all", /\b-?(m|mx|my|mt|mb|ml|mr|p|px|py|pt|pb|pl|pr|gap|gap-x|gap-y|space-x|space-y)-\d+\.5\b/],
   // 10 Geometry
-  [10, 3, "tiny-radius", "all", /\brounded-(sm|\[[0-3](px)?\])(?![\w-])|border-radius\s*:\s*[1-3]px/],
+  [10, 3, "tiny-radius", "all", /\brounded-(sm)(?![\w-])|\brounded-\[(\d+(?:\.\d+)?)(?:px)?\]|border-radius\s*:\s*(\d+(?:\.\d+)?)px/, (m) => m[1] === "sm" || (+(m[2] ?? m[3]) > 0 && +(m[2] ?? m[3]) < T("shape.tiny-radius", "min"))],
   // 11 Size
-  [11, 4, "text-below-floor", "all", /\btext-\[(\d+(?:\.\d+)?)(px|rem)\]|font-size\s*:\s*(\d+(?:\.\d+)?)(px|rem)/, (m) => toPx(m) < 10],
-  [11, 4, "icon-squint", "ui", /\bsize=\{?["']?(\d+)/, (m, line) => +m[1] < 12 && /lucide|Icon|<[A-Z]\w*\s[^>]*size=/.test(line)],
+  [11, 4, "text-below-floor", "all", /\btext-\[(\d+(?:\.\d+)?)(px|rem)\]|font-size\s*:\s*(\d+(?:\.\d+)?)(px|rem)/, (m) => toPx(m) < T("size.text-below-floor", "px")],
+  [11, 4, "icon-squint", "ui", /\bsize=\{?["']?(\d+)/, (m, line) => +m[1] < T("size.icon-squint", "px") && /lucide|Icon|<[A-Z]\w*\s[^>]*size=/.test(line)],
   // 12 Icons
   [12, 1, "emoji", "ui", /\p{Extended_Pictographic}/u, (m, line) => !/^\s*(\/\/|\*|\/\*)/.test(line) && /[^©®™‼⁉]/u.test(m[0])],
   [12, null, "non-lucide-icon-library", "ui", /from\s+["'](react-icons|@heroicons\/|@phosphor-icons\/|phosphor-react|@tabler\/icons|@mui\/icons|react-feather|@fortawesome\/|@radix-ui\/react-icons|ionicons|bootstrap-icons|@iconify\/|unplugin-icons)/],
@@ -76,11 +78,11 @@ const RULES = [
   [13, null, "default-font", "all", /\b(Inter|Arial|Roboto|Helvetica Neue)\b/, (m, line) => /font|family/i.test(line)],
   [13, null, "ui-italic", "all", /\bitalic\b|font-style\s*:\s*italic/, (m, line) => !/<(em|i)\b/.test(line)],
   [13, null, "heavy-weight", "all", /\bfont-(extrabold|black)\b|font-weight\s*:\s*(800|900)\b/],
-  [13, null, "negative-tracking", "all", /\btracking-(tight|tighter)\b|letter-spacing\s*:\s*-/, (m, line) => !/text-\[(3[2-9]|[4-9]\d|\d{3,})px\]|text-[3-9]xl|font-size\s*:\s*(3[2-9]|[4-9]\d)px|clamp\(|\bdisplay\b/.test(line)],
+  [13, null, "negative-tracking", "all", /\btracking-(tight|tighter)\b|letter-spacing\s*:\s*-/, (m, line) => !displaySize(line)],
   [13, null, "raw-size", "all", /\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])|\btext-\[\d+(?:\.\d+)?(?:px|rem|em)\]|font-size\s*:\s*(?!var\(|inherit|initial|unset|0\b|100%|1em)[^;}]+/, (m, line) => !/^\s*--/.test(line)],
   [13, null, "uppercase", "all", /\buppercase\b|text-transform\s*:\s*uppercase/, (m, line, text, file, i, lines) => !/\bmicro\b/.test(line) && !(/\.micro\b/.test(lines.slice(Math.max(0, i - 4), i + 1).join("\n")))],
   // 14 Surfaces
-  [14, null, "raw-z-index", "all", /\bz-(\[\d+\]|20|30|40|50)\b|z-index\s*:\s*(?!var)(\d+)/, (m) => !m[2] || +m[2] > 10],
+  [14, null, "raw-z-index", "all", /\bz-(\[\d+\]|20|30|40|50)\b|z-index\s*:\s*(?!var)(\d+)/, (m) => !m[2] || +m[2] > T("surface.raw-z-index", "max")],
   [14, null, "backdrop-without-webkit", "style", /^\s*backdrop-filter\s*:/, (m, line, text, file, i, lines) => !lines.slice(Math.max(0, i - 3), i + 4).some((l) => /-webkit-backdrop-filter/.test(l))],
   // 16 Access
   [16, null, "dom-title", "ui", /<(?!iframe\b)[a-z][\w-]*\b[^>]*\stitle=/],
@@ -93,6 +95,12 @@ const RULES = [
   [7, null, "verbose-placeholder", "ui", /placeholder=["'{][^"'}]*(\.\.\.|…)["'}]/],
   [7, null, "placeholder-data", "ui", /[Ll]orem ipsum|["'`>]\s*\[X\]|\$?123,456\b/],
 ];
+// Negative tracking is required on display text: a size at or over the display threshold, a clamp(), or .display.
+const displaySize = (line) => {
+  if (/clamp\(|\bdisplay\b|\btext-[3-9]xl\b/.test(line)) return true;
+  const px = [...line.matchAll(/text-\[(\d+(?:\.\d+)?)px\]|font-size\s*:\s*(\d+(?:\.\d+)?)px/g)].map((m) => +(m[1] ?? m[2]));
+  return px.some((n) => n >= T("type.negative-tracking", "display"));
+};
 const insideFontFace = (lines, i) => {
   for (let j = i; j >= Math.max(0, i - 12); j--) if (lines[j].includes("{")) return /@font-face/.test(lines[j]);
   return false;
@@ -118,6 +126,17 @@ function changedLines(ref) {
 }
 
 const findings = [];
+const declaredAnywhere = new Set(); // token names declared in CSS or set from script, across every scanned file
+const varUses = []; // [name, where, detail] for var(--x) with no fallback
+const flaggedIcons = new Set();
+const LUCIDE_IMPORT = /import\s*\{([^}]+)\}\s*from\s*["'](?:lucide(?:-react|-svelte|-vue-next|-solid|-preact)?|@lucide\/[\w-]+)["']/g;
+const primitiveTag = contract?.primitives.size ? new RegExp(`<(${[...contract.primitives.keys()].join("|")})(?:\\.\\w+)?\\b([^>]*)`) : null;
+const RESTYLE = /\b(?:class(?:Name)?)=[^>]*?(?:^|[\s"'`{:])(bg-[\w[\]/.#-]+|shadow(?:-[\w[\]/.-]+)?|ring(?:-[\w[\]/.-]+)?|border(?:-(?:[trblxyse]|\d|\[)[\w[\]/.-]*)?)(?=[\s"'`}])|\bstyle=[^>]*\b(background|border|box-shadow|boxShadow)\b/;
+const sizeValues = (text) => new Set([
+  ...[...text.matchAll(/font-size\s*:\s*([^;}\n]+)/g)].map((m) => m[1].trim()),
+  ...[...text.matchAll(/\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])/g)].map((m) => `text-${m[1]}`),
+  ...[...text.matchAll(/\btext-\[(\d[\w.]*|length:[^\]]+)\]/g)].map((m) => m[1]),
+]);
 const repo = { css: 0, motion: 0, reduced: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), sizes: new Map() };
 for (const file of files) {
   const text = readFileSync(file, "utf8");
@@ -127,14 +146,37 @@ for (const file of files) {
   const where = relative(process.cwd(), file);
   if (/prefers-reduced-motion|data-motion|data-calm|useReducedMotion|MotionConfig/.test(text)) repo.reduced = true;
   if (/corner-shape/.test(text)) repo.cornerShape = true;
+  if (/\.lucide\b[^{]*\{[^}]*stroke-width/.test(text)) repo.globalStroke = true; // one stroke set app-wide counts as explicit
   if (/border-radius|\brounded(-|\b)/.test(text)) repo.radius = true;
   if (/transition|animation|animate|motion/.test(text)) repo.motion++;
   for (const m of text.matchAll(/from\s+["'](lucide(-react|-svelte|-vue-next|-solid|-preact|-static)?|@lucide\/[\w-]+)["']/g)) repo.lucide.add(m[1]);
   for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)/g)) repo.strokes.set(m[1], (repo.strokes.get(m[1]) || 0) + 1);
   const tokenHome = !contract || tokenFiles.has(resolve(file));
+  for (const [, name] of text.matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
+  // Set from markup or script: setProperty("--x"), style={{ "--x": … }}, style:--x=, style="--x: …", `--x:${…}`
+  for (const m of text.matchAll(/["'`](--[\w-]+)["'`]|style:(--[\w-]+)|["'`;]\s*(--[\w-]+)\s*:/g)) declaredAnywhere.add(m[1] ?? m[2] ?? m[3]);
+  if (!tokenFiles.has(resolve(file))) {
+    const sizes = sizeValues(text);
+    if (sizes.size > T("type.size-count", "max")) findings.push({ dim: 13, hl: null, check: "size-count", where, detail: `${sizes.size} text sizes: ${[...sizes].join(", ")}` });
+  }
+  const lucideImported = /from\s*["'](lucide|@lucide\/)/.test(text);
+  if (kinds.has("ui") && /^icons?\.|Icons?\.(tsx|jsx|svelte|vue)$/i.test(basename(file)) && /<path\b|\bd[=:]\s*["'`]M/.test(text) && !lucideImported) {
+    flaggedIcons.add(resolve(file));
+    findings.push({ dim: 12, hl: null, check: "hand-rolled", where, detail: "an icon module drawing its own SVG paths, with no Lucide import" });
+  }
+  const lucideNames = [...text.matchAll(LUCIDE_IMPORT)].flatMap((m) => m[1].split(",").map((n) => n.trim().split(/\s+as\s+/).pop()).filter(Boolean));
+  const strokeless = lucideNames.length ? new RegExp(`<(${lucideNames.join("|")})\\b(?![^>]*\\b(strokeWidth|stroke-width|absoluteStrokeWidth))[^>]*>`) : null;
+  const consumer = primitiveTag && !(contract.primitivesDir && resolve(file).startsWith(contract.primitivesDir));
   lines.forEach((line, i) => {
     if (!tokenHome && kinds.has("style")) for (const [, name] of line.matchAll(TOKEN_DECL)) if (!RUNTIME_VAR.test(name)) findings.push({ dim: 3, hl: null, check: "undeclared", where: `${where}:${i + 1}`, detail: `${name} declared outside the contract's token files` });
     if (line.length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(line)) return; // minified, generated or a comment
+    const at = `${where}:${i + 1}`, detail = line.trim().slice(0, 140);
+    for (const [, name] of line.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) varUses.push([name, at, detail]);
+    if (strokeless?.test(line)) findings.push({ dim: 12, hl: null, check: "stroke-unset", where: at, detail });
+    if (consumer) {
+      const tag = line.match(primitiveTag);
+      if (tag && RESTYLE.test(tag[2])) findings.push({ dim: 3, hl: 9, check: "restyle", where: at, detail });
+    }
     for (const [dim, hl, check, scope, re, keep] of RULES) {
       if (scope !== "all" && !kinds.has(scope)) continue;
       const m = [...line.matchAll(new RegExp(re.source, re.flags + "g"))].find((hit) => !keep || keep(hit, line, text, file, i, lines));
@@ -143,6 +185,19 @@ for (const file of files) {
     }
   });
 }
+for (const f of contract?.tokenFiles ?? []) if (existsSync(f)) for (const [, name] of readFileSync(f, "utf8").matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
+for (const [name, at, detail] of varUses) if (!declaredAnywhere.has(name) && !RUNTIME_VAR.test(name)) findings.push({ dim: 3, hl: null, check: "undefined", where: at, detail: `${name} is declared nowhere · ${detail}` });
+if (contract?.icons && contract.icons !== "lucide" && !flaggedIcons.has(contract.icons)) findings.push({ dim: 12, hl: null, check: "hand-rolled", where: relative(process.cwd(), contract.path), detail: `icons: ${relative(process.cwd(), contract.icons)} is a custom icon module, not lucide` });
+// The Button primitive: the contract's, else a Button file in a primitives folder.
+const buttonFile = contract?.primitives.get("Button") ?? files.find((f) => /(^|[\\/])primitives[\\/]Button\.(tsx|jsx|svelte|vue|astro)$/.test(f));
+if (buttonFile && existsSync(buttonFile)) {
+  const text = readFileSync(buttonFile, "utf8");
+  if (!/\bbtn\b|--px\b/.test(text)) {
+    const fixed = text.match(/\b(px|py|p)-(\d+(?:\.\d+)?|\[[^\]]+\])|padding(?:-inline|-block)?\s*:\s*\d[^;]*/);
+    findings.push({ dim: 9, hl: 2, check: "button-formula", where: relative(process.cwd(), buttonFile), detail: `no .btn formula (--py, --px)${fixed ? `; fixed padding ${fixed[0]}` : ""}` });
+  }
+}
+if (repo.globalStroke) for (let i = findings.length - 1; i >= 0; i--) if (findings[i].check === "stroke-unset") findings.splice(i, 1);
 if (repo.motion && !repo.reduced) findings.push({ dim: 15, hl: null, check: "no-reduced-motion", where: "(project)", detail: "motion is used but nothing reads prefers-reduced-motion, data-motion or data-calm" });
 if (repo.radius && !repo.cornerShape) findings.push({ dim: 10, hl: null, check: "no-squircle", where: "(project)", detail: "rounded corners but no corner-shape: superellipse(1.3) anywhere (desktop squircles)" });
 if (repo.strokes.size > 1) findings.push({ dim: 12, hl: null, check: "mixed-stroke-width", where: "(project)", detail: [...repo.strokes].map(([k, v]) => `${k} x${v}`).join(", ") });

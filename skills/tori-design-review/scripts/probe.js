@@ -1,12 +1,19 @@
 // Tori Review probe. Runs inside the page: no imports, one function expression.
-// measure.mjs evaluates it. With the Playwright MCP instead, call browser_evaluate with
-//   () => (<this file's text>)({ mode: "audit" })
+// measure.mjs evaluates it with the registry thresholds (opts.t, from tori-design/rules.md). With the Playwright MCP
+// instead, print it with `node measure.mjs --probe` (thresholds included) and call browser_evaluate with
+//   () => (<that output>)({ mode: "audit" })
 // Modes: audit · record-start / record-stop (wrap one interaction) · focus-baseline / focus-check · reduced.
 // Every finding is evidence with a measured value; the reviewer judges it in context.
 (opts = {}) => {
   const mode = opts.mode || "audit";
   const touch = !!opts.touch;
   const root = (opts.scope && document.querySelector(opts.scope)) || document.body;
+  // Thresholds come from the registry; a missing one is a bug, never a silent default.
+  const T = (id, key) => {
+    const v = opts.t?.[id]?.[key];
+    if (typeof v !== "number") throw new Error(`probe: no threshold ${key} for ${id}; run it through measure.mjs`);
+    return v;
+  };
 
   // ---------- helpers ----------
   const cs = (el, pseudo) => getComputedStyle(el, pseudo);
@@ -224,7 +231,7 @@
       if (gaps.length < 2) return;
       const med = [...gaps].sort((a, b) => a - b)[gaps.length >> 1];
       const real = gaps.filter((g) => g <= Math.max(med * pushGap, med + 24));
-      if (real.length >= 2 && Math.max(...real) - Math.min(...real) > 0.5) add(9, 2, "unequal-gaps", el, `${axis} gaps ${real.join(" / ")}px`);
+      if (real.length >= 2 && Math.max(...real) - Math.min(...real) > T("space.unequal-gaps", "tol")) add(9, 2, "unequal-gaps", el, `${axis} gaps ${real.join(" / ")}px`);
       // equal role = equal size
       const bySig = new Map();
       for (const it of sorted) {
@@ -234,7 +241,7 @@
       for (const group of bySig.values()) {
         if (group.length < 2) continue;
         const hs = group.map((g) => +g.r.height.toFixed(1));
-        if (Math.max(...hs) - Math.min(...hs) > 0.5) add(9, 2, "unequal-sibling-size", group[0].k, `same-role heights ${hs.join(" / ")}px`);
+        if (Math.max(...hs) - Math.min(...hs) > T("space.unequal-sibling-size", "tol")) add(9, 2, "unequal-sibling-size", group[0].k, `same-role heights ${hs.join(" / ")}px`);
       }
     };
     for (const line of lines) check(line, column ? "y" : "x");
@@ -249,10 +256,10 @@
       const isMark = (k) => k.textContent.trim().length <= 2 && Math.abs(k.getBoundingClientRect().width - k.getBoundingClientRect().height) <= 2 && (k.matches("svg,img,picture,canvas") || !!k.querySelector("svg,img") || cs(k).backgroundImage !== "none" || cs(k).backgroundColor !== "rgba(0, 0, 0, 0)");
       const isStack = (k) => { const t = [...k.children].filter((c) => visible(c) && c.textContent.trim()).map((c) => c.getBoundingClientRect()); return t.length >= 2 && t[1].top >= t[0].bottom - 1; };
       const mark = line.find((it) => isMark(it.k)), stack = line.find((it) => isStack(it.k));
-      if (mark && stack && Math.abs(mark.r.height - stack.r.height) > 1) add(9, null, "mark-stack-mismatch", mark.k, `mark ${+mark.r.height.toFixed(1)}px beside a ${+stack.r.height.toFixed(1)}px text stack`);
+      if (mark && stack && Math.abs(mark.r.height - stack.r.height) > T("space.mark-stack-mismatch", "tol")) add(9, null, "mark-stack-mismatch", mark.k, `mark ${+mark.r.height.toFixed(1)}px beside a ${+stack.r.height.toFixed(1)}px text stack`);
       const ctrls = line.filter((it) => it.k.matches("button,input,select,textarea,[role=button],[role=combobox],[role=tablist],[role=radiogroup]"));
       const ch = ctrls.map((c) => +c.r.height.toFixed(1));
-      if (ctrls.length >= 2 && Math.max(...ch) - Math.min(...ch) > 0.5) add(9, null, "uneven-row-controls", ctrls[0].k, `controls in one row at ${ch.join(" / ")}px`);
+      if (ctrls.length >= 2 && Math.max(...ch) - Math.min(...ch) > T("space.uneven-row-controls", "tol")) add(9, null, "uneven-row-controls", ctrls[0].k, `controls in one row at ${ch.join(" / ")}px`);
     }
     if (!column && lines.length > 2) check(lines.map((l) => l[0]), "y");
   }
@@ -266,8 +273,9 @@
     if (/flex|grid/.test(s.display)) props.push("rowGap", "columnGap");
     for (const p of props) {
       const v = Math.abs(num(s[p])) / rootScale;
-      if (v <= 2 || Math.abs(v - Math.round(v / 4) * 4) < 0.05) continue;
-      if (Math.abs(v - Math.round(v / 2) * 2) < 0.05 && box.height <= 40) continue; // 2px steps inside micro-controls
+      const grid = T("space.off-4px-grid", "grid"), micro = T("space.off-4px-grid", "micro");
+      if (v <= micro || Math.abs(v - Math.round(v / grid) * grid) < 0.05) continue;
+      if (Math.abs(v - Math.round(v / micro) * micro) < 0.05 && box.height <= T("space.off-4px-grid", "microbox")) continue; // micro steps inside micro-controls
       const key = `${p.replace(/[A-Z]/, (c) => "-" + c.toLowerCase())}: ${+v.toFixed(2)}px`;
       offGrid.set(key, [...(offGrid.get(key) || []), el]);
     }
@@ -279,8 +287,8 @@
     if (el instanceof SVGElement) continue;
     const s = cs(el);
     const [pl, pr, pt, pb] = [s.paddingLeft, s.paddingRight, s.paddingTop, s.paddingBottom].map(num);
-    if (pl > 0 && pr > 0 && Math.abs(pl - pr) > 0.5) add(9, 2, "uneven-inline-padding", el, `${pl} / ${pr}px`);
-    if (isBox(s) && pt > 0 && pb > 0 && Math.abs(pt - pb) > 0.5) add(9, 2, "uneven-block-padding", el, `${pt} / ${pb}px`);
+    if (pl > 0 && pr > 0 && Math.abs(pl - pr) > T("space.uneven-inline-padding", "tol")) add(9, 2, "uneven-inline-padding", el, `${pl} / ${pr}px`);
+    if (isBox(s) && pt > 0 && pb > 0 && Math.abs(pt - pb) > T("space.uneven-block-padding", "tol")) add(9, 2, "uneven-block-padding", el, `${pt} / ${pb}px`);
     // a single centred child is centred to the half pixel
     const kids = [...el.children].filter((k) => visible(k) && !["absolute", "fixed"].includes(cs(k).position));
     if (kids.length !== 1 || kids[0].tagName.toLowerCase() === "svg") continue;
@@ -293,8 +301,8 @@
     const cxp = r.left + num(s.borderLeftWidth) + pl + (r.width - num(s.borderLeftWidth) - num(s.borderRightWidth) - pl - pr) / 2;
     const cyp = r.top + num(s.borderTopWidth) + pt + (r.height - num(s.borderTopWidth) - num(s.borderBottomWidth) - pt - pb) / 2;
     const dx = k.left + k.width / 2 - cxp, dy = k.top + k.height / 2 - cyp;
-    if (centerX && Math.abs(dx) > 0.5) add(9, 2, "off-centre", kids[0], `x off by ${dx.toFixed(1)}px`);
-    if (centerY && Math.abs(dy) > 0.5) add(9, 2, "off-centre", kids[0], `y off by ${dy.toFixed(1)}px`);
+    if (centerX && Math.abs(dx) > T("space.off-centre", "tol")) add(9, 2, "off-centre", kids[0], `x off by ${dx.toFixed(1)}px`);
+    if (centerY && Math.abs(dy) > T("space.off-centre", "tol")) add(9, 2, "off-centre", kids[0], `y off by ${dy.toFixed(1)}px`);
   }
 
   // ---------- 10 Geometry ----------
@@ -313,7 +321,7 @@
     const r = el.getBoundingClientRect();
     const R = Math.max(...corners.map(([p]) => radiusOf(el, p, r)));
     if (R <= 0) continue;
-    if (R < 3.99) add(10, 3, "radius-under-4", el, `${R}px`);
+    if (R < T("shape.radius-under-4", "min") - 0.01) add(10, 3, "radius-under-4", el, `${R}px`);
     const capsule = R >= Math.min(r.width, r.height) / 2 - 0.5;
     if (!capsule) {
       rounded++;
@@ -334,7 +342,7 @@
       const expected = Math.min(i < 0.5 ? PR : Math.max(PR - i, PR / 2), r.width / 2, r.height / 2);
       const actual = radiusOf(el, prop, r);
       const off = Math.abs(actual - expected);
-      if (off > 1 && (!worst || off > worst.off)) worst = { off, text: `${actual.toFixed(1)}px in a ${PR.toFixed(1)}px parent at ${i.toFixed(1)}px inset, expected ${expected.toFixed(1)}px${capsule ? " (capsule)" : ""}` };
+      if (off > T("shape.not-concentric", "tol") && (!worst || off > worst.off)) worst = { off, text: `${actual.toFixed(1)}px in a ${PR.toFixed(1)}px parent at ${i.toFixed(1)}px inset, expected ${expected.toFixed(1)}px${capsule ? " (capsule)" : ""}` };
     }
     if (worst) add(10, 3, "not-concentric", el, worst.text);
   }
@@ -350,7 +358,7 @@
   const EMOJI = /\p{Extended_Pictographic}/u;
   const stripMarks = (t) => t.replace(/[©®™‼⁉]/g, "");
   // Comfort is judged by role (calibrated on Cadence at default size): short tokens may be small, reading text may not.
-  const floor = 10, readingFloor = 12;
+  const floor = T("size.text-below-floor", "px"), readingFloor = T("size.small-text", "px");
   const doneEl = new Set();
   for (const { el, text } of texts) {
     if (EMOJI.test(stripMarks(text))) add(12, 1, "emoji", el, `"${snippet(text)}"`);
@@ -364,13 +372,13 @@
       const family = s.fontFamily.split(",")[0].replace(/["']/g, "").trim();
       fonts[`${family} ${weight}`] = (fonts[`${family} ${weight}`] || 0) + 1;
       if (size < floor) add(11, 4, "text-below-floor", el, `${size}px "${snippet(text)}"`);
-      else if (size < readingFloor && text.trim().split(/\s+/).length >= 4) add(11, null, "small-text", el, `reading text at ${size}px: "${snippet(text)}"`);
-      if (weight < 400) add(11, 4, "thin-weight", el, `${weight}`);
-      if (weight > 650) add(13, null, "weight-over-650", el, `${weight} "${snippet(text)}"`);
+      else if (size < readingFloor && text.trim().split(/\s+/).length >= T("size.small-text", "words")) add(11, null, "small-text", el, `reading text at ${size}px: "${snippet(text)}"`);
+      if (weight < T("size.thin-weight", "min")) add(11, 4, "thin-weight", el, `${weight}`);
+      if (weight > T("type.weight-over-650", "max")) add(13, null, "weight-over-650", el, `${weight} "${snippet(text)}"`);
       if (!/outfit|sora|mono|menlo|consolas|courier|cascadia|jetbrains|monaco/i.test(family)) add(13, null, "off-system-font", el, family);
-      if (num(s.letterSpacing) < 0 && size < 16) add(13, null, "negative-tracking-small", el, `${s.letterSpacing} at ${size}px`);
+      if (num(s.letterSpacing) < 0 && size < T("type.negative-tracking-small", "px")) add(13, null, "negative-tracking-small", el, `${s.letterSpacing} at ${size}px`);
       // Outfit closes up when small or heavy: control labels stay >= 14px and <= 520 under 16px (Mistwood .btn).
-      if (/outfit/i.test(family) && el.closest(INTERACTIVE) && (size < 14 || (size < 16 && weight > 560))) add(13, null, "cramped-control-label", el, `${size}px/${weight} "${snippet(text)}"`);
+      if (/outfit/i.test(family) && el.closest(INTERACTIVE) && (size < T("type.cramped-control-label", "px") || (size < T("type.cramped-control-label", "heavy") && weight > T("type.cramped-control-label", "weight")))) add(13, null, "cramped-control-label", el, `${size}px/${weight} "${snippet(text)}"`);
       if (/italic|oblique/.test(s.fontStyle) && !prose) add(13, null, "ui-italic", el, `"${snippet(text)}"`);
       if (s.textTransform === "uppercase" || /\b[A-Z]{2,}\s+[A-Z]{2,}\b/.test(text)) {
         uppercase.push(sel(el));
@@ -386,7 +394,7 @@
         const fg = rgba(s.color);
         const ratio = contrast(over([fg[0], fg[1], fg[2], fg[3] * alpha], bg), bg);
         const large = size >= 24 || (size >= 18.66 && weight >= 700);
-        if (ratio < (large ? 3 : 4.5)) add(16, 11, "contrast", el, `${ratio.toFixed(2)}:1 "${snippet(text)}"`);
+        if (ratio < (large ? T("access.contrast", "large") : T("access.contrast", "text"))) add(16, 11, "contrast", el, `${ratio.toFixed(2)}:1 "${snippet(text)}"`);
       }
     }
     if (!prose && text.length <= 80) {
@@ -400,9 +408,9 @@
   }
   for (const el of root.querySelectorAll("input[placeholder], textarea[placeholder]")) {
     if (visible(el) && /(\.\.\.|…)$/.test(el.placeholder)) add(7, null, "verbose-placeholder", el, `"${el.placeholder}"`);
-    if (visible(el) && touch && num(cs(el).fontSize) < 16) add(16, null, "phone-input-under-16", el, cs(el).fontSize);
+    if (visible(el) && touch && num(cs(el).fontSize) < T("access.phone-input-under-16", "px")) add(16, null, "phone-input-under-16", el, cs(el).fontSize);
   }
-  if (touch) for (const el of root.querySelectorAll("select")) if (visible(el) && num(cs(el).fontSize) < 16) add(16, null, "phone-input-under-16", el, cs(el).fontSize);
+  if (touch) for (const el of root.querySelectorAll("select")) if (visible(el) && num(cs(el).fontSize) < T("access.phone-input-under-16", "px")) add(16, null, "phone-input-under-16", el, cs(el).fontSize);
   // emoji in generated content
   for (const el of els)
     for (const p of ["::before", "::after"]) {
@@ -437,7 +445,7 @@
     iconSizes[size] = (iconSizes[size] || 0) + 1;
     if (lucide) { const sw = svg.getAttribute("stroke-width") || cs(svg).strokeWidth; strokes[sw] = (strokes[sw] || 0) + 1; }
     if (!lucide) add(12, null, "non-lucide-icon", svg, `${size}px svg`);
-    if (size < 12) add(11, 4, "icon-squint", svg, `${size}px`);
+    if (size < T("size.icon-squint", "px")) add(11, 4, "icon-squint", svg, `${size}px`);
     const control = svg.closest(INTERACTIVE);
     if (control && !control.innerText.trim()) {
       iconOnly++;
@@ -449,8 +457,8 @@
   // Five-size ladder (Mistwood): the view as it stands shows <= 5 text sizes, none within 1.5px of another.
   const textSizes = Object.keys(histogram).map(Number).sort((a, b) => a - b);
   const sizeList = textSizes.map((k) => `${k}px x${histogram[k]}`).join(", ");
-  if (textSizes.length > 5) add(13, null, "too-many-sizes", null, `${textSizes.length} sizes: ${sizeList}`);
-  const crowded = textSizes.slice(1).filter((k, i) => k - textSizes[i] < 1.5).map((k) => `${textSizes[textSizes.indexOf(k) - 1]}/${k}px`);
+  if (textSizes.length > T("type.too-many-sizes", "max")) add(13, null, "too-many-sizes", null, `${textSizes.length} sizes: ${sizeList}`);
+  const crowded = textSizes.slice(1).filter((k, i) => k - textSizes[i] < T("type.crowded-sizes", "gap")).map((k) => `${textSizes[textSizes.indexOf(k) - 1]}/${k}px`);
   if (crowded.length) add(13, null, "crowded-sizes", null, crowded.join(", "));
   if (Object.keys(strokes).length > 1) add(12, null, "mixed-stroke-width", null, Object.entries(strokes).map(([k, v]) => `${k} x${v}`).join(", "));
   const chromeSizes = Object.keys(iconSizes).filter((k) => k <= 24);
@@ -461,7 +469,7 @@
   const addHue = (c, area, el, role) => {
     if (c[3] < 0.2 || area <= 0) return;
     const [L, C, H] = oklch(c);
-    if (C < 0.07 || L < 0.35) return; // grounds and inks are not accents
+    if (C < T("color.no-accent", "chroma") || L < 0.35) return; // grounds and inks are not accents
     const k = Math.round(H / 30) % 12;
     const f = (families[k] ||= { hue: `${hueName(k * 30)} ${k * 30}°`, area: 0, examples: [] });
     f.area += area * c[3];
@@ -483,9 +491,9 @@
     if (bg[3] > 0.999 && a > varea * 0.25 && ((bg[0] === 255 && bg[1] === 255 && bg[2] === 255) || Math.max(bg[0], bg[1], bg[2]) <= 11)) add(2, 5, "stark-slab", el, `rgb(${bg.slice(0, 3).join(" ")}) over ${Math.round((a / varea) * 100)}% of the view`);
   }
   const fams = Object.values(families).sort((a, b) => b.area - a.area).map((f) => ({ ...f, share: +((f.area / varea) * 100).toFixed(2) }));
-  if (!fams.length) add(4, 6, "no-accent", null, "no colour on screen reaches accent chroma (oklch C >= 0.07)");
-  else if (fams[1] && fams[1].area >= fams[0].area * 0.5) add(4, 6, "competing-accents", null, `${fams[0].hue} ${fams[0].share}% vs ${fams[1].hue} ${fams[1].share}% of the view: is one the primary and the other a supporting hue with a named job?`);
-  if (fams[0] && fams[0].share > 15) add(4, null, "accent-not-scarce", null, `${fams[0].hue} covers ${fams[0].share}% of the view`);
+  if (!fams.length) add(4, 6, "no-accent", null, `no colour on screen reaches accent chroma (oklch C >= ${T("color.no-accent", "chroma")})`);
+  else if (fams[1] && fams[1].area >= fams[0].area * T("color.competing-accents", "ratio")) add(4, 6, "competing-accents", null, `${fams[0].hue} ${fams[0].share}% vs ${fams[1].hue} ${fams[1].share}% of the view: is one the primary and the other a supporting hue with a named job?`);
+  if (fams[0] && fams[0].share > T("color.accent-not-scarce", "share")) add(4, null, "accent-not-scarce", null, `${fams[0].hue} covers ${fams[0].share}% of the view`);
 
   // ---------- 16 Targets, names, overflow ----------
   for (const el of interactive) {
@@ -494,7 +502,7 @@
     const inProse = el.tagName === "A" && el.closest("p") && el.closest("p").textContent.trim().length > el.textContent.trim().length;
     if (inProse) continue;
     const pseudo = ["::before", "::after"].some((p) => cs(el, p).position === "absolute" && cs(el, p).content !== "none");
-    const limit = touch ? 44 : 24;
+    const limit = touch ? T("access.small-target", "touch") : T("access.small-target", "fine");
     if (min < limit) add(16, 11, "small-target", el, `${Math.round(r.width)}x${Math.round(r.height)}px${pseudo ? " (a pseudo-element may extend the hit area: verify)" : ""}`);
     const name = el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.innerText.trim() || el.getAttribute("alt") || (el.querySelector("img[alt]") && el.querySelector("img[alt]").alt) || (el.labels && el.labels.length) || el.getAttribute("placeholder");
     if (!name && !el.querySelector("svg")) add(16, 11, "unnamed-control", el, el.tagName.toLowerCase());
@@ -512,7 +520,7 @@
     const s = cs(el);
     if (s.position !== "static" && s.zIndex !== "auto") {
       const z = parseInt(s.zIndex, 10);
-      if (!LAYERS.has(z) && !(z >= -1 && z <= 10)) add(14, null, "raw-z-index", el, `z-index ${z}`);
+      if (!LAYERS.has(z) && !(z >= -1 && z <= T("surface.raw-z-index", "max"))) add(14, null, "raw-z-index", el, `z-index ${z}`);
     }
     if (s.backdropFilter && s.backdropFilter !== "none") {
       for (let p = el.parentElement; p; p = p.parentElement) {
@@ -574,7 +582,7 @@
     if (loops.length) out.push({ dim: 15, hl: null, check: "loop-under-reduced-motion", where: loops.slice(0, 6).join(" · "), detail: `${loops.length} infinite animations still running` });
     for (const el of interactive) {
       const max = Math.max(...cs(el).transitionDuration.split(",").map(num));
-      if (max > 0.2) out.push({ dim: 15, hl: null, check: "travel-under-reduced-motion", where: sel(el), detail: `${max}s transition` });
+      if (max > T("motion.travel-under-reduced-motion", "s")) out.push({ dim: 15, hl: null, check: "travel-under-reduced-motion", where: sel(el), detail: `${max}s transition` });
     }
     return { findings: out };
   }

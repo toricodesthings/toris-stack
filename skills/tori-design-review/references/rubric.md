@@ -34,7 +34,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Over-correction:** a screen unslopped into flat grey, flat white buttons, lifeless motion. This is sterile too.
 
 ### 3. Harmony · *mostly judgment*
-*Sources: philosophy §4; tokens §5 (similarity), §6; primitives §1; visuals §2* · **measure:** `type.off-system-font`, `icon.non-lucide-icon`, `icon.mixed-icon-sizes` · **scan:** `primitive.headless-outside-primitives`, `primitive.raw-control`
+*Sources: philosophy §4; tokens §5 (similarity), §6; primitives §1; visuals §2* · **measure:** `type.off-system-font`, `icon.non-lucide-icon`, `icon.mixed-icon-sizes` · **scan:** `primitive.headless-outside-primitives`, `primitive.raw-control`, `primitive.restyle`, `token.undeclared`, `token.undefined`
 
 - One look per role: every button, input, menu and card comes from the shared primitive, never restyled ad hoc. Shared components (`Dialog`, `Navbar`) compose primitives too; a second implementation of a primitive is HL-grade drift.
 - One radius family, one shadow language, one font pair, one icon family, one visual language for imagery.
@@ -42,7 +42,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Odd-one-out scan:** blur the screenshot and find what pops for the wrong reason. Each hit is HL 9.
 
 ### 4. Color & Accent
-*Sources: tokens §1A, §1D, §1G; signs §1* · **measure:** `hues` stats, `color.no-accent`, `color.competing-accents`, `color.accent-not-scarce` · **scan:** `color.raw-colour`, `color.raw-colour-outside-token`
+*Sources: tokens §1A, §1D, §1G; signs §1* · **measure:** `hues` stats, `color.no-accent`, `color.competing-accents`, `color.accent-not-scarce` · **scan:** `color.raw-colour`, `color.raw-colour-outside-token`, `color.not-in-contract`, `color.mix-srgb`
 
 - Every hue traces to the **world base**, the **accent** or **live content**.
 - **One striking primary accent, app-wide:** the same token on every route, clearly above the ground in chroma and contrast. A timid pastel fails. *References: Cadence's lantern amber; Mixlog's Signal blue.*
@@ -108,7 +108,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 ## Lens III. Measure
 
 ### 9. Spacing & Symmetry
-*Sources: tokens §5 (incl. 7 Symmetry); signs §4; shell §4A; primitives §1A* · **measure:** `space.unequal-gaps`, `space.unequal-sibling-size`, `space.uneven-inline-padding`, `space.uneven-block-padding`, `space.mark-stack-mismatch`, `space.uneven-row-controls`, `space.off-centre`, `space.off-4px-grid` · **scan:** `space.off-grid-px`, `space.half-step-spacing`
+*Sources: tokens §5 (incl. 7 Symmetry); signs §4; shell §4A; primitives §1A* · **measure:** `space.unequal-gaps`, `space.unequal-sibling-size`, `space.uneven-inline-padding`, `space.uneven-block-padding`, `space.mark-stack-mismatch`, `space.uneven-row-controls`, `space.off-centre`, `space.off-4px-grid` · **scan:** `space.off-grid-px`, `space.half-step-spacing`, `space.button-formula`
 
 - `4px` grid on margins, paddings, gaps and fixed heights (`2px` steps only inside micro-controls or for optical centring).
 - **Equal role = equal size, padding and gap** within `0.5px`. Over that → HL 2.
@@ -143,7 +143,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - Legibility is more than size: thin weights, `--ink-muted` over busy grounds, placeholder-grey text and text over imagery all count.
 
 ### 12. Icons
-*Sources: type §3; signs §3; primitives §1D, §1H* · **measure:** `icon.emoji`, `icon.non-lucide-icon`, `icon.icon-only-not-universal`, `icon.mixed-stroke-width`, `icon.mixed-icon-sizes` · **scan:** `icon.emoji`, `icon.non-lucide-icon-library`, `icon.mixed-stroke-width`
+*Sources: type §3; signs §3; primitives §1D, §1H* · **measure:** `icon.emoji`, `icon.non-lucide-icon`, `icon.icon-only-not-universal`, `icon.mixed-stroke-width`, `icon.mixed-icon-sizes` · **scan:** `icon.emoji`, `icon.non-lucide-icon-library`, `icon.mixed-stroke-width`, `icon.hand-rolled`, `icon.stroke-unset`
 
 - **Lucide only**, through the framework's package. Bespoke SVG only for focal moments and the brand glyph (judge each `icon.non-lucide-icon` flag against that).
 - One size, one stroke width set explicitly (`1.5–1.8`), round caps and joins; ink roles; colour coding by a `6–8px` dot.
@@ -152,7 +152,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - **Zero emoji** and zero `✨` in chrome → HL 1.
 
 ### 13. Typography
-*Sources: type §1–2; signs §2; rtl* · **measure:** `type.off-system-font`, `type.weight-over-650`, `type.negative-tracking-small`, `type.ui-italic`, `type.uppercase-control`, `type.cramped-control-label`, `type.too-many-sizes`, `type.crowded-sizes`, `type.uppercase-with-icon`, `type.no-tabular-nums` · **scan:** `type.off-system-font`, `type.default-font`, `type.ui-italic`, `type.heavy-weight`, `type.negative-tracking`, `type.uppercase`
+*Sources: type §1–2; signs §2; rtl* · **measure:** `type.off-system-font`, `type.weight-over-650`, `type.negative-tracking-small`, `type.ui-italic`, `type.uppercase-control`, `type.cramped-control-label`, `type.too-many-sizes`, `type.crowded-sizes`, `type.uppercase-with-icon`, `type.no-tabular-nums` · **scan:** `type.off-system-font`, `type.default-font`, `type.ui-italic`, `type.heavy-weight`, `type.negative-tracking`, `type.uppercase`, `type.raw-size`, `type.size-count`
 
 `Outfit` for display, buttons and figures (`450–600`); a control label in `Outfit` is `≥ 14px`, `500–520`, `+0.005em` (`560–600` only `≥ 16px` on `.lit`), and is `Sora` below `14px`; `Sora` for UI and prose (`400–500`); **at most `5` text sizes in the view as it stands (open overlays included), none within `1.5px` of another, all from named `--t-*` tokens** (hard limit; a sixth size is always a finding); mono only for code and readouts; weights `400–650`; `tabular-nums` everywhere with one format per context; sentence case; `.micro` uppercase rare and icon-free; no negative tracking under `16px`; no UI italics; no gradient text; truncation paired with `min-width: 0`. RTL script overrides win.
 

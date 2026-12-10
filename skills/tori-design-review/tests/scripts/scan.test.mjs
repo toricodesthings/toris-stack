@@ -79,3 +79,40 @@ test("no contract: raw colours keep their own ID", () => {
   assert.match(out, /color\.raw-colour-outside-token/);
   assert.doesNotMatch(out, /token\.undeclared/);
 });
+
+test("token.undefined, color.mix-srgb, type.size-count, neon glow under 10px", () => {
+  const dir = app(CONTRACT(), {
+    "src/use.css": ".a {\n  color: var(--ink-primary);\n  background: var(--ghost);\n  border-color: var(--gone, red);\n  background: color-mix(in srgb, var(--accent) 50%, transparent);\n  box-shadow: 0 0 6px var(--accent);\n}\n",
+    "src/sizes.tsx": `export const S = () => <><p className="text-xs" /><p className="text-sm" /><p className="text-base" /><p className="text-lg" /><p className="text-xl" /><p className="text-2xl" /></>;\n`,
+    "src/set.ts": `document.body.style.setProperty("--live", "1");\n`,
+    "src/live.css": ".b {\n  width: var(--live);\n}\n",
+  });
+  const out = run(dir);
+  assert.match(out, /token\.undefined x1/);
+  assert.match(out, /--ghost is declared nowhere/);
+  assert.doesNotMatch(out, /--gone|--live is declared/);
+  assert.match(out, /color\.mix-srgb x1/);
+  assert.match(out, /type\.size-count x1/);
+  assert.match(out, /color\.neon-glow x1/);
+});
+
+test("icon.hand-rolled, icon.stroke-unset, primitive.restyle, space.button-formula", () => {
+  const contract = CONTRACT().replace("tokens: src/app.css", "tokens: src/app.css\nicons: lucide\nprimitives: src/primitives") + "\n## Primitives\nButton: src/primitives/Button.tsx\n";
+  const dir = app(contract, {
+    "src/ui/icons.ts": `export const star = '<svg><path d="M1 1L2 2"/></svg>';\n`,
+    "src/Bar.tsx": `import { Check, X } from "lucide-react";\nimport { Button } from "./primitives/Button";\nexport const B = () => <>\n<Check size={16} />\n<X size={16} strokeWidth={1.6} />\n<Button className="mt-2 bg-red-500">Go</Button>\n<Button className="mt-2">Ok</Button>\n</>;\n`,
+    "src/primitives/Button.tsx": `export const Button = (p: any) => <button className="px-4 py-2" {...p} />;\n`,
+  });
+  const out = run(dir);
+  assert.match(out, /icon\.hand-rolled x1/);
+  assert.match(out, /icon\.stroke-unset x1/);
+  assert.match(out, /Bar\.tsx:4/);
+  assert.match(out, /\[HL 9\] primitive\.restyle x1/);
+  assert.match(out, /\[HL 2\] space\.button-formula x1/);
+  assert.match(out, /fixed padding px-4/);
+});
+
+test("a contract whose icons is a custom module is a hand-rolled set", () => {
+  const dir = app(CONTRACT().replace("tokens: src/app.css", "tokens: src/app.css\nicons: src/ui/Glyphs.tsx"));
+  assert.match(run(dir), /icon\.hand-rolled x1[\s\S]*custom icon module/);
+});

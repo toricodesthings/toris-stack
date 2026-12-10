@@ -203,7 +203,7 @@ function rule(messages, check) {
 const surfaceTokens = rule(
   {
     palette: '"{{token}}" is a Tailwind palette colour; use the app token{{where}}.',
-    stark: '"{{token}}" is a stark white or black slab; use a surface token{{where}}.',
+    stark: '"{{token}}" is raw white or black (at any alpha); use a surface or ink token{{where}}.',
     arbitrary: '"{{token}}" is a one-off colour; use the app token{{where}}.',
     css: "{{prop}}: {{value}} is a one-off colour; use the app token{{where}}.",
     literal: '"{{value}}" is a one-off colour; use the app token or list it as a foreign colour in the contract{{where}}.',

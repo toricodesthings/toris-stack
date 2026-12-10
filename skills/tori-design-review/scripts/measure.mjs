@@ -1,18 +1,19 @@
 // Tori Review measurements: renders a page and runs every deterministic rendered check.
 // usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light]
 //        [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-tab] [--json out.json]
-//        node measure.mjs --probe   (prints probe.js for the Playwright MCP's browser_evaluate)
+//        node measure.mjs --probe   (prints probe.js, registry thresholds bound in, for the Playwright MCP's browser_evaluate)
 import { createRequire } from "node:module";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { idOf } from "./rules.mjs";
+import { idOf, thresholds } from "./rules.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const probe = readFileSync(join(here, "probe.js"), "utf8");
+const t = thresholds();
 const args = process.argv.slice(2);
 if (args.includes("--probe")) {
-  process.stdout.write(probe);
+  process.stdout.write(`(opts) => (${probe})({ t: ${JSON.stringify(t)}, ...opts })`);
   process.exit(0);
 }
 
@@ -52,7 +53,7 @@ async function browserKit() {
   process.exit(1);
 }
 
-const run = (page, o) => page.evaluate(`(${probe})(${JSON.stringify({ touch: !!opt.touch, scope: opt.scope, ...o })})`);
+const run = (page, o) => page.evaluate(`(${probe})(${JSON.stringify({ touch: !!opt.touch, scope: opt.scope, t, ...o })})`);
 const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && existsSync(p));
 const { chromium } = await browserKit();
 const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});

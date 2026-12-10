@@ -15,3 +15,10 @@ for (const [kind, emitted] of [["scan", scanned], ["measure", measured]]) {
   test(`every ${kind} check has a registry row`, () => assert.deepEqual([...emitted].filter((n) => !rows(kind).has(n)).sort(), []));
   test(`every ${kind} row has an implementation`, () => assert.deepEqual([...rows(kind)].filter((n) => !emitted.has(n)).sort(), []));
 }
+
+test("every threshold a script reads is in the registry, and every scan or measure threshold is read", () => {
+  const used = names(src("scan.mjs") + src("probe.js"), [/\bT\("([a-z]+\.[a-z0-9-]+", "\w+)"\)/g]);
+  const listed = new Set(RULES.filter((r) => /scan|measure/.test(r.check)).flatMap((r) => Object.keys(r.t).map((k) => `${r.id}", "${k}`)));
+  assert.deepEqual([...used].filter((u) => !listed.has(u)).sort(), []);
+  assert.deepEqual([...listed].filter((l) => !used.has(l)).sort(), []);
+});
