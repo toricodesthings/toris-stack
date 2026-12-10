@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { RULES } from "../scripts/rules.mjs";
+import { RULES } from "../../scripts/rules.mjs";
 
-const src = (f) => readFileSync(new URL(`../scripts/${f}`, import.meta.url), "utf8");
+const src = (f) => readFileSync(new URL(`../../scripts/${f}`, import.meta.url), "utf8");
 const names = (text, res) => new Set(res.flatMap((re) => [...text.matchAll(re)].map((m) => m[1])));
 const scanned = names(src("scan.mjs"), [/^\s*\[\d+, (?:null|\d+), "([a-z0-9-]+)", "/gm, /check: "([a-z0-9-]+)"/g, /\.check = "([a-z0-9-]+)"/g]);
 const measured = names(src("measure.mjs") + src("probe.js"), [/\badd\(\d+, [^,]+, "([a-z0-9-]+)"/g, /check: "([a-z0-9-]+)"/g, /\.check = "([a-z0-9-]+)"/g]);

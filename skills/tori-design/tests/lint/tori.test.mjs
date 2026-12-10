@@ -7,14 +7,14 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { COVERS } from "../lint/tori.mjs";
+import { COVERS } from "../../lint/tori.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PLUGIN = join(HERE, "../lint/tori.mjs");
-const SIBLINGS = join(HERE, "../../../..");
+const PLUGIN = join(HERE, "../../lint/tori.mjs");
+const SIBLINGS = join(HERE, "../../../../..");
 const OXLINT = [process.env.ORLINT_BIN, join(SIBLINGS, "Cadence/node_modules/.bin/oxlint")].find((p) => p && existsSync(p));
 const SVELTE = [process.env.SVELTE_MODULES, join(SIBLINGS, "Wisp/apps/desktop/node_modules")].find((p) => p && existsSync(p));
-const REGISTRY = readFileSync(join(HERE, "../rules.md"), "utf8");
+const REGISTRY = readFileSync(join(HERE, "../../rules.md"), "utf8");
 
 test("every rule maps to registry IDs that exist, and the vocabulary rule is registered", () => {
   for (const [name, ids] of Object.entries(COVERS)) for (const id of ids) assert.ok(REGISTRY.includes(`\`${id}\``), `${name} covers unknown ${id}`);

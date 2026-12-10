@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const SCAN = join(dirname(fileURLToPath(import.meta.url)), "../scripts/scan.mjs");
+const SCAN = join(dirname(fileURLToPath(import.meta.url)), "../../scripts/scan.mjs");
 const CONTRACT = (deviations = "") => `# Design contract
 
 ## Files
