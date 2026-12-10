@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { idOf } from "./rules.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const probe = readFileSync(join(here, "probe.js"), "utf8");
@@ -123,6 +124,7 @@ try {
   await browser.close();
 }
 
+for (const f of report.findings) f.id = idOf(f.check);
 if (opt.json) writeFileSync(opt.json, JSON.stringify(report, null, 2));
 
 // ---------- print ----------
@@ -143,7 +145,7 @@ console.log(`\n${findings.length} findings, ${hardLines} on hard lines. Evidence
 for (const dim of [...byDim.keys()].sort((a, b) => a - b)) {
   console.log(`\n${dim} · ${DIMS[dim]}`);
   const byCheck = new Map();
-  for (const f of byDim.get(dim)) byCheck.set(f.check, [...(byCheck.get(f.check) || []), f]);
+  for (const f of byDim.get(dim)) byCheck.set(f.id, [...(byCheck.get(f.id) || []), f]);
   for (const [check, list] of byCheck) {
     console.log(`  ${list[0].hl ? `[HL ${list[0].hl}] ` : ""}${check} x${list.length}`);
     for (const f of list.slice(0, 6)) console.log(`    ${f.where ? f.where + " · " : ""}${f.detail}`);

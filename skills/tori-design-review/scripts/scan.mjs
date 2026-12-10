@@ -3,6 +3,7 @@
 // Evidence, not verdicts: global token files may legitimately hold raw colours, and so on.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
+import { idOf } from "./rules.mjs";
 
 const args = process.argv.slice(2);
 const jsonAt = args.indexOf("--json");
@@ -117,6 +118,7 @@ if (repo.motion && !repo.reduced) findings.push({ dim: 15, hl: null, check: "no-
 if (repo.radius && !repo.cornerShape) findings.push({ dim: 10, hl: null, check: "no-squircle", where: "(project)", detail: "rounded corners but no corner-shape: superellipse(1.3) anywhere (desktop squircles)" });
 if (repo.strokes.size > 1) findings.push({ dim: 12, hl: null, check: "mixed-stroke-width", where: "(project)", detail: [...repo.strokes].map(([k, v]) => `${k} x${v}`).join(", ") });
 
+for (const f of findings) f.id = idOf(f.check);
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ files: files.length, lucide: [...repo.lucide], findings }, null, 2));
 
 const DIMS = { 3: "Harmony", 2: "Never sterile", 4: "Color & accent", 7: "Element economy & copy", 9: "Spacing & symmetry", 10: "Geometry", 11: "Size & legibility", 12: "Icons", 13: "Typography", 14: "Surfaces & light", 15: "Motion", 16: "States, shell & access" };
@@ -127,7 +129,7 @@ for (const f of findings) byDim.set(f.dim, [...(byDim.get(f.dim) || []), f]);
 for (const dim of [...byDim.keys()].sort((a, b) => a - b)) {
   console.log(`\n${dim} · ${DIMS[dim]}`);
   const byCheck = new Map();
-  for (const f of byDim.get(dim)) byCheck.set(f.check, [...(byCheck.get(f.check) || []), f]);
+  for (const f of byDim.get(dim)) byCheck.set(f.id, [...(byCheck.get(f.id) || []), f]);
   for (const [check, list] of byCheck) {
     console.log(`  ${list[0].hl ? `[HL ${list[0].hl}] ` : ""}${check} x${list.length}`);
     for (const f of list.slice(0, 5)) console.log(`    ${f.where} · ${f.detail}`);
