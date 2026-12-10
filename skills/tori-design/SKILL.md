@@ -1,7 +1,7 @@
 ---
 name: tori-design
 description: >-
-  Tori Design, the binding UI design system for every Tori frontend. Load before writing or changing anything a user sees: a component, primitive, page, layout, style, CSS or Tailwind class, colour, font, icon, spacing, motion, state, empty or loading screen, UI copy, image or visual, in any web or hybrid frontend (React, Svelte, Vue, Solid, Astro, plain HTML/CSS, Tauri, Electron, PWA; desktop apps, widgets, dashboards, mobile shells, docs, landing pages), including RTL and localisation. Less is more: one clear purpose per screen, never busy or overwhelming. Brings the tokens and surface ladder, Outfit + Sora type, glass and spring physics, primitives built once and inherited, the accessibility floor and tori/* lint rules, and the anti-slop redlines (no purple gradients, neon glows, emoji chrome, hype copy, off-grid spacing or sterile SaaS templates). Not for terminal TUIs, native non-WebView toolkits or pure WebGL engines.
+  Tori Design, the binding UI design system for every Tori frontend: invent nothing, use this app's own tokens and primitives. Load before writing or changing anything a user sees: a component, primitive, page, layout, style, CSS or Tailwind class, colour, font, icon, spacing, motion, state, empty or loading screen, UI copy, image or visual, in any web or hybrid frontend (React, Svelte, Vue, Solid, Astro, plain HTML/CSS, Tauri, Electron, PWA; desktop apps, widgets, dashboards, mobile shells, docs, landing pages), including RTL and localisation. Less is more: one clear purpose per screen, never busy or overwhelming. Brings the tokens and surface ladder, Outfit + Sora type, glass and spring physics, primitives built once and inherited, the accessibility floor and tori/* lint rules, and the anti-slop redlines (no purple gradients, neon glows, emoji chrome, hype copy, off-grid spacing or sterile SaaS templates). Not for terminal TUIs, native non-WebView toolkits or pure WebGL engines.
 when_to_use: >-
   "build a page", "make a component", "style this", "make it look better", "fix the layout", "add a dialog", "add a button", "unslop", "polish", "dark mode", "animate this", "landing page", "pick colours", "pick icons", "change the font", "write the button copy", "make it RTL". Load it even for a one-class or one-string change in UI code. A full scored review is /tori-design-review, which only the user starts.
 ---
@@ -17,6 +17,18 @@ Opening or glancing at software built with Tori Design should feel like **a quie
 > - **Fiercely Anti-SaaS — Never Flattened into Grey Monotony:** Reject sterile `#fff`/`#09090b` enterprise cages and corporate blue slabs. **Equally important:** when unslopping a messy screen, **never** strip it down into lightless flat grey, default `Inter`, flat white buttons, or lifeless motion — unslopping removes noise so Tori's luminous glass, the chosen world's light, `Outfit` + `Sora` voices, squircles, and physical springs shine clearly.
 > - **Where Richness Lives (Quiet Chrome, Luminous Moments):** Keep structural chrome calm on a single temperature-tuned elevation ladder with **one** semantic accent; concentrate rich multi-hue color, bespoke SVG/canvas craft, dials, or world art into **one or two memorable focal moments** per screen.
 > - **Cutting-Edge Web Craft:** Lean into `color-mix(in oklab, ...)`, `superellipse(1.3)` squircles, subpixel XOR `.glass-edge` rims, top-lit `.accent-fill`/`.lit` controls, CSS `linear()` springs, scroll-driven edge masks, `@container` blocks, and pointer-modality dualism.
+
+---
+
+## 0. Step 0: Inventory Before You Invent
+
+Before any UI change in an existing app, in this order:
+1. Read the app's `design-contract.md` (format: [`design-contract.md`](./references/design-contract.md)). It names the token file, the closed colour list, the `--t-*` ladder, the primitives and the **declared deviations** (the only rules the app may break). No contract: read the token file and primitives folder directly, and say the contract is missing.
+2. List the primitives folder and read the token file.
+3. **Never create a token, colour, text size, radius, duration, z-value or primitive that is not already there.** A look the app lacks is a new variant on an existing primitive, or a contract change the user approves. Never copy a value from another app; map Tori's *role* to this app's token.
+4. After editing, run `node <tori-design-review>/scripts/scan.mjs <edited files> --since HEAD`; fix what it reports on your lines. Findings cite rule IDs from [`rules.md`](./rules.md).
+
+Tori's own `backbone.css` is a **greenfield starter only**. An existing app keeps its tokens: never wire `backbone.css` into it or add a second token vocabulary beside its own.
 
 ---
 
@@ -56,7 +68,7 @@ Before writing or refactoring UI, think like an art director executing an ordere
 
 | Tori Concept | Svelte 5 / SvelteKit | React / Next | Vue 3 / Nuxt | Vanilla / Astro / WC |
 | --- | --- | --- | --- | --- |
-| **Tokens & surfaces** | Global `backbone.css` / `app.css` | Global `backbone.css` | Global `backbone.css` | Linked `backbone.css` |
+| **Tokens & surfaces** | The app's token file (greenfield: `backbone.css`) | Same | Same | Same |
 | **Shell / media state** | Reactive `$derived` + `MediaQuery` | `useSyncExternalStore` | `ref` composable | `EventTarget` + `data-shell` on `<html>` |
 | **Gesture / scrub actions** | Attachments `{@attach}` / `use:*` | Pointer ref hook + spring | Custom directive | Pointer controller writing `el.style.translate` |
 | **Theme / density / calm** | Synchronous `<head>` dataset (`data-theme`, `data-palette`, `data-density`, `data-calm` / `data-motion`) | Same `<head>` dataset | Same `<head>` dataset | Same `<head>` dataset |
@@ -91,7 +103,7 @@ Apply passes **in this exact dependency order** across the whole screen (when bu
 1. **Inspect & Audit:** Open/render the live screen (or capture external URLs via `node <skill>/scripts/snapshot.mjs`). Log every tell against [`signs-and-redlines.md`](./references/signs-and-redlines.md). If RTL applies, load [`rtl-and-bidi.md`](./references/rtl-and-bidi.md) first.
 2. **Triage & Confirm Direction:** Classify (*Heavy*, *Light Polish*, or *Already Strong*), write the 5-line Direction, and confirm with the user on major redesigns before editing. *(Do not rename the product or invent features/claims.)*
 3. **Pass 1 — Spacing & Alignment:** Snap to the `4px` grid, equalize sibling heights/paddings, make Gestalt cues (proximity, similarity, common region) agree with what belongs together, align icon, label, and right-aligned number columns, and size every mark to its neighbour (an icon beside title + subtext is the stack's exact height; controls in a row share one height). *(Spacing comes first because everything reads differently once rhythm locks in.)*
-4. **Pass 2 — Atmosphere, Surfaces & Color:** Wire global tokens (`backbone.css`), place every container on the 8-step `oklab` surface ladder with overhead specular catchlights, restrict `--accent-primary` to primary intent/live focus, and strip hue-to-hue surface gradients and neon outer glows.
+4. **Pass 2 — Atmosphere, Surfaces & Color:** Use the app's own tokens (greenfield only: wire `backbone.css`), place every container on the 8-step `oklab` surface ladder with overhead specular catchlights, restrict `--accent-primary` to primary intent/live focus, and strip hue-to-hue surface gradients and neon outer glows.
 5. **Pass 3 — Icons:** Replace every UI emoji and generic `✨` badge with Lucide icons (`16–18px`, one explicit `1.5–1.8` stroke, ink-role color, fixed box), paired with their label by default — or remove unneeded icons.
 6. **Pass 4 — Copy & Plausible Data:** Rewrite headlines in plain domain nouns, strip `!`, trailing periods, greetings, and hype words, anchor deltas (`+12% vs last month`), verify claims, and make preview data realistic and cross-surface consistent. *(Copy precedes Type & Layout because text length governs scale and balance.)*
 7. **Pass 5 — Typography:** Set `Outfit` (`450–600`) for display/figures/buttons and `Sora` (`400–500`, `15px` rows, `≥ 16px` mobile inputs) for UI/prose, sentence case by default, uniform `tabular-nums`, zero small negative tracking, zero UI italics; at most `5` text sizes on screen, all from named `--t-*` tokens, none within `1.5px` of another.
