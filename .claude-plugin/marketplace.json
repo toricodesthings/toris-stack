@@ -1,6 +1,6 @@
 {
   "name": "toricodesthings",
-  "description": "Tori Design: a design system and redline workflow for luminous, anime-inspired interfaces",
+  "description": "Toris Stack: Tori Design UI system, repo conventions, writing craft, and prompt utilities for coding agents",
   "owner": { "name": "toricodesthings" },
-  "plugins": [{ "name": "tori-design", "source": "./", "description": "Universal CSS design system, anti-slop redline workflow, layout, motion and RTL rules" }]
+  "plugins": [{ "name": "toris-stack", "source": "./", "description": "Bundle of seven Agent Skills: Tori Design UI system and reviews, repo conventions and audits, technical writing craft, and prompt utilities" }]
 }

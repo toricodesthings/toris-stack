@@ -1,11 +1,11 @@
 {
-  "name": "tori-design",
+  "name": "toris-stack",
   "version": "0.3.1",
-  "description": "Universal, framework-agnostic CSS design system and redline workflow (\"Tori Design\") for luminous, anime-inspired interfaces",
+  "description": "Bundle of seven Agent Skills: Tori Design UI system and reviews, repo conventions and audits, technical writing craft, and prompt utilities",
   "author": {
     "name": "toricodesthings",
     "url": "https://github.com/toricodesthings"
   },
-  "homepage": "https://github.com/toricodesthings/toris-design",
+  "homepage": "https://github.com/toricodesthings/toris-stack",
   "license": "Apache-2.0"
 }
