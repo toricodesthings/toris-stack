@@ -1,6 +1,6 @@
 # The full check
 
-Run this on every `/tori-repo-review`. It is one pass that covers every convention, the same way for a single-app repo and for a monorepo with dozens of packages. Each line is **scan** (`scan.mjs` already decides it: confirm the flag in the file) or **read** (no script can decide it: open the files). Detail for each line is in `tori-repo/references/conventions.md` under the same number.
+Run this on every `tori-repo-review`. It is one pass that covers every convention, the same way for a single-app repo and for a monorepo with dozens of packages. Each line is **scan** (`scan.mjs` already decides it: confirm the flag in the file) or **read** (no script can decide it: open the files). Detail for each line is in `tori-repo/references/conventions.md` under the same number.
 
 ## 0. Find every unit
 

@@ -1,7 +1,12 @@
 ---
 name: tori-repo-review
 description: >-
-  Comprehensive audit of a Tori repo (Cadence, Wisp, Mistwood, Mixlog, any repo with AGENTS.md and developer-docs/) against all twelve tori-repo conventions, done as Tori. Runs tori-repo's scan.mjs and the repo's own gates, walks the repo cold as an agent with no memory, checks every line of the checklist on every unit (root, each area and sub-folder, developer-docs/) with nothing sampled, then reports a verdict, ranked findings and the convention-by-unit checklist, and proposes a fix plan for approval. Edits nothing until the plan is approved. Use for "audit the repo", "review the repo", "check drift", "check every convention", "full audit", "is this repo right", or when the user asks for tori-repo-review by name, with repo paths or none.
+  Manual only: use it only when the user asks for tori-repo-review by name.
+  Comprehensive Tori-repo audit against all twelve conventions: runs scan.mjs
+  and repo gates, walks the repo cold, checks every checklist line on every
+  unit, reports a verdict and ranked findings, and proposes a fix plan without
+  editing.
+disable-model-invocation: true
 argument-hint: "[repo path ...]"
 ---
 
