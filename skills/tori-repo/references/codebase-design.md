@@ -50,6 +50,11 @@ Before exporting a new interface, answer three questions:
 - **The Deletion Test:** ask what happens if you delete the module and inline it into its callers. UI primitives (`Button`, `Dialog`, convention 11) pass because deleting them scatters focus rings, motion, tokens, and accessibility across every caller. Pass-through wrappers that only rename arguments or forward one call fail — delete them.
 - **The interface is the test surface.** Write tests in `<area>/tests/` (convention 7) that exercise a deep module through its public entry point. When tests mirror every private helper file, refactoring internals breaks tests even though behavior never changed.
 - **One adapter is a hypothetical seam; two adapters is a real seam.** Do not invent an interface + factory + dependency-injection layer for a dependency that has only one real implementation. Introduce a seam only when two real adapters exist (typically production external I/O and a fast, deterministic test double).
+- **Minimize reader load** (the companion to the Deletion Test and 1-adapter rule):
+  - **Two axes of reader load:** trace layers between a reader's question and its answer, and hidden or mutable state held in the reader's head.
+  - **Shrink state scope:** prefer `return values -> locals -> fields -> module state -> globals`, and derive values on read instead of syncing parallel state.
+  - **Single-boundary invariants:** enforce and name an invariant once at the module boundary instead of repeating guards in every consumer.
+  - **30-second trace test:** a cold reader should answer *"where does X come from?"* and *"what can change X?"* in under 30 seconds; when they cannot, inline forwarding layers or shrink mutable state.
 
 ---
 
@@ -104,4 +109,4 @@ When you deepen several shallow modules into one deeper module, **replace** thei
 
 ---
 
-*Deep-module vocabulary, diagrams, Deletion Test, dependency categories, and replace-don't-layer deepening are adapted from Matt Pocock's `codebase-design` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../POCOCK-LICENSE)).*
+*Deep-module vocabulary, diagrams, Deletion Test, dependency categories, and replace-don't-layer deepening are adapted from Matt Pocock's `codebase-design` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../POCOCK-LICENSE)). Reader-load axes, state-scope hierarchy, single-boundary invariants, and the 30-second trace test are adapted from Lauren Tan's `principle-minimize-reader-load` (`cursor/plugins` `pstack`, MIT; see [`PSTACK-LICENSE`](../PSTACK-LICENSE)).*
