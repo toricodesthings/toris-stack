@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { SEVERITY, scan } from "../../scripts/scan.mjs";
+import { SEVERITY, checkSkillDir, scan } from "../../scripts/scan.mjs";
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const TEMPLATES = join(SKILL, "assets/templates");
@@ -139,4 +139,105 @@ test("AGENTS.root.md stays within 600 total words, 460 shared words, and 400 cha
   for (const [i, line] of text.split("\n").entries()) {
     assert.ok(line.length <= 400, `AGENTS.root.md:${i + 1} is ${line.length} chars`);
   }
+});
+
+function makeSkill(files) {
+  const dir = mkdtempSync(join(tmpdir(), "tori-skill-"));
+  for (const [rel, text] of Object.entries(files)) {
+    const abs = join(dir, rel);
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, text);
+  }
+  return dir;
+}
+
+test("checkSkillDir: YAML frontmatter duplicate key and unquoted colon vs folded scalar", () => {
+  const dup = makeSkill({ "SKILL.md": "---\nname: demo\nname: demo\ndescription: A skill.\n---\n# Demo\n" });
+  assert.ok(checkSkillDir(dup, "demo").some((e) => /duplicate/.test(e)));
+  const colon = makeSkill({ "SKILL.md": "---\nname: demo\ndescription: Foo: bar baz\n---\n# Demo\n" });
+  assert.ok(checkSkillDir(colon, "demo").some((e) => /unquoted YAML/.test(e)));
+  const folded = makeSkill({ "SKILL.md": "---\nname: demo\ndescription: >-\n  Foo: bar baz.\n---\n# Demo\n" });
+  assert.deepEqual(checkSkillDir(folded, "demo"), []);
+});
+
+test("checkSkillDir: 3-switch manual-only parity (0 and 3 pass; 1 and 2 fail)", () => {
+  const zero = makeSkill({ "SKILL.md": "---\nname: demo\ndescription: Normal skill.\n---\n# Demo\n" });
+  assert.deepEqual(checkSkillDir(zero, "demo"), []);
+  const one = makeSkill({ "SKILL.md": "---\nname: demo\ndescription: Normal skill.\ndisable-model-invocation: true\n---\n# Demo\n" });
+  assert.ok(checkSkillDir(one, "demo").some((e) => /manual-only/.test(e)));
+  const two = makeSkill({
+    "SKILL.md": "---\nname: demo\ndescription: Normal skill.\ndisable-model-invocation: true\n---\n# Demo\n",
+    "agents/openai.yaml": "policy:\n  allow_implicit_invocation: false\n",
+  });
+  assert.ok(checkSkillDir(two, "demo").some((e) => /manual-only/.test(e)));
+  const three = makeSkill({
+    "SKILL.md": "---\nname: demo\ndescription: >-\n  Manual only: use it only when the user asks for demo by name.\ndisable-model-invocation: true\n---\n# Demo\n",
+    "agents/openai.yaml": "policy:\n  allow_implicit_invocation: false\n",
+  });
+  assert.deepEqual(checkSkillDir(three, "demo"), []);
+});
+
+test("checkSkillDir: cross-harness skill refs and guarded $ARGUMENTS", () => {
+  const badRef = makeSkill({
+    "SKILL.md": "---\nname: my-skill\ndescription: Run /my-skill or $tori-repo-review.\nwhen_to_use: Use /my-skill.\n---\nRun $tori-repo-review.\n",
+  });
+  const errs = checkSkillDir(badRef, "my-skill", ["my-skill"]);
+  assert.ok(errs.filter((e) => /harness-specific/.test(e)).length >= 3);
+
+  const safe = makeSkill({
+    "SKILL.md": "---\nname: my-skill\ndescription: Uses $derived and /halftone.\n---\nUse `$derived` and `/halftone`.\n```sh\n/my-skill\n$tori-repo-review\n$ARGUMENTS\n```\nTarget: what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`).\n",
+  });
+  assert.deepEqual(checkSkillDir(safe, "my-skill", ["my-skill"]), []);
+
+  const bareArgs = makeSkill({
+    "SKILL.md": "---\nname: my-skill\ndescription: Demo skill.\n---\nTarget: $ARGUMENTS\n",
+  });
+  assert.ok(checkSkillDir(bareArgs, "my-skill").some((e) => /bare \$ARGUMENTS/.test(e)));
+});
+
+test("stale-path ignores fenced code blocks in AGENTS.md", () => {
+  const dir = repo({
+    "apps/a/AGENTS.md": `${area("apps/a")}\n\`\`\`md\nSee \`apps/a/ghost.ts\`.\n\`\`\`\n`,
+    "apps/a/CLAUDE.md": "@AGENTS.md\n",
+  });
+  assert.deepEqual(scan(dir).findings.filter((f) => f.id === "stale-path" && f.where === "apps/a/AGENTS.md"), []);
+});
+
+test("gates guardrail warn (Minor) fires without CI/hooks and clears when wired", () => {
+  const bare = repo({ "package.json": "{}" });
+  const warn = scan(bare).findings.find((f) => f.id === "gates" && f.level === "warn");
+  assert.ok(warn && warn.severity === "Minor");
+
+  const withCi = repo({ "package.json": "{}", ".github/workflows/ci.yml": "name: ci\n" });
+  assert.ok(!scan(withCi).findings.some((f) => f.id === "gates" && f.level === "warn"));
+
+  const emptyClaude = repo({ "package.json": "{}", ".claude/settings.json": "{}" });
+  assert.ok(scan(emptyClaude).findings.some((f) => f.id === "gates" && f.level === "warn"));
+
+  const withClaude = repo({ "package.json": "{}", ".claude/settings.json": JSON.stringify({ hooks: { PreToolUse: [] } }) });
+  assert.ok(!scan(withClaude).findings.some((f) => f.id === "gates" && f.level === "warn"));
+});
+
+test("5-skill self-check: all real plugin skills pass checkSkillDir and budgets", () => {
+  const skillsRoot = join(SKILL, "..");
+  const allSkills = ["tori-design", "tori-design-review", "tori-repo", "tori-repo-review", "tori-agents-writing"];
+  for (const name of allSkills) {
+    assert.deepEqual(checkSkillDir(join(skillsRoot, name), name, allSkills), [], `${name} failed checkSkillDir`);
+  }
+  const field = (text, k) => (text.match(new RegExp(`^${k}: >-\\n((?:  .*\\n)+)`, "m"))?.[1] ?? "").split(/\s+/).filter(Boolean).join(" ");
+  for (const name of ["tori-repo", "tori-agents-writing"]) {
+    const dir = join(skillsRoot, name), text = readFileSync(join(dir, "SKILL.md"), "utf8");
+    assert.ok(field(text, "description").length <= 400, `${name} description > 400`);
+    assert.ok(field(text, "when_to_use").length <= 500, `${name} when_to_use > 500`);
+    const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "tests" ? [] : walk(join(d, e.name))) : [join(d, e.name)]));
+    for (const f of walk(dir).filter((p) => /\.(md|py|mjs)$/.test(p) && !p.includes("/assets/templates/"))) {
+      for (const [i, line] of readFileSync(f, "utf8").split("\n").entries()) {
+        for (const m of line.matchAll(/§/g)) assert.match(line.slice(Math.max(0, m.index - 24), m.index), /(`\S+`|convention|conventions) ?$/, `${f}:${i + 1} has a bare §`);
+      }
+    }
+    const files = text.split("## Files")[1].split("\n---")[0];
+    for (const [, path] of files.matchAll(/^\| `([^`]+)`/gm)) assert.ok(existsSync(join(dir, path)), `${name}: missing ${path}`);
+  }
+  const reviewText = readFileSync(join(skillsRoot, "tori-repo-review/SKILL.md"), "utf8");
+  assert.ok(field(reviewText, "description").length <= 400, "tori-repo-review description > 400");
 });

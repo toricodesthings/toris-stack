@@ -22,12 +22,111 @@ export const SEVERITY = {
   Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin"],
   Minor: ["heading", "npm-prose"],
 };
-// A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor.
-const severityOf = (id, msg) => (id === "budget" ? (/^\d+ words \(root/.test(msg) ? "Major" : "Minor") : id === "pnpm" ? (/lockfile/.test(msg) ? "Blocker" : "Minor")
+// A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; a gates warning (unwired CI/hooks) is Minor.
+const severityOf = (id, msg, level) => (id === "gates" && level === "warn" ? "Minor"
+  : id === "budget" ? (/^\d+ words \(root/.test(msg) ? "Major" : "Minor")
+  : id === "pnpm" ? (/lockfile/.test(msg) ? "Blocker" : "Minor")
   : Object.keys(SEVERITY).find((k) => SEVERITY[k].includes(id)) ?? "Minor");
 
 const posix = (p) => p.split(sep).join("/");
 const loose = (k) => k.toLowerCase().replace(/[-_]/g, ""); // add-task-input.test.tsx mirrors AddTaskInput.tsx
+
+export function stripFences(text) {
+  const out = [];
+  let fence = null;
+  for (const line of text.split("\n")) {
+    const m = line.match(/^\s*(`{3,}|~{3,})/);
+    if (!fence) {
+      if (m) { fence = m[1]; out.push(""); continue; }
+      out.push(line);
+    } else {
+      if (new RegExp(`^\\s*${fence[0]}{${fence.length},}\\s*$`).test(line)) fence = null;
+      out.push("");
+    }
+  }
+  return out.join("\n");
+}
+
+function parseSkillFrontmatter(text) {
+  const errors = [];
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!m) return { fm: "", body: text, field: () => "", errors: ["missing or malformed YAML frontmatter (--- delimiters)"] };
+  const fm = m[1], body = text.slice(m[0].length), seen = new Set();
+  for (const line of fm.split(/\r?\n/)) {
+    if (!line.trim() || /^\s/.test(line) || line.startsWith("#")) continue;
+    const km = line.match(/^([a-zA-Z0-9_-]+):[ \t]*(.*)$/);
+    if (!km) continue;
+    const [, key, val] = km;
+    if (seen.has(key)) errors.push(`duplicate frontmatter key "${key}"`);
+    seen.add(key);
+    const v = val.trim();
+    if (!v || /^[>|][+-]?$/.test(v) || /^".*"$/.test(v) || /^'.*'$/.test(v) || /^(true|false|-?\d+(\.\d+)?)$/.test(v)) continue;
+    if (/: /.test(v) || /^[[{*&!%@`]/.test(v)) errors.push(`frontmatter "${key}" has unquoted YAML syntax (${v.slice(0, 40)}): quote it or use >-`);
+  }
+  const field = (k) => {
+    const f = fm.match(new RegExp(`^${k}:[ \\t]*(.*)\\r?\\n?((?:[ \\t]+.*\\r?\\n?)*)`, "m"));
+    if (!f) return "";
+    return /^[>|]/.test(f[1].trim()) ? f[2].replace(/\s+/g, " ").trim() : f[1].trim().replace(/^["']|["']$/g, "");
+  };
+  return { fm, body, field, errors };
+}
+
+function walkSkillMd(dir) {
+  const out = [];
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name === "tests" || ent.name === "templates" || SKIP.has(ent.name)) continue;
+    const p = join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...walkSkillMd(p));
+    else if (ent.name.endsWith(".md")) out.push(p);
+  }
+  return out;
+}
+
+export function checkSkillDir(dir, name, knownSkills = []) {
+  const file = join(dir, "SKILL.md");
+  if (!existsSync(file)) return [existsSync(dir) && readdirSync(dir).some((d) => existsSync(join(dir, d, "SKILL.md")))
+    ? "groups nested skills: no agent finds them; give each skill its own top-level folder (shared name prefix, e.g. tori-*)"
+    : "no SKILL.md"];
+  const text = readFileSync(file, "utf8");
+  const { body, field, errors } = parseSkillFrontmatter(text);
+  const out = [...errors], n = field("name"), desc = field("description"), when = field("when_to_use");
+  if (n !== name) out.push(`name "${n}" must equal its folder "${name}"`);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n) || n.length > 64) out.push(`name "${n}": a-z, 0-9 and single hyphens, ≤ 64 chars`);
+  if (!desc || desc.length > 1024) out.push(`description is ${desc.length} chars: 1–1024, and it alone must say when to use the skill`);
+  // 3-switch manual-only parity
+  const hasDisable = field("disable-model-invocation") === "true";
+  const openaiPath = join(dir, "agents/openai.yaml");
+  const hasOpenAi = existsSync(openaiPath) && /allow_implicit_invocation:\s*false/.test(readFileSync(openaiPath, "utf8"));
+  const hasManualDesc = /\bmanual[- ]only\b|only when the user asks for\b/i.test(desc);
+  const manualCount = [hasDisable, hasOpenAi, hasManualDesc].filter(Boolean).length;
+  if (manualCount === 1 || manualCount === 2) out.push("manual-only skills must set all three switches (disable-model-invocation: true, agents/openai.yaml allow_implicit_invocation: false, and manual-only wording in description)");
+  // Cross-harness skill refs
+  const names = [...new Set([...knownSkills.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), "tori-[a-z0-9-]+"])].join("|");
+  const refRe = new RegExp(`(?:^|[\\s(\`"'])([/$])(${names})(?![/\\w-])`, "g");
+  for (const [label, chunk] of [["frontmatter description", desc], ["frontmatter when_to_use", when], ["SKILL.md", stripFences(body)]]) {
+    for (const m of chunk.matchAll(refRe)) out.push(`${label} uses harness-specific skill syntax "${m[1]}${m[2]}": name skills bare (${m[2]})`);
+  }
+  for (const md of walkSkillMd(dir)) {
+    if (md === file) continue;
+    for (const m of stripFences(readFileSync(md, "utf8")).matchAll(refRe)) out.push(`${posix(relative(dir, md))} uses harness-specific skill syntax "${m[1]}${m[2]}": name skills bare (${m[2]})`);
+  }
+  // Guarded $ARGUMENTS
+  for (const [i, line] of stripFences(body).split("\n").entries()) {
+    if (line.includes("$ARGUMENTS") && !/user wrote|Claude Code/i.test(line)) out.push(`SKILL.md body line ${i + 1} uses bare $ARGUMENTS: phrase as "what the user wrote with the request" (Claude Code fallback)`);
+  }
+  return out;
+}
+
+function checkGuardrails(root, has, read, add) {
+  if (!has(".git") || !["package.json", "Cargo.toml", "pyproject.toml", "go.mod", "go.work"].some(has)) return;
+  const hasWorkflow = has(".github/workflows") && readdirSync(join(root, ".github/workflows")).some((f) => /\.ya?ml$/.test(f));
+  const hasCiOrHook = hasWorkflow || [".gitlab-ci.yml", ".circleci/config.yml", ".husky", ".githooks", "lefthook.yml", ".lefthook.yml", "lefthook.toml", ".pre-commit-config.yaml"].some(has);
+  const hasClaudeHooks = [".claude/settings.json", ".claude/settings.local.json"].some((rel) => {
+    if (!has(rel)) return false;
+    try { return Object.keys(JSON.parse(read(rel))?.hooks ?? {}).length > 0; } catch { return false; }
+  });
+  if (!hasCiOrHook && !hasClaudeHooks) add("warn", "gates", ".", "no CI workflow or git/agent hook wired to run gates");
+}
 const sections = (text) => {
   const out = new Map();
   for (const part of text.split(/^(?=## )/m).slice(1)) {
@@ -41,7 +140,7 @@ const SHARED = [...sections(TEMPLATE)].filter(([, body]) => !body.includes("{"))
 export function scan(rootArg) {
   const root = resolve(rootArg);
   const findings = [];
-  const add = (level, id, where, msg) => findings.push({ level, severity: severityOf(id, msg), id, where, msg });
+  const add = (level, id, where, msg) => findings.push({ level, severity: severityOf(id, msg, level), id, where, msg });
   const git = (args, input) => {
     try { return execFileSync("git", ["-C", root, ...args], { input, encoding: "utf8", stdio: ["pipe", "pipe", "ignore"] }); }
     catch (e) { return e.stdout ?? ""; } // check-ignore exits 1 when nothing matches
@@ -166,7 +265,7 @@ export function scan(rootArg) {
   const EXT = /\.(ts|tsx|js|mjs|cjs|svelte|rs|md|json|jsonc|css|toml|ya?ml|py|sh|html|sql|txt|lock)$/;
   for (const a of agents) {
     const missing = new Set();
-    for (const [, raw] of read(a).matchAll(/`([^`\n]+)`/g)) {
+    for (const [, raw] of stripFences(read(a)).matchAll(/`([^`\n]+)`/g)) {
       const p = raw.replace(/(:\d+(-\d+)?|#L\d+.*)$/, "").replace(/\/$/, "");
       if (!p || /[\s*<>{}$|,…[\]=]/.test(p) || /^[@#/-]|:\/\/|\b(X\.Y\.Z|NN)\b|^(text|application|image|audio|video)\//.test(p)) continue;
       if (!(p.includes("/") || EXT.test(p)) || /^\.\w+$/.test(p) || !p.split("/").every((s) => /^[\w.@-]+$/.test(s))) continue;
@@ -271,22 +370,10 @@ export function scan(rootArg) {
     const cfg = [".golangci.yml", ".golangci.yaml", ".golangci.toml"].find(has);
     if (!cfg || !/gocyclo/.test(read(cfg)) || !/argument-limit/.test(read(cfg))) add("error", "gates", cfg ?? ".golangci.yml", "needs golangci-lint with gocyclo (min-complexity 10) and revive argument-limit 7");
   }
+  checkGuardrails(root, has, read, add);
 
   // [skills]
   // Agent Skills standard: every agent scans only the direct children of .agents/skills/
-  const skillShape = (dir, name) => {
-    const file = join(dir, "SKILL.md");
-    if (!existsSync(file)) return [existsSync(dir) && readdirSync(dir).some((d) => existsSync(join(dir, d, "SKILL.md")))
-      ? "groups nested skills: no agent finds them; give each skill its own top-level folder (shared name prefix, e.g. tori-*)"
-      : "no SKILL.md"];
-    const fm = (readFileSync(file, "utf8").match(/^---\n([\s\S]*?)\n---/) || [])[1] || "";
-    const field = (k) => { const m = fm.match(new RegExp(`^${k}:[ \\t]*(.*)\\n?((?:[ \\t]+.*\\n?)*)`, "m")); return m ? (/^[>|]/.test(m[1]) ? m[2].replace(/\s+/g, " ").trim() : m[1].trim().replace(/^["']|["']$/g, "")) : ""; };
-    const out = [], n = field("name"), desc = field("description");
-    if (n !== name) out.push(`name "${n}" must equal its folder "${name}"`);
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n) || n.length > 64) out.push(`name "${n}": a-z, 0-9 and single hyphens, ≤ 64 chars`);
-    if (!desc || desc.length > 1024) out.push(`description is ${desc.length} chars: 1–1024, and it alone must say when to use the skill`);
-    return out;
-  };
   const pluginRoot = (target) => existsSync(join(target, "../../.claude-plugin/plugin.json"));
   for (const base of skillBases) {
     const B = base === "." ? "" : `${base}/`, agentsDir = `${B}.agents/skills`, claudeDir = `${B}.claude/skills`;
@@ -297,15 +384,15 @@ export function scan(rootArg) {
     }
     const list = (d) => (has(d) ? readdirSync(join(root, d)) : []);
     const wholeFolder = has(claudeDir) && lstatSync(join(root, claudeDir)).isSymbolicLink();
-    const links = [];
-    for (const name of list(agentsDir)) {
+    const links = [], skillNames = list(agentsDir);
+    for (const name of skillNames) {
       const p = `${agentsDir}/${name}`, abs = join(root, p), isLink = lstatSync(abs).isSymbolicLink();
       const target = isLink ? resolve(dirname(abs), readlinkSync(abs)) : abs;
       if (isLink && !target.startsWith(root + sep)) {
         links.push(p);
         if (has(`${claudeDir}/${name}`) && pluginRoot(target)) add("error", "skills", wholeFolder ? claudeDir : `${claudeDir}/${name}`, wholeFolder ? `links the whole ${agentsDir}, so plugin skill ${name} loads twice; link each skill instead` : "plugin skill also listed for Claude: it loads twice; delete this entry");
       } else if (!has(`${claudeDir}/${name}`)) add("error", "skills", p, `no ${claudeDir}/${name} symlink`);
-      for (const msg of skillShape(target, name)) add("error", "skills", p, msg);
+      for (const msg of checkSkillDir(target, name, skillNames)) add("error", "skills", p, msg);
     }
     const ign = ignoredSet(links);
     for (const p of links) if (!ign.has(p)) add("error", "skills", p, "symlink leaves the repo but is not git-ignored (broken on every other machine)");
