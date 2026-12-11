@@ -240,4 +240,18 @@ test("5-skill self-check: all real plugin skills pass checkSkillDir and budgets"
   }
   const reviewText = readFileSync(join(skillsRoot, "tori-repo-review/SKILL.md"), "utf8");
   assert.ok(field(reviewText, "description").length <= 400, "tori-repo-review description > 400");
+
+  const writingDir = join(skillsRoot, "tori-agents-writing");
+  const writingText = readFileSync(join(writingDir, "SKILL.md"), "utf8");
+  assert.ok(!/^disable-model-invocation:/m.test(writingText), "tori-agents-writing must remain model-invoked");
+  for (const ref of ["references/prose-and-unslop.md", "references/skill-mechanics.md"]) {
+    const refPath = join(writingDir, ref);
+    assert.ok(existsSync(refPath), `tori-agents-writing: missing ${ref}`);
+    const refText = readFileSync(refPath, "utf8");
+    for (const skill of allSkills) {
+      assert.ok(!new RegExp(`(^|[^\\w/])(\\/|\\$)${skill}\\b`).test(refText), `${ref} has harness-specific ref to ${skill}`);
+    }
+  }
+  assert.ok(existsSync(join(writingDir, "PSTACK-LICENSE")), "tori-agents-writing: missing PSTACK-LICENSE");
+  assert.ok(existsSync(join(skillsRoot, "tori-repo", "PSTACK-LICENSE")), "tori-repo: missing PSTACK-LICENSE");
 });
