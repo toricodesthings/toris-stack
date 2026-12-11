@@ -56,7 +56,7 @@ test("no root AGENTS.md is `root`, not `pointer`", () => {
 test("root-sections and principles", () => {
   const dir = repo();
   const root = readFileSync(join(dir, "AGENTS.md"), "utf8");
-  writeFileSync(join(dir, "AGENTS.md"), root.replace("## Gotchas", "## Traps").replace("- {At most five repo-wide non-negotiables the manifesto doesn't already state.}", "- a\n- b\n- c\n- d\n- e\n- f"));
+  writeFileSync(join(dir, "AGENTS.md"), root.replace("## Gotchas", "## Traps").replace("- {At most five repo-wide non-negotiables absent from the manifesto.}", "- a\n- b\n- c\n- d\n- e\n- f"));
   const got = ids(dir);
   assert.ok(got.includes("root-sections") && got.includes("principles"));
 });
@@ -126,4 +126,17 @@ test("SKILL.md: description ≤ 400, when_to_use ≤ 500, no bare §, every File
 
 test("the plan template no longer says one step per commit", () => {
   assert.ok(!/One step per commit/.test(readFileSync(join(TEMPLATES, "developer-docs/_templates/update.md"), "utf8")));
+});
+
+test("AGENTS.root.md stays within 600 total words, 460 shared words, and 400 chars/line", () => {
+  const text = readFileSync(join(TEMPLATES, "AGENTS.root.md"), "utf8");
+  const countWords = (s) => s.trim().split(/\s+/).filter(Boolean).length;
+  const totalWords = countWords(text);
+  const sharedStart = text.indexOf("## Before planning, coding or fixing");
+  const sharedWords = countWords(text.slice(sharedStart));
+  assert.ok(totalWords <= 600, `AGENTS.root.md total words is ${totalWords}`);
+  assert.ok(sharedWords <= 460, `AGENTS.root.md shared words is ${sharedWords}`);
+  for (const [i, line] of text.split("\n").entries()) {
+    assert.ok(line.length <= 400, `AGENTS.root.md:${i + 1} is ${line.length} chars`);
+  }
 });

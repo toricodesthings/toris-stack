@@ -12,4 +12,4 @@
 
 ## Commands
 
-- {Area-only commands and gates.}
+- {Area-only commands and gates not shown at root.}
