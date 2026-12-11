@@ -43,12 +43,12 @@ Run this on every `tori-repo-review`. One pass covers every convention, the same
 | 3 | Parent lists this unit in one line under "Where to go"; this unit never restates its parent | read |
 | 3 | A sub-folder file has earned its place (rules true only inside it, and over-budget parent or often edited alone) | read |
 | 5 | Every backticked path exists | scan `stale-path` |
-| 5 | Describes the code as it is now (no history, dates, plans); each fact in its nearest home; no cached script/tree inventories, no no-op truisms, positive framing (`tori-agents-writing`) | read |
+| 5 | Describes the code as it is now (no history, dates, plans); each fact in its nearest home; no cached script/tree inventories, no no-op truisms, positive framing, one-hop reader load, unambiguous sentences, zero AI slop (`tori-agents-writing`) | read |
 | 7 | No tests beside source or in `__tests__/`; `tests/` mirrors the source; helpers in `support/`, data in `fixtures/` | scan `tests-beside-source`, `tests-mirror` |
 | 7 | Deep modules tested at public entry points (`codebase-design.md`) | read |
 | 9 | No paragraph states a rule a script could check; each such rule is a lint rule, test or scan check | read |
 | 11 | Lists its primitives by name; shared components compose them; no second implementation, no headless-base import outside `primitives/` | read + lint config |
-| 11 | Internals hidden behind narrow entry points (no giant barrel `index.ts`); no pass-through wrappers or hypothetical 1-adapter seams (`codebase-design.md`); no reworded duplicates | read |
+| 11 | Internals hidden behind narrow entry points (no giant barrel `index.ts`); no pass-through wrappers or hypothetical 1-adapter seams; bounded mutable state and 30-second trace test (`codebase-design.md`); no reworded duplicates | read |
 | 12 | No function under the limit that still does several things (an `And` in its name); no single-caller micro-helpers leaking out of a module | read |
 
 ## 3. Across repos (when several roots are passed)

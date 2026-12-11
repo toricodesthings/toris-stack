@@ -1,19 +1,19 @@
 ---
 name: tori-repo
 description: >-
-  Tori's repo conventions, binding in every Tori repo. Load before adding,
-  moving or naming a file, folder, area, test, script, skill or doc; writing or
-  splitting a function; building a primitive; changing lint or CI; or placing
-  AGENTS.md, CLAUDE.md, README.md or developer-docs/. Sets up or aligns repos.
-  Not for prose (`tori-agents-writing`), UI (`tori-design`) or UI review
+  Repo conventions binding in every Tori repo. Load before adding, moving or
+  naming files, folders, areas, tests, scripts, skills or docs; splitting
+  functions; building primitives; changing lint or CI; or placing AGENTS.md,
+  CLAUDE.md, README.md or developer-docs/. Sets up or aligns repos. Not for
+  prose, PRs or slop (`tori-agents-writing`), UI (`tori-design`) or UI review
   (`tori-design-review`).
 when_to_use: >-
   "fix the drift", "align Wisp with Cadence", "set up a new repo", "add a
   package", "where should this go", "where should this rule go", "should this
   folder get an AGENTS.md", "set up a plan file", "add a lint rule", "dedupe
   this", "make this shared", "this function does too much", "restructure the
-  docs". For prose, README, skill or plan writing, use tori-agents-writing; for
-  audits, use tori-repo-review.
+  docs". For prose, README, guide, PR, commit, skill, plan or anti-slop edits,
+  use tori-agents-writing; for audits, use tori-repo-review.
 ---
 
 # Tori Repo
@@ -22,7 +22,7 @@ Every repo should teach a cold agent everything it needs in two reads, and every
 
 Load the sections the Files table names for your mode. Never work from memory of the rules.
 
-**Scope.** This skill decides *where* things live and *how* agent files are structured. `tori-agents-writing` owns prose, README, skill and plan writing craft. A repo's `developer-docs/MANIFESTO.md` decides *what* the product is and *why*. If a repo's own `AGENTS.md` disagrees with this skill, that is drift: report it and don't quietly follow either one.
+**Scope.** This skill decides *where* things live and *how* agent files are structured. `tori-agents-writing` owns prose, README, guide, PR, commit, skill, plan and anti-slop writing craft. A repo's `developer-docs/MANIFESTO.md` decides *what* the product is and *why*. If a repo's own `AGENTS.md` disagrees with this skill, that is drift: report it and don't quietly follow either one.
 
 ## Terms
 
@@ -82,7 +82,7 @@ Follow loads only the `references/conventions.md` sections the change touches:
 | writes or splits a function | 12 |
 | adds a shared component, client or primitive | 11 |
 | changes lint, format or CI | 9 |
-| edits an agent file or a doc | 1, 2, 4, 5, 6 (plus `tori-agents-writing` for prose) |
+| edits an agent file, doc, guide, PR or commit | 1, 2, 4, 5, 6 (plus `tori-agents-writing` for prose and anti-slop) |
 
 ---
 
@@ -130,4 +130,4 @@ ICM's context hierarchy applied recursively: each level routes down and adds onl
 
 ---
 
-*Context hierarchy, walk test, budgets and the restructure protocol are adapted from the [ICM Architect](https://arxiv.org/abs/2603.16021) skill by Jake Van Clief, MIT (see `ICM-LICENSE`); `links.py` is used unchanged. Deep-module design in `references/codebase-design.md` is adapted from Matt Pocock's `codebase-design` (`mattpocock/skills`, MIT; see `POCOCK-LICENSE`).*
+*Context hierarchy, walk test, budgets and the restructure protocol are adapted from the [ICM Architect](https://arxiv.org/abs/2603.16021) skill by Jake Van Clief, MIT (see `ICM-LICENSE`); `links.py` is used unchanged. Deep-module design in `references/codebase-design.md` is adapted from Matt Pocock's `codebase-design` (`mattpocock/skills`, MIT; see `POCOCK-LICENSE`), and code reader-load rules from Lauren Tan's `principle-minimize-reader-load` (`cursor/plugins` `pstack`, MIT; see `PSTACK-LICENSE`).*

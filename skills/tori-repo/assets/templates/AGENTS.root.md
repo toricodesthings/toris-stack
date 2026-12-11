@@ -43,7 +43,7 @@
 
 ## Agent files and docs
 
-- **Skills:** load `tori-repo` before structural, function, primitive, lint or doc moves; `tori-agents-writing` before writing or editing agent files, READMEs, skills, plans or prompts; `tori-design` before UI edits. Run `tori-design-review` and `tori-repo-review` only when asked.
+- **Skills:** load `tori-repo` before structural, function, primitive, lint or doc moves; `tori-agents-writing` before writing or editing agent files, docs, READMEs, skills, plans, PRs or prompts; `tori-design` before UI edits. Run `tori-design-review` and `tori-repo-review` only when asked.
 - **Truth vs humans:** `AGENTS.md` is agent truth; `README.md` is for humans. Skip reading READMEs, keep them unlinked, and edit them only when asked or when lines turn wrong.
 - **Pointers:** place `CLAUDE.md` (`@AGENTS.md`) beside every `AGENTS.md`; keep content in `AGENTS.md`.
 - **Waterfall:** read root-to-target `AGENTS.md`. State current code only (edit in place, zero history/plans); keep each fact once in its nearest `AGENTS.md`.

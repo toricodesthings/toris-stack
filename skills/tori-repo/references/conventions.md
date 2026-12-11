@@ -41,7 +41,7 @@ In a single-app repo (no `apps/`), the areas are the top-level source folders th
 | `developer-docs/*` | both | plans, design, manifesto: private, never committed |
 
 - An agent never reads a `README.md` for context, including `developer-docs/README.md`. Anything an agent needs goes in `developer-docs/AGENTS.md`.
-- For writing voice (`AGENTS.md` vs humanized `README.md`), positive framing and pruning, load `tori-agents-writing`.
+- For writing voice (`AGENTS.md` vs humanized `README.md`), Diátaxis modes, sentence clarity, reader load, positive framing, anti-slop and pruning, load `tori-agents-writing`.
 - No Markdown link from an `AGENTS.md` to a README, or the other way round [`cross-link`]. Mentioning the word is fine.
 - Edit a README only when the user asks, or when your change makes one of its lines wrong.
 
@@ -86,7 +86,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - History, plans, dates and "we used to" stay out of it. They belong in `CHANGELOG.md`, `developer-docs/updates/` and `developer-docs/archive/`.
 - Every backticked path in an `AGENTS.md` must exist [`stale-path`]. A stale path is the first sign of drift.
 - One fact, one home: put it in the nearest `AGENTS.md` to the code it describes. Anywhere else, refer to it by path.
-- Keep only unwritten conventions and live rules; omit environment caches and no-ops per `tori-agents-writing`.
+- Keep only unwritten conventions and live rules; omit environment caches, no-ops and AI slop, and honor one-hop reader load per `tori-agents-writing`.
 - Comments in code never carry rules. Rules live in `AGENTS.md` or the manifesto, and lint enforces them.
 
 ## 6. `developer-docs/` holds every doc
