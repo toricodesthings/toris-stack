@@ -109,24 +109,24 @@ Follow loads only the `references/conventions.md` sections the change touches:
 
 ## 4. The Waterfall
 
-This is ICM's context hierarchy applied recursively. Each level routes down and adds only what is true at that level. Agents load nested files on their own: Codex and Antigravity walk up from the working folder to the root, Gemini CLI scans subdirectories, and Claude Code loads a sub-folder's `CLAUDE.md` when it reads files there. A rule placed at the right depth gets loaded exactly when it's needed.
+ICM's context hierarchy applied recursively: each level routes down and adds only what holds at that level. Agents load nested files automatically (Codex/Antigravity walk up, Gemini CLI scans subdirectories, Claude Code loads sub-folder `CLAUDE.md` on read).
 
-- **Root:** facts every task needs. Area rules never go here.
-- **Area:** always present. This means each app, service, crate or package group: `apps/*` and `packages/` in a monorepo, or distinct stacks such as `src/`, `src/server/` and `meter/` in a single-app repo.
-- **Sub-folder:** only when its rules hold *only* inside it, **and** either they would push the area file over budget, or the folder is often edited on its own (a domain, a primitives kit, a rig). If there are one or two such rules, they stay in the area file.
-- A child never restates its parent. The parent names each child in one line under "Where to go", so agents that don't load nested files still find it.
-- A file over budget splits downward, or moves its facts into code (types, tests, lint). It never moves them sideways into a doc.
+- **Root:** facts every task needs; no area rules.
+- **Area:** always present — each app, service, crate or package group (`apps/*`, `packages/` in a monorepo; distinct stacks like `src/`, `src/server/`, `meter/` in a single-app repo).
+- **Sub-folder:** only when rules hold *only* inside it **and** either push the area over budget or the folder is often edited alone (a domain, primitives kit, rig). One or two rules stay in the area file.
+- A child never restates its parent. Parents list each child in one line under "Where to go".
+- Over budget: split downward or move facts into code (types, tests, lint), never sideways into a doc.
 
 ---
 
 ## 5. Changing a Repo (Align, Add)
 
-1. **Inventory.** List every agent file, doc and test folder. Classify each as truth (`AGENTS.md`), pointer, human (`README.md`), private doc, or dead (stale or superseded: propose `archive/`, never delete).
-2. **Find every referrer before proposing a move.** Check links, backticked paths, symlinks, scripts, CI, `.claude/settings*`, lint configs, and sibling repos' `../<repo>/` paths. Nothing inside the tree names its outside consumers, so ask the user.
-3. **Propose.** Give a migration map: `Old → New | Role | Referrers | Risk`. Get approval. A dirty working tree is a risk: name the files that are already modified.
-4. **Migrate.** Check for case-folded collisions first (on Windows and macOS, `context.md` → `CONTEXT.md` silently overwrites). Use `git mv` for tracked files, copy then verify then remove for untracked ones, and update every referrer in the same change. Moving tests updates their imports, and the test run proves it.
-5. **Verify.** Re-run `scan.mjs`, run the repo's gates (typecheck, lint, test), and walk it again.
-6. **Reply:** moves applied (Old → New), referrers updated, scan error/warning counts before → after, gates run and their result, anything left unmoved and why, and any outside referrer you couldn't confirm.
+1. **Inventory:** list every agent file, doc and test folder; classify as truth (`AGENTS.md`), pointer, human (`README.md`), private doc, or dead (propose `archive/`, never delete).
+2. **Find referrers first:** check links, backticked paths, symlinks, scripts, CI, `.claude/settings*`, lint configs, and sibling `../<repo>/` paths; ask the user about outside consumers.
+3. **Propose:** present a migration map (`Old → New | Role | Referrers | Risk`) and name dirty files; wait for approval.
+4. **Migrate:** check case-folded collisions first (macOS/Windows); use `git mv` for tracked files (copy → verify → remove for untracked); update all referrers and test imports in the same change.
+5. **Verify:** re-run `scan.mjs`, repo gates (typecheck, lint, test), and walk test.
+6. **Reply:** moves applied, referrers updated, scan counts before → after, gate results, anything unmoved and why, and unconfirmed outside referrers.
 
 ---
 
