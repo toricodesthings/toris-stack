@@ -33,7 +33,7 @@ To update, run `claude plugin update tori-design@toricodesthings`.
 - `skills/tori-design-review/`: a critical, scored design review done as Tori (manual only; with no target it reviews what is being designed now, or asks), with a rubric and two scripts: `scan.mjs` checks source and `measure.mjs` measures the rendered page
 - `skills/tori-repo/`: the repo conventions every Tori repo shares (agent files, `developer-docs/`, mirrored tests, skills), with `scan.mjs` to catch drift
 - `skills/tori-repo-review/`: a full audit of a repo against every convention that ends in a proposed fix plan
-- `skills/tori-agents-writing/`: harness-agnostic writing craft for `AGENTS.md`, humanized `README.md`, dual-audience plans, prompts, and skill mechanics
+- `skills/tori-agents-writing/`: harness-agnostic writing craft for `AGENTS.md`, humanized `README.md`, dual-audience plans, guides, PRs, prompts, and skills (Diátaxis modes, sentence craft, reader load, and anti-slop)
 - `skills/tori-design/references/`: philosophy, tokens, typography, motion, layout flows, RTL and redline checklists
 - `skills/tori-design/resources/`: `backbone.css`, the token and utility stylesheet
 - `skills/tori-design/scripts/`: helper scripts for snapshots and story paths
