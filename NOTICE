@@ -10,3 +10,8 @@ skills/tori-agents-writing and skills/tori-repo/references/codebase-design.md ad
 writing-for-agents and codebase-design from mattpocock/skills,
 Copyright (c) 2026 Matt Pocock, MIT License; see skills/tori-agents-writing/POCOCK-LICENSE
 and skills/tori-repo/POCOCK-LICENSE.
+
+skills/tori-agents-writing and skills/tori-repo/references/codebase-design.md adapt
+technical-writing, unslop, and principle-minimize-reader-load from cursor/plugins (pstack),
+Copyright (c) 2026 Lauren Tan, MIT License; see skills/tori-agents-writing/PSTACK-LICENSE
+and skills/tori-repo/PSTACK-LICENSE.
