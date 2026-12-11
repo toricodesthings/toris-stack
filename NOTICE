@@ -5,3 +5,8 @@ This product includes software developed by toricodesthings (https://github.com/
 
 skills/tori-repo adapts parts of ICM Architect (Interpretable Context Methodology),
 Copyright (c) 2026 Jake Van Clief, MIT License; see skills/tori-repo/ICM-LICENSE.
+
+skills/tori-agents-writing and skills/tori-repo/references/codebase-design.md adapt
+writing-for-agents and codebase-design from mattpocock/skills,
+Copyright (c) 2026 Matt Pocock, MIT License; see skills/tori-agents-writing/POCOCK-LICENSE
+and skills/tori-repo/POCOCK-LICENSE.
