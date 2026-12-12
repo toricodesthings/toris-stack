@@ -21,6 +21,7 @@ Run this on every `tori-repo-review`. One pass covers every convention, the same
 | 6 | No doc outside `developer-docs/`; committed files name its paths in backticks, never links | scan `stray-docs`, `dev-docs-link` |
 | 6 | Plans are named `X.Y.Z.md` with valid `status:` and `type:`, in flight in `updates/`, shipped in `archive/X.Y.Z/` | scan `plans` |
 | 6 | One file per release, and each `status:` line is true | read |
+| 6 | **Wireframe kit** (when `developer-docs/design/` exists): `design/wireframes/` has `app-kit/`, every design option lives under `<subject>/{drafts,final,archive}/` and loads from `app-kit/`, and a kit test exists (structure only; kit contents and design judgment belong to the repo's kit test and `tori-design-review`) | scan `wireframe-kit` |
 | 8 | Skills only at root `.agents/skills/`, each with a `.claude/skills/` symlink; plugin skills git-ignored with no Claude entry; one folder per skill; valid YAML frontmatter, `name` = folder, `description` ≤ 1,024 chars, 3-switch manual-only parity, bare skill names, guarded `$ARGUMENTS` | scan `skills` |
 | 8 | Skill `description` trigger quality (distinct branches, front-loaded leading words, standalone triggers) per `tori-agents-writing` | read |
 | 9 | Linter, formatter, `jscpd` (≤ 0.7, run by `lint`), and wired guardrails (CI or git/agent hooks) for **every** stack | scan `gates` + read |

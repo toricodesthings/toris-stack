@@ -1,6 +1,6 @@
 /* Kit chrome only: option caption, catalogue layout, and still-mode freeze.
    Tokens, surfaces, typography, and controls inherit from the app's real stylesheet.
-   Never declare custom properties (--x:) in this file. */
+   Never declare CSS custom properties in this file. */
 
 .wf-caption {
   position: fixed;

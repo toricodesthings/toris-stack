@@ -218,9 +218,9 @@ test("gates guardrail warn (Minor) fires without CI/hooks and clears when wired"
   assert.ok(!scan(withClaude).findings.some((f) => f.id === "gates" && f.level === "warn"));
 });
 
-test("5-skill self-check: all real plugin skills pass checkSkillDir and budgets", () => {
+test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, and architect contracts", () => {
   const skillsRoot = join(SKILL, "..");
-  const allSkills = ["tori-design", "tori-design-review", "tori-repo", "tori-repo-review", "tori-agents-writing"];
+  const allSkills = ["tori-design", "tori-design-architect", "tori-design-review", "tori-repo", "tori-repo-review", "tori-agents-writing", "too-tired-for-ts", "you-get-me"];
   for (const name of allSkills) {
     assert.deepEqual(checkSkillDir(join(skillsRoot, name), name, allSkills), [], `${name} failed checkSkillDir`);
   }
@@ -240,6 +240,47 @@ test("5-skill self-check: all real plugin skills pass checkSkillDir and budgets"
   }
   const reviewText = readFileSync(join(skillsRoot, "tori-repo-review/SKILL.md"), "utf8");
   assert.ok(field(reviewText, "description").length <= 400, "tori-repo-review description > 400");
+
+  // tori-design-architect checks
+  const archDir = join(skillsRoot, "tori-design-architect");
+  const archText = readFileSync(join(archDir, "SKILL.md"), "utf8");
+  assert.ok(field(archText, "description").length <= 400, "tori-design-architect description > 400");
+  assert.ok(field(archText, "when_to_use").length <= 500, "tori-design-architect when_to_use > 500");
+  assert.ok(archText.split("\n").length <= 250, "tori-design-architect SKILL.md > 250 lines");
+  assert.ok(!/^disable-model-invocation:/m.test(archText), "tori-design-architect must remain model-invoked");
+  for (const [, ref] of archText.matchAll(/`(references\/[^`]+\.md)`/g)) {
+    assert.ok(existsSync(join(archDir, ref)), `tori-design-architect: missing ${ref}`);
+  }
+  // Binding contract: names tori-design, design-contract.md, scan.mjs, Five-Line Direction, §5, and lists tori-design first in Inputs
+  for (const token of ["tori-design", "design-contract.md", "scan.mjs", "Five-Line Direction", "§5"]) {
+    assert.ok(archText.includes(token), `tori-design-architect SKILL.md missing binding token "${token}"`);
+  }
+  const inputsSection = archText.split("## Inputs")[1]?.split("\n---")[0] ?? "";
+  assert.match(inputsSection, /1\.\s+\*\*`tori-design`/, "tori-design-architect Inputs must list tori-design first");
+
+  // kit.css hygiene
+  const kitCss = readFileSync(join(archDir, "assets/kit/kit.css"), "utf8");
+  assert.ok(!/--[a-z0-9-]+\s*:/i.test(kitCss), "kit.css must not declare custom properties");
+  assert.ok(!/<path\b/i.test(kitCss), "kit.css must not contain inline <path");
+
+  // Framework neutrality across tori-design-architect, design/AGENTS.md template, and wireframe-kit scan messages
+  const frameworkRe = /\b(react|preact|vue|svelte|solid|vite|webpack|tsx)\b/i;
+  const walkAll = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkAll(join(d, e.name)) : [join(d, e.name)]));
+  for (const f of [...walkAll(archDir), join(TEMPLATES, "developer-docs/design/AGENTS.md")]) {
+    const content = readFileSync(f, "utf8");
+    const m = content.match(frameworkRe);
+    assert.ok(!m, `${f} names framework/bundler/language "${m?.[0]}"`);
+  }
+  const scanSrc = readFileSync(join(SKILL, "scripts/scan.mjs"), "utf8");
+  const wfBlock = scanSrc.slice(scanSrc.indexOf("function checkWireframeKit"), scanSrc.indexOf("function checkGuardrails"));
+  assert.ok(!frameworkRe.test(wfBlock), "wireframe-kit scan messages must stay framework-neutral");
+
+  // tori-design wiring and net word budget
+  const designText = readFileSync(join(skillsRoot, "tori-design/SKILL.md"), "utf8");
+  assert.ok(designText.includes("tori-design-architect"), "tori-design/SKILL.md must point to tori-design-architect");
+  assert.ok(field(designText, "description").length <= 1024, "tori-design description > 1024");
+  const designWords = designText.trim().split(/\s+/).filter(Boolean).length;
+  assert.ok(designWords <= 2880, `tori-design/SKILL.md grew to ${designWords} words (must stay ≤ 2880)`);
 
   const writingDir = join(skillsRoot, "tori-agents-writing");
   const writingText = readFileSync(join(writingDir, "SKILL.md"), "utf8");
