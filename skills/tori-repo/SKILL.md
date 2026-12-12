@@ -100,6 +100,7 @@ Follow loads only the `references/conventions.md` sections the change touches:
 | `references/codebase-design.md` | designing, splitting or deepening modules, interfaces, seams or adapters | |
 | `references/map.md` | the work touches `developer-docs/map/` | |
 | `assets/templates/` | Set up or Add | |
+| `assets/templates/developer-docs/design/AGENTS.md` | adding `developer-docs/design/` or a wireframe kit | |
 | `scripts/scan.mjs` | every mode except Follow | `node <tori-repo>/scripts/scan.mjs [--json] <repo>…` |
 | `scripts/links.py` | a doc changed | `python3 -I <tori-repo>/scripts/links.py <dir> --skip archive` |
 | `scripts/index.py` | map cards changed | `python3 -I <tori-repo>/scripts/index.py <folder>…` |

@@ -19,11 +19,11 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 // Severity of each finding id, shared by the report in tori-repo-review (never copy this table).
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
-  Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin"],
+  Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "wireframe-kit"],
   Minor: ["heading", "npm-prose"],
 };
-// A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; a gates warning (unwired CI/hooks) is Minor.
-const severityOf = (id, msg, level) => (id === "gates" && level === "warn" ? "Minor"
+// A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates/wireframe-kit warnings are Minor.
+const severityOf = (id, msg, level) => ((id === "gates" || id === "wireframe-kit") && level === "warn" ? "Minor"
   : id === "budget" ? (/^\d+ words \(root/.test(msg) ? "Major" : "Minor")
   : id === "pnpm" ? (/lockfile/.test(msg) ? "Blocker" : "Minor")
   : Object.keys(SEVERITY).find((k) => SEVERITY[k].includes(id)) ?? "Minor");
@@ -115,6 +115,45 @@ export function checkSkillDir(dir, name, knownSkills = []) {
     if (line.includes("$ARGUMENTS") && !/user wrote|Claude Code/i.test(line)) out.push(`SKILL.md body line ${i + 1} uses bare $ARGUMENTS: phrase as "what the user wrote with the request" (Claude Code fallback)`);
   }
   return out;
+}
+
+function checkWireframeKit(root, has, read, files, add) {
+  if (!has("developer-docs/design")) return;
+  const designRoot = join(root, "developer-docs/design");
+  const rootAllowed = new Set(["AGENTS.md", "CLAUDE.md", "README.md", "design-contract.md"]);
+  const subjectAllowedDirs = new Set(["drafts", "final", "archive", "app-kit"]);
+  const subjectAllowedFiles = new Set(["AGENTS.md", "CLAUDE.md", "README.md", "index.html"]);
+  for (const ent of readdirSync(designRoot, { withFileTypes: true })) {
+    const rel = `developer-docs/design/${ent.name}`;
+    if (!ent.isDirectory()) {
+      if (!rootAllowed.has(ent.name)) add("error", "wireframe-kit", rel, "design work must live under design/<subject>/{drafts,final,archive}/");
+      continue;
+    }
+    for (const child of readdirSync(join(designRoot, ent.name), { withFileTypes: true })) {
+      const childRel = `${rel}/${child.name}`;
+      if (child.isDirectory() && !subjectAllowedDirs.has(child.name)) add("error", "wireframe-kit", childRel, "design work must live under design/<subject>/{drafts,final,archive}/");
+      else if (!child.isDirectory() && !subjectAllowedFiles.has(child.name)) add("error", "wireframe-kit", childRel, "design work must live under design/<subject>/{drafts,final,archive}/");
+    }
+  }
+  if (!has("developer-docs/design/wireframes")) return;
+  if (!has("developer-docs/design/wireframes/app-kit")) {
+    add("error", "wireframe-kit", "developer-docs/design/wireframes/", "missing app-kit/: wireframes must inherit from the real frontend via app-kit/");
+    return;
+  }
+  const draftsDir = join(root, "developer-docs/design/wireframes/drafts");
+  if (existsSync(draftsDir)) {
+    for (const feat of readdirSync(draftsDir, { withFileTypes: true })) {
+      if (!feat.isDirectory()) continue;
+      for (const opt of readdirSync(join(draftsDir, feat.name), { withFileTypes: true })) {
+        if (!opt.isDirectory()) continue;
+        const optRel = `developer-docs/design/wireframes/drafts/${feat.name}/${opt.name}`;
+        const htmlRel = `${optRel}/index.html`;
+        if (!has(htmlRel) || !read(htmlRel).includes("app-kit/")) add("error", "wireframe-kit", optRel, "option folder must contain index.html loading from app-kit/");
+      }
+    }
+  }
+  const testFiles = files.filter((f) => !f.startsWith("developer-docs/") && (TEST_FILE.test(f) || /(^|\/)tests\//.test(f)));
+  if (!testFiles.some((f) => read(f).includes("app-kit"))) add("warn", "wireframe-kit", "developer-docs/design/wireframes/app-kit/", "no test mentions app-kit: add the kit drift test so copied tokens and missing catalogue entries fail");
 }
 
 function checkGuardrails(root, has, read, add) {
@@ -371,6 +410,7 @@ export function scan(rootArg) {
     if (!cfg || !/gocyclo/.test(read(cfg)) || !/argument-limit/.test(read(cfg))) add("error", "gates", cfg ?? ".golangci.yml", "needs golangci-lint with gocyclo (min-complexity 10) and revive argument-limit 7");
   }
   checkGuardrails(root, has, read, add);
+  checkWireframeKit(root, has, read, files, add);
 
   // [skills]
   // Agent Skills standard: every agent scans only the direct children of .agents/skills/

@@ -1,19 +1,39 @@
-# design — every design iteration, staged
+# design — staged design work and wireframe kit
 
-Every design change starts here. Only the user approves.
+Every design change lives here. Load `tori-design-architect` before any new design (how many options, divergence axes, outcomes, and refinement rules live there). Only the user approves.
 
 ```
 <subject>/   drafts/<feature>/NN-<name>/   final/<feature>/   archive/<feature>/
+wireframes/app-kit/
 ```
 
 Subjects are what gets designed: `wireframes/`, `mascot/`, `logo/`. Create a subject with its first draft, never empty.
 
-## Rules
+## Inputs
+
+- Read `../MANIFESTO.md` and the repo's `design-contract.md` (if present).
+- Load `tori-design-architect` for new screens, components, flows, visuals, or feel decisions, and `tori-design` for all UI rules.
+- Do not load `archive/` unless continuing a prior direction.
+
+## Process
 
 - **Stages:** `drafts/` (in review) → `final/` (approved) → `archive/` (lost or superseded). Move folders between stages; never delete one, never edit `archive/`.
 - **Numbers:** `NN` never repeats within a subject: the highest in `drafts/` + `archive/`, plus one.
-- **Options:** design work (a request that adds or changes a screen, component or visual asset) starts with **3** genuinely different options in `drafts/<feature>/`, unless the user names another number.
-- **Narrowing:** when the user keeps one option, move the others to `archive/<feature>/` at once. Refine the kept draft in place until the user approves it.
-- **Paths:** a draft loads only its own files and the subject's shared kit; nothing in `final/` reaches into `drafts/` or `archive/`.
-- **Approval:** the kept draft → `final/<feature>/`. The plan in `../updates/` links it by path.
-- Moving or renaming a folder: first check every path to it in `../updates/` and `../archive/`.
+- **Paths:** a draft loads only its own files and `app-kit/`; nothing in `final/` reaches into `drafts/` or `archive/`.
+- **Approval:** only the user moves or approves a draft into `final/<feature>/`. The plan in `../updates/` links it by path.
+- **Moves:** before moving or renaming a folder, check every path to it in `../updates/` and `../archive/`.
+
+## Kit
+
+- A wireframe runs the real app code on the app's own stack via `{kit path, e.g. developer-docs/design/wireframes/app-kit/}` (served on `{port}`).
+- The kit copies no token, primitive, component, or icon; `option.css` holds only the delta over the app's real stylesheet.
+- A failing kit test at `{test path}` keeps the catalogue complete and blocks copied tokens or inline icon paths.
+
+## Outputs
+
+- Numbered option folders under `drafts/<feature>/NN-<name>/` (`index.html` loading from `app-kit/` + delta `option.css`), promoted to `final/<feature>/` upon user approval.
+
+## Check
+
+- Every design file sits under `<subject>/{drafts,final,archive}/` (or `wireframes/app-kit/`).
+- Every active wireframe option loads from `app-kit/` and passes the kit test at `{test path}`.

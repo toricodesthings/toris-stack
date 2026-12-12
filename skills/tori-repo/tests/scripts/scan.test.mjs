@@ -255,3 +255,44 @@ test("5-skill self-check: all real plugin skills pass checkSkillDir and budgets"
   assert.ok(existsSync(join(writingDir, "PSTACK-LICENSE")), "tori-agents-writing: missing PSTACK-LICENSE");
   assert.ok(existsSync(join(skillsRoot, "tori-repo", "PSTACK-LICENSE")), "tori-repo: missing PSTACK-LICENSE");
 });
+
+test("wireframe-kit: clean fixture passes; (a) stray file, (b) missing app-kit, (c) option not loading kit, (d) missing kit test fail", () => {
+  const clean = repo({
+    "developer-docs/design/wireframes/app-kit/kit.css": ".wf-caption { position: fixed; }\n",
+    "developer-docs/design/wireframes/drafts/home/01-calm/index.html": '<link rel="stylesheet" href="/developer-docs/design/wireframes/app-kit/kit.css" />\n',
+    "tests/kit.test.mjs": 'const p = "developer-docs/design/wireframes/app-kit/kit.css";\n',
+  });
+  assert.deepEqual(scan(clean).findings.filter((f) => f.id === "wireframe-kit"), []);
+
+  // (a) design work outside design/<subject>/{drafts,final,archive}/
+  const strayRoot = repo({ "developer-docs/design/mock.html": "<html />\n" });
+  assert.ok(scan(strayRoot).findings.some((f) => f.id === "wireframe-kit" && f.level === "error" && f.where === "developer-docs/design/mock.html"));
+  const straySub = repo({ "developer-docs/design/wireframes/loose/index.html": "<html />\n" });
+  assert.ok(scan(straySub).findings.some((f) => f.id === "wireframe-kit" && f.level === "error" && f.where === "developer-docs/design/wireframes/loose"));
+
+  // (b) wireframes/ without app-kit/
+  const noKit = repo({ "developer-docs/design/wireframes/drafts/home/01-calm/index.html": "<html />\n" });
+  assert.ok(scan(noKit).findings.some((f) => f.id === "wireframe-kit" && f.level === "error" && /missing app-kit/.test(f.msg)));
+
+  // (c) option folder without index.html loading from app-kit/
+  const noHtml = repo({
+    "developer-docs/design/wireframes/app-kit/kit.css": "",
+    "developer-docs/design/wireframes/drafts/home/01-calm/option.css": "",
+    "tests/kit.test.mjs": "app-kit",
+  });
+  assert.ok(scan(noHtml).findings.some((f) => f.id === "wireframe-kit" && f.level === "error" && f.where.endsWith("01-calm")));
+  const staticHtml = repo({
+    "developer-docs/design/wireframes/app-kit/kit.css": "",
+    "developer-docs/design/wireframes/drafts/home/01-calm/index.html": "<style>body{}</style>\n",
+    "tests/kit.test.mjs": "app-kit",
+  });
+  assert.ok(scan(staticHtml).findings.some((f) => f.id === "wireframe-kit" && f.level === "error" && f.where.endsWith("01-calm")));
+
+  // (d) no test mentions app-kit -> warn (Minor)
+  const noTest = repo({
+    "developer-docs/design/wireframes/app-kit/kit.css": "",
+    "developer-docs/design/wireframes/drafts/home/01-calm/index.html": "app-kit/kit.css",
+  });
+  const warn = scan(noTest).findings.find((f) => f.id === "wireframe-kit" && f.level === "warn");
+  assert.ok(warn && warn.severity === "Minor");
+});

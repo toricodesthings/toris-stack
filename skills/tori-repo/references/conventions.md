@@ -23,7 +23,7 @@ The twelve conventions from `SKILL.md`, one section each. `assets/templates/` ho
    ├─ <SPEC>.md         optional deep spec (e.g. MASCOT.md)
    ├─ updates/          AGENTS.md + X.Y.Z.md plans in flight
    ├─ archive/X.Y.Z/    shipped plans, frozen
-   ├─ design/           AGENTS.md; <subject>/{drafts,final,archive}/
+   ├─ design/           AGENTS.md; wireframes/app-kit/; <subject>/{drafts,final,archive}/
    ├─ map/              optional code map (references/map.md)
    └─ _templates/       update.md and every blank starter
 ```
@@ -102,7 +102,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 ```
 request → plan agent        (reads only touched files; sweeps go to read-only subagent in fresh window)
         ↓ design work only
-design/<subject>/drafts/<feature>/   3 options → keep 1, rest → archive/ → refine → approve → final/
+design/<subject>/drafts/<feature>/   options per design/AGENTS.md → approve → final/
         ↓
 updates/X.Y.Z.md            (type: user's, else derived; links final/; no open questions; status: planned)
         ↓ optional: plan review by second agent (fresh window)
@@ -117,6 +117,7 @@ push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 - One file per release; audits and follow-ups go under dated `## Notes` sections. Plans are implementation-ready: decisions made, ambiguity recorded as `Assumed: …`, and each step names its files, symbols, exact changes and test.
 - Every file in `updates/` is named `X.Y.Z.md`, has `status:` `planned` or `in progress` and a `type:` of `patch`, `minor` or `major`, and sits above every archived version; every archived plan says `status: shipped YYYY-MM-DD` [`plans`].
 - Design staging (`drafts/` → `final/` → `archive/`) follows `developer-docs/design/AGENTS.md`.
+- Wireframes run the real frontend via `design/wireframes/app-kit/` (never copied tokens, primitives, components or icons); every active option lives under `<subject>/{drafts,final,archive}/` and loads from `app-kit/`, and a failing kit test keeps it honest [`wireframe-kit`].
 
 ## 7. `tests/` mirrors the source
 
@@ -134,7 +135,7 @@ push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 | Skill | Lives in | Claude entry |
 | --- | --- | --- |
 | local (repo-wide or area-specific) | `.agents/skills/<name>/` (committed) | `.claude/skills/<name>` → `../../.agents/skills/<name>` |
-| from a plugin (`tori-design`, `tori-design-review`, `tori-repo`, `tori-repo-review`, `tori-agents-writing`) | `.agents/skills/<name>` → symlink into the plugin's repo, git-ignored | none: the plugin serves Claude, and a second entry loads it twice |
+| from a plugin (`tori-design`, `tori-design-architect`, `tori-design-review`, `tori-repo`, `tori-repo-review`, `tori-agents-writing`) | `.agents/skills/<name>` → symlink into the plugin's repo, git-ignored | none: the plugin serves Claude, and a second entry loads it twice |
 
 [`skills`] enforces both rows and rejects nested `<area>/.agents/skills/` or `<area>/.claude/skills/` folders: every `.claude/skills/` entry is a symlink to its `.agents/skills/` twin, every local skill has one, and a symlink that leaves the repo is git-ignored and has no `.claude/skills/` entry. Keep all skills at the root because Antigravity, Gemini CLI and Codex do not walk down into `<area>/.agents/skills/` when opened at the repo root. Edit a plugin skill only in its own repo.
 
