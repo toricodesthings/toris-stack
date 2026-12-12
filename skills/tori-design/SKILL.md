@@ -8,6 +8,8 @@ when_to_use: >-
 
 # Tori Design
 
+New screen, component, flow or feel-based decision: load `tori-design-architect` first; it runs 3 options. A minor adjustment needs neither.
+
 Tori Design is a universal, framework-agnostic interface philosophy, CSS engineering architecture, and anti-slop redline discipline. It fuses **luminous, anime-inspired atmospheric beauty** with **Apple-grade optical materials, physical spring motion, neurodivergent-first calm, and razor-sharp redline craft**.
 
 Opening or glancing at software built with Tori Design should feel like **a quiet, lantern-lit sanctuary or precision glass instrument overlooking a painterly horizon** — wondrous, tactile, effortless to read, and completely free of visual noise.
@@ -37,16 +39,8 @@ Tori's own `backbone.css` is a **greenfield starter only**. An existing app keep
 Before writing or refactoring UI, think like an art director executing an ordered redline pass:
 
 1. **Judge what humans actually see:** Render the screen or inspect a live screenshot first — never audit blindly from source text alone.
-2. **Triage honestly:**
-   - **Heavy Slop / Generic SaaS:** Pervasive tells across color, spacing, type, icons, and copy → confirm the 5-line Direction below with the user (unless told to build immediately) and run all ordered passes.
-   - **Light Slop (Surgical Polish):** Sound structure and real brand identity with a few stray tells → fix only audited violations, keep existing brand/layout intact, and note optional moment ideas in your report.
-   - **Already Strong:** Say so plainly, suggest at most `2–3` exact micro-refinements, and **never churn a good screen just to make it different**.
-3. **Write the Five-Line Direction** (derived from what the product actually does and for whom — never trends):
-   - **Product:** One plain sentence stating what it does and for whom.
-   - **Character:** `2–3` concrete sensory words (*calm, exact, lantern-warm*) — **ban** empty template words (*clean, modern, sleek, minimal, premium*).
-   - **World:** The physical light/material environment that sets ground temperature, accent pigment, and scene art inside Tori's optical system.
-   - **Moments:** The `1–2` focal places on screen that earn rich color, custom dials/medallions, sculpted charts, or world visuals.
-   - **Signature:** **One** unmistakable product-native detail used consistently where it belongs (e.g., living companion eyes, burning fuse, tactile `<kbd>` caps, split lap ribbon) — never five competing gimmicks.
+2. **Triage honestly:** classify the screen (*Heavy Slop*, *Light Slop*, or *Already Strong*) per [`philosophy-and-laws.md`](./references/philosophy-and-laws.md) §1C before choosing scope.
+3. **Write the Five-Line Direction:** fill out Product, Character, World, Moments, and Signature per [`philosophy-and-laws.md`](./references/philosophy-and-laws.md) §1B before designing or overhauling a screen.
 
 ---
 
@@ -101,7 +95,7 @@ Read the specific module(s) matching your current task — never guess token cur
 Apply passes **in this exact dependency order** across the whole screen (when building fresh or rewriting heavily, plan all passes in sequence and write clean code in one cohesive pass; keep verification renders to `≤ 3`):
 
 1. **Inspect & Audit:** Open/render the live screen (or capture external URLs via `node <skill>/scripts/snapshot.mjs`). Log every tell against [`signs-and-redlines.md`](./references/signs-and-redlines.md). If RTL applies, load [`rtl-and-bidi.md`](./references/rtl-and-bidi.md) first.
-2. **Triage & Confirm Direction:** Classify (*Heavy*, *Light Polish*, or *Already Strong*), write the 5-line Direction, and confirm with the user on major redesigns before editing. *(Do not rename the product or invent features/claims.)*
+2. **Triage & Confirm Direction:** For a new design, load `tori-design-architect` (the user's pick replaces the confirmation). For *Light Polish* or *Already Strong*, classify per `philosophy-and-laws.md` §1C and confirm the Five-Line Direction before major edits. *(Do not rename the product or invent features/claims.)*
 3. **Pass 1 — Spacing & Alignment:** Snap to the `4px` grid, equalize sibling heights/paddings, make Gestalt cues (proximity, similarity, common region) agree with what belongs together, align icon, label, and right-aligned number columns, and size every mark to its neighbour (an icon beside title + subtext is the stack's exact height; controls in a row share one height). *(Spacing comes first because everything reads differently once rhythm locks in.)*
 4. **Pass 2 — Atmosphere, Surfaces & Color:** Use the app's own tokens (greenfield only: wire `backbone.css`), place every container on the 8-step `oklab` surface ladder with overhead specular catchlights, restrict `--accent-primary` to primary intent/live focus, and strip hue-to-hue surface gradients and neon outer glows.
 5. **Pass 3 — Icons:** Replace every UI emoji and generic `✨` badge with Lucide icons (`16–18px`, one explicit `1.5–1.8` stroke, ink-role color, fixed box), paired with their label by default — or remove unneeded icons.

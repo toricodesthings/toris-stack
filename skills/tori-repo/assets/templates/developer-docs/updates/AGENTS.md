@@ -12,7 +12,7 @@ Do NOT load: `../archive/` unless the plan continues one; other plans in this fo
 
 ## Process
 
-1. **Design first** when the request adds or changes a screen, component or visual asset: 3 options in `../design/<subject>/drafts/<feature>/`; when the user keeps one, the rest move to `archive/` at once; refine the kept draft in place until the user approves it into `final/`. Otherwise skip to 2.
+1. **Design first** when the request adds or changes a screen, component or visual: follow `../design/AGENTS.md`; the approved option under `final/` is the plan's input. Otherwise skip to 2.
 2. **Type and version.** Use the type the user names. Otherwise: `patch` changes no user-visible behavior; `minor` adds or changes user-visible behavior and breaks nothing; `major` breaks something a user or another repo relies on. The version is the highest of the version file, `../archive/*/` and this folder, bumped by the type. The first version is `0.1.0`.
 3. If `X.Y.Z.md` exists, add to it: audits and follow-ups are dated sections under `## Notes`, never new files. Otherwise copy `../_templates/update.md` and fill it.
 4. **No open questions.** Where the request is ambiguous, choose and record it under `## Decisions` as `Assumed: …`; the user overturns it at approval. Each step names files, symbols, the exact change and its test. Another agent must be able to build it cold.
