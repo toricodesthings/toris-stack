@@ -1,6 +1,6 @@
 # Toris Stack
 
-Toris Stack is a bundle of core Agent Skills for any AI Coding IDE or AI Agent project. It pairs the Tori Design UI system (for Svelte, React, Vue, Solid, Astro, plain HTML and CSS, Tauri, Electron, and PWA apps) with a design review skill, repo conventions, writing craft, and two prompt utilities.
+Toris Stack is a bundle of core Agent Skills for any AI Coding IDE or AI Agent project. It pairs the Tori Design UI system (for Svelte, React, Vue, Solid, Astro, plain HTML and CSS, Tauri, Electron, and PWA apps) with reviews, repo conventions, writing craft, and two prompt utilities.
 
 ## Install
 
@@ -13,7 +13,7 @@ claude plugin marketplace add toricodesthings/toris-stack
 claude plugin install toris-stack@toricodesthings
 ```
 
-Start a new Claude Code session or run `/reload-plugins` in an open one so all seven skills load. Pull future updates with:
+Start a new Claude Code session or run `/reload-plugins` in an open one so all eight skills load. Pull future updates with:
 
 ```bash
 claude plugin update toris-stack@toricodesthings
@@ -27,7 +27,7 @@ Link each skill folder directly under your project's `.agents/skills/` directory
 
 ```bash
 mkdir -p .agents/skills
-for s in tori-design tori-design-review tori-repo tori-repo-review tori-agents-writing too-tired-for-ts you-get-me; do
+for s in tori-design tori-design-architect tori-design-review tori-repo tori-repo-review tori-agents-writing too-tired-for-ts you-get-me; do
   ln -s /path/to/toris-stack/skills/$s .agents/skills/$s
 done
 printf '%s\n' '.agents/skills/tori-*' '.agents/skills/too-tired-for-ts' '.agents/skills/you-get-me' >> .gitignore
@@ -48,6 +48,7 @@ Four skills are manual-only and run only when you call them by name: `tori-desig
 | Skill | Invocation | What it does |
 | --- | --- | --- |
 | [`tori-design`](skills/tori-design/SKILL.md) | Automatic | Enforces the UI design system: `oklab` glass, `Outfit` and `Sora` type, spring motion, layout flows, `backbone.css`, `rules.md`, and `lint/tori.mjs`. |
+| [`tori-design-architect`](skills/tori-design-architect/SKILL.md) | Automatic | Runs the start-of-work design contract before new screens, components, flows, or feel decisions: builds 3 wireframe options on the real frontend following `tori-design`. |
 | [`tori-design-review`](skills/tori-design-review/SKILL.md) | Manual only | Runs a scored UI review as Tori using `references/rubric.md`, `scripts/scan.mjs` (source checks), and `scripts/measure.mjs` (rendered checks). |
 | [`tori-repo`](skills/tori-repo/SKILL.md) | Automatic | Defines shared repo conventions (`AGENTS.md` and `CLAUDE.md` waterfall, `developer-docs/`, mirrored tests, skills layout) with `scripts/scan.mjs` to catch drift. |
 | [`tori-repo-review`](skills/tori-repo-review/SKILL.md) | Manual only | Audits a repo against all twelve conventions in `references/checklist.md` and outputs a fix plan without editing files. |
@@ -57,7 +58,7 @@ Four skills are manual-only and run only when you call them by name: `tori-desig
 
 ## Repository Layout
 
-- `skills/`: seven skill folders (`SKILL.md`, plus `references/`, `resources/`, `assets/`, `scripts/`, `lint/`, `tests/`, and `agents/` where used).
+- `skills/`: eight skill folders (`SKILL.md`, plus `references/`, `resources/`, `assets/`, `scripts/`, `lint/`, `tests/`, and `agents/` where used).
 - `skills/tori-design/references/`: philosophy, tokens and surfaces, typography and copy, motion physics, page flows, primitives, design contracts, visuals, Apple shell, RTL, and redlines.
 - `skills/tori-design/resources/backbone.css`: greenfield token and utility stylesheet.
 - `skills/tori-design/scripts/`: `snapshot.mjs`, `contract.mjs`, `story.mjs`, and `story-path.mjs`.
