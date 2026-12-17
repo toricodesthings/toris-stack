@@ -1,4 +1,4 @@
-// scan.mjs with a design contract, deviations and --since. Run: node --test skills/tori-design-review/tests/
+// scan.mjs with a design contract, deviations and --since. Run: node --test skills/tori-review/tests/
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

@@ -6,7 +6,7 @@
     "developer-docs/**",
     "skills/*/assets/**",
     "skills/*/resources/**",
-    "skills/tori-design-review/scripts/probe.js"
+    "skills/tori-review/scripts/probe.js"
   ],
   "rules": {
     "eslint/complexity": ["error", { "max": 10 }],
@@ -23,8 +23,8 @@
         "skills/tori-design/scripts/snapshot.mjs",
         "skills/tori-design/scripts/story.mjs",
         "skills/tori-design/scripts/contract.mjs",
-        "skills/tori-design-review/scripts/scan.mjs",
-        "skills/tori-design-review/scripts/measure.mjs",
+        "skills/tori-review/scripts/scan.mjs",
+        "skills/tori-review/scripts/measure.mjs",
         "skills/tori-repo/scripts/scan.mjs",
         "skills/tori-repo/tests/scripts/scan.test.mjs"
       ],

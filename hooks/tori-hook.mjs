@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { DENY_BASELINE, readRuleCovers } from "../skills/tori-repo/scripts/scan.mjs";
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DESIGN_SCAN = join(PLUGIN_ROOT, "skills/tori-design-review/scripts/scan.mjs");
+const DESIGN_SCAN = join(PLUGIN_ROOT, "skills/tori-review/scripts/scan.mjs");
 const REPO_SCAN = join(PLUGIN_ROOT, "skills/tori-repo/scripts/scan.mjs");
 const LINKS_PY = join(PLUGIN_ROOT, "skills/tori-repo/scripts/links.py");
 const STALE_PY = join(PLUGIN_ROOT, "skills/tori-repo/scripts/stale.py");

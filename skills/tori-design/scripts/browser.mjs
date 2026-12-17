@@ -1,4 +1,4 @@
-// Shared Playwright launcher and CLI dimension parser for tori-design and tori-design-review scripts.
+// Shared Playwright launcher and CLI dimension parser for tori-design and tori-review scripts.
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";

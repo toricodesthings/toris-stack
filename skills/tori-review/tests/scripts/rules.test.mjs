@@ -1,4 +1,4 @@
-// Registry and scripts must agree. Run: node --test skills/tori-design-review/tests/
+// Registry and scripts must agree. Run: node --test skills/tori-review/tests/
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -25,7 +25,7 @@ test("every threshold a script reads is in the registry, and every scan or measu
 
 test("the UI hype list lives once, in tori-design/scripts/lexicon.mjs", () => {
   const read = (rel) => readFileSync(new URL(`../../../${rel}`, import.meta.url), "utf8");
-  for (const rel of ["tori-design/lint/tori.mjs", "tori-design-review/scripts/scan.mjs", "tori-design-review/scripts/probe.js", "tori-design-review/scripts/measure.mjs"]) {
+  for (const rel of ["tori-design/lint/tori.mjs", "tori-review/scripts/scan.mjs", "tori-review/scripts/probe.js", "tori-review/scripts/measure.mjs"]) {
     assert.doesNotMatch(read(rel), /supercharge/, `${rel} restates the hype list`);
   }
 });
