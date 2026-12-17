@@ -8,7 +8,7 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launchBrowser, parsePositiveInt } from "../../tori-design/scripts/browser.mjs";
-import { findContract, parseContract } from "../../tori-design/scripts/contract.mjs";
+import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
 import { idOf, printGroupedFindings, suppressDeviations, thresholds } from "./rules.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -121,6 +121,7 @@ try {
   await browser.close();
 }
 
+if (contract) for (const p of validateContract(contract)) report.findings.push({ dim: 3, hl: null, check: "invalid", where: `${relative(process.cwd(), contract.path)} · ${p.field}`, detail: p.message });
 for (const f of report.findings) f.id = idOf(f.check);
 const suppressed = suppressDeviations(report.findings, contract);
 if (opt.json) writeFileSync(opt.json, JSON.stringify(report, null, 2));

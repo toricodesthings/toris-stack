@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve, sep } from "node:path";
-import { findContract, parseContract } from "../scripts/contract.mjs";
+import { findContract, parseContract, validateContract } from "../scripts/contract.mjs";
 
 // Rule -> registry IDs (tori-design/rules.md). tests/lint.test.mjs checks every ID exists.
 export const COVERS = {
@@ -23,6 +23,7 @@ export const COVERS = {
   "primitive-boundary": ["primitive.raw-control", "primitive.headless-outside-primitives"],
   "no-ui-emoji": ["icon.emoji"],
   "ui-vocabulary": ["copy.hype-word", "copy.vocabulary"],
+  contract: ["contract.invalid"],
 };
 
 // ---------- contract, per linted file ----------
@@ -356,6 +357,22 @@ const uiVocabulary = rule(
   },
 );
 
+// Reports a malformed contract once, on the first file linted under it.
+const validated = new Set();
+const contractRule = {
+  meta: { type: "problem", messages: { invalid: "design-contract.md {{field}}: {{message}}" } },
+  create(context) {
+    return {
+      Program(program) {
+        const contract = ctxAt(context.physicalFilename);
+        if (!contract || validated.has(contract.path)) return;
+        validated.add(contract.path);
+        for (const p of validateContract(contract)) context.report({ node: program, messageId: "invalid", data: p });
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: "tori" },
   rules: {
@@ -371,5 +388,6 @@ export default {
     "primitive-boundary": primitiveBoundary,
     "no-ui-emoji": noUiEmoji,
     "ui-vocabulary": uiVocabulary,
+    contract: contractRule,
   },
 };

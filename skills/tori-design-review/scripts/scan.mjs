@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { basename, extname, join, relative, resolve } from "node:path";
-import { findContract, parseContract } from "../../tori-design/scripts/contract.mjs";
+import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
 import { T, idOf, printGroupedFindings, suppressDeviations } from "./rules.mjs";
 
 const args = process.argv.slice(2);
@@ -220,6 +220,7 @@ if (repo.radius && !repo.cornerShape) findings.push({ dim: 10, hl: null, check: 
 if (repo.strokes.size > 1) findings.push({ dim: 12, hl: null, check: "mixed-stroke-width", where: "(project)", detail: [...repo.strokes].map(([k, v]) => `${k} x${v}`).join(", ") });
 
 if (contract) {
+  for (const p of validateContract(contract)) findings.push({ dim: 3, hl: null, check: "invalid", where: `${relative(process.cwd(), contract.path)} · ${p.field}`, detail: p.message });
   const declared = new Set(contract.tokenFiles.flatMap((f) => (existsSync(f) ? [...readFileSync(f, "utf8").matchAll(TOKEN_DECL)].map((m) => m[1]) : [])));
   for (const t of contract.tokenNames) if (!declared.has(t)) findings.push({ dim: 3, hl: null, check: "undeclared", where: relative(process.cwd(), contract.path), detail: `${t} is listed in the contract but declared in no token file` });
   // A colour literal is allowed only as a listed foreign colour; the rest is a contract breach, not just a raw colour.

@@ -125,7 +125,7 @@ test("probe.js flags rendered violations, --fail-on hl exits 2, and --contract s
   // Contract suppressing every emitted HL ID allows --fail-on hl to exit 0
   const hlIds = [...new Set(report.findings.filter((f) => f.hl).map((f) => f.id))];
   const contract = join(dir, "design-contract.md");
-  writeFileSync(contract, `# Design contract\n\n## Deviations\n${hlIds.map((id) => `${id}: test fixture`).join("\n")}\n`);
+  writeFileSync(contract, `# Design contract\n\n## Deviations\n${hlIds.map((id) => `${id}: any | test fixture`).join("\n")}\n`);
   const suppressed = runMeasure(html, "--no-tab", "--contract", contract, "--fail-on", "hl");
   assert.equal(suppressed.status, 0, suppressed.stdout + suppressed.stderr);
   assert.match(suppressed.stdout, /suppressed by contract deviation:/);

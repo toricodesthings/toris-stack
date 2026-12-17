@@ -46,7 +46,7 @@ const CONFIG = { jsPlugins: [PLUGIN], rules: Object.fromEntries(rules.map((r) =>
 
 function lint(files, { svelte = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "tori-lint-"));
-  const all = { "design-contract.md": CONTRACT, "o.json": JSON.stringify(CONFIG), ...files };
+  const all = { "design-contract.md": CONTRACT, "tokens.css": "", "o.json": JSON.stringify(CONFIG), ...files };
   for (const [rel, text] of Object.entries(all)) { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); }
   if (svelte) symlinkSync(SVELTE, join(dir, "node_modules"));
   let out = "";
@@ -75,6 +75,12 @@ for (const [rule, [valid, invalid, count]] of Object.entries(CASES)) {
     if (invalid) assert.equal(lint({ "src/A.tsx": invalid }).filter((r) => r === rule).length, count);
   });
 }
+
+test("tori/contract reports a malformed contract once", opts, () => {
+  const dir = { "src/A.tsx": "export const A = 1;", "src/B.tsx": "export const B = 1;", "src/primitives/.keep": "" };
+  assert.deepEqual(lint(dir).filter((r) => r === "contract"), []);
+  assert.equal(lint({ ...dir, "design-contract.md": CONTRACT + "\n## Colors\n" }).filter((r) => r === "contract").length, 1);
+});
 
 test("tori/primitive-boundary allows the contract's primitives folder", opts, () => {
   assert.deepEqual(lint({ "src/primitives/Button.tsx": `import * as D from "@radix-ui/react-dialog";\nexport const B = () => <button>Save</button>;` }), []);

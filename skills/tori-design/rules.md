@@ -5,7 +5,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 - **Check:** `scan` = `tori-design-review/scripts/scan.mjs` (source), `measure` = `measure.mjs` + `probe.js` (rendered page), `lint` = the shared `tori/*` plugin only (`lint/tori.mjs`), `judgment` = a reviewer decides, `a+b` = both scripts emit it.
 - **Threshold:** the numbers the check uses, as `name=value` pairs. `scan.mjs` and `probe.js` read them from here through `scripts/rules.mjs` and never hard-code them; a rule's statement may quote a number, but this column is the source.
 - **HL:** hard line in `tori-design-review/SKILL.md`; empty when none.
-- **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive` or `token` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`.
+- **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive`, `token` or `contract` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`.
 - The scripts print the ID from this table (`scripts/rules.mjs`), and `tests/scripts/rules.test.mjs` fails when a check a script can emit has no row, a `scan` or `measure` row has no implementation, or a threshold is read but not listed (or listed but never read).
 - A rule an app deliberately breaks is a **deviation** declared in that app's design contract (`contract.md`), by ID, with a reason.
 
@@ -27,6 +27,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `color.world` | 4 | | judgment |  | Every hue traces to the world base, the one accent, or live content. | tokens §1D |
 | `token.undeclared` | 3 | | scan |  | With a contract: a `--token:` is declared only in the contract's token files (runtime vars `--radix-*`, `--vt*`, `--app*` excepted), and every token the contract lists is declared there. | design-contract |
 | `token.undefined` | 3 | | scan |  | `var(--x)` with no fallback names a token declared nowhere: not in the scanned source, the contract's token files, or a script that sets it. | design-contract |
+| `contract.invalid` | 3 | | scan+measure |  | `design-contract.md` parses cleanly: known sections, Tori roles, registry deviation IDs with a reason, foreign colours with a reason, existing files, a ladder of five at most, a well-formed `theme-attribute`. | design-contract |
 | `primitive.headless-outside-primitives` | 3 | | scan |  | A headless-base import (`@radix-ui/react-*`) sits only in the primitives folder. | primitives §0 |
 | `primitive.raw-control` | 3 | | scan |  | A raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>` in a component sits only in the primitives folder. | primitives §0 |
 | `primitive.restyle` | 3 | 9 | scan |  | A consumer of a contract primitive sets layout only: never background, border, shadow or ring on it. | primitives §0 |

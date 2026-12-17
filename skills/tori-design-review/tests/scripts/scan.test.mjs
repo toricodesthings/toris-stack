@@ -60,6 +60,13 @@ test("contract: a deviation suppresses its rule ID and prints the reason", () =>
   assert.match(out, /suppressed by contract deviation: type\.raw-size x1 \(13px \| legacy island\)/);
 });
 
+test("contract.invalid: a typo section and an unknown deviation are reported", () => {
+  const out = run(app(CONTRACT("type.raw-sise: 13px | typo").replace("## Colours", "## Colors")));
+  assert.match(out, /contract\.invalid x2/);
+  assert.match(out, /## Colors/);
+  assert.match(out, /not a rule ID/);
+});
+
 test("--since reports only lines changed since the ref", () => {
   const dir = app(CONTRACT());
   const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });
