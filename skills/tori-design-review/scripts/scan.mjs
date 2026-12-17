@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { execFileSync } from "node:child_process";
 import { basename, extname, join, relative, resolve } from "node:path";
 import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
+import { HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
 import { T, idOf, printGroupedFindings, suppressDeviations } from "./rules.mjs";
 
 const args = process.argv.slice(2);
@@ -93,7 +94,7 @@ const RULES = [
   [16, 11, "img-no-alt", "ui", /<img\b(?![^>]*\balt=)[^>]*>/],
   [16, 11, "outline-removed", "all", /\boutline-none\b|outline\s*:\s*(none|0)\b/, (m, line, text, file, i, lines) => !/focus-visible|focus-within|data-focus-container|\bring\b|ring-/.test(lines.slice(Math.max(0, i - 8), i + 9).join("\n"))],
   // 7 Copy
-  [7, null, "hype-word", "ui", /\b(supercharge\w*|seamless\w*|unlock\w*|revolutioni[sz]\w*|game[- ]?chang\w*|next[- ]?gen|ai[- ]powered|cutting[- ]edge|blazing(ly)? fast)\b/i, (m, line) => /["'`>]/.test(line)],
+  [7, null, "hype-word", "ui", HYPE_RE, (m, line) => /["'`>]/.test(line)],
   [7, null, "chatty-greeting", "ui", /["'`>]\s*(Welcome back|Hi there|Hello there|Hey there)\b/i],
   [7, null, "exclamation", "ui", />[^<>{}\n]*\w![^=<>{}\n]*</],
   [7, null, "verbose-placeholder", "ui", /placeholder=["'{][^"'}]*(\.\.\.|…)["'}]/],

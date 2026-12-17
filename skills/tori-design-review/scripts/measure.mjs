@@ -9,6 +9,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launchBrowser, parsePositiveInt } from "../../tori-design/scripts/browser.mjs";
 import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
+import { HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
 import { idOf, printGroupedFindings, suppressDeviations, thresholds } from "./rules.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -16,7 +17,7 @@ const probe = readFileSync(join(here, "probe.js"), "utf8");
 const t = thresholds();
 const args = process.argv.slice(2);
 if (args.includes("--probe")) {
-  process.stdout.write(`(opts) => (${probe})({ t: ${JSON.stringify(t)}, ...opts })`);
+  process.stdout.write(`(opts) => (${probe})({ t: ${JSON.stringify(t)}, hypeSource: ${JSON.stringify(HYPE_RE.source)}, ...opts })`);
   process.exit(0);
 }
 
@@ -51,7 +52,7 @@ const target = isFile ? pathToFileURL(resolve(url)).href : url;
 const contractPath = opt.contract ?? (isFile ? findContract(resolve(url, "..")) : null) ?? findContract(".");
 const contract = contractPath ? parseContract(contractPath) : null;
 
-const run = (page, o) => page.evaluate(`(${probe})(${JSON.stringify({ touch: !!opt.touch, scope: opt.scope, t, ...o })})`);
+const run = (page, o) => page.evaluate(`(${probe})(${JSON.stringify({ touch: !!opt.touch, scope: opt.scope, t, hypeSource: HYPE_RE.source, ...o })})`);
 const browser = await launchBrowser();
 const report = { interactions: [], keyboard: null, reduced: [] };
 try {

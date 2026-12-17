@@ -159,6 +159,7 @@ These load on every task, so every line has to change what the agent does. Re-ch
 | Path | Read when |
 | --- | --- |
 | `references/prose-and-unslop.md` | writing or reviewing `README.md`, guides, RFCs, PR descriptions, commit messages, or running an AI-slop editing pass |
+| `scripts/unslop.mjs` | before shipping any Markdown: `node scripts/unslop.mjs <file or dir>` flags the banned lexicon, curly quotes, emojis and dashes (exit `2` on findings, `1` on usage error) |
 | `references/skill-mechanics.md` | authoring or editing a `SKILL.md`, tuning frontmatter triggers, setting up manual-only switches, or designing router skills |
 
 ---

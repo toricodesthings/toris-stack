@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve, sep } from "node:path";
 import { findContract, parseContract, validateContract } from "../scripts/contract.mjs";
+import { HYPE_RE } from "../scripts/lexicon.mjs";
 
 // Rule -> registry IDs (tori-design/rules.md). tests/lint.test.mjs checks every ID exists.
 export const COVERS = {
@@ -342,12 +343,11 @@ const noUiEmoji = rule(
   },
 );
 
-const HYPE = /\b(supercharge\w*|seamless\w*|unlock\w*|revolutioni[sz]\w*|game[- ]?chang\w*|next[- ]?gen|ai[- ]powered|cutting[- ]edge|blazing(ly)? fast)\b/i;
 const uiVocabulary = rule(
   { hype: 'Hype word "{{word}}" in UI copy; plain domain nouns{{where}}.', banned: 'Say "{{use}}" in UI copy, not "{{word}}"{{where}}.' },
   (f, { contract, report }) => {
     for (const t of f.texts) {
-      const hype = HYPE.exec(t.text);
+      const hype = HYPE_RE.exec(t.text);
       if (hype) report(t, "hype", { word: hype[0] });
       for (const [word, use] of contract?.vocabulary ?? []) {
         const hit = new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").exec(t.text);

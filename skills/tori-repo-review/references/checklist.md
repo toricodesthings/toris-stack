@@ -49,7 +49,7 @@ Run this on every `tori-repo-review`. One pass covers every convention, the same
 | 3 | A sub-folder file has earned its place (rules true only inside it, and over-budget parent or often edited alone) | read |
 | 5 | Every backticked path exists | scan `stale-path` |
 | 5 | No all-caps emphasis, effort words (`think hard`) or file trees in `AGENTS.md`, `CLAUDE.md` or a local `SKILL.md` | scan `legacy` |
-| 5 | Describes the code as it is now (no history, dates, plans); each fact in its nearest home; no cached script/tree inventories, no no-op truisms, positive framing, one-hop reader load, unambiguous sentences, zero AI slop (`tori-agents-writing`) | read |
+| 5 | Describes the code as it is now (no history, dates, plans); each fact in its nearest home; no cached script/tree inventories, no no-op truisms, positive framing, one-hop reader load, unambiguous sentences, zero AI slop (`tori-agents-writing`) | scan `unslop.mjs` + read |
 | 5 | Holds only what the agent can't learn from the code (`tori-agents-writing` §7, **Always-loaded agent files**): no stack or dependency lists, no folder tours, no step-by-step procedure that belongs in a skill, no fix for an older model's mistake (delete test); every rule gives its reason | read |
 | 7 | No tests beside source or in `__tests__/`; `tests/` mirrors the source; helpers in `support/`, data in `fixtures/` | scan `tests-beside-source`, `tests-mirror` |
 | 7 | Deep modules tested at public entry points (`codebase-design.md`) | read |

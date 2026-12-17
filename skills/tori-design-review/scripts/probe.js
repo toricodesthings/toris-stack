@@ -354,7 +354,7 @@
   const histogram = {};
   const fonts = {};
   const uppercase = [];
-  const HYPE = /\b(supercharge\w*|seamless\w*|unlock\w*|magic(al)?|revolutioni[sz]\w*|game[- ]?chang\w*|next[- ]?gen\w*|ai[- ]powered|cutting[- ]edge|blazing(ly)? fast|10x)\b/i;
+  const HYPE = new RegExp(opts.hypeSource, "i"); // tori-design/scripts/lexicon.mjs, bound in by measure.mjs
   const EMOJI = /\p{Extended_Pictographic}/u;
   const stripMarks = (t) => t.replace(/[©®™‼⁉]/g, "");
   // Comfort is judged by role (calibrated on Cadence at default size): short tokens may be small, reading text may not.
