@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add `tori-dev`, a manual-only engineering router: plan, implement, fix, refine, perf, proof and achieve playbooks.
+- Templates: a Proof rule replaces failing-test-first, and every build gets a fresh-context review.
 - **Breaking:** `tori-design-review` and `tori-repo-review` merge into `tori-review`; relink `.agents/skills/` symlinks.
 - `tori-review` runs each review domain (`design`, `repo`) in a fresh-context subagent and merges the verdicts.
 - Add the `comments` (Comment Psycho) review playbook; shared rule: the best comment is the code's contract and types.

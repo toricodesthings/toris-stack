@@ -12,8 +12,14 @@ Copyright (c) 2026 Matt Pocock, MIT License; see skills/tori-agents-writing/POCO
 and skills/tori-repo/POCOCK-LICENSE.
 
 skills/tori-agents-writing, skills/tori-repo/references/codebase-design.md,
-skills/you-get-me, and skills/tori-review/playbooks/comments.md adapt technical-writing,
-unslop, principle-minimize-reader-load, in-your-own-words, sharpen, reframe, no-comments,
-and comment-sicko from cursor/plugins (pstack),
+skills/you-get-me, skills/tori-review/playbooks/comments.md, and skills/tori-dev adapt
+technical-writing, unslop, principle-minimize-reader-load, in-your-own-words, sharpen,
+reframe, no-comments, comment-sicko, poteto-mode, worker.md, principle-*, blast-radius,
+benchmark-checklist, create-verification-skill, maintain-verification-skill,
+autonomous-run, hillclimb, prototype, multi-phase-plan, and show-me-your-work
+from cursor/plugins (pstack),
 Copyright (c) 2026 Lauren Tan, MIT License; see skills/tori-agents-writing/PSTACK-LICENSE
 and skills/tori-repo/PSTACK-LICENSE.
+
+skills/tori-dev/principles/core.md adapts the ponytail skill, Copyright (c) 2026 DietrichGebert,
+MIT License; see skills/tori-dev/PONYTAIL-LICENSE.

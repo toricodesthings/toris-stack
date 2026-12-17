@@ -1,6 +1,6 @@
 # Toris Stack
 
-Toris Stack is a bundle of core Agent Skills for any AI Coding IDE or AI Agent project. It pairs the Tori Design UI system (for Svelte, React, Vue, Solid, Astro, plain HTML and CSS, Tauri, Electron, and PWA apps) with reviews, repo conventions, writing craft, and two prompt utilities.
+Toris Stack is a bundle of core Agent Skills for any AI Coding IDE or AI Agent project. It pairs the Tori Design UI system (for Svelte, React, Vue, Solid, Astro, plain HTML and CSS, Tauri, Electron, and PWA apps) with an engineering router, reviews, repo conventions, writing craft, and two prompt utilities.
 
 ## Install
 
@@ -27,7 +27,7 @@ Link each skill folder directly under your project's `.agents/skills/` directory
 
 ```bash
 mkdir -p .agents/skills
-for s in tori-design tori-design-architect tori-repo tori-review tori-agents-writing too-tired-for-ts you-get-me; do
+for s in tori-design tori-design-architect tori-repo tori-review tori-dev tori-agents-writing too-tired-for-ts you-get-me; do
   ln -s /path/to/toris-stack/skills/$s .agents/skills/$s
 done
 printf '%s\n' '.agents/skills/tori-*' '.agents/skills/too-tired-for-ts' '.agents/skills/you-get-me' >> .gitignore
@@ -37,7 +37,7 @@ This creates top-level symlinks in `.agents/skills/` and keeps them out of your 
 
 ## Running Manual Skills
 
-Three skills are manual-only and run only when you call them by name: `tori-review`, `too-tired-for-ts`, and `you-get-me`.
+Four skills are manual-only and run only when you call them by name: `tori-dev`, `tori-review`, `too-tired-for-ts`, and `you-get-me`.
 
 - In Claude Code and Antigravity, invoke them as slash commands such as `/tori-review` or `/you-get-me`.
 - In Codex, invoke them with `$` such as `$tori-review` or `$you-get-me`.
@@ -51,13 +51,14 @@ Three skills are manual-only and run only when you call them by name: `tori-revi
 | [`tori-design-architect`](skills/tori-design-architect/SKILL.md) | Automatic | Runs the start-of-work design contract before new screens, components, flows, or feel decisions: builds 3 wireframe options on the real frontend following `tori-design`. |
 | [`tori-repo`](skills/tori-repo/SKILL.md) | Automatic | Defines shared repo conventions (`AGENTS.md` and `CLAUDE.md` waterfall, `developer-docs/`, mirrored tests, skills layout) with `scripts/scan.mjs` to catch drift. |
 | [`tori-review`](skills/tori-review/SKILL.md) | Manual only | Routes a review goal to its playbooks (`design`: scored UI review with `scan.mjs` and `measure.mjs`; `repo`: twelve-convention audit), runs each in a fresh-context subagent, and merges the verdicts without editing files. |
+| [`tori-dev`](skills/tori-dev/SKILL.md) | Manual only | Locks the goal and done predicate, then routes new work to `plan` and `implement`, bugs to `fix`, and refactors, speedups, spikes, harnesses and open-ended goals to their playbooks; a fresh worker proves every change. |
 | [`tori-agents-writing`](skills/tori-agents-writing/SKILL.md) | Automatic | Sets writing craft for `AGENTS.md`, `README.md`, `SKILL.md`, plans, PRs, commits, and prompts using Diátaxis modes, reader-load limits, and an unslop pass. |
 | [`too-tired-for-ts`](skills/too-tired-for-ts/SKILL.md) | Manual only | Rewrites the last explanation or request in short, jargon-free everyday language. |
 | [`you-get-me`](skills/you-get-me/SKILL.md) | Manual only | Pauses on an unclear draft, clarifies goals and assumptions, reframes missing domain terms when needed, sharpens the task deeper (not bigger) with raw sources, methods, outside proof, and experimentable prototypes, then builds or hands back the agreed prompt. |
 
 ## Repository Layout
 
-- `skills/`: seven skill folders (`SKILL.md`, plus `references/`, `resources/`, `assets/`, `scripts/`, `lint/`, `tests/`, and `agents/` where used).
+- `skills/`: eight skill folders (`SKILL.md`, plus `references/`, `resources/`, `assets/`, `scripts/`, `lint/`, `tests/`, and `agents/` where used).
 - `skills/tori-design/references/`: philosophy, tokens and surfaces, typography and copy, motion physics, page flows, primitives, design contracts, visuals, Apple shell, RTL, and redlines.
 - `skills/tori-design/resources/backbone.css`: greenfield token and utility stylesheet.
 - `skills/tori-design/scripts/`: `snapshot.mjs`, `contract.mjs`, `story.mjs`, and `story-path.mjs`.

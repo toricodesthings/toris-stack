@@ -2,5 +2,5 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "toris-stack",
   "version": "0.4.2",
-  "description": "Bundle of seven Agent Skills: Tori Design UI system, wireframe architecture, repo conventions, a unified tori-review router for design and repo reviews, technical writing craft, and prompt utilities"
+  "description": "Bundle of eight Agent Skills: Tori Design UI system, wireframe architecture, repo conventions, a unified tori-review router for design and repo reviews, a tori-dev engineering router for plan, build, fix and proof, technical writing craft, and prompt utilities"
 }

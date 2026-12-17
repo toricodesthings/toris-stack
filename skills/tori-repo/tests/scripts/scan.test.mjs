@@ -330,9 +330,9 @@ test("scan.mjs --fail-on error|major|warn and --strict enforce exit code 2", () 
   assert.equal(spawnSync("node", [scanBin, "--strict", minorOnly], { encoding: "utf8" }).status, 2);
 });
 
-test("7-skill self-check: all real plugin skills pass checkSkillDir, budgets, and architect contracts", () => {
+test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, and architect contracts", () => {
   const skillsRoot = join(SKILL, "..");
-  const allSkills = ["tori-design", "tori-design-architect", "tori-repo", "tori-review", "tori-agents-writing", "too-tired-for-ts", "you-get-me"];
+  const allSkills = ["tori-design", "tori-design-architect", "tori-repo", "tori-review", "tori-dev", "tori-agents-writing", "too-tired-for-ts", "you-get-me"];
   for (const name of allSkills) {
     assert.deepEqual(checkSkillDir(join(skillsRoot, name), name, allSkills), [], `${name} failed checkSkillDir`);
   }
@@ -354,6 +354,10 @@ test("7-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
   assert.ok(field(reviewText, "description").length <= 400, "tori-review description > 400");
   const strayReviews = readdirSync(skillsRoot).filter((d) => d.endsWith("-review") && d !== "tori-review");
   assert.deepEqual(strayReviews, [], "review domains live in tori-review/playbooks/, never a new *-review skill");
+  const devText = readFileSync(join(skillsRoot, "tori-dev/SKILL.md"), "utf8");
+  assert.ok(field(devText, "description").length <= 400, "tori-dev description > 400");
+  const strayDevs = readdirSync(skillsRoot).filter((d) => d.startsWith("tori-dev-"));
+  assert.deepEqual(strayDevs, [], "dev workflows live in tori-dev/playbooks/, never a new tori-dev-* skill");
 
   // tori-design-architect checks
   const archDir = join(skillsRoot, "tori-design-architect");
