@@ -4,3 +4,10 @@
 
 - Scan flags legacy agent instructions, missing deny rules and stray instruction files; leaner shared root rules.
 - Enforce deterministic exit codes (`--fail-on`, `--strict`, `--check`), Agent Plugins 1.1 + Claude hooks, CI, and browser tests.
+- Validate `design-contract.md`: typos, unknown deviations and missing files report `contract.invalid`.
+- Repo scan checks lint-plugin wiring and module boundaries (`arch-boundaries`); starter oxlint templates.
+- Add `unslop.mjs`, a Markdown linter over the `prose-and-unslop.md` lexicon; UI hype words share one list.
+- Add `rtl.*` checks to `scan.mjs` and `measure.mjs`, with `--rtl`.
+- `measure.mjs` pixel-samples contrast over gradients, images and glass.
+- `measure.mjs` discovers overlay and tab triggers and checks focus restoration and layout shift.
+- `measure.mjs` adds `--matrix` and `--compare-skeleton`; `scan.mjs` flags bottom bars without safe-area padding.

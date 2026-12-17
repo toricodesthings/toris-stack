@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "toris-stack",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Bundle of eight Agent Skills: Tori Design UI system, wireframe architecture, reviews, repo conventions and audits, technical writing craft, and prompt utilities"
 }
