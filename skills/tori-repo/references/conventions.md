@@ -90,7 +90,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - Hold only what the agent can't learn from the code, each rule with its reason in a short clause. The keep and cut lists are in `tori-agents-writing` §7 (**Always-loaded agent files**); honor its one-hop reader load.
 - No instruction habits written for older models [`legacy`]: all-caps emphasis, effort words (`think hard`), file trees. A step-by-step procedure that only some tasks need moves to a skill.
 - `AGENTS.md` is the only home for agent instructions [`directives`]: no `.cursorrules`, `.cursor/rules/`, `.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `.github/instructions/`, `.claude/rules/` or `CLAUDE.local.md`, and a `GEMINI.md` holds only `@`-imports. Move live rules into the nearest `AGENTS.md`.
-- Comments in code never carry rules. Rules live in `AGENTS.md` or the manifesto, and lint enforces them.
+- Comments in code never carry rules. The best comment is the code's contract and types: a comment survives only for an unchangeable external constraint, a legal header or a `shortcut:` tag; internal rules move into types, tests or lint, and live in `AGENTS.md` or the manifesto.
 
 ## 6. `developer-docs/` holds every doc
 

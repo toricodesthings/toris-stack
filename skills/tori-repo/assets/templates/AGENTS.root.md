@@ -33,7 +33,7 @@
 - **Commits:** commit each concern on its own as you go, and undo with `git revert` or a new commit, so history stays a true record. `.claude/settings.json` denies force-push and discarding uncommitted work.
 - **Bugs:** write the failing test first, in `<area>/tests/` at the path that mirrors the source, so the fix is proven and the test sits where the tori-repo scan expects it.
 - **Gates:** fix a lint, `jscpd` or complexity failure by splitting or extracting code; thresholds only ever go down.
-- **Comments:** write one only for a *why* the code can't show. Mark a known limit `shortcut: <limit>, <when to upgrade>` so the shortcuts can be listed later.
+- **Comments:** the best comment is the code's contract and types; comment only an unchangeable external constraint, legal header, or `shortcut: <limit>, <when to upgrade>`, and encode internal rules in types, tests, or lint.
 - **Report:** end with one or two lines on what you skipped or couldn't check, and any risk to the user.
 
 ## Agent files and docs
