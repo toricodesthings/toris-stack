@@ -202,13 +202,13 @@ test("checkSkillDir: 3-switch manual-only parity (0 and 3 pass; 1 and 2 fail)", 
 
 test("checkSkillDir: cross-harness skill refs and guarded $ARGUMENTS", () => {
   const badRef = makeSkill({
-    "SKILL.md": "---\nname: my-skill\ndescription: Run /my-skill or $tori-repo-review.\nwhen_to_use: Use /my-skill.\n---\nRun $tori-repo-review.\n",
+    "SKILL.md": "---\nname: my-skill\ndescription: Run /my-skill or $tori-review.\nwhen_to_use: Use /my-skill.\n---\nRun $tori-review.\n",
   });
   const errs = checkSkillDir(badRef, "my-skill", ["my-skill"]);
   assert.ok(errs.filter((e) => /harness-specific/.test(e)).length >= 3);
 
   const safe = makeSkill({
-    "SKILL.md": "---\nname: my-skill\ndescription: Uses $derived and /halftone.\n---\nUse `$derived` and `/halftone`.\n```sh\n/my-skill\n$tori-repo-review\n$ARGUMENTS\n```\nTarget: what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`).\n",
+    "SKILL.md": "---\nname: my-skill\ndescription: Uses $derived and /halftone.\n---\nUse `$derived` and `/halftone`.\n```sh\n/my-skill\n$tori-review\n$ARGUMENTS\n```\nTarget: what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`).\n",
   });
   assert.deepEqual(checkSkillDir(safe, "my-skill", ["my-skill"]), []);
 
@@ -330,9 +330,9 @@ test("scan.mjs --fail-on error|major|warn and --strict enforce exit code 2", () 
   assert.equal(spawnSync("node", [scanBin, "--strict", minorOnly], { encoding: "utf8" }).status, 2);
 });
 
-test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, and architect contracts", () => {
+test("7-skill self-check: all real plugin skills pass checkSkillDir, budgets, and architect contracts", () => {
   const skillsRoot = join(SKILL, "..");
-  const allSkills = ["tori-design", "tori-design-architect", "tori-design-review", "tori-repo", "tori-repo-review", "tori-agents-writing", "too-tired-for-ts", "you-get-me"];
+  const allSkills = ["tori-design", "tori-design-architect", "tori-repo", "tori-review", "tori-agents-writing", "too-tired-for-ts", "you-get-me"];
   for (const name of allSkills) {
     assert.deepEqual(checkSkillDir(join(skillsRoot, name), name, allSkills), [], `${name} failed checkSkillDir`);
   }
@@ -350,8 +350,10 @@ test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
     const files = text.split("## Files")[1].split("\n---")[0];
     for (const [, path] of files.matchAll(/^\| `([^`]+)`/gm)) assert.ok(existsSync(join(dir, path)), `${name}: missing ${path}`);
   }
-  const reviewText = readFileSync(join(skillsRoot, "tori-repo-review/SKILL.md"), "utf8");
-  assert.ok(field(reviewText, "description").length <= 400, "tori-repo-review description > 400");
+  const reviewText = readFileSync(join(skillsRoot, "tori-review/SKILL.md"), "utf8");
+  assert.ok(field(reviewText, "description").length <= 400, "tori-review description > 400");
+  const strayReviews = readdirSync(skillsRoot).filter((d) => d.endsWith("-review") && d !== "tori-review");
+  assert.deepEqual(strayReviews, [], "review domains live in tori-review/playbooks/, never a new *-review skill");
 
   // tori-design-architect checks
   const archDir = join(skillsRoot, "tori-design-architect");
