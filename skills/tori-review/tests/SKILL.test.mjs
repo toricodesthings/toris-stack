@@ -4,9 +4,9 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkSkillDir, stripFences } from "../../../tori-repo/scripts/scan.mjs";
+import { checkSkillDir, stripFences } from "../../tori-repo/scripts/scan.mjs";
 
-const SKILL = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const SKILL = join(dirname(fileURLToPath(import.meta.url)), "..");
 const text = readFileSync(join(SKILL, "SKILL.md"), "utf8");
 const description = text.match(/^description: >-\n((?:[ \t]+.*\n)+)/m)[1].replace(/\s+/g, " ").trim();
 
