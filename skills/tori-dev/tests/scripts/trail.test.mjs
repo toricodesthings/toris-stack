@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -47,6 +47,8 @@ test("init outside a git repo works; on a tracked path it exits 2", () => {
   const dir = gitRepo({ ignoreTrails: false }), res = run(["init", join(dir, "trails/run.tsv")], dir);
   assert.equal(res.status, 2);
   assert.match(res.stderr, /trail must be git-ignored/);
+  assert.equal(run(["init", join(dir, "new/deep/run.tsv")], dir).status, 2);
+  assert.ok(!existsSync(join(dir, "new")), "a refused init leaves no folders behind");
 });
 
 test("usage errors exit 1", () => {
@@ -61,6 +63,8 @@ test("usage errors exit 1", () => {
   assert.equal(run(["append", file, ...unit("maybe", ["--commit", "abc"])]).status, 1, "unknown decision");
   assert.equal(run(["append", file, ...unit("reverted", ["--commit", "abc"])]).status, 1, "commit with reverted");
   assert.equal(run(["append", file, ...unit("kept")]).status, 1, "no HEAD and no --commit");
+  assert.equal(run(["append", file, ...unit("kept", ["--commit", "abc"]).map((a) => (a === "8" ? " " : a))]).status, 1, "whitespace-only after");
+  assert.equal(run(["append", file, ...unit("kept", ["--commit", "none"])]).status, 1, "commit none with kept");
   assert.equal(run(["check", file, "--min-units", "x"]).status, 1);
   assert.equal(run(["check", file, "--wat"]).status, 1);
 });

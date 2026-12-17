@@ -15,6 +15,8 @@ const VALUE_FLAGS = new Set([...REQUIRED, "commit", "note", "min-units"]);
 
 class UsageError extends Error {}
 
+const clean = (value) => String(value).replace(/[\t\r\n]+/g, " ").trim();
+
 export function parseArgs(argv) {
   const positional = [], flags = {};
   for (let i = 0; i < argv.length; i++) {
@@ -22,20 +24,21 @@ export function parseArgs(argv) {
     if (name === null) positional.push(argv[i]);
     else if (name === "done") flags.done = true;
     else if (!VALUE_FLAGS.has(name) || i + 1 >= argv.length) throw new UsageError(`bad option --${name}`);
-    else flags[name] = argv[++i];
+    else flags[name] = clean(argv[++i]);
   }
   return { positional, flags };
 }
 
-const clean = (value) => String(value).replace(/[\t\r\n]+/g, " ").trim();
 const git = (cwd, args) => spawnSync("git", ["-C", cwd, ...args], { encoding: "utf8" });
 
 export function init(file) {
   if (existsSync(file)) throw new UsageError(`${file} already exists`);
   const dir = dirname(resolve(file));
+  let probe = dir;
+  while (!existsSync(probe)) probe = dirname(probe);
+  const insideRepo = git(probe, ["rev-parse", "--is-inside-work-tree"]).status === 0;
+  if (insideRepo && git(probe, ["check-ignore", "-q", resolve(file)]).status !== 0) return [`${file}: trail must be git-ignored`];
   mkdirSync(dir, { recursive: true });
-  const insideRepo = git(dir, ["rev-parse", "--is-inside-work-tree"]).status === 0;
-  if (insideRepo && git(dir, ["check-ignore", "-q", resolve(file)]).status !== 0) return [`${file}: trail must be git-ignored`];
   writeFileSync(file, `${HEADER.join("\t")}\n`);
   return [];
 }
@@ -45,6 +48,7 @@ function commitFor(file, flags) {
     if (flags.commit) throw new UsageError("--commit is not allowed with --decision reverted");
     return "none";
   }
+  if (flags.commit === "none") throw new UsageError(`--commit none is only for --decision reverted`);
   if (flags.commit) return flags.commit;
   const head = git(dirname(resolve(file)), ["rev-parse", "--short", "HEAD"]);
   if (head.status !== 0) throw new UsageError("no git HEAD: pass --commit <sha>");
