@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Add `tori-dev`, a manual-only engineering router: plan, implement, fix, refine, perf, proof and achieve playbooks.
+- Add `tori-dev`, a manual-only engineering router with 10 playbooks, from `investigate` and `plan` to `proof` and `achieve`.
 - Templates: a Proof rule replaces failing-test-first, and every build gets a fresh-context review.
 - **Breaking:** `tori-design-review` and `tori-repo-review` merge into `tori-review`; relink `.agents/skills/` symlinks.
 - `tori-review` runs each review domain (`design`, `repo`) in a fresh-context subagent and merges the verdicts.
