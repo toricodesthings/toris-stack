@@ -17,7 +17,7 @@ const KINDS = new Set(["unit", "integration"]);
 const FLOWS = new Set(["e2e", "evals", "fixtures", "support", "__snapshots__"]);
 const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 
-// Severity of each finding id, shared by the report in tori-repo-review (never copy this table).
+// Severity of each finding id, shared by the report in tori-review/playbooks/repo.md (never copy this table).
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
   Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives"],

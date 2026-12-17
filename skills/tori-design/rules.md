@@ -2,9 +2,9 @@
 
 Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home in the references (the **Source** column). SKILL.md, the references, the rubric and the scripts cite the ID and never restate the threshold elsewhere.
 
-- **Check:** `scan` = `tori-design-review/scripts/scan.mjs` (source), `measure` = `measure.mjs` + `probe.js` (rendered page), `lint` = the shared `tori/*` plugin only (`lint/tori.mjs`), `judgment` = a reviewer decides, `a+b` = both scripts emit it.
+- **Check:** `scan` = `tori-review/scripts/scan.mjs` (source), `measure` = `measure.mjs` + `probe.js` (rendered page), `lint` = the shared `tori/*` plugin only (`lint/tori.mjs`), `judgment` = a reviewer decides, `a+b` = both scripts emit it.
 - **Threshold:** the numbers the check uses, as `name=value` pairs. `scan.mjs` and `probe.js` read them from here through `scripts/rules.mjs` and never hard-code them; a rule's statement may quote a number, but this column is the source.
-- **HL:** hard line in `tori-design-review/SKILL.md`; empty when none.
+- **HL:** hard line in `tori-review/playbooks/design.md`; empty when none.
 - **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive`, `token` or `contract` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`, `shell`; `rtl` sits in 13 or 16 and `layout` in 6 or 16 (load stability).
 - The scripts print the ID from this table (`scripts/rules.mjs`), and `tests/scripts/rules.test.mjs` fails when a check a script can emit has no row, a `scan` or `measure` row has no implementation, or a threshold is read but not listed (or listed but never read).
 - A rule an app deliberately breaks is a **deviation** declared in that app's design contract (`contract.md`), by ID, with a reason.

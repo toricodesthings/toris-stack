@@ -138,7 +138,7 @@ push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 | Skill | Lives in | Claude entry |
 | --- | --- | --- |
 | local (repo-wide or area-specific) | `.agents/skills/<name>/` (committed) | `.claude/skills/<name>` → `../../.agents/skills/<name>` |
-| from a plugin (`tori-design`, `tori-design-architect`, `tori-design-review`, `tori-repo`, `tori-repo-review`, `tori-agents-writing`) | `.agents/skills/<name>` → symlink into the plugin's repo, git-ignored | none: the plugin serves Claude, and a second entry loads it twice |
+| from a plugin (`tori-design`, `tori-design-architect`, `tori-review`, `tori-repo`, `tori-agents-writing`) | `.agents/skills/<name>` → symlink into the plugin's repo, git-ignored | none: the plugin serves Claude, and a second entry loads it twice |
 
 [`skills`] enforces both rows and rejects nested `<area>/.agents/skills/` or `<area>/.claude/skills/` folders: every `.claude/skills/` entry is a symlink to its `.agents/skills/` twin, every local skill has one, and a symlink that leaves the repo is git-ignored and has no `.claude/skills/` entry. Keep all skills at the root because Antigravity, Gemini CLI and Codex do not walk down into `<area>/.agents/skills/` when opened at the repo root. Edit a plugin skill only in its own repo.
 

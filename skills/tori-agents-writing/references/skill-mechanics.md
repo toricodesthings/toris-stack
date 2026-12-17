@@ -33,4 +33,4 @@ Write every skill against the open standard so it works identically in Claude Co
 
 Split a model-invoked skill into two only when the second skill has an **independent trigger word** or **cross-skill reach** that justifies its permanent description tax. If two topics always trigger together, keep one skill with disclosed `references/*.md`.
 
-When a workspace accumulates many user-invoked skills, use a lightweight **router skill** to index them by task and hint which skill name the user can run — never auto-firing manual-only skills behind the user's back.
+When a workspace accumulates many user-invoked skills, use a lightweight **router skill** to index them by task and hint which skill name the user can run — never auto-firing manual-only skills behind the user's back. A manual-only router may instead own its domains as `playbooks/*.md` and dispatch one fresh-context subagent per domain that reads its playbook by path (as `tori-review` does), so the domains never appear as separate top-level skills.

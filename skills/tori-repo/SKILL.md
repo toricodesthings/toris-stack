@@ -6,14 +6,14 @@ description: >-
   functions; building primitives; changing lint or CI; or placing AGENTS.md,
   CLAUDE.md, README.md or developer-docs/. Sets up or aligns repos. Not for
   prose, PRs or slop (`tori-agents-writing`), UI (`tori-design`) or UI review
-  (`tori-design-review`).
+  (`tori-review`, design playbook).
 when_to_use: >-
   "fix the drift", "align Wisp with Cadence", "set up a new repo", "add a
   package", "where should this go", "where should this rule go", "should this
   folder get an AGENTS.md", "set up a plan file", "add a lint rule", "dedupe
   this", "make this shared", "this function does too much", "restructure the
   docs". For prose, README, guide, PR, commit, skill, plan or anti-slop edits,
-  use tori-agents-writing; for audits, use tori-repo-review.
+  use tori-agents-writing; for audits, use tori-review.
 ---
 
 # Tori Repo
@@ -31,7 +31,7 @@ Load the sections the Files table names for your mode. Never work from memory of
 - **shared section:** a template section with no `{placeholder}`, copied word for word.
 - **drift:** any difference from these conventions or between repos.
 - **baseline:** a lint override that lists today's offending files and only shrinks.
-- **walk test:** the cold read of a repo that `tori-repo-review` runs.
+- **walk test:** the cold read of a repo that the `tori-review` repo playbook runs.
 - **ICM:** the source framework, credited at the end of this file.
 - **`<tori-repo>`:** the folder that holds this `SKILL.md`.
 
@@ -69,7 +69,7 @@ The first matching row wins.
 
 | Mode | When | Does |
 | --- | --- | --- |
-| **Align** | the request asks to change, fix, move or align a repo | Start from a `tori-repo-review` report and its plan (if no review plan exists, run `scan.mjs` and check `../tori-repo-review/references/checklist.md` first), then the migration in `SKILL.md` §5. Applies changes only after approval, then re-scans. |
+| **Align** | the request asks to change, fix, move or align a repo | Start from a `tori-review` repo report and its plan (if no review plan exists, run `scan.mjs` and check `../tori-review/references/repo-checklist.md` first), then the migration in `SKILL.md` §5. Applies changes only after approval, then re-scans. |
 | **Set up** | a new repo | Explore existing files and configs first; confirm before overwriting anything present. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `developer-docs/`), fill placeholders, scan. |
 | **Add** | a new area, skill or `developer-docs/` folder | Explore existing files first and confirm before overwriting. Place by `SKILL.md` §4, copy its template, update the parent's "Where to go", scan. |
 | **Follow** | otherwise (loaded mid-task) | Apply the conventions below to the change in hand: place files, tests and rules where they belong, compose primitives, keep functions to one goal, keep the gates green. No report. Moving or renaming existing files still goes through `SKILL.md` §5. |
@@ -89,7 +89,7 @@ Follow loads only the `references/conventions.md` sections the change touches:
 
 ## 3. Scan
 
-`node <tori-repo>/scripts/scan.mjs [--fail-on error|major|warn] <repo> [<repo> ...]` checks every convention a script can decide (exit `2` when findings match `--fail-on`). Run it after every Set up, Add, Align, and in Follow whenever a change adds/moves files, edits `AGENTS.md`/`CLAUDE.md`/`developer-docs/`, or changes lint, CI, hooks, or skills. CI and hooks run `--fail-on major` (or `--strict`). Its output is evidence, not a verdict: confirm each flag in the file. A full audit, with the walk test and the read-only checks, is `tori-repo-review`.
+`node <tori-repo>/scripts/scan.mjs [--fail-on error|major|warn] <repo> [<repo> ...]` checks every convention a script can decide (exit `2` when findings match `--fail-on`). Run it after every Set up, Add, Align, and in Follow whenever a change adds/moves files, edits `AGENTS.md`/`CLAUDE.md`/`developer-docs/`, or changes lint, CI, hooks, or skills. CI and hooks run `--fail-on major` (or `--strict`). Its output is evidence, not a verdict: confirm each flag in the file. A full audit, with the walk test and the read-only checks, is the `tori-review` repo playbook.
 
 ---
 

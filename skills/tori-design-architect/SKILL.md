@@ -48,7 +48,7 @@ Load in this exact order before writing a line of wireframe code:
    - Option rules, divergence axes, and the three outcomes: [`references/option-protocol.md`](./references/option-protocol.md).
    - Kit contract, roles, and drift test spec (when creating, updating, or migrating a kit): [`references/kit-architecture.md`](./references/kit-architecture.md).
 
-Do not load `tori-design-review` during design work (it is manual-only). Do not copy CSS, tokens, or components from another repo or from `backbone.css` into an existing app.
+Do not load `tori-review` during design work (it is manual-only). Do not copy CSS, tokens, or components from another repo or from `backbone.css` into an existing app.
 
 ---
 
@@ -87,7 +87,7 @@ Every option passes all gates before presentation. Each gate points to its home 
 - [ ] **Five-Line Direction written** (`philosophy-and-laws.md` §1B): distinct per option, inside the contract, zero empty template words.
 - [ ] **One purpose named** (`philosophy-and-laws.md` §1D): one sentence per option; everything on screen serves it.
 - [ ] **Ordered passes applied** (`tori-design` §4): spacing, atmosphere, icons, copy, type, shell/layout, visuals, motion/a11y applied to each option.
-- [ ] **Lint, checklist, and renders clean**: `node <tori-design-review>/scripts/scan.mjs <option files> --since HEAD` clean, `tori-design` §5 checklist ticked per option, and `1440` + `390` light/dark renders inspected.
+- [ ] **Lint, checklist, and renders clean**: `node <tori-review>/scripts/scan.mjs <option files> --since HEAD` clean, `tori-design` §5 checklist ticked per option, and `1440` + `390` light/dark renders inspected.
 - [ ] **Declared deviations only**: zero undeclared deviations from `design-contract.md`.
 - [ ] **Divergence and kit integrity**: three options differ on named allowed axes (not tokens or primitives); repo kit drift test passes.
 
@@ -99,9 +99,9 @@ Every option passes all gates before presentation. Each gate points to its home 
 | --- | --- |
 | Design rules, tokens, materials, motion, copy, a11y, redlines, `design-contract.md` | `tori-design` |
 | Start sequence, 3-option protocol, divergence, kit contract | `tori-design-architect` (this skill) |
-| Scored review of built UI; minor patches | `tori-design-review` (user-invoked) |
+| Scored review of built UI; minor patches | `tori-review` design playbook (user-invoked) |
 | Stage folders, kit existence, and placement (`design/AGENTS.md`, `scan.mjs`) | `tori-repo` |
-| Audit of repo and kit structure | `tori-repo-review` (user-invoked) |
+| Audit of repo and kit structure | `tori-review` repo playbook (user-invoked) |
 
 ---
 

@@ -3,7 +3,7 @@ name: tori-design
 description: >-
   Tori Design, the binding UI design system for every Tori frontend: invent nothing, use this app's own tokens and primitives. Load before writing or changing anything a user sees: a component, primitive, page, layout, style, CSS or Tailwind class, colour, font, icon, spacing, motion, state, empty or loading screen, UI copy, image or visual, in any web or hybrid frontend (React, Svelte, Vue, Solid, Astro, plain HTML/CSS, Tauri, Electron, PWA; desktop apps, widgets, dashboards, mobile shells, docs, landing pages), including RTL and localisation. Less is more: one clear purpose per screen, never busy or overwhelming. Brings the tokens and surface ladder, Outfit + Sora type, glass and spring physics, primitives built once and inherited, the accessibility floor and tori/* lint rules, and the anti-slop redlines (no purple gradients, neon glows, emoji chrome, hype copy, off-grid spacing or sterile SaaS templates). Not for terminal TUIs, native non-WebView toolkits or pure WebGL engines.
 when_to_use: >-
-  "build a page", "make a component", "style this", "make it look better", "fix the layout", "add a dialog", "add a button", "unslop", "polish", "dark mode", "animate this", "landing page", "pick colours", "pick icons", "change the font", "write the button copy", "make it RTL". Load it even for a one-class or one-string change in UI code. A full scored review is tori-design-review, which only the user starts.
+  "build a page", "make a component", "style this", "make it look better", "fix the layout", "add a dialog", "add a button", "unslop", "polish", "dark mode", "animate this", "landing page", "pick colours", "pick icons", "change the font", "write the button copy", "make it RTL". Load it even for a one-class or one-string change in UI code. A full scored review is tori-review (design playbook), which only the user starts.
 ---
 
 # Tori Design
@@ -28,7 +28,7 @@ Before any UI change in an existing app, in this order:
 1. Read the app's `design-contract.md` (format: [`design-contract.md`](./references/design-contract.md)). It names the token file, the closed colour list, the `--t-*` ladder, the primitives and the **declared deviations** (the only rules the app may break). No contract: read the token file and primitives folder directly, and say the contract is missing.
 2. List the primitives folder and read the token file.
 3. **Never create a token, colour, text size, radius, duration, z-value or primitive that is not already there.** A look the app lacks is a new variant on an existing primitive, or a contract change the user approves. Never copy a value from another app; map Tori's *role* to this app's token.
-4. After editing, run `node <tori-design-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` and fix every finding on your lines (exit `0`). For any new or layout-changed screen or component, also run `node <tori-design-review>/scripts/measure.mjs <url> --fail-on hl` at desktop (`1440`) and phone (`390 --touch`). Findings cite rule IDs from [`rules.md`](./rules.md).
+4. After editing, run `node <tori-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` and fix every finding on your lines (exit `0`). For any new or layout-changed screen or component, also run `node <tori-review>/scripts/measure.mjs <url> --fail-on hl` at desktop (`1440`) and phone (`390 --touch`). Findings cite rule IDs from [`rules.md`](./rules.md).
 
 Tori's own `backbone.css` is a **greenfield starter only**. An existing app keeps its tokens: never wire `backbone.css` into it or add a second token vocabulary beside its own.
 
@@ -105,7 +105,7 @@ Apply passes **in this exact dependency order** across the whole screen (when bu
 9. **Pass 7 — Visuals & Focal Moments:** Build code-crafted dials/medallions/charts or generate a World Scene / studio object ([`visuals-effects-and-refs.md`](./references/visuals-effects-and-refs.md)), blending edges cleanly into the ground.
 10. **Pass 8 — Motion, Accessibility & Gate Check:** Wire compositor-only transitions, `.press` / `.morph-surface`, lifecycle pausing, `prefers-reduced-motion` / `[data-calm="true"]`, `:focus-visible`, and run the checklist below. *(Render `story.mjs` video only when requested.)*
 
-When presenting **UI Audit / Review** findings, always use a single **`Before` | `After` | `Rule / Why`** Markdown table. A full scored review is the `tori-design-review` skill: only the user starts it, so suggest it rather than invoking it. Its deterministic scripts (`scan.mjs` and `measure.mjs`, with `--fail-on hl`) are mandatory build gates run directly by path — never eyeball what they measure.
+When presenting **UI Audit / Review** findings, always use a single **`Before` | `After` | `Rule / Why`** Markdown table. A full scored review is the `tori-review` skill (design playbook): only the user starts it, so suggest it rather than invoking it. Its deterministic scripts (`scan.mjs` and `measure.mjs`, with `--fail-on hl`) are mandatory build gates run directly by path — never eyeball what they measure.
 
 ---
 
@@ -113,8 +113,8 @@ When presenting **UI Audit / Review** findings, always use a single **`Before` |
 
 ### 5A. Deterministic Gate (Script-Verified — Never Eyeball)
 Run the scripts and paste their finding counts — never tick `0.5px` symmetry, `4px` rhythm, concentric radii, `≤ 5` text sizes, `44×44px` targets, emoji/`!`/DOM `title`, or contrast by eye:
-- [ ] **Source gate:** `node <tori-design-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste counts (`scan: N total, 0 HL`).
-- [ ] **Rendered gate (new or layout-changed screens/components):** `node <tori-design-review>/scripts/measure.mjs <url> --matrix --fail-on hl` exits `0`: desktop and phone, light and dark, with overlay triggers discovered, focus restoration and layout shift checked. Add `--compare-skeleton <loading-url>` when the screen has a skeleton. Paste the `matrix:` line.
+- [ ] **Source gate:** `node <tori-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste counts (`scan: N total, 0 HL`).
+- [ ] **Rendered gate (new or layout-changed screens/components):** `node <tori-review>/scripts/measure.mjs <url> --matrix --fail-on hl` exits `0`: desktop and phone, light and dark, with overlay triggers discovered, focus restoration and layout shift checked. Add `--compare-skeleton <loading-url>` when the screen has a skeleton. Paste the `matrix:` line.
 - [ ] **Hard-line disposition:** Zero remaining `[HL]` findings — or every remaining `[HL]` cites a declared deviation ID from `design-contract.md`.
 
 ### 5B. Judgment Checklist (Eyes Only)
