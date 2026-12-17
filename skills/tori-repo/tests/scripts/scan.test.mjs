@@ -409,6 +409,17 @@ test("7-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
   }
   assert.ok(existsSync(join(writingDir, "PSTACK-LICENSE")), "tori-agents-writing: missing PSTACK-LICENSE");
   assert.ok(existsSync(join(skillsRoot, "tori-repo", "PSTACK-LICENSE")), "tori-repo: missing PSTACK-LICENSE");
+
+  const ygmDir = join(skillsRoot, "you-get-me");
+  const ygmText = readFileSync(join(ygmDir, "SKILL.md"), "utf8");
+  assert.ok(field(ygmText, "description").length <= 400, "you-get-me description > 400");
+  assert.ok(/^disable-model-invocation:\s*true$/m.test(ygmText), "you-get-me must stay manual-only");
+  const ygmRef = join(ygmDir, "references/reframe.md");
+  assert.ok(existsSync(ygmRef), "you-get-me: missing references/reframe.md");
+  const ygmRefText = readFileSync(ygmRef, "utf8");
+  for (const skill of allSkills) {
+    assert.ok(!new RegExp(`(^|[^\\w/])(\\/|\\$)${skill}\\b`).test(ygmRefText), `you-get-me/references/reframe.md has harness-specific ref to ${skill}`);
+  }
 });
 
 test("wireframe-kit: clean fixture passes; (a) stray file, (b) missing app-kit, (c) option not loading kit, (d) missing kit test fail", () => {

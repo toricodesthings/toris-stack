@@ -11,8 +11,9 @@ writing-for-agents and codebase-design from mattpocock/skills,
 Copyright (c) 2026 Matt Pocock, MIT License; see skills/tori-agents-writing/POCOCK-LICENSE
 and skills/tori-repo/POCOCK-LICENSE.
 
-skills/tori-agents-writing, skills/tori-repo/references/codebase-design.md, and
-skills/tori-review/playbooks/comments.md adapt technical-writing, unslop,
-principle-minimize-reader-load, no-comments, and comment-sicko from cursor/plugins (pstack),
+skills/tori-agents-writing, skills/tori-repo/references/codebase-design.md,
+skills/you-get-me, and skills/tori-review/playbooks/comments.md adapt technical-writing,
+unslop, principle-minimize-reader-load, in-your-own-words, sharpen, reframe, no-comments,
+and comment-sicko from cursor/plugins (pstack),
 Copyright (c) 2026 Lauren Tan, MIT License; see skills/tori-agents-writing/PSTACK-LICENSE
 and skills/tori-repo/PSTACK-LICENSE.

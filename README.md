@@ -53,7 +53,7 @@ Three skills are manual-only and run only when you call them by name: `tori-revi
 | [`tori-review`](skills/tori-review/SKILL.md) | Manual only | Routes a review goal to its playbooks (`design`: scored UI review with `scan.mjs` and `measure.mjs`; `repo`: twelve-convention audit), runs each in a fresh-context subagent, and merges the verdicts without editing files. |
 | [`tori-agents-writing`](skills/tori-agents-writing/SKILL.md) | Automatic | Sets writing craft for `AGENTS.md`, `README.md`, `SKILL.md`, plans, PRs, commits, and prompts using Diátaxis modes, reader-load limits, and an unslop pass. |
 | [`too-tired-for-ts`](skills/too-tired-for-ts/SKILL.md) | Manual only | Rewrites the last explanation or request in short, jargon-free everyday language. |
-| [`you-get-me`](skills/you-get-me/SKILL.md) | Manual only | Pauses on an unclear draft, restates goals, intent, problem, and assumptions in plain words, and builds from the agreed prompt once both sides confirm. |
+| [`you-get-me`](skills/you-get-me/SKILL.md) | Manual only | Pauses on an unclear draft, clarifies goals and assumptions, reframes missing domain terms when needed, sharpens the task deeper (not bigger) with raw sources, methods, outside proof, and experimentable prototypes, then builds or hands back the agreed prompt. |
 
 ## Repository Layout
 

@@ -7,6 +7,7 @@
 - Add the `comments` (Comment Psycho) review playbook; shared rule: the best comment is the code's contract and types.
 - Scan flags legacy agent instructions, missing deny rules and stray instruction files; leaner shared root rules.
 - Enforce deterministic exit codes (`--fail-on`, `--strict`, `--check`), Agent Plugins 1.1 + Claude hooks, CI, and browser tests.
+- Upgrade `you-get-me` with adaptive domain reframing (`references/reframe.md`), prompt sharpening, and prompt-only mode.
 - Validate `design-contract.md`: typos, unknown deviations and missing files report `contract.invalid`.
 - Repo scan checks lint-plugin wiring and module boundaries (`arch-boundaries`); starter oxlint templates.
 - Add `unslop.mjs`, a Markdown linter over the `prose-and-unslop.md` lexicon; UI hype words share one list.
