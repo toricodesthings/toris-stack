@@ -88,7 +88,7 @@ export function renewSubscription(
 - **Rejected framings:**
   - *"Every file must be tiny, so split every helper into its own exported module"* → creates shallow pass-through webs with poor locality. Keep functions small *inside* a deep module.
   - *"Mock everything so every function is unit-tested in isolation"* → locks tests to private implementation details and misses integration bugs.
-  - *"Wrap every third-party package behind an abstraction layer"* → speculative indirection that violates **Simplest thing** and fails the Deletion Test.
+  - *"Wrap every third-party package behind an abstraction layer"* → speculative indirection that violates the root **Smallest change** rule and fails the Deletion Test.
 
 ---
 

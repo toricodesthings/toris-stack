@@ -31,6 +31,8 @@ Load `tori-repo` first (`SKILL.md`, then [`references/conventions.md`](../tori-r
    - One shared component: composes primitives rather than rebuilding one?
    - One area's public interface: deep module hiding internals or shallow pass-through?
    - `developer-docs/AGENTS.md`: next plan path and ship flow clear?
+   - **Delete test:** for three lines of the root and of one area file, would a cold agent act differently without the line? A line that changes nothing is a cut.
+   - **Hard rules:** for every never or always line, which deny rule, hook, lint rule or CI check enforces it? A rule enforced only by prose is a convention 9 finding.
 4. **Checklist & read checks:** complete every line (including all `read` rows) of [`references/checklist.md`](./references/checklist.md) on every unit, plus cross-area term consistency. Never sample.
 
 **Script output is evidence, not a verdict.** Confirm each flag in the file; drop flags the repo deliberately breaks and explains.
@@ -51,6 +53,10 @@ Load `tori-repo` first (`SKILL.md`, then [`references/conventions.md`](../tori-r
 3. **Checklist:** `references/checklist.md` §4 table (rows = conventions, columns = units).
 4. **Cross-repo drift** (several repos): one line per convention naming differing repos and which is right.
 5. **Not checked:** skipped runs and unconfirmed outside referrers.
+6. **For you to run:** steps only the user can take, because they live outside the repo:
+   - In Claude Code, `/doctor prompt-audit` proposes cuts for instructions written for an older model; compare its list with the convention 5 findings.
+   - `/permissions` lists the allow rules in the user's own settings, which the scan never reads; remove any that pre-approve push, reset, clean, delete, publish or deploy.
+   - `Read(~/.ssh/**)` and `Read(~/.aws/**)` deny rules in `~/.claude/settings.json` keep home-folder keys out of every repo's transcript.
 
 ---
 

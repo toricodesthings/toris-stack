@@ -21,7 +21,7 @@ Never load all of `objects/`. Open the index, then the cards you need.
 
 ## Writing cards
 
-Inputs: `_meta/schema.md`, `_templates/object.md`, `_templates/process.md`, the root `AGENTS.md`. Do NOT load: all of `objects/`; plans in `../updates/` or `../archive/` (intent, not code).
+Inputs: `_meta/schema.md`, `_templates/object.md`, `_templates/process.md`, the root `AGENTS.md`. Skip: all of `objects/`; plans in `../updates/` or `../archive/` (intent, not code).
 
 1. Copy a template and fill it from source only. Every claim gets `path:line`.
 2. **Hits** is first-order only. **Does not hit** names the obvious next noun that is the wrong one.

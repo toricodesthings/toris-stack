@@ -1,5 +1,5 @@
 // The shared tori/* lint plugin. Run: node --test skills/tori-design/tests/
-// Needs oxlint (and svelte for the .svelte case): set ORLINT_BIN / SVELTE_MODULES, or keep the sibling ../Cadence and ../Wisp repos.
+// Resolves oxlint and svelte from this repo's root node_modules (installed via pnpm install), with env/sibling fallbacks.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
@@ -10,11 +10,16 @@ import { fileURLToPath } from "node:url";
 import { COVERS } from "../../lint/tori.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = join(HERE, "../../../..");
 const PLUGIN = join(HERE, "../../lint/tori.mjs");
-const SIBLINGS = join(HERE, "../../../../..");
-const OXLINT = [process.env.ORLINT_BIN, join(SIBLINGS, "Cadence/node_modules/.bin/oxlint")].find((p) => p && existsSync(p));
-const SVELTE = [process.env.SVELTE_MODULES, join(SIBLINGS, "Wisp/apps/desktop/node_modules")].find((p) => p && existsSync(p));
+const SIBLINGS = join(REPO_ROOT, "..");
+const OXLINT = [process.env.ORLINT_BIN, join(REPO_ROOT, "node_modules/.bin/oxlint"), join(SIBLINGS, "Cadence/node_modules/.bin/oxlint")].find((p) => p && existsSync(p));
+const SVELTE = [process.env.SVELTE_MODULES, existsSync(join(REPO_ROOT, "node_modules/svelte")) && join(REPO_ROOT, "node_modules"), join(SIBLINGS, "Wisp/apps/desktop/node_modules")].find((p) => p && existsSync(p));
 const REGISTRY = readFileSync(join(HERE, "../../rules.md"), "utf8");
+const NO_SKIP = process.env.CI === "true" || process.env.TORI_NO_SKIP === "1";
+if (NO_SKIP && (!OXLINT || !SVELTE)) {
+  throw new Error(`tori.test.mjs requires pinned oxlint and svelte in CI (oxlint=${OXLINT ?? "missing"}, svelte=${SVELTE ?? "missing"}); run pnpm install`);
+}
 
 test("every rule maps to registry IDs that exist, and the vocabulary rule is registered", () => {
   for (const [name, ids] of Object.entries(COVERS)) for (const id of ids) assert.ok(REGISTRY.includes(`\`${id}\``), `${name} covers unknown ${id}`);

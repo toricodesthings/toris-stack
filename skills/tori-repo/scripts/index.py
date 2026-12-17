@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Write _index.md in each folder named: one line per note, built from the note itself.
 
-    python3 -I <tori-repo>/scripts/index.py FOLDER [FOLDER ...]
+    python3 -I <tori-repo>/scripts/index.py [--check] FOLDER [FOLDER ...]
+
+With --check: verify _index.md matches disk without writing; exit 2 on drift.
 
 FOLDER is relative to the current folder; a folder that does not exist is skipped. A note is a .md
 file in the folder, or a subfolder with an AGENTS.md (a record). Each line is  - [title](file) - description (status) . The title falls back
 to the first heading, then the file name; description and status appear when the frontmatter has
 them. Rerun after adding or changing notes; never edit _index.md by hand. Standard library only.
 """
-import json
+import importlib.util
 import re
 import sys
 import urllib.parse
@@ -21,34 +23,23 @@ except Exception:
 
 NOT_NOTES = {"_index.md", "check.md", "check-a.md", "check-b.md", "index.md", "log.md", "context.md", "agents.md", "claude.md", "gemini.md"}
 
-
-def split(text):
-    if text.startswith("---"):
-        end = text.find("\n---", 3)
-        if end != -1:
-            return text[3:end], text[end + 4:]
-    return "", text
-
-
-def field(front, name):
-    m = re.search(rf"^{name}:\s*(.+)$", front, re.M)
-    if not m:
-        return ""
-    v = m.group(1).strip()
-    if v[:1] not in "\"'":
-        v = re.split(r"\s+#", v, maxsplit=1)[0]  # drop a YAML comment
-    if len(v) > 1 and v[0] == v[-1] == '"':
-        try:
-            return json.loads(v)  # YAML double quotes allow \u escapes
-        except ValueError:
-            return v[1:-1]
-    return v[1:-1] if len(v) > 1 and v[0] == v[-1] == "'" else v
+sys.dont_write_bytecode = True
+_spec = importlib.util.spec_from_file_location("_tori_links", Path(__file__).with_name("links.py"))
+_links = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_links)
+split = _links.front_matter
+field = _links.field
 
 
 def main():
-    if len(sys.argv) < 2:
+    args = sys.argv[1:]
+    check = "--check" in args
+    if check:
+        args = [a for a in args if a != "--check"]
+    if not args:
         sys.exit(__doc__)
-    for arg in sys.argv[1:]:
+    drifted = 0
+    for arg in args:
         folder = Path(arg)
         if not folder.is_dir():
             print(f"skipped {arg}: no such folder")
@@ -66,8 +57,18 @@ def main():
             if field(front, "status"):
                 line += f" ({field(front, 'status')})"
             lines.append(line)
-        (folder / "_index.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-        print(f"wrote {folder.as_posix()}/_index.md: {len(lines) - 3} notes")
+        expected = "\n".join(lines) + "\n"
+        out = folder / "_index.md"
+        if check:
+            actual = out.read_text(encoding="utf-8") if out.is_file() else None
+            if actual != expected:
+                print(f"drift: {out.as_posix()}")
+                drifted += 1
+        else:
+            out.write_text(expected, encoding="utf-8", newline="\n")
+            print(f"wrote {out.as_posix()}: {len(lines) - 3} notes")
+    if check and drifted:
+        sys.exit(2)
 
 
 if __name__ == "__main__":

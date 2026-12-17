@@ -49,6 +49,9 @@
   --border-subtle: color-mix(in oklab, white 10%, transparent);
   --border-light: color-mix(in oklab, white 15%, transparent);
   --border-interactive: color-mix(in oklab, white 20%, transparent);
+  --card-border: color-mix(in oklab, var(--ink-primary) 10%, transparent);
+  --card-border-top: color-mix(in oklab, var(--ink-primary) 18%, transparent);
+  --card-border-bottom: var(--card-border);
 
   /* Base Pigments (Referenced in components strictly via semantic --accent-*) */
   --pigment-lantern: #e8a44a;
@@ -152,6 +155,9 @@
   --border-subtle: rgb(60 40 10 / 0.1);
   --border-light: rgb(60 40 10 / 0.08);
   --border-interactive: rgb(60 40 10 / 0.18);
+  --card-border: rgb(60 40 10 / 0.1);
+  --card-border-top: rgb(60 40 10 / 0.05);
+  --card-border-bottom: rgb(60 40 10 / 0.14);
 
   --pigment-lantern: #964200;
   --pigment-moonlit: #00637d;
@@ -248,7 +254,7 @@
 
 /* Compact Density Mode */
 [data-density="compact"] {
-  font-size: 14px;
+  font-size: var(--t-label);
   --sidebar-width: 208px;
 }
 
@@ -324,7 +330,7 @@ body {
 
 kbd {
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: var(--t-fine);
   font-variant-numeric: tabular-nums;
   padding: 2px 8px;
   border-radius: 7px;
@@ -366,14 +372,14 @@ button:disabled,
 }
 
 *:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-primary) 55%, transparent);
-  transition: box-shadow var(--duration-smooth) var(--ease-out-expo);
+  outline: 2px solid color-mix(in oklab, var(--accent-primary) 65%, transparent);
+  outline-offset: 2px;
 }
 
 [data-focus-container] input:focus-visible,
 [data-focus-container] textarea:focus-visible,
 [data-focus-container] select:focus-visible {
+  outline: none;
   box-shadow: none;
 }
 
@@ -423,18 +429,14 @@ button:disabled,
 
 .surface-card {
   background: color-mix(in oklab, var(--panel) var(--card-tint), transparent);
-  border: 1px solid color-mix(in oklab, var(--ink-primary) 10%, transparent);
-  border-top-color: color-mix(in oklab, var(--ink-primary) 18%, transparent);
+  border: 1px solid var(--card-border);
+  border-top-color: var(--card-border-top);
+  border-bottom-color: var(--card-border-bottom);
   box-shadow: var(--shadow-card);
 }
 .surface-card[data-lift]:hover,
 .surface-card[data-state="selected"] {
   --card-tint: var(--card-tint-up);
-}
-[data-theme="daylight"] .surface-card {
-  border-color: rgb(60 40 10 / 0.1);
-  border-top-color: rgb(60 40 10 / 0.05);
-  border-bottom-color: rgb(60 40 10 / 0.14);
 }
 
 .surface-item {
@@ -466,8 +468,8 @@ button:disabled,
 
 .surface-dialog {
   background: color-mix(in oklab, var(--panel-raised) 82%, transparent);
-  -webkit-backdrop-filter: blur(28px) saturate(1.4);
-  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
   border: 1px solid var(--border-light);
   box-shadow:
     var(--shadow-ambient),
@@ -476,8 +478,8 @@ button:disabled,
 
 .surface-floating {
   background: color-mix(in oklab, var(--panel-raised) var(--floating-tint), transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(var(--floating-brightness));
-  backdrop-filter: blur(22px) saturate(1.8) brightness(var(--floating-brightness));
+  -webkit-backdrop-filter: blur(18px) saturate(1.4) brightness(var(--floating-brightness));
+  backdrop-filter: blur(18px) saturate(1.4) brightness(var(--floating-brightness));
   border: 1px solid var(--border-light);
   box-shadow:
     0 18px 48px rgb(2 6 16 / 0.32),
@@ -489,8 +491,8 @@ button:disabled,
   background:
     radial-gradient(120% 140% at 50% 120%, var(--glass-glow), transparent 60%),
     var(--glass-fill);
-  -webkit-backdrop-filter: blur(32px) saturate(1.3);
-  backdrop-filter: blur(32px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
   box-shadow:
     inset 0 -1px 0 var(--glass-rim),
     inset 0 0 0 1px var(--glass-edge-line),

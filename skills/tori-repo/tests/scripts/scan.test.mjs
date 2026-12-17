@@ -1,12 +1,12 @@
 // Mirrors scripts/scan.mjs (convention 7). Run: node --test skills/tori-repo/tests/
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { SEVERITY, checkSkillDir, scan } from "../../scripts/scan.mjs";
+import { SEVERITY, checkSkillDir, legacyIssues, scan } from "../../scripts/scan.mjs";
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const TEMPLATES = join(SKILL, "assets/templates");
@@ -17,7 +17,8 @@ function repo(files = {}) {
   const dir = mkdtempSync(join(tmpdir(), "tori-repo-"));
   cpSync(join(TEMPLATES, "developer-docs"), join(dir, "developer-docs"), { recursive: true });
   cpSync(join(TEMPLATES, "AGENTS.root.md"), join(dir, "AGENTS.md"));
-  writeFileSync(join(dir, "CLAUDE.md"), "@AGENTS.md\n");
+  cpSync(join(TEMPLATES, "CLAUDE.md"), join(dir, "CLAUDE.md"));
+  cpSync(join(TEMPLATES, ".claude"), join(dir, ".claude"), { recursive: true });
   writeFileSync(join(dir, ".gitignore"), "developer-docs/\n");
   writeFileSync(join(dir, ".jscpd.json"), '{"threshold":0.7}\n');
   execFileSync("git", ["init", "-q", dir]);
@@ -56,7 +57,7 @@ test("no root AGENTS.md is `root`, not `pointer`", () => {
 test("root-sections and principles", () => {
   const dir = repo();
   const root = readFileSync(join(dir, "AGENTS.md"), "utf8");
-  writeFileSync(join(dir, "AGENTS.md"), root.replace("## Gotchas", "## Traps").replace("- {At most five repo-wide non-negotiables absent from the manifesto.}", "- a\n- b\n- c\n- d\n- e\n- f"));
+  writeFileSync(join(dir, "AGENTS.md"), root.replace("## Gotchas", "## Traps").replace("- {At most five repo-wide rules absent from the manifesto, each with its reason.}", "- a\n- b\n- c\n- d\n- e\n- f"));
   const got = ids(dir);
   assert.ok(got.includes("root-sections") && got.includes("principles"));
 });
@@ -100,13 +101,35 @@ test("--json prints one parseable object per root, with findings and severities"
   assert.deepEqual(Object.keys(out[0]).sort(), ["findings", "root", "waterfall", "workspace"]);
 });
 
-test("stale.py flips a verified card to stale after a cited file changes", () => {
+test("stale.py flips a verified card to stale, and --check exits 2 without mutating", () => {
   const dir = repo({ "src/a.ts": "one", "developer-docs/map/objects/card.md": "---\ncites: [src/a.ts]\nstatus: draft\n---\n# card\n" });
-  const run = (...args) => execFileSync("python3", ["-I", join(SKILL, "scripts/stale.py"), "--map", join(dir, "developer-docs/map"), "--repo", dir, ...args], { encoding: "utf8" });
+  const staleScript = join(SKILL, "scripts/stale.py");
+  const baseArgs = ["-I", staleScript, "--map", join(dir, "developer-docs/map"), "--repo", dir];
+  const run = (...args) => execFileSync("python3", [...baseArgs, ...args], { encoding: "utf8" });
   run("--stamp", join(dir, "developer-docs/map/objects/card.md"));
   assert.match(readFileSync(join(dir, "developer-docs/map/objects/card.md"), "utf8"), /status: verified/);
+  assert.equal(spawnSync("python3", [...baseArgs, "--check"], { encoding: "utf8" }).status, 0);
+
   writeFileSync(join(dir, "src/a.ts"), "two");
+  const checkRes = spawnSync("python3", [...baseArgs, "--check"], { encoding: "utf8" });
+  assert.equal(checkRes.status, 2);
+  assert.match(checkRes.stdout, /stale: objects\/card\.md/);
+  assert.match(readFileSync(join(dir, "developer-docs/map/objects/card.md"), "utf8"), /status: verified/);
+
   assert.match(run(), /stale: objects\/card\.md/);
+  assert.match(readFileSync(join(dir, "developer-docs/map/objects/card.md"), "utf8"), /status: stale/);
+  assert.equal(spawnSync("python3", [...baseArgs, "--check"], { encoding: "utf8" }).status, 2);
+});
+
+test("index.py --check exits 2 on missing or drifted _index.md and 0 when current", () => {
+  const dir = repo({ "developer-docs/map/objects/card.md": "---\ntitle: Card\ndescription: One\n---\n# Card\n" });
+  const idx = join(SKILL, "scripts/index.py");
+  const target = join(dir, "developer-docs/map/objects");
+  assert.equal(spawnSync("python3", ["-I", idx, "--check", target], { encoding: "utf8" }).status, 2);
+  execFileSync("python3", ["-I", idx, target], { encoding: "utf8" });
+  assert.equal(spawnSync("python3", ["-I", idx, "--check", target], { encoding: "utf8" }).status, 0);
+  writeFileSync(join(target, "extra.md"), "# Extra\n");
+  assert.equal(spawnSync("python3", ["-I", idx, "--check", target], { encoding: "utf8" }).status, 2);
 });
 
 test("SKILL.md: description ≤ 400, when_to_use ≤ 500, no bare §, every Files path exists", () => {
@@ -128,14 +151,14 @@ test("the plan template no longer says one step per commit", () => {
   assert.ok(!/One step per commit/.test(readFileSync(join(TEMPLATES, "developer-docs/_templates/update.md"), "utf8")));
 });
 
-test("AGENTS.root.md stays within 600 total words, 460 shared words, and 400 chars/line", () => {
+test("AGENTS.root.md stays within 600 total words, 400 shared words, and 400 chars/line", () => {
   const text = readFileSync(join(TEMPLATES, "AGENTS.root.md"), "utf8");
   const countWords = (s) => s.trim().split(/\s+/).filter(Boolean).length;
   const totalWords = countWords(text);
-  const sharedStart = text.indexOf("## Before planning, coding or fixing");
+  const sharedStart = text.indexOf("## Working rules");
   const sharedWords = countWords(text.slice(sharedStart));
   assert.ok(totalWords <= 600, `AGENTS.root.md total words is ${totalWords}`);
-  assert.ok(sharedWords <= 460, `AGENTS.root.md shared words is ${sharedWords}`);
+  assert.ok(sharedWords <= 400, `AGENTS.root.md shared words is ${sharedWords}`);
   for (const [i, line] of text.split("\n").entries()) {
     assert.ok(line.length <= 400, `AGENTS.root.md:${i + 1} is ${line.length} chars`);
   }
@@ -203,19 +226,69 @@ test("stale-path ignores fenced code blocks in AGENTS.md", () => {
   assert.deepEqual(scan(dir).findings.filter((f) => f.id === "stale-path" && f.where === "apps/a/AGENTS.md"), []);
 });
 
-test("gates guardrail warn (Minor) fires without CI/hooks and clears when wired", () => {
+test("gates guardrail warn (Major) rejects empty stubs and requires runnable lint/test/typecheck", () => {
   const bare = repo({ "package.json": "{}" });
   const warn = scan(bare).findings.find((f) => f.id === "gates" && f.level === "warn");
-  assert.ok(warn && warn.severity === "Minor");
+  assert.ok(warn && warn.severity === "Major");
 
-  const withCi = repo({ "package.json": "{}", ".github/workflows/ci.yml": "name: ci\n" });
-  assert.ok(!scan(withCi).findings.some((f) => f.id === "gates" && f.level === "warn"));
+  const stubCi = repo({ "package.json": "{}", ".github/workflows/ci.yml": "name: ci\n" });
+  assert.ok(scan(stubCi).findings.some((f) => f.id === "gates" && f.level === "warn"));
 
-  const emptyClaude = repo({ "package.json": "{}", ".claude/settings.json": "{}" });
+  const emptyClaude = repo({ "package.json": "{}", ".claude/settings.json": JSON.stringify({ hooks: { PreToolUse: [] } }) });
   assert.ok(scan(emptyClaude).findings.some((f) => f.id === "gates" && f.level === "warn"));
 
-  const withClaude = repo({ "package.json": "{}", ".claude/settings.json": JSON.stringify({ hooks: { PreToolUse: [] } }) });
-  assert.ok(!scan(withClaude).findings.some((f) => f.id === "gates" && f.level === "warn"));
+  const partialCi = repo({
+    "package.json": JSON.stringify({ scripts: { lint: "oxlint", test: "node --test", typecheck: "tsc --noEmit" } }),
+    ".github/workflows/ci.yml": "name: ci\njobs:\n  ci:\n    steps:\n      - run: pnpm lint\n",
+  });
+  const partialWarn = scan(partialCi).findings.find((f) => f.id === "gates" && f.level === "warn");
+  assert.ok(partialWarn && /test/.test(partialWarn.msg) && /typecheck/.test(partialWarn.msg));
+
+  const fullCi = repo({
+    "package.json": JSON.stringify({ scripts: { check: "pnpm lint && pnpm typecheck && pnpm test", lint: "oxlint", test: "node --test", typecheck: "tsc --noEmit" } }),
+    ".github/workflows/ci.yml": "name: ci\njobs:\n  ci:\n    steps:\n      - run: pnpm check\n",
+  });
+  assert.ok(!scan(fullCi).findings.some((f) => f.id === "gates" && f.level === "warn"));
+
+  const fullClaude = repo({
+    "package.json": JSON.stringify({ scripts: { lint: "oxlint", test: "node --test" } }),
+    ".claude/settings.json": JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: "command", command: "pnpm lint && pnpm test" }] }] } }),
+  });
+  assert.ok(!scan(fullClaude).findings.some((f) => f.id === "gates" && f.level === "warn"));
+
+  const portableHooks = repo({
+    "package.json": JSON.stringify({ scripts: { check: "pnpm lint && pnpm test", lint: "oxlint", test: "node --test" } }),
+    "hooks.json": JSON.stringify({
+      $schema: "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+      hooks: { Stop: [{ command: "pnpm", args: ["check"] }] },
+    }),
+  });
+  assert.ok(!scan(portableHooks).findings.some((f) => f.id === "gates" && f.level === "warn"));
+});
+
+test("scan.mjs --fail-on error|major|warn and --strict enforce exit code 2", () => {
+  const dir = repo({
+    "apps/a/AGENTS.md": `${area("apps/a")}\nSee \`apps/a/missing.ts\`.\n`,
+    "apps/a/CLAUDE.md": "@AGENTS.md\n",
+  });
+  const scanBin = join(SKILL, "scripts/scan.mjs");
+  assert.equal(spawnSync("node", [scanBin, dir], { encoding: "utf8" }).status, 0);
+  assert.equal(spawnSync("node", [scanBin, "--fail-on", "major", dir], { encoding: "utf8" }).status, 2);
+  assert.equal(spawnSync("node", [scanBin, "--strict", dir], { encoding: "utf8" }).status, 2);
+  assert.equal(spawnSync("node", [scanBin, "--fail-on", "bogus", dir], { encoding: "utf8" }).status, 1);
+
+  const minorOnly = repo({
+    "README.md": "# Demo\n",
+    "CHANGELOG.md": "# Changelog\n",
+    "developer-docs/AGENTS.md": "# developer-docs — docs\n\nDocs.\n",
+    "developer-docs/updates/AGENTS.md": "# updates — plans\n\nPlans.\n",
+    "developer-docs/design": null,
+    "developer-docs/map": null,
+    "apps/a/AGENTS.md": "# apps/a no em dash\n\nValid.\n",
+    "apps/a/CLAUDE.md": "@AGENTS.md\n",
+  });
+  assert.equal(spawnSync("node", [scanBin, "--fail-on", "major", minorOnly], { encoding: "utf8" }).status, 0);
+  assert.equal(spawnSync("node", [scanBin, "--strict", minorOnly], { encoding: "utf8" }).status, 2);
 });
 
 test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, and architect contracts", () => {
@@ -336,4 +409,58 @@ test("wireframe-kit: clean fixture passes; (a) stray file, (b) missing app-kit, 
   });
   const warn = scan(noTest).findings.find((f) => f.id === "wireframe-kit" && f.level === "warn");
   assert.ok(warn && warn.severity === "Minor");
+});
+
+const find = (dir, id) => scan(dir).findings.filter((f) => f.id === id);
+
+test("legacy: caps, effort words and file trees in agent files; code spans and fences are exempt", () => {
+  const dir = repo({
+    "apps/a/AGENTS.md": `${area("apps/a")}\n- IMPORTANT: use \`NOT\` here. Think hard first.\n\n\`\`\`\nMUST in a fence\n├─ src/\n\`\`\`\n`,
+    "apps/a/CLAUDE.md": "@AGENTS.md\n",
+  });
+  const msgs = find(dir, "legacy").filter((f) => f.where === "apps/a/AGENTS.md").map((f) => f.msg);
+  assert.equal(msgs.length, 3);
+  assert.match(msgs[0], /\(IMPORTANT\)/);
+  assert.match(msgs[1], /think hard/);
+  assert.match(msgs[2], /file tree/);
+  assert.ok(find(dir, "legacy").every((f) => f.severity === "Major"));
+  assert.deepEqual(legacyIssues("Use `MUST` and `think hard` in code.\n"), []);
+});
+
+test("deny: baseline rules, .env coverage at any depth, and risky allow rules without printing them", () => {
+  assert.deepEqual(find(repo({ ".env": "K=1", "apps/a/.env.local": "K=1" }), "deny"), []);
+  const bare = repo({ ".claude": null, ".env": "K=1" });
+  const got = find(bare, "deny");
+  assert.ok(got.some((f) => f.level === "warn" && f.severity === "Major" && /baseline/.test(f.msg)));
+  assert.ok(got.some((f) => f.where === ".env" && f.level === "error" && f.severity === "Blocker"));
+  const anchored = repo({ ".claude/settings.json": JSON.stringify({ permissions: { deny: ["Read(/.env)"] } }), "apps/a/.env": "K=1" });
+  assert.ok(find(anchored, "deny").some((f) => f.where === "apps/a/.env"));
+  const risky = repo({ ".claude/settings.local.json": JSON.stringify({ permissions: { allow: ["Bash(git push origin main --token=SECRET123)", "Bash(rm:*)", "Bash(pnpm test)"] } }) });
+  const allow = find(risky, "deny").filter((f) => f.where === ".claude/settings.local.json");
+  assert.equal(allow.length, 2);
+  assert.ok(allow.every((f) => !f.msg.includes("SECRET123")));
+});
+
+test("directives: other tools' instruction files are Major, git-ignored ones Minor, import-only GEMINI.md passes", () => {
+  const dir = repo({
+    ".cursorrules": "rules",
+    ".github/copilot-instructions.md": "rules",
+    ".gitignore": "developer-docs/\n.github/copilot-instructions.md\n",
+    "GEMINI.md": "@AGENTS.md\n",
+  });
+  const got = find(dir, "directives");
+  assert.deepEqual(got.map((f) => [f.where, f.severity]), [[".cursorrules", "Major"], [".github/copilot-instructions.md", "Minor"]]);
+  assert.ok(find(repo({ "GEMINI.md": "Be terse.\n" }), "directives").some((f) => f.where === "GEMINI.md"));
+});
+
+test("templates and all 8 skills carry no caps or effort words", () => {
+  const skillsRoot = join(SKILL, "..");
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "tests" ? [] : walk(join(d, e.name))) : [join(d, e.name)]));
+  const docs = walk(skillsRoot).filter((f) => /(SKILL|AGENTS)\.md$|\/references\/[^/]+\.md$|AGENTS\.(root|area)\.md$/.test(f));
+  assert.ok(docs.length > 20);
+  // shortcut: reference files may draw a required layout as a tree; only templates and SKILL.md are held to the tree rule
+  for (const f of docs) {
+    const issues = legacyIssues(readFileSync(f, "utf8")).filter((m) => !/references\//.test(f) || !/file tree/.test(m));
+    assert.deepEqual(issues, [], f);
+  }
 });

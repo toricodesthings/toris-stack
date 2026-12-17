@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
+    "SessionStart": [
+      {
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/tori-hook.mjs", "--portable", "--data", "${PLUGIN_DATA}"]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/tori-hook.mjs", "--portable", "--data", "${PLUGIN_DATA}"]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/tori-hook.mjs", "--portable", "--data", "${PLUGIN_DATA}"]
+      }
+    ],
+    "Stop": [
+      {
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/hooks/tori-hook.mjs", "--portable", "--data", "${PLUGIN_DATA}"]
+      }
+    ]
+  }
+}

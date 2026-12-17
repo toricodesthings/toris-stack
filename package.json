@@ -1,0 +1,22 @@
+{
+  "name": "toris-stack",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "test": "TORI_NO_SKIP=1 node --test tests/hooks/*.test.mjs skills/tori-design/tests/lint/*.test.mjs skills/tori-design/tests/scripts/*.test.mjs skills/tori-design-review/tests/scripts/*.test.mjs skills/tori-repo/tests/scripts/*.test.mjs",
+    "lint": "pnpm exec oxlint && pnpm exec oxfmt --check hooks tools && pnpm exec jscpd .",
+    "format": "pnpm exec oxfmt hooks tools",
+    "check:repo": "node skills/tori-repo/scripts/scan.mjs --fail-on major . && python3 -I skills/tori-repo/scripts/links.py skills --skip archive --skip templates",
+    "check:backbone": "node skills/tori-design-review/scripts/scan.mjs skills/tori-design/resources/backbone.css --fail-on any",
+    "check": "pnpm lint && pnpm test && pnpm check:repo && pnpm check:backbone"
+  },
+  "devDependencies": {
+    "jscpd": "^4.3.0",
+    "oxfmt": "0.80.0",
+    "oxlint": "^1.95.0",
+    "playwright": "^1.65.1",
+    "svelte": "^5.56.3"
+  }
+}

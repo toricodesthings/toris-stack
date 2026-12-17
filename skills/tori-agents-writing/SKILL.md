@@ -17,7 +17,7 @@ when_to_use: >-
 
 # Tori Agents Writing
 
-Core principles of writing ONLY — harness-agnostic and framework-agnostic. This skill governs how you write and prune Markdown instructions, human-facing docs, dual-audience plans, specs, guides, RFCs, PR descriptions, commit messages, prompts, and skill prose.
+Writing craft only, for any harness or framework. This skill governs how you write and prune Markdown instructions, human-facing docs, dual-audience plans, specs, guides, RFCs, PR descriptions, commit messages, prompts, and skill prose.
 
 - **Not for code implementation or repo layout:** file placement, budgets, `CLAUDE.md` pointers, `developer-docs/`, `CHANGELOG.md` mechanics, code comments, and `scan.mjs` live in `tori-repo`.
 - **Not for UI microcopy:** rendered app labels, buttons, empty states, and `copy.*` rules live in `tori-design`.
@@ -39,7 +39,9 @@ Pick the audience and Diátaxis mode before writing the first line. Give every s
 
 ### Agent Truth (`AGENTS.md`, prompts, agent specs)
 - Write terse imperative lines: one rule per line, exact symbols and paths in backticks.
-- Describe the code as it exists right now. Cut persuasion, rationales nobody asked for, history, and guided tours.
+- Give each rule its reason in a short clause (`use the auth helper in API routes, because it refreshes expired tokens`). The reason also tells the agent where the rule stops applying.
+- Describe the code as it exists right now. Cut persuasion, history, and guided tours.
+- Hold only what the agent can't learn from the code: the full keep and cut lists are under **Always-loaded agent files** in section 7.
 - Co-locate related rules under clear, scannable headings so an agent finds every constraint for a concern in one glance.
 
 ### Humanized `README.md` & Guides (Neurodivergent-Readable)
@@ -122,6 +124,8 @@ Prefer **positive framing** over negation. Naming a forbidden pattern without it
 
 When a hard guardrail must forbid something (security boundaries, banned patterns, destructive git commands), pair the ban with its positive target in the same breath: *"Use `git revert` or a new commit; never amend or force-push."*
 
+Write every rule in plain case. All-caps `IMPORTANT`, `MUST` or `NEVER` makes current models apply the rule too widely, and it does not fix a rule they ignore. A rule that must hold every time is enforced outside the prose, by a deny rule, a hook, lint or CI. Keep one plain sentence for it in the agent file, because other harnesses and auto mode read that sentence.
+
 ---
 
 ## 7. Pruning Discipline
@@ -134,6 +138,19 @@ Docs decay faster than code. Treat every edit as a chance to delete more than yo
   - Drop: *"We moved from npm to pnpm in March."* -> Keep: *"`pnpm` only; no `package-lock.json`."*
   - Drop: *"Temporary workaround until 1.4 ships."* -> Move to `updates/1.4.0.md`.
 - **Empirical no-op hunting:** delete whole sentences the model already obeys by default (*"write clean, readable code"*, *"handle errors gracefully"*). Cut any rule that does not change behavior, or upgrade a weak leading word to a concrete, testable requirement.
+
+### Always-loaded agent files (`AGENTS.md`, `CLAUDE.md`)
+
+These load on every task, so every line has to change what the agent does. Re-check them after each model upgrade: instructions written for an older model go stale when the model changes.
+
+| Keep | Cut |
+| --- | --- |
+| Product rules, terms and decisions made outside the repo | File trees, folder tours, and stack or dependency lists the agent reads itself |
+| Traps where the code misleads, and why | Effort words (`think hard`, `be thorough`): the effort setting controls them |
+| The exact commands to build, test and check | All-caps emphasis: keep the rule, write it plainly with its reason |
+| Each rule's reason, in one clause | Step-by-step procedures: a skill loads them only when the task needs them |
+| One plain sentence for each enforced hard rule | Fixes for an older model's mistake: delete the line and see if the mistake returns |
+| | Anything a linter, test, hook or deny rule enforces, beyond that one sentence |
 
 ---
 

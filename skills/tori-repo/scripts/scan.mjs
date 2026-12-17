@@ -1,5 +1,6 @@
 // Tori Repo scan: every repo convention a script can check (references/conventions.md, ids in brackets there).
-// usage: node scan.mjs [--json] [repo ...]   (default: .)   exit 1 when any error is found
+// usage: node scan.mjs [--json] [--strict | --fail-on error|major|warn] [repo ...]   (default: .)
+// Exit codes: 0 clean, 1 usage error, 2 findings matched --fail-on (default: error).
 // Evidence, not verdicts: confirm each flag in the file before it becomes a finding.
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync } from "node:fs";
@@ -19,11 +20,15 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 // Severity of each finding id, shared by the report in tori-repo-review (never copy this table).
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
-  Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "wireframe-kit"],
+  Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "wireframe-kit", "deny", "legacy", "directives"],
   Minor: ["heading", "npm-prose"],
 };
-// A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates/wireframe-kit warnings are Minor.
-const severityOf = (id, msg, level) => ((id === "gates" || id === "wireframe-kit") && level === "warn" ? "Minor"
+// A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings are Major, wireframe-kit warnings are Minor;
+// an unprotected .env is a Blocker (secret leaks into the transcript); a git-ignored directive file is Minor (local only).
+const severityOf = (id, msg, level) => (id === "wireframe-kit" && level === "warn" ? "Minor"
+  : id === "deny" && /\.env/.test(msg) ? "Blocker"
+  : id === "directives" && /git-ignored/.test(msg) ? "Minor"
+  : id === "gates" && level === "warn" ? "Major"
   : id === "budget" ? (/^\d+ words \(root/.test(msg) ? "Major" : "Minor")
   : id === "pnpm" ? (/lockfile/.test(msg) ? "Blocker" : "Minor")
   : Object.keys(SEVERITY).find((k) => SEVERITY[k].includes(id)) ?? "Minor");
@@ -45,6 +50,19 @@ export function stripFences(text) {
     }
   }
   return out.join("\n");
+}
+
+// [legacy] instruction habits written for older models (Claude Code best practices, "What you can stop doing").
+const CAPS = /\b(?:IMPORTANT|CRITICAL|MUST|NEVER|ALWAYS|ONLY|NOT|DON'T|REQUIRED|MANDATORY)\b/g;
+const EFFORT = /\b(?:think (?:hard|harder|deeply|carefully|step[- ]by[- ]step)|ultrathink|be (?:very )?thorough|take a deep breath)\b/gi;
+export function legacyIssues(text) {
+  const prose = stripFences(text).replace(/`[^`\n]*`/g, "");
+  const caps = [...new Set(prose.match(CAPS) ?? [])], effort = [...new Set((prose.match(EFFORT) ?? []).map((s) => s.toLowerCase()))];
+  const out = [];
+  if (caps.length) out.push(`all-caps emphasis (${caps.join(", ")}): write the rule in plain case with its reason; caps make models over-apply it`);
+  if (effort.length) out.push(`effort words ("${effort.join('", "')}"): the effort setting controls this; delete them`);
+  if (/[├└]─/.test(text)) out.push("file tree: the agent reads the folders itself and a copied tree goes stale; delete it");
+  return out;
 }
 
 function parseSkillFrontmatter(text) {
@@ -156,16 +174,139 @@ function checkWireframeKit(root, has, read, files, add) {
   if (!testFiles.some((f) => read(f).includes("app-kit"))) add("warn", "wireframe-kit", "developer-docs/design/wireframes/app-kit/", "no test mentions app-kit: add the kit drift test so copied tokens and missing catalogue entries fail");
 }
 
+function yamlCommands(text) {
+  const cmds = [], lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(\s*)(?:-\s+)?(?:run|script|command):\s*(.*)$/);
+    if (!m) continue;
+    const val = m[2].trim();
+    if (val && !/^[>|][-+]?$/.test(val)) { cmds.push(val); continue; }
+    const base = m[1].length;
+    while (i + 1 < lines.length && (!lines[i + 1].trim() || (lines[i + 1].match(/^(\s*)/)[1].length > base))) {
+      const next = lines[++i].trim();
+      if (next && !next.startsWith("#")) cmds.push(next);
+    }
+  }
+  return cmds;
+}
+
+function hookCommandsFromJson(text) {
+  const out = [];
+  const walk = (v) => {
+    if (!v || typeof v !== "object") return;
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (typeof v.command === "string" && v.command.trim()) {
+      const parts = [v.command.trim(), ...(Array.isArray(v.args) ? v.args.filter((a) => typeof a === "string") : [])];
+      out.push(parts.join(" "));
+    }
+    for (const val of Object.values(v)) walk(val);
+  };
+  try { walk(JSON.parse(text)?.hooks); } catch {}
+  return out;
+}
+
+function collectGuardrailCommands(root, has, read) {
+  const cmds = [];
+  if (has(".github/workflows")) {
+    for (const f of readdirSync(join(root, ".github/workflows")).filter((n) => /\.ya?ml$/.test(n))) {
+      cmds.push(...yamlCommands(read(`.github/workflows/${f}`)));
+    }
+  }
+  for (const rel of [".gitlab-ci.yml", ".circleci/config.yml", "lefthook.yml", ".lefthook.yml", "lefthook.toml", ".pre-commit-config.yaml"]) {
+    if (has(rel)) cmds.push(...yamlCommands(read(rel)));
+  }
+  for (const dir of [".husky", ".githooks"]) {
+    if (!has(dir)) continue;
+    for (const ent of readdirSync(join(root, dir), { withFileTypes: true })) {
+      if (ent.isDirectory() || ent.name.startsWith("_") || ent.name.startsWith(".")) continue;
+      const lines = read(`${dir}/${ent.name}`).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+      cmds.push(...lines);
+    }
+  }
+  for (const rel of [".claude/settings.json", ".claude/settings.local.json", "hooks/hooks.json", "hooks.json"]) {
+    if (has(rel)) cmds.push(...hookCommandsFromJson(read(rel)));
+  }
+  if (has("package.json")) {
+    let scripts = {};
+    try { scripts = JSON.parse(read("package.json"))?.scripts ?? {}; } catch {}
+    for (const c of cmds.slice()) {
+      for (const [, name] of c.matchAll(/\bpnpm\s+(?:run\s+)?([a-zA-Z0-9:_-]+)/g)) {
+        if (typeof scripts[name] === "string") cmds.push(scripts[name]);
+      }
+    }
+  }
+  return cmds;
+}
+
 function checkGuardrails(root, has, read, add) {
   if (!has(".git") || !["package.json", "Cargo.toml", "pyproject.toml", "go.mod", "go.work"].some(has)) return;
-  const hasWorkflow = has(".github/workflows") && readdirSync(join(root, ".github/workflows")).some((f) => /\.ya?ml$/.test(f));
-  const hasCiOrHook = hasWorkflow || [".gitlab-ci.yml", ".circleci/config.yml", ".husky", ".githooks", "lefthook.yml", ".lefthook.yml", "lefthook.toml", ".pre-commit-config.yaml"].some(has);
-  const hasClaudeHooks = [".claude/settings.json", ".claude/settings.local.json"].some((rel) => {
-    if (!has(rel)) return false;
-    try { return Object.keys(JSON.parse(read(rel))?.hooks ?? {}).length > 0; } catch { return false; }
-  });
-  if (!hasCiOrHook && !hasClaudeHooks) add("warn", "gates", ".", "no CI workflow or git/agent hook wired to run gates");
+  const cmds = collectGuardrailCommands(root, has, read);
+  if (!cmds.length) {
+    add("warn", "gates", ".", "no CI workflow or git/agent hook wired with runnable gate commands");
+    return;
+  }
+  const corpus = cmds.join("\n");
+  const missing = [];
+  if (has("package.json")) {
+    let scripts = {};
+    try { scripts = JSON.parse(read("package.json"))?.scripts ?? {}; } catch {}
+    if (!/\b(lint|oxlint|eslint)\b/.test(corpus)) missing.push("lint");
+    if (!/\b(test|vitest|jest|playwright)\b/.test(corpus)) missing.push("test");
+    if ((scripts.typecheck || has("tsconfig.json")) && !/\b(typecheck|tsc|svelte-check|vue-tsc)\b/.test(corpus)) missing.push("typecheck");
+  }
+  if (has("Cargo.toml")) {
+    if (!/\bclippy\b/.test(corpus)) missing.push("cargo clippy");
+    if (!/\bcargo\s+test\b/.test(corpus)) missing.push("cargo test");
+  }
+  if (has("pyproject.toml")) {
+    if (!/\bruff\b/.test(corpus)) missing.push("ruff");
+    if (!/\b(pytest|unittest)\b/.test(corpus)) missing.push("pytest");
+  }
+  if (has("go.mod") || has("go.work")) {
+    if (!/\b(golangci-lint|go\s+vet)\b/.test(corpus)) missing.push("golangci-lint");
+    if (!/\bgo\s+test\b/.test(corpus)) missing.push("go test");
+  }
+  if (missing.length) add("warn", "gates", ".", `CI/hooks wired but do not run: ${missing.join(", ")}`);
 }
+// [deny] what can't be undone is a deny rule in .claude/settings.json, not a sentence (template: assets/templates/.claude/settings.json)
+export const DENY_BASELINE = JSON.parse(readFileSync(join(HERE, "../assets/templates/.claude/settings.json"), "utf8")).permissions.deny;
+const RISKY_ALLOW = /^(?:\*|git (?:push|reset|checkout|clean|restore|stash|rebase)\b|rm\b|gh pr merge\b|\S+ (?:publish|deploy|release)\b)/;
+const globRe = (g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\uE000").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]").replace(/\uE000/g, "(?:.*/)?")}$`);
+// gitignore semantics: a pattern with no inner slash matches the name at any depth; otherwise it matches from the project root.
+export const readRuleCovers = (rule, rel) => {
+  const p = rule.match(/^Read\((.+)\)$/)?.[1]?.replace(/^\.\//, "");
+  if (!p || /^(\/\/|~)/.test(p)) return false;
+  const anchored = p.startsWith("/") || p.replace(/^\//, "").includes("/");
+  return globRe(p.replace(/^\//, "")).test(anchored ? rel : basename(rel));
+};
+function checkDeny(has, read, files, add) {
+  const perms = (rel) => { try { return JSON.parse(read(rel))?.permissions ?? {}; } catch { return {}; } };
+  const deny = has(".claude/settings.json") ? perms(".claude/settings.json").deny ?? [] : [];
+  const missing = DENY_BASELINE.filter((r) => r.startsWith("Bash(") && !deny.includes(r));
+  if (missing.length) add("warn", "deny", ".claude/settings.json", `${missing.length} baseline deny rule(s) missing, e.g. ${missing.slice(0, 3).join(", ")}: copy them from the tori-repo template`);
+  for (const env of files.filter((f) => /^\.env(\..+)?$/.test(basename(f)))) {
+    if (!deny.some((r) => readRuleCovers(r, env))) add("error", "deny", env, "no Read deny rule covers this .env file: one read puts its secrets in the transcript");
+  }
+  // Print only the command's leading words: a saved allow rule can hold a token.
+  for (const rel of [".claude/settings.json", ".claude/settings.local.json"].filter(has)) {
+    for (const rule of perms(rel).allow ?? []) {
+      const cmd = rule === "Bash" ? "*" : rule.match(/^Bash\((.*)\)$/)?.[1]?.replace(/:\*$/, " *").trim();
+      if (cmd && RISKY_ALLOW.test(cmd)) add("warn", "deny", rel, `allow rule for "${cmd.split(/\s+/).slice(0, 2).join(" ")} …" runs without a prompt and skips auto mode's classifier: remove it (review with /permissions)`);
+    }
+  }
+}
+
+// [directives] agent instructions outside the AGENTS.md waterfall split the truth; a GEMINI.md may hold only @-imports.
+const DIRECTIVES = [".cursorrules", ".cursor/rules", ".windsurfrules", ".clinerules", ".github/copilot-instructions.md", ".github/instructions", ".claude/rules", "CLAUDE.local.md"];
+function checkDirectives(root, has, read, files, ignoredSet, add) {
+  const found = DIRECTIVES.filter(has).flatMap((d) => (lstatSync(join(root, d)).isDirectory()
+    ? readdirSync(join(root, d), { recursive: true }).map((f) => `${d}/${posix(String(f))}`).filter((f) => !lstatSync(join(root, f)).isDirectory())
+    : [d]));
+  for (const g of files.filter((f) => basename(f) === "GEMINI.md")) if (read(g).split("\n").some((l) => l.trim() && !l.trim().startsWith("@"))) found.push(g);
+  const ignored = ignoredSet(found);
+  for (const f of found) add("warn", "directives", f, `agent instructions outside the AGENTS.md waterfall${ignored.has(f) ? " (git-ignored, but its tool still loads it)" : ""}: move live rules into the nearest AGENTS.md, then delete it`);
+}
+
 const sections = (text) => {
   const out = new Map();
   for (const part of text.split(/^(?=## )/m).slice(1)) {
@@ -176,7 +317,7 @@ const sections = (text) => {
 };
 const SHARED = [...sections(TEMPLATE)].filter(([, body]) => !body.includes("{"));
 
-export function scan(rootArg) {
+export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   const root = resolve(rootArg);
   const findings = [];
   const add = (level, id, where, msg) => findings.push({ level, severity: severityOf(id, msg, level), id, where, msg });
@@ -249,6 +390,9 @@ export function scan(rootArg) {
     if (principles > 5) add("warn", "principles", "AGENTS.md", `${principles} principles (≤ 5): the rest are gotchas, or belong in the manifesto`);
   } else add("error", "root", ".", "no root AGENTS.md");
 
+  // [legacy] every instruction file a cold agent loads
+  for (const f of [...agents, ...named("CLAUDE.md")]) for (const msg of legacyIssues(read(f))) add("warn", "legacy", f, msg);
+
   // [context-cost] a cold agent reads the file and every ancestor: ceil(chars/4) tokens, ≤ 8,000
   const tokens = (a) => Math.ceil(read(a).length / 4);
   for (const a of agents) {
@@ -262,15 +406,18 @@ export function scan(rootArg) {
   for (const r of named("README.md")) if (/\]\([^)]*AGENTS\.md/.test(read(r))) add("error", "cross-link", r, "links an AGENTS.md; humans don't read those");
 
   // [dev-docs] [dev-docs-link] [stray-docs]
-  if (!has("developer-docs")) add("error", "dev-docs", ".", "no developer-docs/");
-  else {
+  const ciNoDevDocs = ci && !has("developer-docs");
+  if (!has("developer-docs")) {
+    if (!ciNoDevDocs) add("error", "dev-docs", ".", "no developer-docs/");
+    else if (!ignoredSet(["developer-docs/"]).size) add("error", "dev-docs", "developer-docs/", "not git-ignored: it must never be committed");
+  } else {
     if (!ignoredSet(["developer-docs/"]).size) add("error", "dev-docs", "developer-docs/", "not git-ignored: it must never be committed");
     for (const req of ["AGENTS.md", "MANIFESTO.md", "updates", "archive"]) if (!has(`developer-docs/${req}`)) add("error", "dev-docs", `developer-docs/${req}`, "missing");
     for (const t of files.filter((f) => f.startsWith("developer-docs/") && basename(f) === "TEMPLATE.md" && !frozen(f))) add("warn", "dev-docs", t, "blank starters live in developer-docs/_templates/");
   }
   if (has("docs")) add(ignoredSet(["docs/"]).size ? "error" : "warn", "stray-docs", "docs/", "docs live only in developer-docs/");
   const committedMd = git(["ls-files", "*.md"]).split("\n").filter((f) => f && !f.startsWith("developer-docs/"));
-  for (const f of committedMd) if (/\]\([^)]*developer-docs\//.test(readFileSync(join(root, f), "utf8"))) add("error", "dev-docs-link", f, "links into developer-docs/; name the path in backticks instead");
+  for (const f of committedMd) if (/\]\((?!.*assets\/templates\/developer-docs\/)[^)]*developer-docs\//.test(readFileSync(join(root, f), "utf8"))) add("error", "dev-docs-link", f, "links into developer-docs/; name the path in backticks instead");
   const areaRoots = new Set(agents.map(dirOf));
   const strays = files.filter((f) => f.endsWith(".md") && !f.startsWith("developer-docs/") && !ALLOWED_MD.has(basename(f)) && (areaRoots.has(dirOf(f)) || /(^|\/)docs\//.test(f)));
   const straysIgnored = ignoredSet(strays);
@@ -296,7 +443,13 @@ export function scan(rootArg) {
   }
 
   // [lint-plugin] a JS repo's conventions live in one oxlint plugin
-  if (has("package.json") && !has(`tools/oxlint-${basename(root).toLowerCase()}.mjs`)) add("warn", "lint-plugin", "tools/", `no tools/oxlint-${basename(root).toLowerCase()}.mjs: the repo's code conventions belong in one lint plugin`);
+  if (has("package.json")) {
+    const slug = basename(root).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    let pkgSlug = "";
+    try { pkgSlug = (JSON.parse(read("package.json"))?.name ?? "").replace(/^@[^/]+\//, "").toLowerCase(); } catch {}
+    const candidates = [...new Set([basename(root).toLowerCase(), slug, pkgSlug].filter(Boolean))].map((s) => `tools/oxlint-${s}.mjs`);
+    if (!candidates.some(has)) add("warn", "lint-plugin", "tools/", `no ${candidates[0]}: the repo's code conventions belong in one lint plugin`);
+  }
 
   // [stale-path]
   const known = new Set();
@@ -307,6 +460,7 @@ export function scan(rootArg) {
     for (const [, raw] of stripFences(read(a)).matchAll(/`([^`\n]+)`/g)) {
       const p = raw.replace(/(:\d+(-\d+)?|#L\d+.*)$/, "").replace(/\/$/, "");
       if (!p || /[\s*<>{}$|,…[\]=]/.test(p) || /^[@#/-]|:\/\/|\b(X\.Y\.Z|NN)\b|^(text|application|image|audio|video)\//.test(p)) continue;
+      if (ciNoDevDocs && p.startsWith("developer-docs/")) continue;
       if (!(p.includes("/") || EXT.test(p)) || /^\.\w+$/.test(p) || !p.split("/").every((s) => /^[\w.@-]+$/.test(s))) continue;
       if (existsSync(resolve(root, dirOf(a), p)) || existsSync(resolve(root, p)) || known.has(p.replace(/^(\.\.?\/)+/, ""))) continue;
       missing.add(p);
@@ -410,6 +564,8 @@ export function scan(rootArg) {
     if (!cfg || !/gocyclo/.test(read(cfg)) || !/argument-limit/.test(read(cfg))) add("error", "gates", cfg ?? ".golangci.yml", "needs golangci-lint with gocyclo (min-complexity 10) and revive argument-limit 7");
   }
   checkGuardrails(root, has, read, add);
+  checkDeny(has, read, files, add);
+  checkDirectives(root, has, read, files, ignoredSet, add);
   checkWireframeKit(root, has, read, files, add);
 
   // [skills]
@@ -433,6 +589,7 @@ export function scan(rootArg) {
         if (has(`${claudeDir}/${name}`) && pluginRoot(target)) add("error", "skills", wholeFolder ? claudeDir : `${claudeDir}/${name}`, wholeFolder ? `links the whole ${agentsDir}, so plugin skill ${name} loads twice; link each skill instead` : "plugin skill also listed for Claude: it loads twice; delete this entry");
       } else if (!has(`${claudeDir}/${name}`)) add("error", "skills", p, `no ${claudeDir}/${name} symlink`);
       for (const msg of checkSkillDir(target, name, skillNames)) add("error", "skills", p, msg);
+      if (!isLink && has(`${p}/SKILL.md`)) for (const msg of legacyIssues(read(`${p}/SKILL.md`))) add("warn", "legacy", `${p}/SKILL.md`, msg);
     }
     const ign = ignoredSet(links);
     for (const p of links) if (!ign.has(p)) add("error", "skills", p, "symlink leaves the repo but is not git-ignored (broken on every other machine)");
@@ -450,9 +607,17 @@ export function scan(rootArg) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), asJson = args.includes("--json");
-  const roots = args.filter((a) => !a.startsWith("--")), results = (roots.length ? roots : ["."]).map(scan);
-  const errors = results.reduce((n, r) => n + r.findings.filter((f) => f.level === "error").length, 0);
+  const args = process.argv.slice(2), asJson = args.includes("--json"), ciMode = args.includes("--ci") || process.env.CI === "true";
+  const failIdx = args.indexOf("--fail-on");
+  const failOn = args.includes("--strict") ? "warn" : (failIdx >= 0 ? args[failIdx + 1] ?? "" : "error");
+  if (!["error", "major", "warn"].includes(failOn)) {
+    console.error(`--fail-on must be error, major or warn, got "${failOn}"`);
+    process.exit(1);
+  }
+  const flagValues = new Set(failIdx >= 0 ? [failIdx + 1] : []);
+  const roots = args.filter((a, i) => !a.startsWith("--") && !flagValues.has(i)), results = (roots.length ? roots : ["."]).map((r) => scan(r, { ci: ciMode }));
+  const fails = (f) => (failOn === "warn" ? true : failOn === "major" ? f.level === "error" || f.severity === "Blocker" || f.severity === "Major" : f.level === "error");
+  const failedCount = results.reduce((n, r) => n + r.findings.filter(fails).length, 0);
   if (asJson) console.log(JSON.stringify(results, null, 2));
   else for (const { root, findings, waterfall, workspace } of results) {
     const e = findings.filter((f) => f.level === "error").length;
@@ -463,5 +628,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(`${f.level === "error" ? "ERROR" : "warn "}  ${f.severity.padEnd(7)} ${f.id.padEnd(15)} ${f.where}: ${f.msg}`);
     console.log(`-- ${basename(root)}: ${e} error(s), ${findings.length - e} warning(s)`);
   }
-  process.exit(errors ? 1 : 0);
+  process.exit(failedCount ? 2 : 0);
 }

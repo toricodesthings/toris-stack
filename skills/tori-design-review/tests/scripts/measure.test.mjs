@@ -1,0 +1,132 @@
+// Mirrors scripts/measure.mjs (convention 7). Exercises probe.js and backbone.css in real Chromium.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const MEASURE = join(HERE, "../../scripts/measure.mjs");
+const BACKBONE = join(HERE, "../../../tori-design/resources/backbone.css");
+const runMeasure = (...args) => spawnSync("node", [MEASURE, ...args], { encoding: "utf8" });
+
+test("backbone.css showcase renders with zero hard-line and zero backdrop-bounds findings on desktop and phone", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tori-backbone-"));
+  const html = join(dir, "index.html");
+  const cssHref = pathToFileURL(BACKBONE).href;
+  writeFileSync(
+    html,
+    `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="${cssHref}" />
+  <style>
+    body { padding: 24px; display: flex; flex-direction: column; gap: 24px; font-size: var(--t-body); }
+    .shell { padding: 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { padding: 16px; border-radius: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .tile { padding: 12px; border-radius: 8px; }
+    .dialog { padding: 16px; border-radius: 16px; }
+    .floating { padding: 16px; border-radius: 12px; }
+    .dock { padding: 12px 16px; border-radius: 16px; display: flex; gap: 12px; }
+    .action { min-height: 44px; min-width: 44px; padding: 12px 16px; border-radius: 12px; border: 0; font-family: var(--font-display); font-size: var(--t-label); font-weight: 500; color: var(--primary-foreground); transition: opacity var(--duration-fast) var(--ease-out-quart); }
+    .secondary { min-height: 44px; min-width: 44px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-subtle); font-family: var(--font-display); font-size: var(--t-label); font-weight: 500; color: var(--ink-primary); transition: opacity var(--duration-fast) var(--ease-out-quart); }
+    h1 { margin: 0; font-size: var(--t-title); font-weight: 500; }
+    p { margin: 0; font-size: var(--t-body); color: var(--ink-soft); }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="surface-shell shell">
+    <h1 class="display">Sanctuary</h1>
+    <button class="accent-fill action" type="button">Start focus</button>
+  </header>
+  <main class="grid">
+    <section class="surface-card card">
+      <div class="surface-item tile"><p>First session</p></div>
+    </section>
+    <section class="surface-card card">
+      <div class="surface-item tile"><p>Second session</p></div>
+    </section>
+  </main>
+  <section class="surface-dialog dialog"><p>Quiet modal surface</p></section>
+  <aside class="surface-floating floating"><p>Popover notice</p></aside>
+  <nav class="glass dock" aria-label="Primary">
+    <button class="surface-control secondary" type="button">Today</button>
+    <button class="surface-control secondary" type="button">Archive</button>
+  </nav>
+</body>
+</html>\n`,
+  );
+
+  const deskJson = join(dir, "desktop.json");
+  const desk = runMeasure(html, "--width", "1440", "--height", "900", "--fail-on", "hl", "--json", deskJson);
+  assert.equal(desk.status, 0, desk.stdout + desk.stderr);
+  const deskReport = JSON.parse(readFileSync(deskJson, "utf8"));
+  assert.equal(deskReport.findings.filter((f) => f.hl).length, 0);
+  assert.equal(deskReport.findings.filter((f) => f.id === "surface.backdrop-bounds").length, 0);
+
+  const phoneJson = join(dir, "phone.json");
+  const phone = runMeasure(html, "--width", "390", "--height", "844", "--touch", "--fail-on", "hl", "--json", phoneJson);
+  assert.equal(phone.status, 0, phone.stdout + phone.stderr);
+  const phoneReport = JSON.parse(readFileSync(phoneJson, "utf8"));
+  assert.equal(phoneReport.findings.filter((f) => f.hl).length, 0);
+  assert.equal(phoneReport.findings.filter((f) => f.id === "surface.backdrop-bounds").length, 0);
+});
+
+test("probe.js flags rendered violations, --fail-on hl exits 2, and --contract suppresses deviations", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tori-probe-bad-"));
+  const html = join(dir, "bad.html");
+  const outJson = join(dir, "bad.json");
+  writeFileSync(
+    html,
+    `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { background: #101828; color: #e8edf5; font-family: sans-serif; padding: 16px; }
+    .tiny { border-radius: 2px; background: #1e293b; padding: 8px; font-size: 8px; }
+    .outer { -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8); padding: 16px; }
+    .inner { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); padding: 8px; }
+    .mini-btn { width: 16px; height: 16px; padding: 0; border: 0; background: #e8a44a; color: #101828; }
+  </style>
+</head>
+<body>
+  <div class="tiny" title="Tooltip text">Too small</div>
+  <div class="outer"><div class="inner">Nested blur</div></div>
+  <button class="mini-btn" type="button">🚀</button>
+  <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="16" height="16" />
+</body>
+</html>\n`,
+  );
+
+  const res = runMeasure(html, "--no-tab", "--fail-on", "hl", "--json", outJson);
+  assert.equal(res.status, 2, res.stdout + res.stderr);
+  const report = JSON.parse(readFileSync(outJson, "utf8"));
+  const ids = new Set(report.findings.map((f) => f.id));
+  for (const expected of [
+    "icon.emoji",
+    "shape.radius-under-4",
+    "size.text-below-floor",
+    "surface.backdrop-bounds",
+    "surface.nested-blur",
+    "access.dom-title",
+    "access.img-no-alt",
+    "access.small-target",
+  ]) {
+    assert.ok(ids.has(expected), `expected ${expected} in ${[...ids].join(", ")}`);
+  }
+
+  // Contract suppressing every emitted HL ID allows --fail-on hl to exit 0
+  const hlIds = [...new Set(report.findings.filter((f) => f.hl).map((f) => f.id))];
+  const contract = join(dir, "design-contract.md");
+  writeFileSync(contract, `# Design contract\n\n## Deviations\n${hlIds.map((id) => `${id}: test fixture`).join("\n")}\n`);
+  const suppressed = runMeasure(html, "--no-tab", "--contract", contract, "--fail-on", "hl");
+  assert.equal(suppressed.status, 0, suppressed.stdout + suppressed.stderr);
+  assert.match(suppressed.stdout, /suppressed by contract deviation:/);
+});

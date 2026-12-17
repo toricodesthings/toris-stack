@@ -14,6 +14,7 @@ Run this on every `tori-repo-review`. One pass covers every convention, the same
 | --- | --- | --- |
 | 1 | No link between any `AGENTS.md` and any `README.md`, either way | scan `cross-link` |
 | 2 | No orphan `CLAUDE.md`/`GEMINI.md`, no `CONTEXT.md` | scan `orphan-pointer`, `context-md` |
+| 2 | No agent instructions in other tools' files (`.cursorrules`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.claude/rules/`, `CLAUDE.local.md`, a `GEMINI.md` with content); their live rules moved into the nearest `AGENTS.md` | scan `directives` + read each one |
 | 4 | Root `AGENTS.md` exists, has every template section, shared sections word for word, ≤ 900 words | scan `root`, `root-sections`, `shared`, `budget`, `pointer` |
 | 4 | Root has ≤ 5 principles | scan `principles` |
 | 4 | Root covers who, where to go, terms (with `_Avoid_` synonyms on ambiguous terms), gotchas passing the 3-part bar (no superseded traps), commands and gates; no area rule sits in it | read |
@@ -28,6 +29,9 @@ Run this on every `tori-repo-review`. One pass covers every convention, the same
 | 9 | JS/TS uses pnpm: no `package-lock.json`, no `npm`/`npx` in scripts | scan `pnpm` |
 | 9 | No `npm`/`npx` command in any `AGENTS.md`, README or doc | scan `npm-prose` |
 | 9 | One repo lint plugin `tools/oxlint-<repo>.mjs` | scan `lint-plugin` |
+| 9 | `.claude/settings.json` holds the template's deny rules, a `Read` rule covers every `.env` file, and no allow rule pre-approves push, reset, clean, delete, publish or deploy | scan `deny` |
+| 9 | Every never or always rule in any agent file is enforced by a deny rule, hook, lint rule or CI check, and keeps one plain sentence in `AGENTS.md`; the rest are judgment and stay prose | read |
+| 9 | Every command that can't be undone here (publish, deploy, delete data, release) has a deny or ask rule; check `package.json` scripts, CI and the README | read |
 | 9 | Each lint rule has a failing fixture case | read |
 | 9 | Each rule sits on the strongest rung available (type, lint rule, primitive, scan check, one `AGENTS.md` line) | read |
 | 9 | Gates actually pass: run `typecheck`, `lint`, `test` and any per-stack check named in the root | run |
@@ -44,7 +48,9 @@ Run this on every `tori-repo-review`. One pass covers every convention, the same
 | 3 | Parent lists this unit in one line under "Where to go"; this unit never restates its parent | read |
 | 3 | A sub-folder file has earned its place (rules true only inside it, and over-budget parent or often edited alone) | read |
 | 5 | Every backticked path exists | scan `stale-path` |
+| 5 | No all-caps emphasis, effort words (`think hard`) or file trees in `AGENTS.md`, `CLAUDE.md` or a local `SKILL.md` | scan `legacy` |
 | 5 | Describes the code as it is now (no history, dates, plans); each fact in its nearest home; no cached script/tree inventories, no no-op truisms, positive framing, one-hop reader load, unambiguous sentences, zero AI slop (`tori-agents-writing`) | read |
+| 5 | Holds only what the agent can't learn from the code (`tori-agents-writing` §7, **Always-loaded agent files**): no stack or dependency lists, no folder tours, no step-by-step procedure that belongs in a skill, no fix for an older model's mistake (delete test); every rule gives its reason | read |
 | 7 | No tests beside source or in `__tests__/`; `tests/` mirrors the source; helpers in `support/`, data in `fixtures/` | scan `tests-beside-source`, `tests-mirror` |
 | 7 | Deep modules tested at public entry points (`codebase-design.md`) | read |
 | 9 | No paragraph states a rule a script could check; each such rule is a lint rule, test or scan check | read |

@@ -523,6 +523,13 @@
       if (!LAYERS.has(z) && !(z >= -1 && z <= T("surface.raw-z-index", "max"))) add(14, null, "raw-z-index", el, `z-index ${z}`);
     }
     if (s.backdropFilter && s.backdropFilter !== "none") {
+      const bm = s.backdropFilter.match(/\bblur\(\s*(\d+(?:\.\d+)?)px\s*\)/i);
+      const sm = s.backdropFilter.match(/\bsaturate\(\s*(\d+(?:\.\d+)?)(%?)\s*\)/i);
+      const blurPx = bm ? +bm[1] : 0;
+      const satVal = sm ? (sm[2] === "%" ? +sm[1] / 100 : +sm[1]) : 0;
+      if (blurPx > T("surface.backdrop-bounds", "blur") || satVal > T("surface.backdrop-bounds", "saturate")) {
+        add(14, null, "backdrop-bounds", el, s.backdropFilter);
+      }
       for (let p = el.parentElement; p; p = p.parentElement) {
         const pf = cs(p).backdropFilter;
         if (pf && pf !== "none") { add(14, null, "nested-blur", el, `inside ${sel(p)}`); break; }

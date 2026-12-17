@@ -22,3 +22,58 @@ export function T(id, key) {
 }
 // Every threshold, for probe.js, which runs in the page and can't import.
 export const thresholds = () => Object.fromEntries(RULES.filter((r) => Object.keys(r.t).length).map((r) => [r.id, r.t]));
+
+export const DIMS = {
+  1: "Wonder & story", 2: "Never sterile", 3: "Harmony", 4: "Color & accent",
+  5: "Scan path", 6: "Layout & disclosure", 7: "Element economy & copy", 8: "Effort",
+  9: "Spacing & symmetry", 10: "Geometry", 11: "Size & legibility", 12: "Icons",
+  13: "Typography", 14: "Surfaces & light", 15: "Motion", 16: "States, shell & access",
+};
+
+export function suppressDeviations(findings, contract) {
+  const suppressed = new Map();
+  if (!contract) return suppressed;
+  for (let i = findings.length - 1; i >= 0; i--) {
+    const reason = contract.deviations.get(findings[i].id);
+    if (reason === undefined) continue;
+    const entry = suppressed.get(findings[i].id) ?? [reason, 0];
+    entry[1]++;
+    suppressed.set(findings[i].id, entry);
+    findings.splice(i, 1);
+  }
+  return suppressed;
+}
+
+function groupBy(items, key) {
+  const out = new Map();
+  for (const item of items) {
+    const k = item[key];
+    const list = out.get(k);
+    if (list) list.push(item);
+    else out.set(k, [item]);
+  }
+  return out;
+}
+
+function printCheckGroup(check, list, maxPerCheck, jsonOut) {
+  const hlPrefix = list[0].hl ? `[HL ${list[0].hl}] ` : "";
+  console.log(`  ${hlPrefix}${check} x${list.length}`);
+  for (const f of list.slice(0, maxPerCheck)) {
+    const where = f.where ? `${f.where} · ` : "";
+    console.log(`    ${where}${f.detail}`);
+  }
+  if (list.length > maxPerCheck) {
+    const more = jsonOut ? ` in ${jsonOut}` : " (use --json for all)";
+    console.log(`    ... ${list.length - maxPerCheck} more${more}`);
+  }
+}
+
+export function printGroupedFindings(findings, { maxPerCheck = 5, jsonOut = null } = {}) {
+  const byDim = groupBy(findings, "dim");
+  for (const dim of [...byDim.keys()].sort((a, b) => a - b)) {
+    console.log(`\n${dim} · ${DIMS[dim]}`);
+    for (const [check, list] of groupBy(byDim.get(dim), "id")) {
+      printCheckGroup(check, list, maxPerCheck, jsonOut);
+    }
+  }
+}

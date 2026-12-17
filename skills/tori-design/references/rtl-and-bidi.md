@@ -28,7 +28,7 @@ Most broken RTL interfaces are not merely sloppy — they are left-to-right layo
 ## 2. Selective Icon Mirroring
 
 - **DO mirror icons representing spatial direction, sequence, or text flow:** back/forward arrows, breadcrumb and pagination chevrons, undo/redo, reply/forward arrows, send paper-planes, sidebar/drawer toggles, and indented list icons (`[dir="rtl"] .icon-directional { scale: -1 1; }`).
-- **DO NOT mirror universal symbols, physical objects, or time/media transport:** play/pause/scrub media controls (timeline playback stays universal unless explicitly localized), analog clock hands, checkmarks (`✓`), search magnifiers, microphones, weather glyphs, logos, or icons containing Latin characters.
+- **Keep universal symbols unmirrored:** never mirror universal symbols, physical objects, or time/media transport: play/pause/scrub media controls (timeline playback stays universal unless explicitly localized), analog clock hands, checkmarks (`✓`), search magnifiers, microphones, weather glyphs, logos, or icons containing Latin characters.
 
 ---
 

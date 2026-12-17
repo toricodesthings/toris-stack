@@ -8,7 +8,7 @@ One job: hold the implementation-ready plan for each upcoming release, one file 
 - Reference (design work): the approved option under `../design/<subject>/final/<feature>/`.
 - Code: only the files the plan touches. A sweep across many files goes to a read-only subagent started with a fresh context window that returns paths and conclusions, not file contents.
 
-Do NOT load: `../archive/` unless the plan continues one; other plans in this folder.
+Skip: `../archive/` unless the plan continues one; other plans in this folder.
 
 ## Process
 

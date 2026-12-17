@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Flag map cards whose cited source changed since they were verified.
 
-    python3 -I <tori-repo>/scripts/stale.py [--map PATH] [--repo PATH]            # check: verified -> stale when a cited file changed
+    python3 -I <tori-repo>/scripts/stale.py [--map PATH] [--repo PATH]            # mark verified -> stale in place
+    python3 -I <tori-repo>/scripts/stale.py --check [--map PATH] [--repo PATH]    # read-only gate: exit 2 if any card is stale
     python3 -I <tori-repo>/scripts/stale.py --stamp F [--map PATH] [--repo PATH]  # after re-verifying card F (or a folder): record its stamp
 
 --map is the code map (default developer-docs/map) and --repo the repo root (default: the current folder).
@@ -65,9 +66,12 @@ def option(argv, name, default):
 def main(argv):
     map_dir, argv = option(argv, "--map", "developer-docs/map")
     repo, argv = option(argv, "--repo", ".")
+    check = "--check" in argv
+    if check:
+        argv = [a for a in argv if a != "--check"]
     stamping = argv[:1] == ["--stamp"]
     targets = [Path(a).resolve() for a in argv[1:]] if stamping else [map_dir / "objects", map_dir / "processes"]
-    changed = 0
+    stale_count = 0
     for t in targets:
         for card in cards(t):
             text = card.read_text(encoding="utf-8")
@@ -81,14 +85,22 @@ def main(argv):
             if stamping:
                 block = setfield(setfield(block, "stamp", now), "status", "verified")
             elif f.get("status") == "verified" and f.get("stamp") != now:
-                block = setfield(block, "status", "stale")
                 print(f"stale: {card.relative_to(map_dir)}")
-                changed += 1
+                stale_count += 1
+                if check:
+                    continue
+                block = setfield(block, "status", "stale")
+            elif check and f.get("status") == "stale":
+                print(f"stale: {card.relative_to(map_dir)}")
+                stale_count += 1
+                continue
             else:
                 continue
             card.write_text("---\n" + block + text[end:], encoding="utf-8")
     if not stamping:
-        print(f"{changed} card(s) went stale")
+        print(f"{stale_count} card(s) stale")
+        if check and stale_count:
+            sys.exit(2)
 
 
 def selftest():

@@ -89,6 +89,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `type.no-tabular-nums` | 13 | | measure |  | Figures use `tabular-nums`. | type §4 |
 | `surface.raw-z-index` | 14 | | scan+measure | `max=10` | z-index comes from a named `.layer-*`. | tokens §4 |
 | `surface.backdrop-without-webkit` | 14 | | scan |  | `backdrop-filter` carries `-webkit-backdrop-filter`. | tokens §3 |
+| `surface.backdrop-bounds` | 14 | | scan+measure | `blur=20 saturate=1.4` | `backdrop-filter` stays within `blur(≤20px)` and `saturate(≤1.4)`. | tokens §3 |
 | `surface.nested-blur` | 14 | | measure |  | No `backdrop-filter` inside another. | tokens §3 |
 | `motion.transition-all` | 15 | | scan+measure |  | No `transition: all`. | motion §1 |
 | `motion.ease-in-entry` | 15 | | scan |  | No `ease-in` on entry (`--pop-out` exits excepted). | motion §2 |

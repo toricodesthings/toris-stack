@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+# Cross-harness pre-commit gate for Tori repos (enable via: git config core.hooksPath .githooks).
+set -eu
+
+if [ -f package.json ] && command -v pnpm >/dev/null 2>&1; then
+  pnpm lint
+  if node -e 'process.exit(require("./package.json").scripts?.typecheck ? 0 : 1)'; then
+    pnpm typecheck
+  fi
+  pnpm test
+fi
+
+# Run tori-repo deterministic gates when TORI_STACK_DIR is set (or repo contains skills/tori-repo).
+STACK="${TORI_STACK_DIR:-}"
+if [ -z "$STACK" ] && [ -d skills/tori-repo/scripts ]; then
+  STACK="."
+fi
+
+if [ -n "$STACK" ] && [ -f "$STACK/skills/tori-repo/scripts/scan.mjs" ]; then
+  node "$STACK/skills/tori-repo/scripts/scan.mjs" --fail-on major .
+  if [ -d developer-docs ]; then
+    python3 -I "$STACK/skills/tori-repo/scripts/links.py" developer-docs --skip archive
+  fi
+  if [ -d developer-docs/map ]; then
+    python3 -I "$STACK/skills/tori-repo/scripts/stale.py" --check --map developer-docs/map --repo .
+    python3 -I "$STACK/skills/tori-repo/scripts/index.py" --check developer-docs/map/objects developer-docs/map/processes
+  fi
+fi

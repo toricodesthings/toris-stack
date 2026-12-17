@@ -1,6 +1,6 @@
 // scan.mjs with a design contract, deviations and --since. Run: node --test skills/tori-design-review/tests/
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -115,4 +115,35 @@ test("icon.hand-rolled, icon.stroke-unset, primitive.restyle, space.button-formu
 test("a contract whose icons is a custom module is a hand-rolled set", () => {
   const dir = app(CONTRACT().replace("tokens: src/app.css", "tokens: src/app.css\nicons: src/ui/Glyphs.tsx"));
   assert.match(run(dir), /icon\.hand-rolled x1[\s\S]*custom icon module/);
+});
+
+const runRes = (dir, ...a) => spawnSync("node", [SCAN, "src", ...a], { cwd: dir, encoding: "utf8" });
+
+test("--fail-on hl|any exits 2 on policy violations, 0 when clean, 1 on bad flag", () => {
+  const nonHl = app(CONTRACT(), { "src/other.css": "p { font-size: 13px; }\n" });
+  assert.equal(runRes(nonHl, "--fail-on", "hl").status, 0);
+  assert.equal(runRes(nonHl, "--fail-on", "any").status, 2);
+  assert.equal(runRes(nonHl, "--fail-on", "bogus").status, 1);
+
+  const withHl = app(CONTRACT(), { "src/other.css": "", "src/Bad.tsx": `export const B = () => <p>Ship 🚀</p>;\n` });
+  assert.equal(runRes(withHl, "--fail-on", "hl").status, 2);
+
+  const clean = app(CONTRACT(), { "src/other.css": ".display {\n  font-size: var(--t-body);\n  letter-spacing: -0.02em;\n}\n" });
+  assert.equal(runRes(clean, "--fail-on", "any").status, 0);
+});
+
+test("surface.backdrop-bounds catches blur > 20px and saturate > 1.4, and backbone.css passes clean", () => {
+  const dir = app(CONTRACT(), {
+    "src/other.css": [
+      ".ok { -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }",
+      ".too-blurry { -webkit-backdrop-filter: blur(28px) saturate(1.3); backdrop-filter: blur(28px) saturate(1.3); }",
+      ".too-vivid { -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8); }",
+    ].join("\n") + "\n",
+  });
+  const out = run(dir);
+  assert.match(out, /surface\.backdrop-bounds x2/);
+
+  const backbone = join(dirname(fileURLToPath(import.meta.url)), "../../../tori-design/resources/backbone.css");
+  const res = spawnSync("node", [SCAN, backbone, "--fail-on", "any"], { encoding: "utf8" });
+  assert.equal(res.status, 0, res.stdout + res.stderr);
 });

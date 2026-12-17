@@ -1,0 +1,15 @@
+{
+  "threshold": 0.7,
+  "minTokens": 35,
+  "mode": "weak",
+  "ignore": [
+    "node_modules/**",
+    ".git/**",
+    "developer-docs/**",
+    "tests/**",
+    "skills/*/tests/**",
+    "skills/*/assets/**",
+    "skills/*/references/**",
+    "skills/*/resources/**"
+  ]
+}

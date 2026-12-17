@@ -10,6 +10,7 @@ The twelve conventions from `SKILL.md`, one section each. `assets/templates/` ho
 ├─ CLAUDE.md            @AGENTS.md + @developer-docs/MANIFESTO.md
 ├─ README.md            human GitHub page
 ├─ CHANGELOG.md         ## [Unreleased] on top
+├─ .claude/settings.json  deny and ask rules for what can't be undone
 ├─ .agents/skills/      repo skills; git-ignored plugin symlinks
 ├─ .claude/skills/      symlinks to ../../.agents/skills/<name>
 ├─ tools/               oxlint-<repo>.mjs and repo scripts
@@ -47,18 +48,18 @@ In a single-app repo (no `apps/`), the areas are the top-level source folders th
 
 ## 2. Pointers, never copies
 
-- Every `AGENTS.md` has a `CLAUDE.md` beside it [`pointer`]. Its first line is `@AGENTS.md`. Any further line is another `@`-import that the `AGENTS.md` also names (the root's `@developer-docs/MANIFESTO.md`), so Claude gets it loaded for free while other agents still read it by name.
+- Every `AGENTS.md` has a `CLAUDE.md` beside it [`pointer`]. Its first line is `@AGENTS.md`. Any further line is another `@`-import that the `AGENTS.md` also names (the root's `@developer-docs/MANIFESTO.md`), so Claude gets it loaded for free while other agents still read it by name. Claude Code reads a bare `AGENTS.md` only when no `CLAUDE.md` exists, so the pointer is what keeps one file for every tool and lets the root import the manifesto.
 - A `CLAUDE.md` or `GEMINI.md` with no `AGENTS.md` beside it is an orphan [`orphan-pointer`]. Either the content moves into a new `AGENTS.md`, or the file goes.
-- No `CONTEXT.md` [`context-md`]. A folder's contract is its `AGENTS.md`: tools load `AGENTS.md` automatically and never load `CONTEXT.md`. A workflow folder (`updates/`, `design/`, `map/`) keeps ICM's contract shape inside its `AGENTS.md`: **Inputs** (exact paths: what to load and what not to load), **Process** (numbered), **Outputs**, **Check**.
+- No `CONTEXT.md` [`context-md`]. A folder's contract is its `AGENTS.md`: tools load `AGENTS.md` automatically and never load `CONTEXT.md`. A workflow folder (`updates/`, `design/`, `map/`) keeps ICM's contract shape inside its `AGENTS.md`: **Inputs** (exact paths: what to load, then `Skip:` and what to leave unloaded), **Process** (numbered), **Outputs**, **Check**.
 
 ## 3. The waterfall
 
 The placement rules are in `SKILL.md` §4 (The Waterfall).
 
-- Every workspace package (matched by `pnpm-workspace.yaml`, `package.json` `workspaces`, a Cargo `[workspace]` or `go.work`) has an `AGENTS.md` in its own folder or in its parent group folder [`area`]. If an area has nothing to say, it still gets three lines: what it is, its stack, its commands.
+- Every workspace package (matched by `pnpm-workspace.yaml`, `package.json` `workspaces`, a Cargo `[workspace]` or `go.work`) has an `AGENTS.md` in its own folder or in its parent group folder [`area`]. If an area has nothing else to say, it still gets its heading and one paragraph: what it owns and what it never does.
 - Each file's first line is `# <path or name> — <its job>` [`heading`], so `grep -rm1 '^# ' --include=AGENTS.md .` lists the whole waterfall.
 - Each parent lists its children under "Where to go", one line each.
-- An area file opens with one paragraph: the stack, what the area owns, what it never does, and where its tests live. Rules follow, grouped under headings by concern.
+- An area file opens with one paragraph: what the area owns, what it never does, and why that boundary exists. Leave out the stack and commands the agent reads from the manifest. Rules follow, grouped under headings by concern.
 - Budgets [`budget`]: root ≤ 900 words, area ≤ 1,200, sub-folder ≤ 500, every line ≤ 400 characters. A file inside `developer-docs/` counts as an area.
 - A cold agent reads a file and every `AGENTS.md` above it: their sum stays ≤ 8,000 tokens, counted as `ceil(chars / 4)` [`context-cost`].
 
@@ -71,10 +72,10 @@ Copy `assets/templates/AGENTS.root.md`. Its sections:
 | title + first paragraph | the product in one sentence; the manifesto is binding | repo |
 | Where to go | task → `AGENTS.md` or skill | repo |
 | Terms | `- Product = \`code\` (_Avoid_: synonyms)` per line (multi-context monorepos may add area-level `## Terms`) | repo |
-| Principles | repo-wide non-negotiables absent from the manifesto (max 5 [`principles`]) | repo |
+| Principles | repo-wide rules absent from the manifesto, each with its reason (max 5 [`principles`]) | repo |
 | Gotchas | cross-area traps passing the 3-part bar: hard to reverse, surprising without context, real trade-off; delete when fixed | repo |
 | Commands and gates | dev and verify commands; what must pass | repo |
-| Before planning, coding or fixing | the working rules | **shared** |
+| Working rules | how to change, commit, test and report here, each with its reason | **shared** |
 | Agent files and docs | conventions 1, 2, 5, 6 in short | **shared** |
 | Versions and changelog | where the version lives, the bullet rule | **shared** |
 
@@ -86,7 +87,9 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - History, plans, dates and "we used to" stay out of it. They belong in `CHANGELOG.md`, `developer-docs/updates/` and `developer-docs/archive/`.
 - Every backticked path in an `AGENTS.md` must exist [`stale-path`]. A stale path is the first sign of drift.
 - One fact, one home: put it in the nearest `AGENTS.md` to the code it describes. Anywhere else, refer to it by path.
-- Keep only unwritten conventions and live rules; omit environment caches, no-ops and AI slop, and honor one-hop reader load per `tori-agents-writing`.
+- Hold only what the agent can't learn from the code, each rule with its reason in a short clause. The keep and cut lists are in `tori-agents-writing` §7 (**Always-loaded agent files**); honor its one-hop reader load.
+- No instruction habits written for older models [`legacy`]: all-caps emphasis, effort words (`think hard`), file trees. A step-by-step procedure that only some tasks need moves to a skill.
+- `AGENTS.md` is the only home for agent instructions [`directives`]: no `.cursorrules`, `.cursor/rules/`, `.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `.github/instructions/`, `.claude/rules/` or `CLAUDE.local.md`, and a `GEMINI.md` holds only `@`-imports. Move live rules into the nearest `AGENTS.md`.
 - Comments in code never carry rules. Rules live in `AGENTS.md` or the manifesto, and lint enforces them.
 
 ## 6. `developer-docs/` holds every doc
@@ -156,9 +159,10 @@ push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 
 - The duplicate gate is `jscpd` with `.jscpd.json` at the root: `threshold` ≤ `0.7` (percent), `minTokens` 35, `mode` `weak`, tests and generated code ignored. `lint` runs it on every change. 0.7% is the ceiling, never a budget: lower `threshold` whenever duplication drops, never raise it, and never add an `ignore` to pass. Fix failures by extracting to the nearest shared home (convention 11).
 - **pnpm, never npm** [`pnpm`]: every JS/TS repo uses `pnpm` (`pnpm-lock.yaml`, `pnpm-workspace.yaml` for a monorepo). No `package-lock.json`, and no `npm`/`npx` in scripts [`pnpm`], docs or `AGENTS.md` [`npm-prose`]: write `pnpm add`, `pnpm exec`, `pnpm dlx`.
-- **Strongest rung wins:** put each rule as high as it fits — a type that cannot represent the bad state → a rule in `tools/oxlint-<repo>.mjs` [`lint-plugin`] with a failing fixture (`tests/fixtures/lint-bad.*`) → a primitive or prop (convention 11) → a `scan.mjs` check → one `AGENTS.md` line. `AGENTS.md` holds only what no script can check (plus a 1-line reminder of an enforced rule so agents write it right the first time); delete prose duplicated by lint.
+- **Strongest rung wins:** put each rule as high as it fits — a type that cannot represent the bad state → a rule in `tools/oxlint-<repo>.mjs` [`lint-plugin`] with a failing fixture (`tests/fixtures/lint-bad.*`) → a primitive or prop (convention 11) → a `scan.mjs` check → one `AGENTS.md` line. An agent action that can't be undone gets a deny or ask rule as well (below). `AGENTS.md` holds only what no script can check (plus a 1-line reminder of an enforced rule so agents write it right the first time); delete prose duplicated by lint.
+- **What can't be undone** [`deny`]: `.claude/settings.json` holds the template's deny rules (copy `assets/templates/.claude/settings.json`). A `Read` rule covers every `.env` file, because one read puts its secrets in the transcript. `Bash` rules block discarding uncommitted work, force-push and merging. `ask` rules prompt before push, tag and release, even in auto mode. Bash rules match only the command text, so `AGENTS.md` keeps one plain sentence for each. No allow rule pre-approves a push, reset, clean, delete, publish or deploy: it skips auto mode's classifier.
 - **Module boundaries:** enforce acyclic imports and hidden internals with `oxlint` restricted imports, or `dependency-cruiser` (`no-circular`, ignoring `type-only` imports).
-- **Guardrail wiring** [`gates`]: gates must be wired into CI (`.github/workflows/*.yml`, `.gitlab-ci.yml`, `.circleci/config.yml`) and/or git/agent hooks (`.husky/`, `.githooks/`, `lefthook.*`, `.pre-commit-config.yaml`, `.claude/settings*.json` `hooks`).
+- **Guardrail wiring** [`gates`]: gates must be wired into CI (`.github/workflows/*.yml`, `.gitlab-ci.yml`, `.circleci/config.yml`) and/or git/agent hooks (`.husky/`, `.githooks/`, `lefthook.*`, `.pre-commit-config.yaml`, `.claude/settings*.json` `hooks`, root `hooks.json` for Agent Plugins 1.1, plugin `hooks/hooks.json`) with real runnable commands invoking `lint`, `test`, and `typecheck` (empty stubs fail `scan.mjs`). Copy `assets/templates/githooks/pre-commit` for cross-harness local gating.
 - Gates that must pass before a change is done: `typecheck`, `lint` (including format check and `jscpd`), `test`, and per stack `lint:rust` and any repo checks (`check:time`). Name them in the root's "Commands and gates".
 - Agent review covers what scripts can't: wrong placement, wrong depth, prose posing as rules, missing gotchas.
 

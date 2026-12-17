@@ -1,6 +1,6 @@
 # {area path} — {its job in a few words}
 
-{Stack in one line. What this area owns, and what it never does.} Tests live in `tests/`, mirroring `{src}/`.
+{What this area owns, what it never does, and why that boundary exists.}
 
 ## Where to go
 
@@ -8,7 +8,7 @@
 
 ## {Concern}
 
-- {One rule per line: a symbol or path in backticks, what to do, and the reason only if it isn't obvious.}
+- {One rule per line: the symbol or path in backticks, what to do, and why in a short clause.}
 
 ## Commands
 

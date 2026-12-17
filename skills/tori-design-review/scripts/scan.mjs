@@ -1,21 +1,24 @@
 // Tori Review source scan: every Tori rule that can be read straight from code.
-// usage: node scan.mjs [dir or file ...] [--json out.json]
+// usage: node scan.mjs [dir or file ...] [--contract file] [--since ref] [--fail-on none|hl|any] [--json out.json]
+// Exit codes: 0 clean, 1 usage error, 2 findings matched --fail-on.
 // Evidence, not verdicts: global token files may legitimately hold raw colours, and so on.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { basename, extname, join, relative, resolve } from "node:path";
 import { findContract, parseContract } from "../../tori-design/scripts/contract.mjs";
-import { T, idOf } from "./rules.mjs";
+import { T, idOf, printGroupedFindings, suppressDeviations } from "./rules.mjs";
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => { const at = args.indexOf(flag); return at >= 0 ? args[at + 1] ?? "" : null; };
 const jsonOut = valueOf("--json");
 const contractArg = valueOf("--contract");
 const since = valueOf("--since");
+const failOn = valueOf("--fail-on") ?? "none";
 // Only a .json path may be overwritten, so `--json src/App.svelte` can't clobber source.
 if (jsonOut !== null && !jsonOut.endsWith(".json")) { console.error(`--json needs an output path ending in .json, got "${jsonOut}"`); process.exit(1); }
 if (since === "") { console.error("--since needs a git ref"); process.exit(1); }
-const flagValues = new Set(["--json", "--contract", "--since"].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
+if (!["none", "hl", "any"].includes(failOn)) { console.error(`--fail-on must be none, hl or any, got "${failOn}"`); process.exit(1); }
+const flagValues = new Set(["--json", "--contract", "--since", "--fail-on"].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const roots = args.filter((a, i) => !a.startsWith("--") && !flagValues.has(i));
 if (!roots.length) roots.push(".");
 const contractPath = contractArg ?? findContract(roots.map((r) => (statSync(r, { throwIfNoEntry: false })?.isFile() ? resolve(r, "..") : r)).find(Boolean) ?? ".") ?? findContract(".");
@@ -78,12 +81,13 @@ const RULES = [
   [13, null, "default-font", "all", /\b(Inter|Arial|Roboto|Helvetica Neue)\b/, (m, line) => /font|family/i.test(line)],
   [13, null, "ui-italic", "all", /\bitalic\b|font-style\s*:\s*italic/, (m, line) => !/<(em|i)\b/.test(line)],
   [13, null, "heavy-weight", "all", /\bfont-(extrabold|black)\b|font-weight\s*:\s*(800|900)\b/],
-  [13, null, "negative-tracking", "all", /\btracking-(tight|tighter)\b|letter-spacing\s*:\s*-/, (m, line) => !displaySize(line)],
-  [13, null, "raw-size", "all", /\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])|\btext-\[\d+(?:\.\d+)?(?:px|rem|em)\]|font-size\s*:\s*(?!var\(|inherit|initial|unset|0\b|100%|1em)[^;}]+/, (m, line) => !/^\s*--/.test(line)],
+  [13, null, "negative-tracking", "all", /\btracking-(tight|tighter)\b|letter-spacing\s*:\s*-/, (m, line, text, file, i, lines) => !displaySize(line, lines, i)],
+  [13, null, "raw-size", "all", /\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])|\btext-\[\d+(?:\.\d+)?(?:px|rem|em)\]|font-size\s*:\s*(?!\s*(?:var\(|inherit|initial|unset|0\b|100%|1em))[^;}]+/, (m, line) => !/^\s*--/.test(line)],
   [13, null, "uppercase", "all", /\buppercase\b|text-transform\s*:\s*uppercase/, (m, line, text, file, i, lines) => !/\bmicro\b/.test(line) && !(/\.micro\b/.test(lines.slice(Math.max(0, i - 4), i + 1).join("\n")))],
   // 14 Surfaces
   [14, null, "raw-z-index", "all", /\bz-(\[\d+\]|20|30|40|50)\b|z-index\s*:\s*(?!var)(\d+)/, (m) => !m[2] || +m[2] > T("surface.raw-z-index", "max")],
   [14, null, "backdrop-without-webkit", "style", /^\s*backdrop-filter\s*:/, (m, line, text, file, i, lines) => !lines.slice(Math.max(0, i - 3), i + 4).some((l) => /-webkit-backdrop-filter/.test(l))],
+  [14, null, "backdrop-bounds", "style", /(?<![\w-])backdrop-filter\s*:\s*([^;}]+)/, (m) => backdropOutOfBounds(m[1])],
   // 16 Access
   [16, null, "dom-title", "ui", /<(?!iframe\b)[a-z][\w-]*\b[^>]*\stitle=/],
   [16, 11, "img-no-alt", "ui", /<img\b(?![^>]*\balt=)[^>]*>/],
@@ -96,10 +100,23 @@ const RULES = [
   [7, null, "placeholder-data", "ui", /[Ll]orem ipsum|["'`>]\s*\[X\]|\$?123,456\b/],
 ];
 // Negative tracking is required on display text: a size at or over the display threshold, a clamp(), or .display.
-const displaySize = (line) => {
-  if (/clamp\(|\bdisplay\b|\btext-[3-9]xl\b/.test(line)) return true;
-  const px = [...line.matchAll(/text-\[(\d+(?:\.\d+)?)px\]|font-size\s*:\s*(\d+(?:\.\d+)?)px/g)].map((m) => +(m[1] ?? m[2]));
+const displaySize = (line, lines = [], i = 0) => {
+  const ctx = [line];
+  for (let j = i - 1; j >= Math.max(0, i - 6); j--) {
+    ctx.push(lines[j]);
+    if (/[{}]/.test(lines[j])) break;
+  }
+  const block = ctx.join("\n");
+  if (/clamp\(|\bdisplay\b|\btext-[3-9]xl\b/.test(block)) return true;
+  const px = [...block.matchAll(/text-\[(\d+(?:\.\d+)?)px\]|font-size\s*:\s*(\d+(?:\.\d+)?)px/g)].map((m) => +(m[1] ?? m[2]));
   return px.some((n) => n >= T("type.negative-tracking", "display"));
+};
+const backdropOutOfBounds = (val) => {
+  const blur = val.match(/\bblur\(\s*(\d+(?:\.\d+)?)px\s*\)/i);
+  const sat = val.match(/\bsaturate\(\s*(\d+(?:\.\d+)?)(%?)\s*\)/i);
+  const blurPx = blur ? +blur[1] : 0;
+  const satVal = sat ? (sat[2] === "%" ? +sat[1] / 100 : +sat[1]) : 0;
+  return blurPx > T("surface.backdrop-bounds", "blur") || satVal > T("surface.backdrop-bounds", "saturate");
 };
 const insideFontFace = (lines, i) => {
   for (let j = i; j >= Math.max(0, i - 12); j--) if (lines[j].includes("{")) return /@font-face/.test(lines[j]);
@@ -215,16 +232,7 @@ if (contract) {
   }
 }
 for (const f of findings) f.id = idOf(f.check);
-// Deviations the contract declares: suppressed by rule ID, the reason printed below.
-const suppressed = new Map();
-if (contract) for (let i = findings.length - 1; i >= 0; i--) {
-  const reason = contract.deviations.get(findings[i].id);
-  if (reason === undefined) continue;
-  const entry = suppressed.get(findings[i].id) ?? [reason, 0];
-  entry[1]++;
-  suppressed.set(findings[i].id, entry);
-  findings.splice(i, 1);
-}
+const suppressed = suppressDeviations(findings, contract);
 if (since) {
   const changed = changedLines(since);
   for (let i = findings.length - 1; i >= 0; i--) {
@@ -235,20 +243,10 @@ if (since) {
 }
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ files: files.length, lucide: [...repo.lucide], findings }, null, 2));
 
-const DIMS = { 3: "Harmony", 2: "Never sterile", 4: "Color & accent", 7: "Element economy & copy", 9: "Spacing & symmetry", 10: "Geometry", 11: "Size & legibility", 12: "Icons", 13: "Typography", 14: "Surfaces & light", 15: "Motion", 16: "States, shell & access" };
+const hardLines = findings.filter((f) => f.hl).length;
 console.log(`Tori scan · ${files.length} files · icon packages: ${[...repo.lucide].join(", ") || "no Lucide import found"}`);
-console.log(`${findings.length} findings, ${findings.filter((f) => f.hl).length} on hard lines. Evidence, not verdicts: judge each in context.`);
+console.log(`${findings.length} findings, ${hardLines} on hard lines. Evidence, not verdicts: judge each in context.`);
 if (contract) console.log(`contract: ${relative(process.cwd(), contract.path)}${since ? ` · only lines changed since ${since}` : ""}`);
 for (const [id, [reason, n]] of suppressed) console.log(`suppressed by contract deviation: ${id} x${n} (${reason})`);
-const byDim = new Map();
-for (const f of findings) byDim.set(f.dim, [...(byDim.get(f.dim) || []), f]);
-for (const dim of [...byDim.keys()].sort((a, b) => a - b)) {
-  console.log(`\n${dim} · ${DIMS[dim]}`);
-  const byCheck = new Map();
-  for (const f of byDim.get(dim)) byCheck.set(f.id, [...(byCheck.get(f.id) || []), f]);
-  for (const [check, list] of byCheck) {
-    console.log(`  ${list[0].hl ? `[HL ${list[0].hl}] ` : ""}${check} x${list.length}`);
-    for (const f of list.slice(0, 5)) console.log(`    ${f.where} · ${f.detail}`);
-    if (list.length > 5) console.log(`    ... ${list.length - 5} more${jsonOut ? ` in ${jsonOut}` : " (use --json for all)"}`);
-  }
-}
+printGroupedFindings(findings, { maxPerCheck: 5, jsonOut });
+if ((failOn === "hl" && hardLines > 0) || (failOn === "any" && findings.length > 0)) process.exit(2);

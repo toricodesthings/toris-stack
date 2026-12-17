@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["./tools/oxlint-toris-stack.mjs"],
+  "ignorePatterns": [
+    "node_modules/**",
+    "developer-docs/**",
+    "skills/*/assets/**",
+    "skills/*/resources/**",
+    "skills/tori-design-review/scripts/probe.js"
+  ],
+  "rules": {
+    "eslint/complexity": ["error", { "max": 10 }],
+    "eslint/max-depth": ["error", { "max": 3 }],
+    "eslint/max-params": ["error", { "max": 7 }],
+    "toris-stack/no-bare-npm": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "skills/tori-design/lint/tori.mjs",
+        "skills/tori-design/scripts/snapshot.mjs",
+        "skills/tori-design/scripts/story.mjs",
+        "skills/tori-design/scripts/contract.mjs",
+        "skills/tori-design-review/scripts/scan.mjs",
+        "skills/tori-design-review/scripts/measure.mjs",
+        "skills/tori-repo/scripts/scan.mjs",
+        "skills/tori-repo/tests/scripts/scan.test.mjs"
+      ],
+      "rules": {
+        "eslint/complexity": "off",
+        "eslint/max-depth": "off",
+        "eslint/max-params": "off"
+      }
+    }
+  ]
+}

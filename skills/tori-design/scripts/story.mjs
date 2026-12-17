@@ -1,8 +1,8 @@
-import { createRequire } from "node:module";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, extname, join, resolve } from "node:path";
+import { launchBrowser } from "./browser.mjs";
 import { resolveStoryFile } from "./story-path.mjs";
 
 const usage = "usage: node story.mjs <story.html> <out.mp4> [--wide], or node story.mjs <story.html> --play to watch it live in a browser window";
@@ -12,19 +12,6 @@ const wide = args.includes("--wide");
 const play = args.includes("--play");
 if (!input || (!out && !play)) {
   console.error(usage);
-  process.exit(1);
-}
-
-async function browserKit() {
-  for (const name of ["playwright", "playwright-core"]) {
-    try {
-      return await import(name);
-    } catch {}
-    try {
-      return createRequire(join(process.cwd(), "package.json"))(name);
-    } catch {}
-  }
-  console.error("Playwright is not installed. In your project, run `pnpm add -D playwright` followed by `pnpm exec playwright install chromium`.");
   process.exit(1);
 }
 
@@ -405,9 +392,7 @@ if (!play) {
   mkdirSync(frames, { recursive: true });
 }
 
-const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
-const { chromium } = await browserKit();
-const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), headless: !play });
+const browser = await launchBrowser({ headless: !play });
 const sleep = (ms) => new Promise((done) => setTimeout(done, Math.max(0, ms)));
 let total = 0;
 try {

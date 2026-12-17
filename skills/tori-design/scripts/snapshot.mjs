@@ -1,21 +1,13 @@
-import { createRequire } from "node:module";
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { mkdirSync, statSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { launchBrowser, parsePositiveInt } from "./browser.mjs";
 
 const usage = "usage: node snapshot.mjs <url or local file> <out.html> [pass label] [--dark | --light] [--width 1440] [--height 810]";
 const args = process.argv.slice(2);
 const positionals = [];
 let width = 1440;
 let height = 810;
-const size = (name, value) => {
-  const n = Number(value);
-  if (!Number.isInteger(n) || n <= 0) {
-    console.error(`--${name} must be a whole number above 0, got "${value}"`);
-    process.exit(1);
-  }
-  return n;
-};
 for (let i = 0; i < args.length; i++) {
   const arg = args[i];
   const match = /^--(width|height)(?:=(.*))?$/.exec(arg);
@@ -25,8 +17,8 @@ for (let i = 0; i < args.length; i++) {
       console.error(`--${match[1]} needs a value, like --${match[1]} 1440`);
       process.exit(1);
     }
-    if (match[1] === "width") width = size("width", value);
-    else height = size("height", value);
+    if (match[1] === "width") width = parsePositiveInt("width", value);
+    else height = parsePositiveInt("height", value);
   } else if (!arg.startsWith("--")) {
     positionals.push(arg);
   }
@@ -40,23 +32,7 @@ if (!url || !out) {
 // A path on disk is a page too: a bare file path is not a URL, and
 // Playwright rejects it with a protocol error, so turn it into one.
 const target = statSync(url, { throwIfNoEntry: false })?.isFile() ? pathToFileURL(resolve(url)).href : url;
-
-async function browserKit() {
-  for (const name of ["playwright", "playwright-core"]) {
-    try {
-      return await import(name);
-    } catch {}
-    try {
-      return createRequire(join(process.cwd(), "package.json"))(name);
-    } catch {}
-  }
-  console.error("Playwright is not installed. In your project, run `pnpm add -D playwright` followed by `pnpm exec playwright install chromium`.");
-  process.exit(1);
-}
-
-const chrome = [process.env.CHROME_PATH, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((path) => path && existsSync(path));
-const { chromium } = await browserKit();
-const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
+const browser = await launchBrowser();
 try {
   const page = await browser.newPage({ viewport: { width: Number(width), height: Number(height) }, colorScheme: scheme });
   await page.goto(target, { waitUntil: "networkidle" });

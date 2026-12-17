@@ -28,7 +28,7 @@ Before any UI change in an existing app, in this order:
 1. Read the app's `design-contract.md` (format: [`design-contract.md`](./references/design-contract.md)). It names the token file, the closed colour list, the `--t-*` ladder, the primitives and the **declared deviations** (the only rules the app may break). No contract: read the token file and primitives folder directly, and say the contract is missing.
 2. List the primitives folder and read the token file.
 3. **Never create a token, colour, text size, radius, duration, z-value or primitive that is not already there.** A look the app lacks is a new variant on an existing primitive, or a contract change the user approves. Never copy a value from another app; map Tori's *role* to this app's token.
-4. After editing, run `node <tori-design-review>/scripts/scan.mjs <edited files> --since HEAD`; fix what it reports on your lines. Findings cite rule IDs from [`rules.md`](./rules.md).
+4. After editing, run `node <tori-design-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` and fix every finding on your lines (exit `0`). For any new or layout-changed screen or component, also run `node <tori-design-review>/scripts/measure.mjs <url> --fail-on hl` at desktop (`1440`) and phone (`390 --touch`). Findings cite rule IDs from [`rules.md`](./rules.md).
 
 Tori's own `backbone.css` is a **greenfield starter only**. An existing app keeps its tokens: never wire `backbone.css` into it or add a second token vocabulary beside its own.
 
@@ -105,25 +105,27 @@ Apply passes **in this exact dependency order** across the whole screen (when bu
 9. **Pass 7 — Visuals & Focal Moments:** Build code-crafted dials/medallions/charts or generate a World Scene / studio object ([`visuals-effects-and-refs.md`](./references/visuals-effects-and-refs.md)), blending edges cleanly into the ground.
 10. **Pass 8 — Motion, Accessibility & Gate Check:** Wire compositor-only transitions, `.press` / `.morph-surface`, lifecycle pausing, `prefers-reduced-motion` / `[data-calm="true"]`, `:focus-visible`, and run the checklist below. *(Render `story.mjs` video only when requested.)*
 
-When presenting **UI Audit / Review** findings, always use a single **`Before` | `After` | `Rule / Why`** Markdown table. A full scored review is the `tori-design-review` skill: only the user starts it, so suggest it rather than invoking it. Its `scan.mjs` and `measure.mjs` may be run directly by path to check every deterministic rule here.
+When presenting **UI Audit / Review** findings, always use a single **`Before` | `After` | `Rule / Why`** Markdown table. A full scored review is the `tori-design-review` skill: only the user starts it, so suggest it rather than invoking it. Its deterministic scripts (`scan.mjs` and `measure.mjs`, with `--fail-on hl`) are mandatory build gates run directly by path — never eyeball what they measure.
 
 ---
 
 ## 5. Final Verification Checklist
 
+### 5A. Deterministic Gate (Script-Verified — Never Eyeball)
+Run the scripts and paste their finding counts — never tick `0.5px` symmetry, `4px` rhythm, concentric radii, `≤ 5` text sizes, `44×44px` targets, emoji/`!`/DOM `title`, or contrast by eye:
+- [ ] **Source gate:** `node <tori-design-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste counts (`scan: N total, 0 HL`).
+- [ ] **Rendered gate (new or layout-changed screens/components):** `node <tori-design-review>/scripts/measure.mjs <url> --fail-on hl` on desktop (`1440`) and phone (`390 --touch`) exits `0`. Paste counts (`desktop: N total, 0 HL; phone: N total, 0 HL`).
+- [ ] **Hard-line disposition:** Zero remaining `[HL]` findings — or every remaining `[HL]` cites a declared deviation ID from `design-contract.md`.
+
+### 5B. Judgment Checklist (Eyes Only)
 - [ ] **Wonder & Harmony:** The screen transports (a world with light, a chapter, one focal moment, optionally a spark of world-native decor), and nothing on it looks borrowed from another app.
 - [ ] **5-Line Direction & Template Swap Test:** If you swapped the product name for another product's, would this screen still fit? If yes, sharpen the domain copy, world atmosphere, focal moment, and single signature detail.
 - [ ] **Tori Look Preserved:** Luminous world chosen per `tokens-surfaces-and-materials.md` §1, lit by catchlights, glow and live content — neither purple neon AI slop nor lightless flat grey.
-- [ ] **Symmetry & Comfort Size:** Equal-role siblings match to `0.5px`; boxes pad evenly; asymmetry follows a nameable rule. Text and icons are sized for their role and context, and nothing makes a reader squint.
 - [ ] **One Striking Accent:** One primary accent app-wide that clearly pops against the ground; supporting hues only with a named job; one rare moment light at most.
 - [ ] **One Purpose, Never Busy:** Name the screen's purpose in one sentence; everything on it serves that purpose or leaves (to Layer 2, another screen, or nowhere). Squint at it: if it reads as busy or overwhelming, cut until it doesn't.
 - [ ] **Economy & Effort:** Every element earns its place, each fact once; main tasks take the fewest actions, decisions and things to remember.
-- [ ] **Motion Coverage:** Everything that appears, leaves, changes or responds moves, once, at its owner (no stacked child animations).
-- [ ] **Rhythm, Alignment & Gestalt:** `4px` spatial scale, equal sibling geometry, tighter intra-group than inter-group gaps, aligned icon/label/tabular-number columns, marks sized to their neighbour (icon = title + subtext stack height, one height per control row); groups read without labels, one focal point per screen, no box-in-box, no closure cue without content, and parts of one unit move together.
-- [ ] **Materials & Restraint:** 3 ink roles (`--ink-primary`, `--ink-soft`, `--ink-muted`), 8-step surface ladder with overhead specular catchlights, `.lit`/`.accent-fill` reserved for primary actions, flat passive chips, concentric `superellipse(1.3)` radii (inner = outer − padding − border, never below half the outer radius; plain round accepted on phone), named `.layer-*` z-index.
-- [ ] **Icons, Copy & Type:** Zero UI emoji/sparkles; Lucide icons at one size and stroke, paired with labels by default; `Outfit` + `Sora` (`≤ 5` tokenised text sizes on screen, `400–650` max, poised `450–550` figures, `tabular-nums` in one format); sentence case (`.micro` uppercase rare and icon-free); zero `!`, zero trailing periods on UI strings, baseline-anchored deltas, zero unverified claims.
-- [ ] **Data, Heroes & Visuals:** At most one hero chart with one primary accent/ramp; clean figure-first stat cards/alcoves; authentic scene or code-built product moment with feathered edges and zero filler blobs.
-- [ ] **Shell, RTL, Motion & A11y:** Desktop/touch/island recomposition intact; `44×44px` touch floor; `:focus-visible` + `aria-label` (zero DOM `title`); RTL rules applied where relevant; explicit compositor transitions, lifecycle pausing, and `prefers-reduced-motion` / `[data-calm="true"]` verified.
+- [ ] **Gestalt, Data & Visuals:** Groups read without labels, deliberate asymmetry has a nameable rule, at most one hero chart, realistic cross-surface preview data, and authentic scene or code-built focal moment with feathered edges.
+- [ ] **States, Shell & RTL:** Empty, loading, error, stale, offline, desktop/touch/island recomposition, and RTL mirroring verified where relevant.
 
 ---
 
