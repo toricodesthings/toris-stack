@@ -181,5 +181,5 @@ Every container on one ladder rung; overhead catchlights; single-layer glass wit
 
 - **States (judgment):** empty (medallion, title, one line, optional action), loading (view-matched skeleton, zero CLS), error (`Couldn't <verb> <noun>` + retry, input kept), stale and offline (honest, beside the data), success without needless toasts.
 - **Shell (judgment):** `ShellMode` recomposition (sidebar ↔ dock, split rail ↔ sheet, context menu ↔ swipe + `⋮`); phone header and sheet grammar; safe areas; real desktop proportions.
-- **Access:** `≥ 4.5:1` contrast over every ground (`access.contrast` skips text over images and gradients: check those by eye); `:focus-visible` everywhere; names and roles; zero DOM `title`; `44px` coarse targets; keyboard reaches everything; focus restored on close; colour and motion never carry meaning alone. Any break → HL 11.
+- **Access:** `≥ 4.5:1` contrast over every ground (`access.contrast` pixel-samples text over gradients, images and glass, the first 50 such elements per run); `:focus-visible` everywhere; names and roles; zero DOM `title`; `44px` coarse targets; keyboard reaches everything; focus restored on close; colour and motion never carry meaning alone. Any break → HL 11.
 - **RTL** when localized: the `rtl` checklist.

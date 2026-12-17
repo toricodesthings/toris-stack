@@ -149,3 +149,13 @@ test("rtl.*: Arabic tracking, mixed digits, missing dir, dir=auto cells and mirr
   assert.deepEqual([...clean].filter((id) => id.startsWith("rtl.")), []);
   assert.ok(measureIds("<p>Hello</p>", { args: ["--rtl"] }).ids.has("rtl.root-attrs"));
 });
+
+test("access.contrast pixel-samples text over gradients and glass", () => {
+  const bad = measureIds(`<div style="background: linear-gradient(90deg, #fff, #ffe9a8); padding: 24px"><p style="color: #f4f4f4">Light text on a bright wash</p></div>`);
+  assert.ok(bad.ids.has("access.contrast"), [...bad.ids].join(", "));
+  const good = measureIds(`<div style="background: linear-gradient(90deg, #0b1020, #1a2240); padding: 24px"><p style="color: #fff">White text on a dark wash</p></div>`);
+  assert.ok(!good.ids.has("access.contrast"), [...good.ids].join(", "));
+  const glass = (wash, ink) => measureIds(`<div style="background: ${wash}; padding: 40px"><div style="backdrop-filter: blur(12px); background: rgb(255 255 255 / 0.08); padding: 16px"><p style="color: ${ink}">Frosted card text</p></div></div>`).ids.has("access.contrast");
+  assert.equal(glass("#f6f6f6", "#ffffff"), true);
+  assert.equal(glass("#0b1020", "#ffffff"), false);
+});

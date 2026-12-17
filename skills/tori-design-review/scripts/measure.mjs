@@ -53,6 +53,15 @@ const contractPath = opt.contract ?? (isFile ? findContract(resolve(url, "..")) 
 const contract = contractPath ? parseContract(contractPath) : null;
 
 const run = (page, o) => page.evaluate(`(${probe})(${JSON.stringify({ touch: !!opt.touch, rtl: !!opt.rtl, scope: opt.scope, t, hypeSource: HYPE_RE.source, ...o })})`);
+// Text over gradients, images and glass: screenshot the ground with the text made transparent, then sample it.
+async function pixelContrast(page, queue) {
+  const style = await page.addStyleTag({ content: "[data-tori-contrast-sample]{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}" });
+  const png = await page.screenshot({ animations: "disabled" });
+  await style.evaluate((el) => el.remove());
+  await page.evaluate(() => { for (const el of document.querySelectorAll("[data-tori-contrast-sample]")) el.removeAttribute("data-tori-contrast-sample"); });
+  return (await run(page, { mode: "pixel-contrast", png: `data:image/png;base64,${png.toString("base64")}`, queue })).findings;
+}
+
 const browser = await launchBrowser();
 const report = { interactions: [], keyboard: null, reduced: [] };
 try {
@@ -69,6 +78,7 @@ try {
   if (opt.rtl) await page.evaluate(() => { if (!document.documentElement.dir) document.documentElement.dir = "rtl"; });
 
   Object.assign(report, await run(page, { mode: "audit" }));
+  if (report.pixelContrastQueue.length) report.findings.push(...(await pixelContrast(page, report.pixelContrastQueue)));
 
   // Wrap each interaction (and its Escape close) in a recording: stacked and missing motion.
   for (const [kind, list] of [["click", opt.click], ["hover", opt.hover]]) {
@@ -136,6 +146,7 @@ for (const [id, [reason, n]] of suppressed) console.log(`suppressed by contract 
 console.log(`text sizes: ${Object.entries(stats.textSizes).sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}px x${v}`).join(", ")}`);
 console.log(`fonts: ${Object.entries(stats.fonts).map(([k, v]) => `${k} x${v}`).join(", ")}`);
 console.log(`icons: ${stats.lucide} Lucide, ${stats.otherIcons} other, ${stats.iconOnly} icon-only · sizes ${Object.entries(stats.iconSizes).map(([k, v]) => `${k}px x${v}`).join(", ") || "none"} · strokes ${Object.keys(stats.strokes).join(", ") || "n/a"}`);
+if (stats.pixelContrastSkipped) console.log(`pixel contrast: ${stats.pixelContrastSkipped} text elements over gradients or glass past the first 50 were not sampled`);
 console.log(`hues: ${stats.hues.map((h) => `${h.hue} ${h.share}%`).join(", ") || "none at accent chroma"}`);
 if (report.keyboard) console.log(`keyboard: ${report.keyboard.stops} Tab stops, ${report.keyboard.noRing.length} without an indicator${report.keyboard.trap ? ", TRAP" : ""}`);
 for (const it of report.interactions) console.log(`${it.kind} ${it.selector} (${it.step}): ${it.error ? "failed: " + it.error : `${it.animations} animations, ${it.stacked.length} stacked, ${it.missing.length} changed without motion`}`);

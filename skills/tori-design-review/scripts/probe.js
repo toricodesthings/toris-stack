@@ -2,7 +2,7 @@
 // measure.mjs evaluates it with the registry thresholds (opts.t, from tori-design/rules.md). With the Playwright MCP
 // instead, print it with `node measure.mjs --probe` (thresholds included) and call browser_evaluate with
 //   () => (<that output>)({ mode: "audit" })
-// Modes: audit · record-start / record-stop (wrap one interaction) · focus-baseline / focus-check · reduced.
+// Modes: audit · pixel-contrast (after audit, with its screenshot) · record-start / record-stop (wrap one interaction) · focus-baseline / focus-check · reduced.
 // Every finding is evidence with a measured value; the reviewer judges it in context.
 (opts = {}) => {
   const mode = opts.mode || "audit";
@@ -70,12 +70,12 @@
     if (!a) return [0, 0, 0, 0];
     return [0, 1, 2].map((i) => (top[i] * top[3] + bottom[i] * bottom[3] * (1 - top[3])) / a).concat(a);
   };
-  // Composited background behind an element; null when an image or gradient is in the way.
+  // Composited background behind an element; null when an image, gradient or backdrop blur is in the way.
   const bgOf = (el) => {
     const layers = [];
     for (let e = el; e; e = e.parentElement) {
       const s = cs(e);
-      if (s.backgroundImage !== "none") return null;
+      if (s.backgroundImage !== "none" || (s.backdropFilter && s.backdropFilter !== "none")) return null;
       const c = rgba(s.backgroundColor);
       if (c[3] > 0) { layers.push(c); if (c[3] >= 0.999) break; }
     }
@@ -101,6 +101,34 @@
 
   const findings = [];
   const add = (dim, hl, check, el, detail) => findings.push({ dim, hl: hl || null, check, where: el ? sel(el) : "", detail });
+
+  // ---------- pixel-sampled contrast ----------
+  // measure.mjs screenshots the page with queued text made transparent, then hands the PNG back here.
+  if (mode === "pixel-contrast") {
+    return (async () => {
+      const img = await createImageBitmap(await (await fetch(opts.png)).blob());
+      const c = document.createElement("canvas");
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0);
+      const scale = img.width / innerWidth;
+      const out = [];
+      for (const q of opts.queue) {
+        const ratios = [];
+        for (const r of q.rects) for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
+          const x = Math.floor((r.x + (r.w * (i + 0.5)) / 5) * scale), y = Math.floor((r.y + (r.h * (j + 0.5)) / 3) * scale);
+          const d = g.getImageData(x, y, 1, 1).data;
+          const px = [d[0], d[1], d[2], 1];
+          ratios.push(contrast(over(q.fg, px), px));
+        }
+        if (!ratios.length) continue;
+        ratios.sort((a, b) => a - b);
+        const p10 = ratios[Math.floor(ratios.length * 0.1)]; // ignores antialiased edges, still catches the worst gradient stop
+        if (p10 < (q.large ? T("access.contrast", "large") : T("access.contrast", "text"))) out.push({ dim: 16, hl: 11, check: "contrast", where: q.where, detail: `${p10.toFixed(2)}:1 (pixel-sampled) "${q.snippet}"` });
+      }
+      return { findings: out };
+    })();
+  }
 
   // ---------- interaction recording ----------
   if (mode === "record-start") {
@@ -360,6 +388,9 @@
   // Comfort is judged by role (calibrated on Cadence at default size): short tokens may be small, reading text may not.
   const floor = T("size.text-below-floor", "px"), readingFloor = T("size.small-text", "px");
   const doneEl = new Set();
+  const PIXEL_MAX = 50; // one screenshot covers them all; past this, the count is reported as skipped
+  const pixelQueue = [];
+  let pixelSkipped = 0;
   for (const { el, text } of texts) {
     if (EMOJI.test(stripMarks(text))) add(12, 1, "emoji", el, `"${snippet(text)}"`);
     const s = cs(el);
@@ -388,13 +419,23 @@
       if (/\d/.test(text) && !prose && !s.fontVariantNumeric.includes("tabular-nums")) add(13, null, "no-tabular-nums", el, `"${snippet(text)}"`);
       // contrast over the composited ground
       const bg = bgOf(el);
+      let alpha = 1;
+      for (let e = el; e; e = e.parentElement) alpha *= num(cs(e).opacity) || (cs(e).opacity === "0" ? 0 : 1);
+      const c = rgba(s.color);
+      const fg = [c[0], c[1], c[2], c[3] * alpha];
+      const large = size >= 24 || (size >= 18.66 && weight >= 700);
       if (bg) {
-        let alpha = 1;
-        for (let e = el; e; e = e.parentElement) alpha *= num(cs(e).opacity) || (cs(e).opacity === "0" ? 0 : 1);
-        const fg = rgba(s.color);
-        const ratio = contrast(over([fg[0], fg[1], fg[2], fg[3] * alpha], bg), bg);
-        const large = size >= 24 || (size >= 18.66 && weight >= 700);
+        const ratio = contrast(over(fg, bg), bg);
         if (ratio < (large ? T("access.contrast", "large") : T("access.contrast", "text"))) add(16, 11, "contrast", el, `${ratio.toFixed(2)}:1 "${snippet(text)}"`);
+      } else if (pixelQueue.length >= PIXEL_MAX) pixelSkipped++;
+      else {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rects = [...range.getClientRects()].map((r) => ({ x: Math.max(r.left, 0), y: Math.max(r.top, 0), w: Math.min(r.right, vw) - Math.max(r.left, 0), h: Math.min(r.bottom, vh) - Math.max(r.top, 0) })).filter((r) => r.w > 2 && r.h > 2).slice(0, 3);
+        if (rects.length) {
+          el.setAttribute("data-tori-contrast-sample", "");
+          pixelQueue.push({ fg, large, rects, where: sel(el), snippet: snippet(text) });
+        }
       }
     }
     if (!prose && text.length <= 80) {
@@ -615,7 +656,8 @@
 
   return {
     meta: { url: location.href, viewport: `${vw}x${vh}`, touch, rootScale, elements: els.length, texts: texts.length, squircleSupported: !!squircleOK },
-    stats: { textSizes: histogram, fonts, iconSizes, strokes, lucide: lucideCount, otherIcons: otherCount, iconOnly, hues: fams.map(({ hue, share, examples }) => ({ hue, share, examples })), uppercase: uppercase.length, loops },
+    stats: { textSizes: histogram, fonts, iconSizes, strokes, lucide: lucideCount, otherIcons: otherCount, iconOnly, hues: fams.map(({ hue, share, examples }) => ({ hue, share, examples })), uppercase: uppercase.length, loops, pixelContrastSkipped: pixelSkipped },
+    pixelContrastQueue: pixelQueue,
     findings,
   };
 }
