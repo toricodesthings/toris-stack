@@ -34,6 +34,7 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 9 | Every command that can't be undone here (publish, deploy, delete data, release) has a deny or ask rule; check `package.json` scripts, CI and the README | read |
 | 9 | Each lint rule has a failing fixture case | scan `lint-plugin` + read each rule |
 | 9 | Each rule sits on the strongest rung available (type, lint rule, primitive, scan check, one `AGENTS.md` line) | read |
+| 9 | Code comments and suppressions pass Comment Psycho ([`../playbooks/comments.md`](../playbooks/comments.md)): zero narration, banners, dead code or correctness suppressions; internal constraints encoded in types, contracts, tests or lint | `comments` reviewer |
 | 9 | Gates actually pass: run `typecheck`, `lint`, `test` and any per-stack check named in the root | run |
 | 12 | Complexity ≤ 10, depth ≤ 3, params ≤ 7 at `error`; any baseline override only lists files, never grows | scan `gates` + read the override |
 

@@ -37,6 +37,7 @@ test("playbooks carry no frontmatter and no harness-specific skill syntax", () =
   for (const f of readdirSync(join(SKILL, "playbooks"))) {
     const body = readFileSync(join(SKILL, "playbooks", f), "utf8");
     assert.ok(!body.startsWith("---"), `${f} has frontmatter`);
+    if (f === "comments.md") assert.match(body, /contract and type contract[\s\S]*`KILL`[\s\S]*`CONTRACT-ENCODE`/);
     assert.ok(!/(^|[\s(`"'])[/$]tori-[a-z-]+/m.test(stripFences(body)), `${f} uses /tori-* or $tori-*`);
   }
 });

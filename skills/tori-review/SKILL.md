@@ -2,9 +2,9 @@
 name: tori-review
 description: >-
   Manual only: use it only when the user asks for tori-review by name.
-  One front door for every Tori review: matches the goal to the design (UI
-  screens, components, flows, URLs) or repo (Tori-repo conventions) playbook,
-  runs each in a fresh-context subagent that runs the deterministic scripts and
+  One front door for every Tori review: matches the goal to the design (UI),
+  repo (Tori-repo conventions) or comments (Comment Psycho) playbook, runs
+  each in a fresh-context subagent that runs the deterministic scripts and
   verifies every finding, then merges the verdicts. Reports and proposes fixes;
   never edits.
 argument-hint: "[review goal, domain, or target]"
@@ -35,8 +35,9 @@ You route the review; you never score it. The context that built the code carrie
 | --- | --- | --- | --- |
 | `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff touching UI files |
 | `repo` | [`playbooks/repo.md`](./playbooks/repo.md) | [`references/repo-checklist.md`](./references/repo-checklist.md) | Repo structure: `AGENTS.md` files, skills, docs, gates, conventions, or a whole-repo audit |
+| `comments` | [`playbooks/comments.md`](./playbooks/comments.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Code comments and lint or type suppressions in a diff or file set |
 
-The user may name a domain outright. A target that matches several rows (a PR touching UI and repo structure) runs every matching domain, in parallel.
+The user may name a domain outright. A target that matches several rows (a PR touching UI and repo structure) runs every matching domain, in parallel. Every `repo` review also runs `comments` on the repo's source, as its own reviewer.
 
 ---
 
