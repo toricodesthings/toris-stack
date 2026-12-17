@@ -1,5 +1,5 @@
 // Tori Review source scan: every Tori rule that can be read straight from code.
-// usage: node scan.mjs [dir or file ...] [--contract file] [--since ref] [--fail-on none|hl|any] [--json out.json]
+// usage: node scan.mjs [dir or file ...] [--rtl] [--contract file] [--since ref] [--fail-on none|hl|any] [--json out.json]
 // Exit codes: 0 clean, 1 usage error, 2 findings matched --fail-on.
 // Evidence, not verdicts: global token files may legitimately hold raw colours, and so on.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -25,6 +25,9 @@ if (!roots.length) roots.push(".");
 const contractPath = contractArg ?? findContract(roots.map((r) => (statSync(r, { throwIfNoEntry: false })?.isFile() ? resolve(r, "..") : r)).find(Boolean) ?? ".") ?? findContract(".");
 const contract = contractPath ? parseContract(contractPath) : null;
 const tokenFiles = new Set(contract?.tokenFiles);
+const rtlAll = args.includes("--rtl") || !!contract?.rtl;
+const rtlOn = (text) => rtlAll || /\bdir=["']rtl["']/.test(text);
+const ICONISH = /\b(icon|svg|chevron|arrow|caret|lucide)/i; // directional icons are the one thing that mirrors
 const TOKEN_DECL = /(?:^|[{;\s])(--[\w-]+)\s*:/g;
 const RUNTIME_VAR = /^--(radix-|vt\b|app\b|tw-)/; // set by libraries or at runtime, never declared by the app
 
@@ -51,6 +54,10 @@ const RULES = [
   // 3 Harmony: build once, inherit everywhere
   [3, null, "headless-outside-primitives", "ui", /from\s+["']@radix-ui\/react-(?!icons)/, (m, line, text, file) => !PRIMITIVES.test(file.split("\\").join("/"))],
   [3, null, "raw-control", "ui", /<(button|input|select|textarea|dialog)\b/, (m, line, text, file) => !PRIMITIVES.test(file.split("\\").join("/")) && /\.(tsx|jsx|svelte|vue|astro)$/.test(file)],
+  // 16 RTL
+  [16, null, "physical-css", "all", /\b(margin|padding)-(left|right)\s*:|(?<![\w-])(left|right)\s*:\s*[^;{]|text-align\s*:\s*(left|right)\b|(?<![\w-])(ml|mr|pl|pr|left|right|rounded-l|rounded-r)-[\w[]|\btext-(left|right)\b/, (m, line, text) => rtlOn(text)],
+  [16, null, "scale-x-mirror", "all", /scaleX\(\s*-1\s*\)|scale\(\s*-1\b|(?<![\w-])-scale-x-100\b/, (m, line) => !ICONISH.test(line)],
+  [16, null, "dir-auto-table", "ui", /<(td|th|tr)\b[^>]*\bdir=["']auto["']/],
   // 15 Motion
   [15, null, "transition-all", "all", /\btransition-all\b|transition(-property)?\s*:\s*all\b/],
   [15, null, "ease-in-entry", "all", /\bease-in\b(?!-out)/, (m, line) => !/pop-out|exit|leave|close/i.test(line)], // --pop-out exits are the one allowed ease-in

@@ -5,7 +5,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 - **Check:** `scan` = `tori-design-review/scripts/scan.mjs` (source), `measure` = `measure.mjs` + `probe.js` (rendered page), `lint` = the shared `tori/*` plugin only (`lint/tori.mjs`), `judgment` = a reviewer decides, `a+b` = both scripts emit it.
 - **Threshold:** the numbers the check uses, as `name=value` pairs. `scan.mjs` and `probe.js` read them from here through `scripts/rules.mjs` and never hard-code them; a rule's statement may quote a number, but this column is the source.
 - **HL:** hard line in `tori-design-review/SKILL.md`; empty when none.
-- **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive`, `token` or `contract` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`.
+- **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive`, `token` or `contract` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`; `rtl` sits in 13 or 16.
 - The scripts print the ID from this table (`scripts/rules.mjs`), and `tests/scripts/rules.test.mjs` fails when a check a script can emit has no row, a `scan` or `measure` row has no implementation, or a threshold is read but not listed (or listed but never read).
 - A rule an app deliberately breaks is a **deviation** declared in that app's design contract (`contract.md`), by ID, with a reason.
 
@@ -119,3 +119,9 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `access.keyboard-trap` | 16 | 11 | measure |  | Tab keeps moving. | primitives §2 |
 | `access.horizontal-overflow` | 16 | | measure |  | No horizontal page overflow. | shell §4 |
 | `access.phone-input-under-16` | 16 | | measure | `px=16` | Phone inputs are ≥ 16px. | type §2 |
+| `rtl.physical-css` | 16 | | scan |  | In an RTL app (`--rtl`, `dir="rtl"` in the file, or `rtl: true` in the contract's `## Files`), no physical sides: `margin-left`, `padding-right`, `left:`, `text-align: left`, Tailwind `ml-`, `pr-`, `left-`, `text-right`, `rounded-l-`. Use logical properties. | rtl §1 |
+| `rtl.scale-x-mirror` | 16 | | scan+measure |  | Never mirror a container holding text with `scaleX(-1)`; flip direction with `dir` and logical CSS, and mirror only directional icons. | rtl §2 |
+| `rtl.dir-auto-table` | 16 | | scan+measure |  | No `dir="auto"` on `<td>`, `<th>` or `<tr>`: each cell then picks its own direction and columns stop lining up. Isolate the text inside the cell. | rtl §3 |
+| `rtl.root-attrs` | 16 | 11 | measure |  | A page rendering Arabic or Hebrew script (or run with `--rtl`) sets `dir="rtl"` and a matching `lang` on `<html>`. | rtl §1 |
+| `rtl.arabic-letter-spacing` | 13 | 4 | measure |  | Arabic, Persian and Urdu text has zero letter-spacing: tracking breaks the joined script. | rtl §5 |
+| `rtl.mixed-digits` | 13 | | measure |  | One screen uses one digit system: Western `0-9` or Arabic-Indic `٠-٩` / Persian `۰-۹`, never both. | rtl §4 |

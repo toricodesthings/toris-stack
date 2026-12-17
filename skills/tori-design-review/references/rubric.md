@@ -34,7 +34,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Over-correction:** a screen unslopped into flat grey, flat white buttons, lifeless motion. This is sterile too.
 
 ### 3. Harmony · *mostly judgment*
-*Sources: philosophy §4; tokens §5 (similarity), §6; primitives §1; visuals §2* · **measure:** `type.off-system-font`, `icon.non-lucide-icon`, `icon.mixed-icon-sizes` · **scan:** `primitive.headless-outside-primitives`, `primitive.raw-control`, `primitive.restyle`, `token.undeclared`, `token.undefined`
+*Sources: philosophy §4; tokens §5 (similarity), §6; primitives §1; visuals §2* · **measure:** `type.off-system-font`, `icon.non-lucide-icon`, `icon.mixed-icon-sizes` · **scan:** `primitive.headless-outside-primitives`, `primitive.raw-control`, `primitive.restyle`, `token.undeclared`, `token.undefined`, `contract.invalid` (also measure)
 
 - One look per role: every button, input, menu and card comes from the shared primitive, never restyled ad hoc. Shared components (`Dialog`, `Navbar`) compose primitives too; a second implementation of a primitive is HL-grade drift.
 - One radius family, one shadow language, one font pair, one icon family, one visual language for imagery.
@@ -152,7 +152,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - **Zero emoji** and zero `✨` in chrome → HL 1.
 
 ### 13. Typography
-*Sources: type §1–2; signs §2; rtl* · **measure:** `type.off-system-font`, `type.weight-over-650`, `type.negative-tracking-small`, `type.ui-italic`, `type.uppercase-control`, `type.cramped-control-label`, `type.too-many-sizes`, `type.crowded-sizes`, `type.uppercase-with-icon`, `type.no-tabular-nums` · **scan:** `type.off-system-font`, `type.default-font`, `type.ui-italic`, `type.heavy-weight`, `type.negative-tracking`, `type.uppercase`, `type.raw-size`, `type.size-count`
+*Sources: type §1–2; signs §2; rtl* · **measure:** `type.off-system-font`, `type.weight-over-650`, `type.negative-tracking-small`, `type.ui-italic`, `type.uppercase-control`, `type.cramped-control-label`, `type.too-many-sizes`, `type.crowded-sizes`, `type.uppercase-with-icon`, `type.no-tabular-nums`, `rtl.arabic-letter-spacing`, `rtl.mixed-digits` · **scan:** `type.off-system-font`, `type.default-font`, `type.ui-italic`, `type.heavy-weight`, `type.negative-tracking`, `type.uppercase`, `type.raw-size`, `type.size-count`
 
 `Outfit` for display, buttons and figures (`450–600`); a control label in `Outfit` is `≥ 14px`, `500–520`, `+0.005em` (`560–600` only `≥ 16px` on `.lit`), and is `Sora` below `14px`; `Sora` for UI and prose (`400–500`); **at most `5` text sizes in the view as it stands (open overlays included), none within `1.5px` of another, all from named `--t-*` tokens** (hard limit; a sixth size is always a finding); mono only for code and readouts; weights `400–650`; `tabular-nums` everywhere with one format per context; sentence case; `.micro` uppercase rare and icon-free; no negative tracking under `16px`; no UI italics; no gradient text; truncation paired with `min-width: 0`. RTL script overrides win.
 
@@ -177,7 +177,7 @@ Every container on one ladder rung; overhead catchlights; single-layer glass wit
 `measure` only sees interactions you pass with `--click` / `--hover`; anything not exercised goes under **Not checked**.
 
 ### 16. States, Shell & Access
-*Sources: shell §1–5; flows §1, §3; primitives §1–2; philosophy §6; rtl* · **measure:** `access.contrast`, `access.small-target`, `access.unnamed-control`, `access.unnamed-icon-control`, `access.img-no-alt`, `access.dom-title`, `access.no-focus-indicator`, `access.keyboard-trap`, `access.horizontal-overflow`, `access.phone-input-under-16` · **scan:** `access.dom-title`, `access.img-no-alt`, `access.outline-removed`
+*Sources: shell §1–5; flows §1, §3; primitives §1–2; philosophy §6; rtl* · **measure:** `access.contrast`, `access.small-target`, `access.unnamed-control`, `access.unnamed-icon-control`, `access.img-no-alt`, `access.dom-title`, `access.no-focus-indicator`, `access.keyboard-trap`, `access.horizontal-overflow`, `access.phone-input-under-16`, `rtl.root-attrs`, `rtl.scale-x-mirror`, `rtl.dir-auto-table` · **scan:** `access.dom-title`, `access.img-no-alt`, `access.outline-removed`, `rtl.physical-css` (with `--rtl`), `rtl.scale-x-mirror`, `rtl.dir-auto-table`
 
 - **States (judgment):** empty (medallion, title, one line, optional action), loading (view-matched skeleton, zero CLS), error (`Couldn't <verb> <noun>` + retry, input kept), stale and offline (honest, beside the data), success without needless toasts.
 - **Shell (judgment):** `ShellMode` recomposition (sidebar ↔ dock, split rail ↔ sheet, context menu ↔ swipe + `⋮`); phone header and sheet grammar; safe areas; real desktop proportions.

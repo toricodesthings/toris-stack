@@ -418,6 +418,25 @@
       if (c && c !== "none" && c !== "normal" && EMOJI.test(stripMarks(c))) add(12, 1, "emoji", el, `${p} content ${c}`);
     }
 
+  // ---------- 13 / 16 RTL ----------
+  const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
+  const RTL_SCRIPT = /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
+  const html = document.documentElement;
+  const rtlText = texts.some(({ text }) => RTL_SCRIPT.test(text));
+  if ((opts.rtl || rtlText) && (html.dir !== "rtl" || !/^(ar|he|iw|fa|ur|yi|ps|ckb|sd|ug)\b/i.test(html.lang))) add(16, 11, "root-attrs", html, `<html dir="${html.dir}" lang="${html.lang}">: RTL script needs dir="rtl" and its lang`);
+  const tracked = new Set();
+  for (const { el, text } of texts) if (ARABIC.test(text) && num(cs(el).letterSpacing) !== 0 && !tracked.has(el)) { tracked.add(el); add(13, 4, "arabic-letter-spacing", el, `${cs(el).letterSpacing} on "${snippet(text)}"`); }
+  const allText = texts.map((x) => x.text).join(" ");
+  if (/[0-9]/.test(allText) && /[\u0660-\u0669\u06F0-\u06F9]/.test(allText)) {
+    const eastern = texts.find(({ text }) => /[\u0660-\u0669\u06F0-\u06F9]/.test(text));
+    add(13, null, "mixed-digits", eastern.el, `Western and Arabic-Indic digits on one screen: "${snippet(eastern.text)}"`);
+  }
+  for (const el of els) {
+    const m = cs(el).transform.match(/^matrix\(([-\d.e]+)/);
+    if (m && +m[1] < 0 && el.tagName.toLowerCase() !== "svg" && !el.querySelector("svg") && el.textContent.trim()) add(16, null, "scale-x-mirror", el, `mirrored with ${cs(el).transform} over text "${snippet(el.textContent.trim())}"`);
+  }
+  for (const el of root.querySelectorAll('td[dir="auto"], th[dir="auto"], tr[dir="auto"]')) add(16, null, "dir-auto-table", el, `dir="auto" on <${el.tagName.toLowerCase()}>`);
+
   // ---------- 7 Repeated facts ----------
   const strings = new Map();
   for (const { el, text } of texts) {

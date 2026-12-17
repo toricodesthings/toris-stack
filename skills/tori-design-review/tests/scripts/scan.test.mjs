@@ -67,6 +67,16 @@ test("contract.invalid: a typo section and an unknown deviation are reported", (
   assert.match(out, /not a rule ID/);
 });
 
+test("rtl.*: physical CSS only in RTL apps; mirrored text and dir=auto cells everywhere", () => {
+  const files = { "src/a.tsx": '<div className="ml-4 text-left">x</div>;\n<td dir="auto">x</td>;\n<p style={{ transform: "scaleX(-1)" }}>x</p>;\n' };
+  const ltr = run(app(CONTRACT(), files));
+  assert.doesNotMatch(ltr, /rtl\.physical-css/);
+  assert.match(ltr, /rtl\.dir-auto-table x1/);
+  assert.match(ltr, /rtl\.scale-x-mirror x1/);
+  assert.match(run(app(CONTRACT(), files), "--rtl"), /rtl\.physical-css x1/);
+  assert.match(run(app(CONTRACT().replace("tokens: src/app.css", "tokens: src/app.css\nrtl: true"), files)), /rtl\.physical-css x1/);
+});
+
 test("--since reports only lines changed since the ref", () => {
   const dir = app(CONTRACT());
   const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });

@@ -1,5 +1,5 @@
 // Tori Review measurements: renders a page and runs every deterministic rendered check.
-// usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light]
+// usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl]
 //        [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-tab]
 //        [--contract <file>] [--fail-on none|hl|any] [--json out.json]
 //        node measure.mjs --probe   (prints probe.js, registry thresholds bound in, for the Playwright MCP's browser_evaluate)
@@ -21,14 +21,14 @@ if (args.includes("--probe")) {
   process.exit(0);
 }
 
-const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-tab] [--contract <file>] [--fail-on none|hl|any] [--json out.json]";
+const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-tab] [--contract <file>] [--fail-on none|hl|any] [--json out.json]";
 const opt = { width: 1440, height: 900, click: [], hover: [], failOn: "none" };
 const positionals = [];
 for (let i = 0; i < args.length; i++) {
   const m = /^--([a-z-]+)(?:=(.*))?$/.exec(args[i]);
   if (!m) { positionals.push(args[i]); continue; }
   const [, name, inline] = m;
-  if (["touch", "dark", "light", "no-tab"].includes(name)) { opt[name] = true; continue; }
+  if (["touch", "dark", "light", "no-tab", "rtl"].includes(name)) { opt[name] = true; continue; }
   const value = inline ?? args[++i];
   if (value === undefined) { console.error(`--${name} needs a value\n${usage}`); process.exit(1); }
   if (name === "width" || name === "height") opt[name] = parsePositiveInt(name, value); else if (name === "click" || name === "hover") opt[name].push(value);
@@ -52,7 +52,7 @@ const target = isFile ? pathToFileURL(resolve(url)).href : url;
 const contractPath = opt.contract ?? (isFile ? findContract(resolve(url, "..")) : null) ?? findContract(".");
 const contract = contractPath ? parseContract(contractPath) : null;
 
-const run = (page, o) => page.evaluate(`(${probe})(${JSON.stringify({ touch: !!opt.touch, scope: opt.scope, t, hypeSource: HYPE_RE.source, ...o })})`);
+const run = (page, o) => page.evaluate(`(${probe})(${JSON.stringify({ touch: !!opt.touch, rtl: !!opt.rtl, scope: opt.scope, t, hypeSource: HYPE_RE.source, ...o })})`);
 const browser = await launchBrowser();
 const report = { interactions: [], keyboard: null, reduced: [] };
 try {
@@ -66,6 +66,7 @@ try {
   await page.goto(target, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(800); // let the entrance settle so it isn't read as a loop
+  if (opt.rtl) await page.evaluate(() => { if (!document.documentElement.dir) document.documentElement.dir = "rtl"; });
 
   Object.assign(report, await run(page, { mode: "audit" }));
 

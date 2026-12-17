@@ -130,3 +130,22 @@ test("probe.js flags rendered violations, --fail-on hl exits 2, and --contract s
   assert.equal(suppressed.status, 0, suppressed.stdout + suppressed.stderr);
   assert.match(suppressed.stdout, /suppressed by contract deviation:/);
 });
+
+// Renders `body` and returns the set of finding IDs (no Tab walk, so the run stays fast).
+function measureIds(body, { head = "", htmlAttrs = 'lang="en"', args = [] } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "tori-probe-"));
+  const html = join(dir, "page.html");
+  const out = join(dir, "page.json");
+  writeFileSync(html, `<!doctype html>\n<html ${htmlAttrs}>\n<head><meta charset="utf-8" /><style>body { background: #101828; color: #e8edf5; font: 16px sans-serif; }</style>${head}</head>\n<body>${body}</body>\n</html>\n`);
+  const res = runMeasure(html, "--no-tab", "--json", out, ...args);
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  return { ids: new Set(JSON.parse(readFileSync(out, "utf8")).findings.map((f) => f.id)), stdout: res.stdout };
+}
+
+test("rtl.*: Arabic tracking, mixed digits, missing dir, dir=auto cells and mirrored text; a clean Arabic page passes", () => {
+  const { ids } = measureIds(`<p style="letter-spacing: 0.1em">مرحبا بكم</p><p>3 و ٣</p><table><tr><td dir="auto">x</td></tr></table><div style="transform: scaleX(-1)">mirrored words</div>`);
+  for (const id of ["rtl.arabic-letter-spacing", "rtl.mixed-digits", "rtl.root-attrs", "rtl.dir-auto-table", "rtl.scale-x-mirror"]) assert.ok(ids.has(id), `${id} missing in ${[...ids]}`);
+  const clean = measureIds(`<p style="margin-inline-start: 8px">مرحبا بكم ٣</p>`, { htmlAttrs: 'lang="ar" dir="rtl"' }).ids;
+  assert.deepEqual([...clean].filter((id) => id.startsWith("rtl.")), []);
+  assert.ok(measureIds("<p>Hello</p>", { args: ["--rtl"] }).ids.has("rtl.root-attrs"));
+});
