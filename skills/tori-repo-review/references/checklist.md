@@ -28,11 +28,11 @@ Run this on every `tori-repo-review`. One pass covers every convention, the same
 | 9 | Linter, formatter, `jscpd` (≤ 0.7, run by `lint`), and wired guardrails (CI or git/agent hooks) for **every** stack | scan `gates` + read |
 | 9 | JS/TS uses pnpm: no `package-lock.json`, no `npm`/`npx` in scripts | scan `pnpm` |
 | 9 | No `npm`/`npx` command in any `AGENTS.md`, README or doc | scan `npm-prose` |
-| 9 | One repo lint plugin `tools/oxlint-<repo>.mjs` | scan `lint-plugin` |
+| 9 | One repo lint plugin `tools/oxlint-<repo>.mjs`, loaded in `jsPlugins` with a rule enabled | scan `lint-plugin` |
 | 9 | `.claude/settings.json` holds the template's deny rules, a `Read` rule covers every `.env` file, and no allow rule pre-approves push, reset, clean, delete, publish or deploy | scan `deny` |
 | 9 | Every never or always rule in any agent file is enforced by a deny rule, hook, lint rule or CI check, and keeps one plain sentence in `AGENTS.md`; the rest are judgment and stay prose | read |
 | 9 | Every command that can't be undone here (publish, deploy, delete data, release) has a deny or ask rule; check `package.json` scripts, CI and the README | read |
-| 9 | Each lint rule has a failing fixture case | read |
+| 9 | Each lint rule has a failing fixture case | scan `lint-plugin` + read each rule |
 | 9 | Each rule sits on the strongest rung available (type, lint rule, primitive, scan check, one `AGENTS.md` line) | read |
 | 9 | Gates actually pass: run `typecheck`, `lint`, `test` and any per-stack check named in the root | run |
 | 12 | Complexity ≤ 10, depth ≤ 3, params ≤ 7 at `error`; any baseline override only lists files, never grows | scan `gates` + read the override |
@@ -54,9 +54,10 @@ Run this on every `tori-repo-review`. One pass covers every convention, the same
 | 7 | No tests beside source or in `__tests__/`; `tests/` mirrors the source; helpers in `support/`, data in `fixtures/` | scan `tests-beside-source`, `tests-mirror` |
 | 7 | Deep modules tested at public entry points (`codebase-design.md`) | read |
 | 9 | No paragraph states a rule a script could check; each such rule is a lint rule, test or scan check | read |
-| 11 | Lists its primitives by name; shared components compose them; no second implementation, no headless-base import outside `primitives/` | read + lint config |
-| 11 | Internals hidden behind narrow entry points (no giant barrel `index.ts`); no pass-through wrappers or hypothetical 1-adapter seams; bounded mutable state and 30-second trace test (`codebase-design.md`); no reworded duplicates | read |
-| 12 | No function under the limit that still does several things (an `And` in its name); no single-caller micro-helpers leaking out of a module | read |
+| 11 | Restricted imports, raw controls outside `primitives/`, import cycles, giant barrels, tests importing `internal/` | scan `arch-boundaries` + lint |
+| 11 | Lists its primitives by name; shared components compose them; no second implementation | read |
+| 11 | No pass-through wrappers that fail the Deletion Test or hypothetical 1-adapter seams; deep vs shallow; bounded mutable state and 30-second trace test (`codebase-design.md`); no reworded duplicates | read (`no-pass-through-export` lint warns) |
+| 12 | No function under the limit that still does several things; no single-caller micro-helpers leaking out of a module | read (`no-and-export` lint warns) |
 
 ## 3. Across repos (when several roots are passed)
 

@@ -20,7 +20,7 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 // Severity of each finding id, shared by the report in tori-repo-review (never copy this table).
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
-  Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "wireframe-kit", "deny", "legacy", "directives"],
+  Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives"],
   Minor: ["heading", "npm-prose"],
 };
 // A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings are Major, wireframe-kit warnings are Minor;
@@ -33,6 +33,56 @@ const severityOf = (id, msg, level) => (id === "wireframe-kit" && level === "war
   : id === "pnpm" ? (/lockfile/.test(msg) ? "Blocker" : "Minor")
   : Object.keys(SEVERITY).find((k) => SEVERITY[k].includes(id)) ?? "Minor");
 
+
+// [lint-plugin] a JS repo's conventions live in one oxlint plugin that is wired, enabled and tested
+const lintConfig = (has, read) => {
+  const f = [".oxlintrc.json", ".oxlintrc.jsonc"].find(has);
+  try { return f ? JSON.parse(read(f)) : null; } catch { return null; }
+};
+const enabled = (cfg, ...names) => Object.entries(cfg?.rules ?? {}).some(([k, v]) => names.includes(k) && ![0, "off"].includes([v].flat()[0]));
+function checkLintPlugin(root, has, read, files, add) {
+  if (!has("package.json")) return;
+  const slug = basename(root).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  let pkgSlug = "";
+  try { pkgSlug = (JSON.parse(read("package.json"))?.name ?? "").replace(/^@[^/]+\//, "").toLowerCase(); } catch {}
+  const candidates = [...new Set([basename(root).toLowerCase(), slug, pkgSlug].filter(Boolean))].map((s) => `tools/oxlint-${s}.mjs`);
+  const plugin = candidates.find(has);
+  if (!plugin) return add("warn", "lint-plugin", "tools/", `no ${candidates[0]}: the repo's code conventions belong in one lint plugin`);
+  const cfg = lintConfig(has, read);
+  const name = basename(plugin, ".mjs");
+  if (!(cfg?.jsPlugins ?? []).some((p) => (typeof p === "string" ? p : p?.specifier ?? "").endsWith(`${name}.mjs`))) add("warn", "lint-plugin", ".oxlintrc.json", `jsPlugins doesn't load ${plugin}`);
+  const ns = read(plugin).match(/\bname:\s*["']([^"']+)["']/)?.[1] ?? name.slice("oxlint-".length);
+  if (!Object.entries(cfg?.rules ?? {}).some(([k, v]) => k.startsWith(`${ns}/`) && ![0, "off"].includes([v].flat()[0]))) add("warn", "lint-plugin", ".oxlintrc.json", `no ${ns}/* rule is enabled`);
+  const tested = files.some((f) => /(^|\/)tests\/fixtures\/lint-bad\.[^/]+$/.test(f)) || files.some((f) => TEST_FILE.test(f) && read(f).includes(name));
+  if (!tested) add("warn", "lint-plugin", plugin, "no failing fixture (tests/fixtures/lint-bad.*) or test naming the plugin: a rule never seen failing may never fire");
+}
+
+// [arch-boundaries] module boundaries enforced by lint: no cycles, primitives behind one door, no giant barrels, tests off internals
+const BARREL_MAX = 12; // matches oxc/no-barrel-file threshold in the starter template
+function checkArchitectureBoundaries(has, read, files, dirs, add) {
+  if (!has("package.json")) return;
+  const cfg = lintConfig(has, read);
+  const where = has(".oxlintrc.jsonc") ? ".oxlintrc.jsonc" : ".oxlintrc.json";
+  if (cfg && !enabled(cfg, "import/no-cycle") && !files.some((f) => /(^|\/)\.dependency-cruiser\.[^/]+$/.test(f) && /no-circular/.test(read(f)))) add("warn", "arch-boundaries", where, "import/no-cycle is not enabled (or a dependency-cruiser no-circular rule)");
+  const ui = files.some((f) => basename(f) === "design-contract.md" && has(`${posix(dirname(f))}/package.json`)) || dirs.some((d) => basename(d) === "primitives");
+  const boundary = (cfg?.jsPlugins ?? []).some((p) => String(p?.specifier ?? p).endsWith("tori.mjs")) && enabled(cfg, "tori/primitive-boundary");
+  const restricted = Object.entries(cfg?.rules ?? {}).some(([k, v]) => /^(eslint\/)?no-restricted-imports$/.test(k) && ["error", 2].includes([v].flat()[0]));
+  if (ui && !boundary && !restricted) add("warn", "arch-boundaries", where, "a UI repo with primitives wires neither tori/primitive-boundary nor no-restricted-imports at error");
+  if (!enabled(cfg, "oxc/no-barrel-file")) {
+    for (const f of files.filter((f) => /(^|\/)(src|packages|apps)\/(.*\/)?index\.(ts|tsx|js|mjs)$/.test(f))) {
+      const text = read(f);
+      const named = [...text.matchAll(/export\s*(?:type\s*)?\{([^}]*)\}\s*from/g)].reduce((n, m) => n + m[1].split(",").filter((x) => x.trim()).length, 0);
+      if (/export\s*\*\s*(as\s+\w+\s*)?from/.test(text) || named > BARREL_MAX) add("warn", "arch-boundaries", f, `barrel file (${/export\s*\*/.test(text) ? "export *" : `${named} re-exports`}): import from the module, or enable oxc/no-barrel-file`);
+    }
+  }
+  if (dirs.some((d) => basename(d) === "internal")) {
+    for (const f of files.filter((f) => /(^|\/)tests\//.test(f) && TEST_FILE.test(f))) {
+      if (/(?:from|import|require)\s*\(?\s*["'][^"']*\/internal\//.test(read(f))) add("warn", "arch-boundaries", f, "a test imports an internal/ module: test through the public interface");
+    }
+  }
+}
+const BLANKET = new Set(["*", "**", "**/*", "src/**", "apps/**"]);
+const GOD_RULES = new Set(["complexity", "max-depth", "max-params"]);
 const posix = (p) => p.split(sep).join("/");
 const loose = (k) => k.toLowerCase().replace(/[-_]/g, ""); // add-task-input.test.tsx mirrors AddTaskInput.tsx
 
@@ -442,14 +492,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     if (!["patch", "minor", "major"].includes(fm.type)) add("error", "plans", f, `type "${fm.type ?? ""}" must be patch, minor or major`);
   }
 
-  // [lint-plugin] a JS repo's conventions live in one oxlint plugin
-  if (has("package.json")) {
-    const slug = basename(root).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    let pkgSlug = "";
-    try { pkgSlug = (JSON.parse(read("package.json"))?.name ?? "").replace(/^@[^/]+\//, "").toLowerCase(); } catch {}
-    const candidates = [...new Set([basename(root).toLowerCase(), slug, pkgSlug].filter(Boolean))].map((s) => `tools/oxlint-${s}.mjs`);
-    if (!candidates.some(has)) add("warn", "lint-plugin", "tools/", `no ${candidates[0]}: the repo's code conventions belong in one lint plugin`);
-  }
+  checkLintPlugin(root, has, read, files, add);
 
   // [stale-path]
   const known = new Set();
@@ -546,6 +589,11 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     const max = typeof opt === "number" ? opt : opt?.max;
     if (!["error", 2].includes(level) || !(max <= limit)) add("error", "gates", lintCfg, `rules["eslint/${name}"] must be ["error", { "max": ≤ ${limit} }], got ${JSON.stringify(rule ?? "unset")}`);
   }
+  for (const o of (lintCfg && json(lintCfg)?.overrides) || []) {
+    const blanket = (o.files ?? []).filter((g) => BLANKET.has(g));
+    const off = Object.entries(o.rules ?? {}).filter(([k, v]) => GOD_RULES.has(k.replace(/^eslint\//, "")) && ["off", 0].includes([v].flat()[0])).map(([k]) => k);
+    if (blanket.length && off.length) add("error", "gates", lintCfg, `override turns off ${off.join(", ")} for ${blanket.join(", ")}: list the files, never a blanket glob`);
+  }
   for (const py of ["pyproject.toml", "ruff.toml"].filter(has)) {
     const t = read(py), m = t.match(/max-complexity\s*=\s*(\d+)/);
     if (/ruff/.test(py + t) && (!/C901|"C9"|"C"/.test(t) || !m || +m[1] > 10)) add("error", "gates", py, "ruff must select C901 with max-complexity ≤ 10");
@@ -564,6 +612,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     if (!cfg || !/gocyclo/.test(read(cfg)) || !/argument-limit/.test(read(cfg))) add("error", "gates", cfg ?? ".golangci.yml", "needs golangci-lint with gocyclo (min-complexity 10) and revive argument-limit 7");
   }
   checkGuardrails(root, has, read, add);
+  checkArchitectureBoundaries(has, read, files, dirs, add);
   checkDeny(has, read, files, add);
   checkDirectives(root, has, read, files, ignoredSet, add);
   checkWireframeKit(root, has, read, files, add);

@@ -226,6 +226,45 @@ test("stale-path ignores fenced code blocks in AGENTS.md", () => {
   assert.deepEqual(scan(dir).findings.filter((f) => f.id === "stale-path" && f.where === "apps/a/AGENTS.md"), []);
 });
 
+// A JS repo whose plugin, config and fixture are all wired; `files` breaks one piece at a time.
+const WIRED_CFG = { jsPlugins: ["./tools/oxlint-app.mjs"], rules: { "app/rule": "error", "import/no-cycle": "error", "oxc/no-barrel-file": "error" } };
+const jsRepo = (files = {}) => repo({
+  "package.json": '{"name":"app"}',
+  "tools/oxlint-app.mjs": 'export default { meta: { name: "app" }, rules: {} };',
+  ".oxlintrc.json": JSON.stringify(WIRED_CFG),
+  "tests/fixtures/lint-bad.ts": "",
+  ...files,
+});
+const msgs = (dir, id) => scan(dir).findings.filter((f) => f.id === id).map((f) => f.msg).join("\n");
+
+test("lint-plugin: wired, enabled and tested; each missing piece is reported", () => {
+  assert.equal(msgs(jsRepo(), "lint-plugin"), "");
+  assert.match(msgs(jsRepo({ ".oxlintrc.json": JSON.stringify({ ...WIRED_CFG, jsPlugins: [] }) }), "lint-plugin"), /jsPlugins doesn't load/);
+  assert.match(msgs(jsRepo({ ".oxlintrc.json": JSON.stringify({ ...WIRED_CFG, rules: { "import/no-cycle": "error" } }) }), "lint-plugin"), /no app\/\* rule/);
+  assert.match(msgs(jsRepo({ "tests/fixtures/lint-bad.ts": null }), "lint-plugin"), /no failing fixture/);
+  assert.equal(msgs(jsRepo({ "tests/fixtures/lint-bad.ts": null, "tests/tools/oxlint-app.test.mjs": "// runs oxlint-app" }), "lint-plugin"), "");
+});
+
+test("gates: a blanket override that turns off complexity is an error; a file list is not", () => {
+  const cfg = (files) => JSON.stringify({ ...WIRED_CFG, overrides: [{ files, rules: { "eslint/complexity": "off" } }] });
+  assert.match(msgs(jsRepo({ ".oxlintrc.json": cfg(["src/**"]) }), "gates"), /blanket glob/);
+  assert.doesNotMatch(msgs(jsRepo({ ".oxlintrc.json": cfg(["src/parser.ts"]) }), "gates"), /blanket glob/);
+});
+
+test("arch-boundaries: cycles, primitive boundary, barrels, tests importing internal/", () => {
+  assert.equal(msgs(jsRepo(), "arch-boundaries"), "");
+  assert.match(msgs(jsRepo({ ".oxlintrc.json": JSON.stringify({ ...WIRED_CFG, rules: { "app/rule": "error" } }) }), "arch-boundaries"), /import\/no-cycle/);
+  assert.match(msgs(jsRepo({ "design-contract.md": "# Design contract\n" }), "arch-boundaries"), /primitive-boundary/);
+  const boundary = { ...WIRED_CFG, jsPlugins: [...WIRED_CFG.jsPlugins, "./node_modules/tori/lint/tori.mjs"], rules: { ...WIRED_CFG.rules, "tori/primitive-boundary": "error" } };
+  assert.equal(msgs(jsRepo({ "design-contract.md": "# Design contract\n", ".oxlintrc.json": JSON.stringify(boundary) }), "arch-boundaries"), "");
+  const noBarrelRule = JSON.stringify({ ...WIRED_CFG, rules: { "app/rule": "error", "import/no-cycle": "error" } });
+  const many = Array.from({ length: 13 }, (_, i) => `a${i}`).join(", ");
+  assert.match(msgs(jsRepo({ ".oxlintrc.json": noBarrelRule, "src/index.ts": `export { ${many} } from "./a";\n` }), "arch-boundaries"), /13 re-exports/);
+  assert.match(msgs(jsRepo({ ".oxlintrc.json": noBarrelRule, "src/index.ts": 'export * from "./a";\n' }), "arch-boundaries"), /export \*/);
+  assert.equal(msgs(jsRepo({ ".oxlintrc.json": noBarrelRule, "src/index.ts": 'export { a, b } from "./a";\n' }), "arch-boundaries"), "");
+  assert.match(msgs(jsRepo({ "src/internal/x.ts": "", "tests/a.test.ts": 'import { x } from "../src/internal/x";\n' }), "arch-boundaries"), /internal\//);
+});
+
 test("gates guardrail warn (Major) rejects empty stubs and requires runnable lint/test/typecheck", () => {
   const bare = repo({ "package.json": "{}" });
   const warn = scan(bare).findings.find((f) => f.id === "gates" && f.level === "warn");
