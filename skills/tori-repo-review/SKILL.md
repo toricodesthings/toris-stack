@@ -22,9 +22,9 @@ Load `tori-repo` first (`SKILL.md`, then [`references/conventions.md`](../tori-r
 
 ## 1. Scan, Then Judge
 
-1. **Scan:** `node <tori-repo>/scripts/scan.mjs <repo> [<repo> ...]`. First two lines list the waterfall and workspace units. Exit 1 means ≥ 1 error; each finding carries `severity`; `--json` outputs JSON. Every `scan` check is indexed in [`references/checklist.md`](./references/checklist.md).
+1. **Scan:** `node <tori-repo>/scripts/scan.mjs <repo> [<repo> ...]`. First two lines list the waterfall and workspace units. Exit 2 means a finding at or above `--fail-on`, exit 1 a usage error; each finding carries `severity`; `--json` outputs JSON. Every `scan` check is indexed in [`references/checklist.md`](./references/checklist.md).
 2. **Run the gates** named in root `AGENTS.md` (typecheck, lint, test, per-stack checks). Any failing gate is a finding.
-3. **Walk it cold:**
+3. **Walk it cold** (a two-minute orientation, never a substitute for the gates or the step 4 checklist; deterministic coverage lives in `scan` and lint):
    - Root `AGENTS.md`: product, areas, and task routing clear in ≤ 2 more reads?
    - One area `AGENTS.md`: stack, ownership, gotchas, and test location clear without a README?
    - Three rules: each stated once and uncheckable by lint?

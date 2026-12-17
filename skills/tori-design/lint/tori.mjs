@@ -219,7 +219,7 @@ const surfaceTokens = rule(
   },
 );
 
-const showsFocus = (t) => /(^|:)(focus|focus-visible|focus-within)(:|$)/.test(t) || /^data-\[highlighted\]:/.test(t);
+const showsFocus = (t) => /(^|:)(focus|focus-visible|focus-within)(:|$)/.test(t) || t.startsWith("data-[highlighted]:");
 const focusRing = rule(
   { ring: "outline removed with no focus-visible replacement in the same class list{{where}}.", css: "{{prop}} removes the focus outline with no replacement ring in this rule{{where}}." },
   (f, { report }) => {
@@ -242,7 +242,7 @@ const layers = rule(
   { css: "z-index: {{value}}; use a named layer, or -1 to 10 inside one component{{where}}.", cls: '"{{token}}": use a named layer, or z-0 to z-10 inside one component{{where}}.' },
   (f, { report }) => {
     for (const d of f.decls) {
-      if (d.prop !== "z-index" || /^var\(/.test(d.value.trim())) continue;
+      if (d.prop !== "z-index" || d.value.trim().startsWith("var(")) continue;
       const n = Number(d.value);
       if (!Number.isInteger(n) || n < -1 || n > 10) report(d, "css", { value: d.value });
     }
