@@ -27,7 +27,7 @@ Link each skill folder directly under your project's `.agents/skills/` directory
 
 ```bash
 mkdir -p .agents/skills
-for s in tori-design tori-design-architect tori-design-review tori-repo tori-repo-review tori-agents-writing too-tired-for-ts you-get-me; do
+for s in tori-design tori-design-architect tori-repo tori-review tori-agents-writing too-tired-for-ts you-get-me; do
   ln -s /path/to/toris-stack/skills/$s .agents/skills/$s
 done
 printf '%s\n' '.agents/skills/tori-*' '.agents/skills/too-tired-for-ts' '.agents/skills/you-get-me' >> .gitignore
@@ -37,11 +37,11 @@ This creates top-level symlinks in `.agents/skills/` and keeps them out of your 
 
 ## Running Manual Skills
 
-Four skills are manual-only and run only when you call them by name: `tori-design-review`, `tori-repo-review`, `too-tired-for-ts`, and `you-get-me`.
+Three skills are manual-only and run only when you call them by name: `tori-review`, `too-tired-for-ts`, and `you-get-me`.
 
-- In Claude Code and Antigravity, invoke them as slash commands such as `/tori-design-review` or `/you-get-me`.
-- In Codex, invoke them with `$` such as `$tori-design-review` or `$you-get-me`.
-- In any harness, including Gemini CLI, ask by exact name such as `"run tori-design-review on the settings sheet"`.
+- In Claude Code and Antigravity, invoke them as slash commands such as `/tori-review` or `/you-get-me`.
+- In Codex, invoke them with `$` such as `$tori-review` or `$you-get-me`.
+- In any harness, including Gemini CLI, ask by exact name such as `"run tori-review on the settings sheet"`.
 
 ## Skills
 
@@ -49,16 +49,15 @@ Four skills are manual-only and run only when you call them by name: `tori-desig
 | --- | --- | --- |
 | [`tori-design`](skills/tori-design/SKILL.md) | Automatic | Enforces the UI design system: `oklab` glass, `Outfit` and `Sora` type, spring motion, layout flows, `backbone.css`, `rules.md`, and `lint/tori.mjs`. |
 | [`tori-design-architect`](skills/tori-design-architect/SKILL.md) | Automatic | Runs the start-of-work design contract before new screens, components, flows, or feel decisions: builds 3 wireframe options on the real frontend following `tori-design`. |
-| [`tori-design-review`](skills/tori-design-review/SKILL.md) | Manual only | Runs a scored UI review as Tori using `references/rubric.md`, `scripts/scan.mjs` (source checks), and `scripts/measure.mjs` (rendered checks). |
 | [`tori-repo`](skills/tori-repo/SKILL.md) | Automatic | Defines shared repo conventions (`AGENTS.md` and `CLAUDE.md` waterfall, `developer-docs/`, mirrored tests, skills layout) with `scripts/scan.mjs` to catch drift. |
-| [`tori-repo-review`](skills/tori-repo-review/SKILL.md) | Manual only | Audits a repo against all twelve conventions in `references/checklist.md` and outputs a fix plan without editing files. |
+| [`tori-review`](skills/tori-review/SKILL.md) | Manual only | Routes a review goal to its playbooks (`design`: scored UI review with `scan.mjs` and `measure.mjs`; `repo`: twelve-convention audit), runs each in a fresh-context subagent, and merges the verdicts without editing files. |
 | [`tori-agents-writing`](skills/tori-agents-writing/SKILL.md) | Automatic | Sets writing craft for `AGENTS.md`, `README.md`, `SKILL.md`, plans, PRs, commits, and prompts using Diátaxis modes, reader-load limits, and an unslop pass. |
 | [`too-tired-for-ts`](skills/too-tired-for-ts/SKILL.md) | Manual only | Rewrites the last explanation or request in short, jargon-free everyday language. |
 | [`you-get-me`](skills/you-get-me/SKILL.md) | Manual only | Pauses on an unclear draft, restates goals, intent, problem, and assumptions in plain words, and builds from the agreed prompt once both sides confirm. |
 
 ## Repository Layout
 
-- `skills/`: eight skill folders (`SKILL.md`, plus `references/`, `resources/`, `assets/`, `scripts/`, `lint/`, `tests/`, and `agents/` where used).
+- `skills/`: seven skill folders (`SKILL.md`, plus `references/`, `resources/`, `assets/`, `scripts/`, `lint/`, `tests/`, and `agents/` where used).
 - `skills/tori-design/references/`: philosophy, tokens and surfaces, typography and copy, motion physics, page flows, primitives, design contracts, visuals, Apple shell, RTL, and redlines.
 - `skills/tori-design/resources/backbone.css`: greenfield token and utility stylesheet.
 - `skills/tori-design/scripts/`: `snapshot.mjs`, `contract.mjs`, `story.mjs`, and `story-path.mjs`.
