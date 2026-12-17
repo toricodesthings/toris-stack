@@ -50,6 +50,13 @@ const PALETTE = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|gree
 const GRID = T("space.off-grid-px", "grid"), MICRO = T("space.off-grid-px", "micro");
 const offGrid = (n) => n > MICRO && Math.abs(n - Math.round(n / GRID) * GRID) > 0.01;
 const PRIMITIVES = /(^|\/)primitives\//; // the one folder allowed to touch the headless base and raw controls
+// The CSS rule block holding line i (from its "{" to its "}").
+const blockAround = (lines, i) => {
+  let a = i, b = i;
+  while (a > 0 && !lines[a].includes("{")) a--;
+  while (b < lines.length - 1 && !lines[b].includes("}")) b++;
+  return lines.slice(a, b + 1).join("\n");
+};
 const RULES = [
   // 3 Harmony: build once, inherit everywhere
   [3, null, "headless-outside-primitives", "ui", /from\s+["']@radix-ui\/react-(?!icons)/, (m, line, text, file) => !PRIMITIVES.test(file.split("\\").join("/"))],
@@ -58,6 +65,9 @@ const RULES = [
   [16, null, "physical-css", "all", /\b(margin|padding)-(left|right)\s*:|(?<![\w-])(left|right)\s*:\s*[^;{]|text-align\s*:\s*(left|right)\b|(?<![\w-])(ml|mr|pl|pr|left|right|rounded-l|rounded-r)-[\w[]|\btext-(left|right)\b/, (m, line, text) => rtlOn(text)],
   [16, null, "scale-x-mirror", "all", /scaleX\(\s*-1\s*\)|scale\(\s*-1\b|(?<![\w-])-scale-x-100\b/, (m, line) => !ICONISH.test(line)],
   [16, null, "dir-auto-table", "ui", /<(td|th|tr)\b[^>]*\bdir=["']auto["']/],
+  // 16 Shell: a bottom-fixed bar clears the home indicator
+  [16, null, "missing-safe-area", "style", /position\s*:\s*fixed/, (m, line, text, file, i, lines) => { const block = blockAround(lines, i); return /(^|[\s;{])bottom\s*:\s*0(px)?\s*[;}]/.test(block) && !/safe-area-inset-bottom/.test(block); }],
+  [16, null, "missing-safe-area", "ui", /\bfixed\b(?=[^"'`]*\bbottom-0\b)|\bbottom-0\b(?=[^"'`]*\bfixed\b)/, (m, line) => !/safe-area|safe-bottom|pb-safe/.test(line)],
   // 15 Motion
   [15, null, "transition-all", "all", /\btransition-all\b|transition(-property)?\s*:\s*all\b/],
   [15, null, "ease-in-entry", "all", /\bease-in\b(?!-out)/, (m, line) => !/pop-out|exit|leave|close/i.test(line)], // --pop-out exits are the one allowed ease-in

@@ -77,6 +77,14 @@ test("rtl.*: physical CSS only in RTL apps; mirrored text and dir=auto cells eve
   assert.match(run(app(CONTRACT().replace("tokens: src/app.css", "tokens: src/app.css\nrtl: true"), files)), /rtl\.physical-css x1/);
 });
 
+test("shell.missing-safe-area: a bottom-fixed bar without the safe-area inset", () => {
+  const out = run(app(CONTRACT(), {
+    "src/dock.css": ".dock {\n  position: fixed;\n  bottom: 0;\n}\n.ok {\n  position: fixed;\n  bottom: 0;\n  padding-bottom: env(safe-area-inset-bottom);\n}\n.top {\n  position: fixed;\n  top: 0;\n}\n",
+    "src/Bar.tsx": 'export const B = () => <nav className="fixed bottom-0 w-full" />;\nexport const C = () => <nav className="fixed bottom-0 pb-[env(safe-area-inset-bottom)]" />;\n',
+  }));
+  assert.match(out, /shell\.missing-safe-area x2/);
+});
+
 test("--since reports only lines changed since the ref", () => {
   const dir = app(CONTRACT());
   const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });

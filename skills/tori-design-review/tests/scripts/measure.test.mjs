@@ -159,3 +159,61 @@ test("access.contrast pixel-samples text over gradients and glass", () => {
   assert.equal(glass("#f6f6f6", "#ffffff"), true);
   assert.equal(glass("#0b1020", "#ffffff"), false);
 });
+
+const OVERLAY = (restore) => `<button id="open" aria-haspopup="dialog" aria-controls="sheet">Open</button>
+<div id="sheet" role="dialog" hidden><input id="field" aria-label="Name" /></div>
+<script>
+  const sheet = document.getElementById("sheet"), open = document.getElementById("open");
+  open.onclick = () => { sheet.hidden = false; document.getElementById("field").focus(); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { sheet.hidden = true; ${restore ? "open.focus();" : "document.activeElement.blur();"} } });
+</script>`;
+
+test("trigger auto-discovery: an overlay that loses focus on Escape fails, one that restores it and tabs pass", () => {
+  const bad = measureIds(OVERLAY(false));
+  assert.ok(bad.ids.has("access.focus-not-restored"), [...bad.ids].join(", "));
+  assert.match(bad.stdout, /triggers: 1 discovered, 1 tested, 0 skipped/);
+  assert.ok(!measureIds(OVERLAY(true)).ids.has("access.focus-not-restored"));
+  const tabs = measureIds(`<div role="tablist"><button role="tab" aria-selected="true">One</button><button role="tab" aria-selected="false">Two</button></div>`);
+  assert.ok(!tabs.ids.has("access.focus-not-restored"));
+  assert.match(tabs.stdout, /triggers: 2 discovered, 2 tested/);
+  assert.doesNotMatch(measureIds(OVERLAY(false), { args: ["--no-discover"] }).stdout, /triggers:/);
+});
+
+test("layout.cls: a banner that pushes content down after load is reported", () => {
+  const content = `<main><p style="height: 600px">Content</p></main>`;
+  const shifted = measureIds(`<div id="slot"></div>${content}<script>setTimeout(() => { document.getElementById("slot").style.height = "200px"; }, 300);</script>`, { args: ["--no-discover"] });
+  assert.ok(shifted.ids.has("layout.cls"), shifted.stdout);
+  assert.ok(!measureIds(content, { args: ["--no-discover"] }).ids.has("layout.cls"));
+});
+
+test("--compare-skeleton: matched regions within 1px pass, an 8px move fails", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tori-skeleton-"));
+  const page = (top) => `<!doctype html><html lang="en"><head><meta charset="utf-8" /></head><body style="margin:0"><main data-slot="list" style="margin-top: ${top}px; height: 300px">List</main></body></html>`;
+  writeFileSync(join(dir, "same.html"), page(40));
+  writeFileSync(join(dir, "moved.html"), page(48));
+  const loaded = (skeleton) => {
+    const html = join(dir, "loaded.html");
+    writeFileSync(html, page(40));
+    const out = join(dir, "loaded.json");
+    const res = runMeasure(html, "--no-tab", "--no-discover", "--compare-skeleton", join(dir, skeleton), "--json", out);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    return new Set(JSON.parse(readFileSync(out, "utf8")).findings.map((f) => f.id));
+  };
+  assert.ok(!loaded("same.html").has("layout.skeleton-shift"));
+  assert.ok(loaded("moved.html").has("layout.skeleton-shift"));
+});
+
+test("--matrix runs four contexts and applies the contract's theme-attribute", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tori-matrix-"));
+  const html = join(dir, "page.html");
+  writeFileSync(html, `<!doctype html><html lang="en"><head><meta charset="utf-8" /><style>.dark-only { display: none; } [data-theme="dark"] .dark-only { display: block; }</style></head><body><p>Plain</p><p class="dark-only">A seamless night</p></body></html>`);
+  const contract = join(dir, "design-contract.md");
+  writeFileSync(contract, "# Design contract\n\n## Files\ntheme-attribute: data-theme=light|dark\n");
+  const out = join(dir, "matrix.json");
+  const res = runMeasure(html, "--matrix", "--no-tab", "--no-discover", "--contract", contract, "--json", out);
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  const { runs } = JSON.parse(readFileSync(out, "utf8"));
+  assert.deepEqual(runs.map((r) => `${r.run.width} ${r.run.scheme}`), ["1440 light", "1440 dark", "390 light", "390 dark"]);
+  assert.deepEqual(runs.map((r) => r.findings.some((f) => f.id === "copy.hype-word")), [false, true, false, true]);
+  assert.match(res.stdout, /matrix: /);
+});

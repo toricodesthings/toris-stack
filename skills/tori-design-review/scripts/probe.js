@@ -2,7 +2,7 @@
 // measure.mjs evaluates it with the registry thresholds (opts.t, from tori-design/rules.md). With the Playwright MCP
 // instead, print it with `node measure.mjs --probe` (thresholds included) and call browser_evaluate with
 //   () => (<that output>)({ mode: "audit" })
-// Modes: audit · pixel-contrast (after audit, with its screenshot) · record-start / record-stop (wrap one interaction) · focus-baseline / focus-check · reduced.
+// Modes: audit · pixel-contrast (after audit, with its screenshot) · discover · focus-state · cls · boxes · record-start / record-stop (wrap one interaction) · focus-baseline / focus-check · reduced.
 // Every finding is evidence with a measured value; the reviewer judges it in context.
 (opts = {}) => {
   const mode = opts.mode || "audit";
@@ -184,6 +184,58 @@
     candidates = candidates.filter((el) => !candidates.some((o) => o !== el && o.contains(el)));
     const missing = candidates.filter((el) => !entries.some((e) => near(e.target, el))).map(sel);
     return { animations: entries.length, stacked, missing };
+  }
+
+  // ---------- state coverage: triggers, overlays, layout shift, skeleton boxes ----------
+  // A selector that survives a reload: the id, else the nth-of-type path from <body>.
+  const pathOf = (el) => {
+    const parts = [];
+    for (let e = el; e && e !== document.body && e.nodeType === 1; e = e.parentElement) {
+      if (e.id) { parts.unshift(`#${CSS.escape(e.id)}`); break; }
+      const same = [...e.parentElement.children].filter((c) => c.tagName === e.tagName);
+      parts.unshift(`${e.tagName.toLowerCase()}${same.length > 1 ? `:nth-of-type(${same.indexOf(e) + 1})` : ""}`);
+    }
+    return parts.join(" > ");
+  };
+  // Only controls whose semantics say they open or switch something: never an arbitrary button.
+  if (mode === "discover") {
+    const SAFE = '[disabled],[aria-disabled="true"],[type="submit"],[data-destructive]';
+    const found = [...new Set(root.querySelectorAll('[aria-haspopup]:not([aria-haspopup="false"]),[aria-expanded],details > summary,[role="tab"],[popovertarget],[aria-controls]'))].filter((el) => visible(el) && !el.matches(SAFE));
+    const triggers = found.map((el) => ({ selector: pathOf(el), kind: el.matches('[role="tab"], summary') ? "disclosure" : "overlay" }));
+    const hovers = ["button", "a[href]", '[role="tab"]', "summary"].map((q) => [...root.querySelectorAll(q)].find((el) => visible(el) && !el.matches(SAFE))).filter(Boolean).map(pathOf);
+    return { triggers, hovers: [...new Set(hovers)] };
+  }
+  // After a click: did an overlay open with focus inside it? After Escape: is focus back on the trigger?
+  if (mode === "focus-state") {
+    const overlay = [...document.querySelectorAll('[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],dialog[open],[popover]')].find((el) => visible(el) && (!el.matches("[popover]") || el.matches(":popover-open")));
+    const active = document.activeElement;
+    const trigger = document.querySelector(opts.selector);
+    return { overlayFocused: !!overlay && overlay.contains(active), onTrigger: !!trigger && (trigger === active || trigger.contains(active)), active: active && active !== document.body ? sel(active) : "body" };
+  }
+  if (mode === "cls") {
+    const cls = window.__toriCls || 0;
+    return { cls, findings: cls > T("layout.cls", "max") ? [{ dim: 16, hl: null, check: "cls", where: "(page)", detail: `layout shift ${cls.toFixed(3)} during load and settle` }] : [] };
+  }
+  // Region boxes for --compare-skeleton; with opts.against (the loaded page's boxes), the regions that moved.
+  if (mode === "boxes") {
+    const keyOf = (el) => el.getAttribute("data-skeleton-for") || el.getAttribute("data-slot") || el.tagName.toLowerCase();
+    const boxes = {};
+    for (const el of root.querySelectorAll("[data-skeleton-for],[data-slot],header,nav,main,aside,section")) {
+      const k = keyOf(el);
+      if (boxes[k] || !visible(el)) continue;
+      const r = el.getBoundingClientRect();
+      boxes[k] = { top: r.top + scrollY, height: r.height };
+    }
+    if (!opts.against) return { boxes };
+    const tol = T("layout.skeleton-shift", "tol");
+    const findings = [];
+    for (const [k, b] of Object.entries(boxes)) {
+      const a = opts.against[k];
+      if (!a) continue;
+      const dTop = Math.abs(a.top - b.top), dH = Math.abs(a.height - b.height);
+      if (dTop > tol || dH > tol) findings.push({ dim: 16, hl: null, check: "skeleton-shift", where: k, detail: `skeleton to loaded: top moves ${dTop.toFixed(1)}px, height ${dH.toFixed(1)}px` });
+    }
+    return { boxes, findings };
   }
 
   // ---------- keyboard focus ----------

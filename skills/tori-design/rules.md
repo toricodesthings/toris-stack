@@ -5,7 +5,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 - **Check:** `scan` = `tori-design-review/scripts/scan.mjs` (source), `measure` = `measure.mjs` + `probe.js` (rendered page), `lint` = the shared `tori/*` plugin only (`lint/tori.mjs`), `judgment` = a reviewer decides, `a+b` = both scripts emit it.
 - **Threshold:** the numbers the check uses, as `name=value` pairs. `scan.mjs` and `probe.js` read them from here through `scripts/rules.mjs` and never hard-code them; a rule's statement may quote a number, but this column is the source.
 - **HL:** hard line in `tori-design-review/SKILL.md`; empty when none.
-- **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive`, `token` or `contract` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`; `rtl` sits in 13 or 16.
+- **Dim:** rubric dimension number. Its area prefix is fixed: 2, 4 `color` · 3 `primitive`, `token` or `contract` · 5 `flow` · 6 `layout` · 7 `copy` · 9 `space` · 10 `shape` · 11 `size` · 12 `icon` · 13 `type` · 14 `surface` · 15 `motion` · 16 `access`, `shell`; `rtl` sits in 13 or 16 and `layout` in 6 or 16 (load stability).
 - The scripts print the ID from this table (`scripts/rules.mjs`), and `tests/scripts/rules.test.mjs` fails when a check a script can emit has no row, a `scan` or `measure` row has no implementation, or a threshold is read but not listed (or listed but never read).
 - A rule an app deliberately breaks is a **deviation** declared in that app's design contract (`contract.md`), by ID, with a reason.
 
@@ -125,3 +125,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `rtl.root-attrs` | 16 | 11 | measure |  | A page rendering Arabic or Hebrew script (or run with `--rtl`) sets `dir="rtl"` and a matching `lang` on `<html>`. | rtl §1 |
 | `rtl.arabic-letter-spacing` | 13 | 4 | measure |  | Arabic, Persian and Urdu text has zero letter-spacing: tracking breaks the joined script. | rtl §5 |
 | `rtl.mixed-digits` | 13 | | measure |  | One screen uses one digit system: Western `0-9` or Arabic-Indic `٠-٩` / Persian `۰-۹`, never both. | rtl §4 |
+| `access.focus-not-restored` | 16 | 11 | measure |  | Closing an overlay (dialog, menu, popover, sheet) with Escape returns focus to the control that opened it. | shell §4 |
+| `layout.cls` | 16 | | measure | `max=0.05` | Cumulative Layout Shift during load and settle stays ≤ `max` (shifts right after input excluded). | flows §3 |
+| `layout.skeleton-shift` | 16 | | measure | `tol=1` | With `--compare-skeleton`, each matched region (`data-skeleton-for`, `data-slot`, landmarks) keeps its top and height within `tol` px from skeleton to loaded. | flows §3 |
+| `shell.missing-safe-area` | 16 | | scan |  | A `position: fixed` bar or dock at `bottom: 0` pads with `env(safe-area-inset-bottom)`. | shell §5 |

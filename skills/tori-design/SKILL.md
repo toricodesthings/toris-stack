@@ -114,7 +114,7 @@ When presenting **UI Audit / Review** findings, always use a single **`Before` |
 ### 5A. Deterministic Gate (Script-Verified — Never Eyeball)
 Run the scripts and paste their finding counts — never tick `0.5px` symmetry, `4px` rhythm, concentric radii, `≤ 5` text sizes, `44×44px` targets, emoji/`!`/DOM `title`, or contrast by eye:
 - [ ] **Source gate:** `node <tori-design-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste counts (`scan: N total, 0 HL`).
-- [ ] **Rendered gate (new or layout-changed screens/components):** `node <tori-design-review>/scripts/measure.mjs <url> --fail-on hl` on desktop (`1440`) and phone (`390 --touch`) exits `0`. Paste counts (`desktop: N total, 0 HL; phone: N total, 0 HL`).
+- [ ] **Rendered gate (new or layout-changed screens/components):** `node <tori-design-review>/scripts/measure.mjs <url> --matrix --fail-on hl` exits `0`: desktop and phone, light and dark, with overlay triggers discovered, focus restoration and layout shift checked. Add `--compare-skeleton <loading-url>` when the screen has a skeleton. Paste the `matrix:` line.
 - [ ] **Hard-line disposition:** Zero remaining `[HL]` findings — or every remaining `[HL]` cites a declared deviation ID from `design-contract.md`.
 
 ### 5B. Judgment Checklist (Eyes Only)
