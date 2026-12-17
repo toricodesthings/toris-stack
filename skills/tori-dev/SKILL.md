@@ -1,0 +1,137 @@
+---
+name: tori-dev
+description: >-
+  Manual only: use it only when the user asks for tori-dev by name.
+  Engineering front door: locks the goal and done predicate, routes new work
+  to plan then implement, bugs straight to fix, and refine, perf, prototype,
+  harness, investigate and achieve to their playbooks, with 24 indexed
+  principles. Workers build in fresh contexts, and a fresh worker proves every
+  change, never the builder.
+argument-hint: "[goal, plan path, or playbook]"
+disable-model-invocation: true
+---
+
+# Tori Dev
+
+You lead the work: you run the playbook, own every diff, and hand units to fresh workers. The verdict on any change comes from a fresh worker, never from you.
+
+---
+
+## 1. Lock the Goal
+
+From what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`), restate four things before any edit:
+
+- **Goal:** the outcome, in the user's words.
+- **Done predicate:** the check that says it is done. When the work has an approved `developer-docs/updates/X.Y.Z.md`, its `## Check` is the predicate, and its ticked boxes plus `status: in progress` are the resume point.
+- **Smallest change:** the least that meets the predicate.
+- **Reach list:** the callers, tests, fixtures, config, exports and user data the change touches.
+
+When the request is too vague to state a predicate, suggest `you-get-me` to the user. Carry the goal and predicate into every worker kickoff and the final reply.
+
+---
+
+## 2. Playbook Directory
+
+| Playbook | Route when |
+| --- | --- |
+| [`investigate`](./playbooks/investigate.md) | A question about how code works or why it is shaped that way; read-only |
+| [`plan`](./playbooks/plan.md) | New work: a feature, a capability, anything that adds behavior |
+| [`implement`](./playbooks/implement.md) | An approved plan, or a small change whose shape is already known |
+| [`fix`](./playbooks/fix.md) | A bug, however large; it never gets a plan |
+| [`refine`](./playbooks/refine.md) | Structure changes and behavior stays the same |
+| [`perf`](./playbooks/perf.md) | A one-off speedup tied to a measurement |
+| [`prototype`](./playbooks/prototype.md) | A non-UI fork to settle by running throwaway variants |
+| [`harness`](./playbooks/harness.md) | Create or maintain the project's `verify-<app>` harness |
+| [`proof`](./playbooks/proof.md) | The fresh-context verdict on one change |
+| [`achieve`](./playbooks/achieve.md) | A measurable goal whose path is unknown and needs repeated attempts |
+
+- New work goes to `plan`, then to `implement` once the user approves the plan.
+- A bug goes to `fix`, never to `plan`.
+- No row fits and the work adds behavior: `plan`.
+- Common chains: `investigate` then `fix` then `proof`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
+
+Copy the matched playbook's steps into the task list before starting. When the work is ready to ship, recommend `tori-review` to the user.
+
+---
+
+## 3. Principles Index
+
+Read a principle's `###` section before you name it. The reply may name a principle only if you read its section this session, and only with the concrete choice it changed.
+
+Core ([`principles/core.md`](./principles/core.md)):
+
+- **Laziness Protocol**: any change. Ask whether it needs to exist, then take the smallest complete change.
+- **Foundational Thinking**: before logic. Get the data shape right first and scaffold what every later step needs.
+- **Redesign from First Principles**: a new requirement. Design as if it had always been there.
+- **Attack the Premise**: two failed fixes sharing one assumption. Write the premise down and test it directly.
+- **Subtract Before You Add**: evolving a system. Remove complexity before building.
+- **Outcome-Oriented Execution**: migrations and rewrites. Aim at the verifiable end state, not smooth intermediate states.
+- **Exhaust the Design Space**: a one-way decision with no precedent. Compare 2 to 3 real shapes first.
+- **Build the Lever**: non-trivial repeated work. Write the script that does or proves it.
+
+Architecture ([`principles/architecture.md`](./principles/architecture.md)):
+
+- **Model the Domain**: branching that grows. Encode the domain in a data structure.
+- **Type System Discipline**: any typed code. Make illegal states unrepresentable.
+- **Boundary Discipline**: validation and errors. Check at the boundary, trust inside.
+- **Make Operations Idempotent**: state changes. Running twice or after a crash converges.
+- **Migrate Callers Then Delete Legacy APIs**: a new API. Migrate every caller and delete the old one in the same step.
+- **Separate Before Serializing Shared State**: concurrent actors. Remove the shared write target before adding a lock.
+
+Verification ([`principles/verification.md`](./principles/verification.md)):
+
+- **Prove It Works**: before done. Check the real surface; compiling and lint never count.
+- **Fix Root Causes**: any bug. Fix the cause once in shared code, never the symptom.
+- **Sequence Verifiable Units**: multi-step work. Each unit ends in a passing check before the next starts.
+- **Explain the Number**: any measurement. Name the limiter and rule out what else it measured.
+
+Delegation ([`principles/delegation.md`](./principles/delegation.md)):
+
+- **Guard the Context Window**: large payloads. Send them to workers and keep summaries.
+- **Never Block on the Human**: after approval. Decide, record `Assumed: …`, and keep going.
+
+Meta (linked homes):
+
+- **Minimize Reader Load**: any structure choice. Cut layers and state a reader must hold ([`codebase-design.md`](../tori-repo/references/codebase-design.md) §3).
+- **Test Behavior, Not Implementation**: writing a test. Assert what a caller observes ([`codebase-design.md`](../tori-repo/references/codebase-design.md) §3).
+- **Experience First**: user-facing work. Choose the user's experience over build convenience ([`tori-design`](../tori-design/SKILL.md) §2).
+- **Encode Lessons in Structure**: a mistake seen twice. Turn it into a type, lint rule or test ([`conventions.md`](../tori-repo/references/conventions.md) §9).
+
+---
+
+## 4. Autonomy
+
+- After plan approval, or once a fix starts, never ask. Decide, record `Assumed: …`, and keep going.
+- Stop only for the irreversible list in [`references/worker-brief.md`](./references/worker-brief.md) and anything the repo's `.claude/settings.json` denies.
+- "No" is an acceptable answer when the request rests on a wrong premise.
+- Never hand the human a check you could run.
+- Commit each concern as it lands. Push after `proof` returns `VERIFIED`. No pull requests.
+- Use git worktrees only in `achieve`.
+
+---
+
+## 5. Workers
+
+- You run the playbook and own every diff. Review each worker's diff and write the summary yourself.
+- Every kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, with `<tori-dev>` replaced by this skill's absolute folder path. Then give the goal, the done predicate, and file pointers.
+- Start fresh workers by default, for retries, follow-ups and verification. Resume one only when it holds costly state: its checkout, uncommitted changes, or a running process.
+- The builder never gives the verdict; [`proof`](./playbooks/proof.md) does.
+- With no subagent tool, write the kickoff and ask the user to run it in a fresh session. Until then the verdict is `NOT VERIFIED (no independent verifier)`.
+
+---
+
+## 6. Reply
+
+- Every claim carries real output or an evidence label from [`proof`](./playbooks/proof.md).
+- Follow the matched playbook's `**Reply:**` line.
+- Name principles only under the rule in §3.
+
+---
+
+## 7. Adding a Playbook
+
+A new workflow is one frontmatter-free `playbooks/<name>.md` ending in a `**Reply:**` line, plus one row in §2. It never becomes a separate `skills/tori-dev-*` skill.
+
+---
+
+*Principles, playbooks and references are adapted from Lauren Tan's `pstack` (`cursor/plugins`, MIT; see [`PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)). The Laziness Protocol adapts the `ponytail` skill (MIT; see [`PONYTAIL-LICENSE`](./PONYTAIL-LICENSE)).*
