@@ -6,7 +6,7 @@ description: >-
   functions; building primitives; changing lint or CI; or placing AGENTS.md,
   CLAUDE.md, README.md or developer-docs/. Sets up or aligns repos. Not for
   prose, PRs or slop (`tori-agents-writing`), UI (`tori-design`) or UI review
-  (`tori-review`, design playbook).
+  (`tori-review`).
 when_to_use: >-
   "fix the drift", "align Wisp with Cadence", "set up a new repo", "add a
   package", "where should this go", "where should this rule go", "should this
