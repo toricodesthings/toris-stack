@@ -70,11 +70,16 @@ test("sections: order, required blocks, placeholders and kept evidence", () => {
   assert.deepEqual(checkHarness(VALID.replace("pnpm dev", "TODO dev"), "verify-shop"), ["placeholder token left in (TODO, TBD, <command>, <app>)"]);
   const noKeep = VALID.replace("Captured evidence under `artifacts/` is kept.", "Done.");
   assert.deepEqual(checkHarness(noKeep, "verify-shop"), ["Cleanup must state that captured evidence is kept"]);
+  const deletes = VALID.replace("Captured evidence under `artifacts/` is kept.", "Delete the evidence; never keep it.");
+  assert.deepEqual(checkHarness(deletes, "verify-shop"), ["Cleanup must state that captured evidence is kept"]);
 });
 
 test("CLI exits 1 on usage or missing file, 2 with file: rule lines", () => {
   assert.equal(run([]).status, 1);
   assert.equal(run(["/nope/verify-x/SKILL.md"]).status, 1);
+  const folder = run([tmpdir()]);
+  assert.equal(folder.status, 1);
+  assert.match(folder.stderr, /^.*not found\nusage:/);
   const res = run([harness(VALID.replace("pnpm dev", "TBD"))]);
   assert.equal(res.status, 2);
   assert.match(res.stderr, /SKILL\.md: placeholder token left in/);

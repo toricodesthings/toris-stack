@@ -1,7 +1,7 @@
 // Validates a project-local verify-<app>/SKILL.md harness.
 // usage: node check-harness.mjs <path-to-verify-SKILL.md>
 // Exit codes: 0 clean, 1 usage error or missing file, 2 one "file: rule" line per failure.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,12 +32,15 @@ export function sections(body) {
 const hasFence = (text) => [...text.matchAll(/^\s*(```|~~~)[^\n]*\n([\s\S]*?)^\s*\1/gm)].some((m) => m[2].trim());
 const hasOrderedList = (text) => /^\s*\d+\.\s+\S/m.test(text);
 
+// One sentence names the evidence and keeping it, with no negation.
+const keepsEvidence = (text) => text.split(/[.\n]/).some((s) => /evidence/i.test(s) && /\b(keep|keeps|kept)\b/i.test(s) && !/\b(never|not|no|don't|delete|remove)\b/i.test(s));
+
 function sectionIssues(found) {
   const out = [];
   for (const { name, text } of found) {
     if (NEEDS_FENCE.has(name) && !hasFence(text)) out.push(`${name} needs a non-empty fenced code block`);
     if (!NEEDS_FENCE.has(name) && !hasFence(text) && !hasOrderedList(text)) out.push(`${name} needs a non-empty fenced code block or an ordered list`);
-    if (name === "Cleanup" && !(/evidence/i.test(text) && /\bkeep|\bkept\b/i.test(text))) out.push("Cleanup must state that captured evidence is kept");
+    if (name === "Cleanup" && !keepsEvidence(text)) out.push("Cleanup must state that captured evidence is kept");
   }
   return out;
 }
@@ -58,7 +61,7 @@ export function checkHarness(markdown, folderName) {
 
 export function main(argv) {
   const [file, extra] = argv;
-  if (!file || extra || !existsSync(file)) {
+  if (!file || extra || !existsSync(file) || !statSync(file).isFile()) {
     console.error(`${file ? `${file} not found` : "missing path"}\nusage: node check-harness.mjs <path-to-verify-SKILL.md>`);
     return 1;
   }
