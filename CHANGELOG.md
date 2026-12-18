@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Breaking:** `tori-design-architect` folds into manual-only `tori-design`; reviews and fixes get no wireframes.
+- `tori-repo` and `tori-agents-writing` go manual-only; `tori-dev` and `tori-review` read siblings by path.
 - Bundle `typescript-best-practices` (from `pstack`) with explicit state-transition patterns for `.ts`/`.tsx` files.
 - Add the `state` review and `state-scan.mjs` gate to `tori-review`; `tori-dev` bans implicit state machines.
 - Add `tori-dev`, a manual-only engineering router with 10 playbooks, from `investigate` and `plan` to `proof` and `achieve`.
