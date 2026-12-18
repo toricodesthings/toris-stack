@@ -24,6 +24,12 @@ test("SKILL.md is a manual-only router within budget", () => {
   assert.match(text, /Read <tori-dev>\/references\/worker-brief\.md before anything else\./);
 });
 
+test("SKILL.md reads manual-only siblings by path, and nothing names tori-design-architect", () => {
+  for (const p of ["../tori-design/SKILL.md", "../tori-repo/SKILL.md", "../tori-agents-writing/SKILL.md"]) assert.ok(text.includes(p), `SKILL.md must name ${p}`);
+  const walk = (d) => readdirSync(join(SKILL, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+  for (const rel of walk(".").filter((f) => !f.startsWith("tests"))) assert.ok(!read(rel).includes("tori-design-architect"), `${rel} names tori-design-architect`);
+});
+
 test("Playbook Directory rows match playbooks/*.md one to one, and each playbook ends in a Reply line", () => {
   const rows = [...section(2).matchAll(/^\| \[`([a-z-]+)`\]\(\.\/(playbooks\/[^)]+)\)/gm)];
   assert.equal(rows.length, 10);

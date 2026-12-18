@@ -50,6 +50,12 @@ When the request is too vague to state a predicate, suggest `you-get-me` to the 
 - No row fits and the work adds behavior: `plan`.
 - Common chains: `investigate` then `fix` then `proof`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
 
+Sibling skills are manual-only, so read them by path:
+
+- UI work: read `../tori-design/SKILL.md` (pass `<tori-design>` to UI workers; obey its Mode & Scope Gate and never wireframe for fixes, tweaks or reviews).
+- Repo layout, `AGENTS.md`, `developer-docs/`, skills, lint or CI: read `../tori-repo/SKILL.md`.
+- Plans, `AGENTS.md`, `README.md`, `SKILL.md`, commits, prose: read `../tori-agents-writing/SKILL.md`.
+
 Copy the matched playbook's steps into the task list before starting. When the work is ready to ship, recommend `tori-review` to the user.
 
 ---
