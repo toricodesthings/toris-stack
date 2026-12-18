@@ -20,7 +20,7 @@ Only `VERIFIED` passes. A check run on the wrong surface also fails.
 
 1. The lead starts a fresh worker. The kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, then the goal, the done predicate and the diff. It never carries the builder's reasons why the change is right.
 2. The worker picks the proof per the target repo's root **Proof** rule, using `.agents/skills/verify-<app>/` when it exists ([`harness.md`](./harness.md)).
-3. A boundary diff also runs [`blast-radius.md`](../references/blast-radius.md), plus a second fresh worker whose only brief is "Break this change". A finding survives only if a command reproduces it. Prefer a different model family for that worker when the harness offers one.
+3. A boundary diff also runs [`blast-radius.md`](../references/blast-radius.md), plus a second fresh worker given the [`interrogate`](./interrogate.md) brief, from a different model family when the harness offers one. A finding survives only if a command reproduces it.
 4. Design work gets its verdict from a fresh reviewer, and the lead recommends `tori-review`.
 5. With no subagent tool, the lead writes the worker kickoff and asks the user to run it in a fresh session. Until then the verdict is `NOT VERIFIED (no independent verifier)`.
 
