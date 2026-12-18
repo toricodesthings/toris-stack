@@ -3,10 +3,10 @@ name: tori-review
 description: >-
   Manual only: use it only when the user asks for tori-review by name.
   One front door for every Tori review: matches the goal to the design (UI),
-  repo (Tori-repo conventions) or comments (Comment Psycho) playbook, runs
-  each in a fresh-context subagent that runs the deterministic scripts and
-  verifies every finding, then merges the verdicts. Reports and proposes fixes;
-  never edits.
+  repo (Tori-repo conventions), comments (Comment Psycho) or state (implicit
+  state machines) playbook, runs each in a fresh-context subagent that runs the
+  deterministic scripts and verifies every finding, then merges the verdicts.
+  Reports and proposes fixes; never edits.
 argument-hint: "[review goal, domain, or target]"
 disable-model-invocation: true
 ---
@@ -36,6 +36,7 @@ You route the review; you never score it. The context that built the code carrie
 | `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff touching UI files |
 | `repo` | [`playbooks/repo.md`](./playbooks/repo.md) | [`references/repo-checklist.md`](./references/repo-checklist.md) | Repo structure: `AGENTS.md` files, skills, docs, gates, conventions, or a whole-repo audit |
 | `comments` | [`playbooks/comments.md`](./playbooks/comments.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Code comments and lint or type suppressions in a diff or file set |
+| `state` | [`playbooks/state.md`](./playbooks/state.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Implicit state machines: coupled booleans, optional-field bags, phase flags, or non-exhaustive switches in a diff or module |
 
 The user may name a domain outright. A target that matches several rows (a PR touching UI and repo structure) runs every matching domain, in parallel. Every `repo` review also runs `comments` on the repo's source, as its own reviewer.
 
@@ -54,7 +55,7 @@ Then give only:
 - the user's goal, in their words;
 - the mode;
 - the resolved target: paths, URL, branch or PR;
-- the absolute paths of `<tori-review>` and of the sibling skills the playbook loads (`tori-design`, `tori-repo`).
+- the absolute paths of `<tori-review>` and of the sibling skills the playbook loads (`tori-design`, `tori-repo`, `typescript-best-practices`).
 
 Pass file pointers, never your own reasons why the code is right. Do not review in this context while the subagents run.
 
