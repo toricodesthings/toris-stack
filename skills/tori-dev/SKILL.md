@@ -3,10 +3,9 @@ name: tori-dev
 description: >-
   Manual only: use it only when the user asks for tori-dev by name.
   Engineering front door: locks the goal and done predicate, routes new work
-  to plan then implement, bugs straight to fix, and refine, perf, prototype,
-  harness, investigate and achieve to their playbooks, with 24 indexed
-  principles. Workers build in fresh contexts, and a fresh worker proves each
-  non-trivial change, never the builder.
+  to plan then implement, bugs straight to fix, and every other job to one of
+  13 playbooks, with 24 indexed principles. Workers build in fresh contexts,
+  and a fresh worker proves each non-trivial change, never the builder.
 argument-hint: "[goal, plan path, or playbook]"
 disable-model-invocation: true
 ---
@@ -44,11 +43,14 @@ When the request is too vague to state a predicate, suggest `you-get-me` to the 
 | [`harness`](./playbooks/harness.md) | Create or maintain the project's `verify-<app>` harness |
 | [`proof`](./playbooks/proof.md) | The fresh-context verdict on one change |
 | [`achieve`](./playbooks/achieve.md) | A measurable goal whose path is unknown and needs repeated attempts |
+| [`correct`](./playbooks/correct.md) | Agents keep repeating a mistake; turn it into a check |
+| [`pause`](./playbooks/pause.md) | The user asks to stop cleanly so the work can resume later |
+| [`resume`](./playbooks/resume.md) | Picking up work a prior agent or session left |
 
 - New work goes to `plan`, then to `implement` once the user approves the plan.
 - A bug goes to `fix`, never to `plan`.
 - No row fits and the work adds behavior: `plan`.
-- Common chains: `investigate` then `fix` then `proof`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
+- Common chains: `resume` then the playbook it names; `investigate` then `fix` then `proof`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
 
 Sibling skills are manual-only, so read them by path:
 

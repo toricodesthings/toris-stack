@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `tori-dev` adds `correct` (repeated mistakes become checks), `pause` and `resume` playbooks, adapted from `pstack`.
 - Scan flags playbooks and references that expect `$ARGUMENTS`; only `SKILL.md` receives it.
 - `unslop.mjs` allows unspaced and code-span ranges and arrows; the stack now passes its own `unslop` gate.
 - `you-get-me` hands back the agreed prompt instead of building it; pass it to `tori-dev` to build.
@@ -10,7 +11,7 @@
 - `tori-repo` and `tori-agents-writing` go manual-only; `tori-dev` and `tori-review` read siblings by path.
 - Bundle `typescript-best-practices` (from `pstack`) with explicit state-transition patterns for `.ts`/`.tsx` files.
 - Add the `state` review and `state-scan.mjs` gate to `tori-review`; `tori-dev` bans implicit state machines.
-- Add `tori-dev`, a manual-only engineering router with 10 playbooks, from `investigate` and `plan` to `proof` and `achieve`.
+- Add `tori-dev`, a manual-only engineering router with 13 playbooks, from `investigate` and `plan` to `proof` and `achieve`.
 - Templates: a Proof rule replaces failing-test-first, and every build gets a fresh-context review.
 - **Breaking:** `tori-design-review` and `tori-repo-review` merge into `tori-review`; relink `.agents/skills/` symlinks.
 - `tori-review` runs each review domain (`design`, `repo`) in a fresh-context subagent and merges the verdicts.
