@@ -28,6 +28,7 @@ test("every category catches bad prose", () => {
   assert.deepEqual(cats("Ship it 🚀."), ["Decorative emoji"]);
   assert.deepEqual(cats("Fast — and small."), ["Em-dash"]);
   assert.deepEqual(cats("Fast – and small."), ["En-dash join"]);
+  assert.deepEqual(cats("See §1A–B, `24px` – `32px`, and the icon–label gap: `a.ts` → `b.ts` ↔ `c.ts`."), []);
 });
 
 test("code fences, inline code, link targets, frontmatter, H1 em-dash and numeric ranges are exempt", () => {

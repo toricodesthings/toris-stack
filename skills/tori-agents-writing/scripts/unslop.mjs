@@ -34,15 +34,16 @@ export function proseLines(text) {
     const f = line.match(/^\s*(`{3,}|~{3,})/);
     if (f) { fence = fence ? (f[1][0] === fence[0] ? null : fence) : f[1]; return ""; }
     if (fence) return "";
-    return line.replace(/`[^`]*`/g, "").replace(/\]\([^)]*\)/g, "]").replace(/<!--.*?-->/g, "");
+    // A digit stands in for inline code: code-span ranges stay unspaced, and it matches no banned term.
+    return line.replace(/`[^`]*`/g, "0").replace(/\]\([^)]*\)/g, "]").replace(/<!--.*?-->/g, "");
   });
 }
 
 const PUNCTUATION = [
   ["Curly quotes", /[“”‘’]/, "straight quotes"],
-  ["Decorative emoji", /(?![©®™‼⁉])\p{Extended_Pictographic}/u, "delete it"],
+  ["Decorative emoji", /(?![©®™‼⁉\u2190-\u21ff])\p{Extended_Pictographic}/u, "delete it"], // arrows are notation
   ["Em-dash", /—/, "a period or comma", (line) => /^#\s/.test(line)], // `# <path> — <job>` headings are the Tori form
-  ["En-dash join", /(?<!\d)–|–(?!\d)/, "a period or comma"], // numeric ranges like 1–2 are fine
+  ["En-dash join", /\p{L}\s+–\s+\p{L}/u, "a period or comma"], // unspaced ranges (1–2, §1A–B) and code ranges are fine
 ];
 
 export function lint(text, lexicon = parseLexicon()) {
