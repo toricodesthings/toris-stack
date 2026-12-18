@@ -105,12 +105,19 @@ function optionalBags(text) {
   return hits;
 }
 
+function withoutNestedSwitches(body) {
+  const m = body.match(/\bswitch\s*\([^)]*\)\s*\{/);
+  if (!m) return body;
+  const end = blockEnd(body, m.index + m[0].length - 1);
+  return body.slice(0, m.index) + withoutNestedSwitches(body.slice(end + 1));
+}
+
 function nonExhaustiveSwitches(text) {
   const hits = [];
   for (const m of text.matchAll(/\bswitch\s*\(([^)]*)\)\s*\{/g)) {
     const subject = m[1].trim(), open = m.index + m[0].length - 1;
     if (!DISCRIMINANT.test(subject)) continue;
-    if (/:\s*never\b|assertNever|exhaustive/i.test(text.slice(open, blockEnd(text, open)))) continue;
+    if (/:\s*never\b|assertNever|exhaustive/i.test(withoutNestedSwitches(text.slice(open + 1, blockEnd(text, open))))) continue;
     hits.push({ line: lineAt(text, m.index), rule: "non-exhaustive-switch", message: `switch (${subject}) has no never check: add const _exhaustive: never in the default arm` });
   }
   return hits;

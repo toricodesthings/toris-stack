@@ -68,6 +68,12 @@ for (const [rule, source] of Object.entries(POSITIVE)) {
   });
 }
 
+test("a never check inside a nested switch does not cover the outer switch", () => {
+  const nested = fixture("nested.ts", "function f(a, b) {\n  switch (a.type) {\n    case 1:\n      switch (b.kind) {\n        default: { const _e: never = b; }\n      }\n  }\n}\n");
+  const out = JSON.parse(run(["--json", nested]).stdout);
+  assert.deepEqual(out.findings.map((f) => [f.line, f.rule]), [[2, "non-exhaustive-switch"]]);
+});
+
 test("orthogonal UI booleans and mentions inside comments or strings exit 0", () => {
   const orthogonal = fixture("orthogonal.tsx", "function Bar() {\n  const [isDark, setDark] = useState(false);\n  const [showHelp, setHelp] = useState(false);\n}\n");
   const quoted = fixture("quoted.ts", '// const [isLoading] = useState(false);\n/* const [isSaving] = useState(false); */\nconst doc = "const [hasError] = useState(false); const [isReady] = useState(false);";\n');
