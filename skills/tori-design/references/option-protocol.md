@@ -6,7 +6,9 @@ Read this when planning the three design directions, handling user feedback afte
 
 ## 1. New Design = 3 Options, 3 Directions
 
-Every new screen, component, flow, feature, or visual asset starts with **exactly 3 wireframe options** exploring **3 genuinely different design directions**.
+The 3-option rule applies only to a genuinely new screen, a new flow, a new major component with no precedent, or a feel-based product decision where the user wants options. Each of those starts with **exactly 3 wireframe options** exploring **3 genuinely different design directions**.
+
+It never applies to a UI review, a bug fix, a minor fix or tweak, light polish or unslop, a single-control edit, or a refinement on existing UI: those get 0 options.
 
 - All three options obey every rule in `tori-design` and the repo's `design-contract.md`.
 - Together, the three options exhaust the viable design space for the request.
@@ -33,11 +35,11 @@ Name three distinct axes before building and state each option's bet in its capt
 **Allowed divergence axes (inside `tori-design` rules):**
 - **Layout topology:** single column, split pane, alcove, stepped sheet, or stacked groups.
 - **Information hierarchy:** what leads the eye first, what moves to Layer 2, and how facts group.
-- **Focal moment:** which single element earns the screen's visual richness (`tori-design` [`philosophy-and-laws.md`](../../tori-design/references/philosophy-and-laws.md) §1B).
+- **Focal moment:** which single element earns the screen's visual richness (`tori-design` [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1B).
 - **Interaction model:** inline edit vs drawer, progressive reveal vs flat scan, keyboard-first vs direct manipulation.
 - **Density:** tighter or airier rhythm staying strictly on the `4px` spatial ladder.
-- **World / atmosphere:** ground temperature or scene framing within [`tokens-surfaces-and-materials.md`](../../tori-design/references/tokens-surfaces-and-materials.md) §1 and the app's contract.
-- **Motion personality:** calm vs crisp response within the app's spring ladder ([`motion-and-physics.md`](../../tori-design/references/motion-and-physics.md)).
+- **World / atmosphere:** ground temperature or scene framing within [`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §1 and the app's contract.
+- **Motion personality:** calm vs crisp response within the app's spring ladder ([`motion-and-physics.md`](./motion-and-physics.md)).
 
 **Out-of-bounds axes (rule breaks, never directions):**
 Different token files, different font families, off-grid spacing, invented colours or radii, a second accent hue, or option-local primitives. Any variation on these is a `tori-design` violation, not a direction.
@@ -76,10 +78,13 @@ Once the user reviews the three options, exactly one of three outcomes follows. 
 
 ---
 
-## 4. Refinements vs Minor Adjustments
+## 4. Reviews, Minor Fixes and Refinements
 
-- **Design refinement (after a pick, or on shipped UI):** build **at most 1 prototype** showing what changed, and **only when the user explicitly asks for a prototype**.
-- **Minor adjustment (spacing fix, colour step, copy line, single control):** edit directly in app source with `tori-design` loaded. Skip prototyping and skip `tori-design-architect`.
+New UI and feel decisions run `tori-design` `Wireframe` mode. Everything else gets 0 options:
+
+- **UI review (audit, score, critique):** hand off to `tori-review` (design playbook), 0 options.
+- **Minor fix, bug fix or polish (spacing fix, colour step, copy line, single control, unslop):** edit app source directly with `tori-design` loaded, 0 options.
+- **Refinement (after a pick, or on shipped UI):** edit directly; build **at most 1 prototype** showing what changed, and **only when the user explicitly asks for a prototype**.
 
 ---
 

@@ -330,9 +330,9 @@ test("scan.mjs --fail-on error|major|warn and --strict enforce exit code 2", () 
   assert.equal(spawnSync("node", [scanBin, "--strict", minorOnly], { encoding: "utf8" }).status, 2);
 });
 
-test("9-skill self-check: all real plugin skills pass checkSkillDir, budgets, and architect contracts", () => {
+test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, and wireframe contracts", () => {
   const skillsRoot = join(SKILL, "..");
-  const allSkills = ["tori-design", "tori-design-architect", "tori-repo", "tori-review", "tori-dev", "tori-agents-writing", "too-tired-for-ts", "you-get-me", "typescript-best-practices"];
+  const allSkills = ["tori-design", "tori-repo", "tori-review", "tori-dev", "tori-agents-writing", "too-tired-for-ts", "you-get-me", "typescript-best-practices"];
   for (const name of allSkills) {
     assert.deepEqual(checkSkillDir(join(skillsRoot, name), name, allSkills), [], `${name} failed checkSkillDir`);
   }
@@ -366,32 +366,20 @@ test("9-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
   assert.match(tsText, /^paths:$/m, "typescript-best-practices must scope itself with paths:");
   assert.ok(existsSync(join(tsDir, "references/patterns.md")), "typescript-best-practices: missing references/patterns.md");
 
-  // tori-design-architect checks
-  const archDir = join(skillsRoot, "tori-design-architect");
-  const archText = readFileSync(join(archDir, "SKILL.md"), "utf8");
-  assert.ok(field(archText, "description").length <= 400, "tori-design-architect description > 400");
-  assert.ok(field(archText, "when_to_use").length <= 500, "tori-design-architect when_to_use > 500");
-  assert.ok(archText.split("\n").length <= 250, "tori-design-architect SKILL.md > 250 lines");
-  assert.ok(!/^disable-model-invocation:/m.test(archText), "tori-design-architect must remain model-invoked");
-  for (const [, ref] of archText.matchAll(/`(references\/[^`]+\.md)`/g)) {
-    assert.ok(existsSync(join(archDir, ref)), `tori-design-architect: missing ${ref}`);
-  }
-  // Binding contract: names tori-design, design-contract.md, scan.mjs, Five-Line Direction, §5, and lists tori-design first in Inputs
-  for (const token of ["tori-design", "design-contract.md", "scan.mjs", "Five-Line Direction", "§5"]) {
-    assert.ok(archText.includes(token), `tori-design-architect SKILL.md missing binding token "${token}"`);
-  }
-  const inputsSection = archText.split("## Inputs")[1]?.split("\n---")[0] ?? "";
-  assert.match(inputsSection, /1\.\s+\*\*`tori-design`/, "tori-design-architect Inputs must list tori-design first");
+  // tori-design-architect folded into tori-design Wireframe mode
+  assert.ok(!existsSync(join(skillsRoot, "tori-design-architect")), "tori-design-architect must stay folded into tori-design");
+  const designDir = join(skillsRoot, "tori-design");
+  const wireframeFiles = ["assets/kit", ...["wireframe-workflow", "option-protocol", "kit-architecture", "start-brief"].map((n) => `references/${n}.md`)].map((r) => join(designDir, r));
 
   // kit.css hygiene
-  const kitCss = readFileSync(join(archDir, "assets/kit/kit.css"), "utf8");
+  const kitCss = readFileSync(join(designDir, "assets/kit/kit.css"), "utf8");
   assert.ok(!/--[a-z0-9-]+\s*:/i.test(kitCss), "kit.css must not declare custom properties");
   assert.ok(!/<path\b/i.test(kitCss), "kit.css must not contain inline <path");
 
-  // Framework neutrality across tori-design-architect, design/AGENTS.md template, and wireframe-kit scan messages
+  // Framework neutrality across tori-design wireframe files, design/AGENTS.md template, and wireframe-kit scan messages
   const frameworkRe = /\b(react|preact|vue|svelte|solid|vite|webpack|tsx)\b/i;
   const walkAll = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkAll(join(d, e.name)) : [join(d, e.name)]));
-  for (const f of [...walkAll(archDir), join(TEMPLATES, "developer-docs/design/AGENTS.md")]) {
+  for (const f of [...wireframeFiles.flatMap((p) => (p.endsWith(".md") ? [p] : walkAll(p))), join(TEMPLATES, "developer-docs/design/AGENTS.md")]) {
     const content = readFileSync(f, "utf8");
     const m = content.match(frameworkRe);
     assert.ok(!m, `${f} names framework/bundler/language "${m?.[0]}"`);
@@ -402,8 +390,8 @@ test("9-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
 
   // tori-design wiring and net word budget
   const designText = readFileSync(join(skillsRoot, "tori-design/SKILL.md"), "utf8");
-  assert.ok(designText.includes("tori-design-architect"), "tori-design/SKILL.md must point to tori-design-architect");
-  assert.ok(field(designText, "description").length <= 1024, "tori-design description > 1024");
+  assert.ok(designText.includes("references/wireframe-workflow.md"), "tori-design/SKILL.md must point to references/wireframe-workflow.md");
+  assert.ok(field(designText, "description").length <= 400, "tori-design description > 400");
   const designWords = designText.trim().split(/\s+/).filter(Boolean).length;
   assert.ok(designWords <= 2880, `tori-design/SKILL.md grew to ${designWords} words (must stay ≤ 2880)`);
 

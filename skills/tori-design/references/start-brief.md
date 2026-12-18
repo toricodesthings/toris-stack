@@ -6,7 +6,7 @@ Read this at the start of a design session to complete the inventory, read the c
 
 ## 1. Inventory Checklist
 
-Inspect every item below before sketching or writing option code (per `tori-design` [`SKILL.md`](../../tori-design/SKILL.md) §0):
+Inspect every item below before sketching or writing option code (per `tori-design` [`SKILL.md`](../SKILL.md) §0):
 
 | Inventory item | Typical location in a Tori repo | What to record |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ If an option needs a look or component absent from this inventory, add a variant
 
 ## 2. Reading `design-contract.md`
 
-Format reference: [`design-contract.md`](../../tori-design/references/design-contract.md).
+Format reference: [`design-contract.md`](./design-contract.md).
 
 1. **Contract present:** treat its token map, closed colour list, type ladder, and primitives list as closed bounds. Only the **declared deviations** section permits departing from `tori-design`.
 2. **Contract missing:** state plainly that `design-contract.md` is missing, inspect the token file and primitives folder directly, and stay strictly inside existing tokens and primitives.
@@ -35,7 +35,7 @@ Format reference: [`design-contract.md`](../../tori-design/references/design-con
 
 Write both artifacts for every option before building:
 
-1. **Five-Line Direction + One Purpose:** fill out the five lines defined in [`philosophy-and-laws.md`](../../tori-design/references/philosophy-and-laws.md) §1B (Product, Character, World, Moments, Signature) and state the screen's one-sentence purpose (§1D). Each of the three options must make a distinct choice inside the contract.
+1. **Five-Line Direction + One Purpose:** fill out the five lines defined in [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1B (Product, Character, World, Moments, Signature) and state the screen's one-sentence purpose (§1D). Each of the three options must make a distinct choice inside the contract.
 2. **Option Caption:** pass `name` and `caption` to the kit's `mount(...)` call so every render displays the option's hypothesis:
    - `name`: `"NN Short direction name"` (e.g. `"01 Grouped rows"`)
    - `caption`: `"This option bets that <single-sentence hypothesis>."`
@@ -61,14 +61,14 @@ Load only the `tori-design` modules relevant to the current design task instead 
 
 | Task involves | Load from `tori-design` |
 | --- | --- |
-| Five-Line Direction, one-purpose rule, laws, calm ergonomics | [`philosophy-and-laws.md`](../../tori-design/references/philosophy-and-laws.md) |
-| Worlds, surface ladder, glass, `4px` spacing, Gestalt, radii, z-layers | [`tokens-surfaces-and-materials.md`](../../tori-design/references/tokens-surfaces-and-materials.md) |
-| Fonts, type scale, icons, microcopy, plausible preview data | [`typography-and-copy.md`](../../tori-design/references/typography-and-copy.md) |
-| Springs, pointer dualism, lifecycle pausing, reduced motion | [`motion-and-physics.md`](../../tori-design/references/motion-and-physics.md) |
-| Shell modes, mobile dock, sheets, companion islands | [`apple-shell-and-mobile.md`](../../tori-design/references/apple-shell-and-mobile.md) |
-| Page archetypes, width tiers, data views, skeletons | [`page-flows-and-archetypes.md`](../../tori-design/references/page-flows-and-archetypes.md) |
-| Focal moments, scene art, studio objects, visual treatments | [`visuals-effects-and-refs.md`](../../tori-design/references/visuals-effects-and-refs.md) |
-| Primitives, focus management, menus, dialogs, `44px` floor, lint | [`primitives-and-enforcement.md`](../../tori-design/references/primitives-and-enforcement.md) |
-| Right-to-left scripts or bidirectional text | [`rtl-and-bidi.md`](../../tori-design/references/rtl-and-bidi.md) |
-| Slop triage and redline checks | [`signs-and-redlines.md`](../../tori-design/references/signs-and-redlines.md) |
-| Exact rule IDs cited by `scan.mjs` | [`rules.md`](../../tori-design/rules.md) |
+| Five-Line Direction, one-purpose rule, laws, calm ergonomics | [`philosophy-and-laws.md`](./philosophy-and-laws.md) |
+| Worlds, surface ladder, glass, `4px` spacing, Gestalt, radii, z-layers | [`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) |
+| Fonts, type scale, icons, microcopy, plausible preview data | [`typography-and-copy.md`](./typography-and-copy.md) |
+| Springs, pointer dualism, lifecycle pausing, reduced motion | [`motion-and-physics.md`](./motion-and-physics.md) |
+| Shell modes, mobile dock, sheets, companion islands | [`apple-shell-and-mobile.md`](./apple-shell-and-mobile.md) |
+| Page archetypes, width tiers, data views, skeletons | [`page-flows-and-archetypes.md`](./page-flows-and-archetypes.md) |
+| Focal moments, scene art, studio objects, visual treatments | [`visuals-effects-and-refs.md`](./visuals-effects-and-refs.md) |
+| Primitives, focus management, menus, dialogs, `44px` floor, lint | [`primitives-and-enforcement.md`](./primitives-and-enforcement.md) |
+| Right-to-left scripts or bidirectional text | [`rtl-and-bidi.md`](./rtl-and-bidi.md) |
+| Slop triage and redline checks | [`signs-and-redlines.md`](./signs-and-redlines.md) |
+| Exact rule IDs cited by `scan.mjs` | [`rules.md`](../rules.md) |
