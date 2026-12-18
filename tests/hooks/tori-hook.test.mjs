@@ -1,7 +1,7 @@
 // Mirrors hooks/tori-hook.mjs (convention 7). Covers Claude Code and Agent Plugins 1.1 portable protocols.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -43,6 +43,12 @@ test("root plugin.json and hooks.json conform to Agent Plugins 1.1.0 and stay al
   assert.equal(hooks.$schema, "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json");
   assert.equal(plugin.name, claudePlugin.name);
   assert.equal(plugin.version, claudePlugin.version);
+  const marketplace = JSON.parse(readFileSync(join(REPO_ROOT, ".claude-plugin/marketplace.json"), "utf8"));
+  assert.equal(claudePlugin.description, plugin.description);
+  assert.equal(marketplace.plugins[0].description, plugin.description);
+  const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const skills = readdirSync(join(REPO_ROOT, "skills")).filter((d) => existsSync(join(REPO_ROOT, "skills", d, "SKILL.md")));
+  assert.match(plugin.description, new RegExp(`^Bundle of ${words[skills.length]} Agent Skills`));
   assert.deepEqual(Object.keys(hooks).sort(), ["$schema", "hooks"]);
 
   const checkRootArgs = (args = []) => {
