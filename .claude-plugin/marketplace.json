@@ -2,5 +2,5 @@
   "name": "toricodesthings",
   "description": "Toris Stack: Tori Design UI system, repo conventions, an engineering router, writing craft, and prompt utilities for coding agents",
   "owner": { "name": "toricodesthings" },
-  "plugins": [{ "name": "toris-stack", "source": "./", "description": "Bundle of eight Agent Skills: Tori Design UI system, wireframe architecture, repo conventions, a unified tori-review router for design and repo reviews, a tori-dev engineering router for plan, build, fix and proof, technical writing craft, and prompt utilities" }]
+  "plugins": [{ "name": "toris-stack", "source": "./", "description": "Bundle of nine Agent Skills: Tori Design UI system, wireframe architecture, repo conventions, a unified tori-review router for design, repo, comments and state reviews, a tori-dev engineering router for plan, build, fix and proof, typescript-best-practices for TypeScript type and state modeling, technical writing craft, and prompt utilities" }]
 }

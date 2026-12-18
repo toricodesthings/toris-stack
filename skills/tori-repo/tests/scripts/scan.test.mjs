@@ -330,9 +330,9 @@ test("scan.mjs --fail-on error|major|warn and --strict enforce exit code 2", () 
   assert.equal(spawnSync("node", [scanBin, "--strict", minorOnly], { encoding: "utf8" }).status, 2);
 });
 
-test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, and architect contracts", () => {
+test("9-skill self-check: all real plugin skills pass checkSkillDir, budgets, and architect contracts", () => {
   const skillsRoot = join(SKILL, "..");
-  const allSkills = ["tori-design", "tori-design-architect", "tori-repo", "tori-review", "tori-dev", "tori-agents-writing", "too-tired-for-ts", "you-get-me"];
+  const allSkills = ["tori-design", "tori-design-architect", "tori-repo", "tori-review", "tori-dev", "tori-agents-writing", "too-tired-for-ts", "you-get-me", "typescript-best-practices"];
   for (const name of allSkills) {
     assert.deepEqual(checkSkillDir(join(skillsRoot, name), name, allSkills), [], `${name} failed checkSkillDir`);
   }
@@ -358,6 +358,13 @@ test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
   assert.ok(field(devText, "description").length <= 400, "tori-dev description > 400");
   const strayDevs = readdirSync(skillsRoot).filter((d) => d.startsWith("tori-dev-"));
   assert.deepEqual(strayDevs, [], "dev workflows live in tori-dev/playbooks/, never a new tori-dev-* skill");
+
+  const tsDir = join(skillsRoot, "typescript-best-practices");
+  const tsText = readFileSync(join(tsDir, "SKILL.md"), "utf8");
+  assert.ok(!/^disable-model-invocation:/m.test(tsText), "typescript-best-practices must remain model-invoked");
+  assert.ok(field(tsText, "description").length <= 400, "typescript-best-practices description > 400");
+  assert.match(tsText, /^paths:$/m, "typescript-best-practices must scope itself with paths:");
+  assert.ok(existsSync(join(tsDir, "references/patterns.md")), "typescript-best-practices: missing references/patterns.md");
 
   // tori-design-architect checks
   const archDir = join(skillsRoot, "tori-design-architect");
@@ -509,7 +516,7 @@ test("directives: other tools' instruction files are Major, git-ignored ones Min
   assert.ok(find(repo({ "GEMINI.md": "Be terse.\n" }), "directives").some((f) => f.where === "GEMINI.md"));
 });
 
-test("templates and all 8 skills carry no caps or effort words", () => {
+test("templates and all 9 skills carry no caps or effort words", () => {
   const skillsRoot = join(SKILL, "..");
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "tests" ? [] : walk(join(d, e.name))) : [join(d, e.name)]));
   const docs = walk(skillsRoot).filter((f) => /(SKILL|AGENTS)\.md$|\/references\/[^/]+\.md$|AGENTS\.(root|area)\.md$/.test(f));

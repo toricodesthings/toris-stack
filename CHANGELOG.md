@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Bundle `typescript-best-practices` (from `pstack`) with explicit state-transition patterns for `.ts`/`.tsx` files.
+- Add the `state` review and `state-scan.mjs` gate to `tori-review`; `tori-dev` bans implicit state machines.
 - Add `tori-dev`, a manual-only engineering router with 10 playbooks, from `investigate` and `plan` to `proof` and `achieve`.
 - Templates: a Proof rule replaces failing-test-first, and every build gets a fresh-context review.
 - **Breaking:** `tori-design-review` and `tori-repo-review` merge into `tori-review`; relink `.agents/skills/` symlinks.
