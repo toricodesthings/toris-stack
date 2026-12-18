@@ -5,7 +5,7 @@
 | type | Folder | What |
 | --- | --- | --- |
 | object | `objects/<cluster>/<slug>.md` | a noun: a module, store, component family, service, file format |
-| process | `processes/<slug>.md` | a verb: a movement that actually runs across several objects |
+| process | `processes/<slug>.md` | a verb: a movement that runs across several objects |
 
 No other types. `effects/index.md` is a catalog, not a node.
 

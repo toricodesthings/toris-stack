@@ -1,6 +1,6 @@
 # Visuals, Moments, Code Treatments & Reference Studies
 
-This module governs how to replace decorative AI filler with **authentic visual moments** — built in code where possible, or generated with discipline when a scene or studio object is warranted.
+This module governs how to replace decorative AI filler with **authentic visual moments**: built in code where possible, or generated with discipline when a scene or studio object is warranted.
 
 ---
 
@@ -8,8 +8,8 @@ This module governs how to replace decorative AI filler with **authentic visual 
 
 1. **Application screens, desktop companions, settings, and dashboards almost never need generated raster images.** Their focal moments come from **live code craft**: a sculpted celestial arc, a radial dial or weather medallion, a burning fuse timeline, a rich data curve, real user/media artwork, or a tactile physical object rendered in CSS/SVG (`oklab` material gradients, specular edge, contact shadow). Generate app imagery only for empty states, onboarding, or explicit user requests.
 2. **Landing heroes and editorial chapters thrive on one true visual:**
-   - **With an image generation tool:** Generate a wide **World Scene** from the 5-line Direction as the full-bleed hero backdrop — subject anchored on one side, calm open sky/space on the other for the `Outfit` headline and actions, and a **real code-built product preview** rising from the bottom edge.
-   - **Without an image tool (or below the scene):** Build a crisp, authentic **product preview in code** proving the headline's exact promise — one decisive workflow moment (not the entire app crammed at 40% zoom) using real components, Tori tokens, and coherent data.
+   - **With an image generation tool:** Generate a wide **World Scene** from the 5-line Direction as the full-bleed hero backdrop: subject anchored on one side, calm open sky/space on the other for the `Outfit` headline and actions, and a **real code-built product preview** rising from the bottom edge.
+   - **Without an image tool (or below the scene):** Build a crisp, authentic **product preview in code** proving the headline's exact promise, one decisive workflow moment (not the entire app crammed at 40% zoom) using real components, Tori tokens, and coherent data.
 3. **The One-Sentence Visual Gate:** Before generating or coding any hero visual, state what it depicts in **one plain sentence** derived from the product's world (e.g., *a small lighthouse on a dark rocky coast casting its beam into twilight mist*, or *a steaming cup of tea on a dawn windowsill*). If it takes two sentences or relies on abstract buzzwords, simplify the idea first.
 4. **Banned AI Filler:** Never generate or render glossy 3D blobs, chrome liquid orbs, purple nebulas, floating cubes, neon circuit grids, holograms, glowing brains, stock robots, or generic rockets.
 
@@ -19,16 +19,16 @@ This module governs how to replace decorative AI filler with **authentic visual 
 
 Choose **one** visual language per page matching the Direction's **Character** and **World**:
 
-- **Painterly Anime-Inspired Horizon Art (Tori Signature):** Luminous twilight, dawn, or sunlit skies with crisp clouds, directional atmospheric light, and one grounded subject — leaving calm sky for typography while `.glass` UI rises cleanly in the foreground.
+- **Painterly Anime-Inspired Horizon Art (Tori Signature):** Luminous twilight, dawn, or sunlit skies with crisp clouds, directional atmospheric light, and one grounded subject, leaving calm sky for typography while `.glass` UI rises cleanly in the foreground.
 - **Cinematic Atmospheric Object:** One physical object from the product's world in clean directional light against a field matched to `--ground-void` / `--ground-deep`.
-- **Light & Physical Optics:** Refraction, solar/lunar arcs, prism dispersion, or gentle caustics on a deep midnight field — ideal for technical, audio, or time/telemetry tools.
-- **Soft Stylized Matte 3D:** One quiet scene or object with matte surfaces and gentle rim light — suited to playful, welcoming products.
+- **Light & Physical Optics:** Refraction, solar/lunar arcs, prism dispersion, or gentle caustics on a deep midnight field, ideal for technical, audio, or time/telemetry tools.
+- **Soft Stylized Matte 3D:** One quiet scene or object with matte surfaces and gentle rim light, suited to playful, welcoming products.
 - **Product Object Render:** Studio-lit physical artifacts the product touches (payment cards, hardware, parcels, notebooks) placed as a focal moment overlapping a card edge with a soft `--ground-void` contact shadow.
-- **Unified Monochrome Engraving / Print:** Single-ink illustration on warm parchment — **valid only when the entire page adopts the print world** (slapping one engraving onto an unrelated dark UI reads like a stock filter).
+- **Unified Monochrome Engraving / Print:** Single-ink illustration on warm parchment, **valid only when the entire page adopts the print world** (slapping one engraving onto an unrelated dark UI reads like a stock filter).
 - **Palette-Locked Code Treatment:** Rendering an image as domain-material glyphs, halftone dots, dither, or duotone (Section 5 below).
 
 **What Consistently Fails in Generation:**
-- Asking models for *film grain, paper grain, or mottled texture* (models bake ugly repeating checker artifacts — add subtle texture in CSS/SVG only if needed).
+- Asking models for *film grain, paper grain, or mottled texture* (models bake ugly repeating checker artifacts; add subtle texture in CSS/SVG only if needed).
 - Busy collages with multiple competing subjects, or text/logos/buttons baked into raster pixels.
 - Hard rectangular image borders whose darks clash with `--ground-void`.
 
@@ -38,7 +38,7 @@ Choose **one** visual language per page matching the Direction's **Character** a
 
 When placing a generated or rendered object inside UI:
 - Prompt for **one object, studio-lit, at the exact layout angle** (*"tilted 18 degrees, seen slightly from above"*), on a flat background matching the page hex with a soft contact shadow and nothing else in frame.
-- Cut out the background cleanly or feather edges via `mask-image`. Beware automatic background removers eating switched-off black device screens — generate screens in a flat contrasting key color or reconstruct alpha from the outer silhouette.
+- Cut out the background cleanly or feather edges via `mask-image`. Beware automatic background removers eating switched-off black device screens; generate screens in a flat contrasting key color or reconstruct alpha from the outer silhouette.
 - **Never bake UI text into a rotated device image:** Generate the device straight-on without perspective, measure the screen rect, mount real sharp HTML/CSS UI inside it, and rotate the combined wrapper together.
 - **Single-Story Rule:** Every number, name, and status inside a visual must match adjacent UI copy (if a table lists `INV-0142` for *Atelier Nori*, the card or phone preview shows the same client and figure).
 
@@ -63,10 +63,10 @@ When an image tool is available (e.g., `image-generator` subagent or an image MC
 
 ## 5. Canvas & SVG Code Treatments
 
-Optional code treatments turn a hero visual into an artifact woven directly from the product's material. Use **at most one**, on the primary visual only — never across buttons or cards.
+Optional code treatments turn a hero visual into an artifact woven directly from the product's material. Use **at most one**, on the primary visual only, never across buttons or cards.
 
 ### A. Domain-Material Glyphs
-Render an image as a character grid (`6px–10px` cell) whose glyphs come from what the product actually handles:
+Render an image as a character grid (`6px–10px` cell) whose glyphs come from what the product handles:
 - **Finance / Billing:** `. : 1 7 4 0 8 $ %`
 - **Developer / Infrastructure:** `. : / { } < > = #`
 - **Audio / Music:** `· : c d e g a ♭ ♯`
@@ -142,18 +142,18 @@ export function renderGlyphScene(canvas, image, { cell = 8, chars = ". ·:|+▪"
 ### B. Halftone, Dither & Palette Duotone
 - **Halftone Dots:** Same single-pass luminance sample, drawing `arc` circles of radius `light * (cell / 2)` in `--ink-primary` or `--accent-primary` over `--ground-void`.
 - **Ordered / Error-Diffusion Dither:** Compute **once** on image load into 2–3 tokens from the active Tori ramp.
-- **Palette Duotone:** Map shadows to `--ground-void` and highlights to `--accent-primary` or `--ink-primary` via SVG `<feColorMatrix>` or a grayscale layer beneath `mix-blend-mode: color` — the fastest way to bind external photography into Tori's world.
+- **Palette Duotone:** Map shadows to `--ground-void` and highlights to `--accent-primary` or `--ink-primary` via SVG `<feColorMatrix>` or a grayscale layer beneath `mix-blend-mode: color`, the fastest way to bind external photography into Tori's world.
 
 ---
 
 ## 6. Annotated Visual Reference Studies (`./refs/`)
 
-Inspect these composition studies (by Damir Sokolovsky, [@heydamir](https://x.com/heydamir), CC BY 4.0) before designing a hero, dashboard, or story reel. **Extract their compositional discipline — one focal moment, quiet surrounding chrome, headlines on calm negative space — while always rendering surfaces, light, squircles, and `Outfit` + `Sora` typography in Tori Design's luminous world (never copying their flat grey non-Tori chrome or literal subjects):**
+Inspect these composition studies (by Damir Sokolovsky, [@heydamir](https://x.com/heydamir), CC BY 4.0) before designing a hero, dashboard, or story reel. **Extract their compositional discipline (one focal moment, quiet surrounding chrome, headlines on calm negative space: while always rendering surfaces, light, squircles, and `Outfit` + `Sora` typography in Tori Design's luminous world (never copying their flat grey non-Tori chrome or literal subjects)):**
 
 | Study | Composition & Moment | Structural Lesson for Tori Design |
 | --- | --- | --- |
-| [`unslop-hero-after.webp`](./refs/unslop-hero-after.webp) | Billing hero where a paper plane woven from digits and currency glyphs crosses night sky above the rising app preview | **Moment + Signature in one:** The visual is literally made of the product's material; headline sits on calm open sky; product preview rises across the bottom fold to invite scroll. |
-| [`unslop-dashboard-after.webp`](./refs/unslop-dashboard-after.webp) | Finance overview with studio-lit payment cards on one stat tile and a multi-series curve over a quiet mirrored baseline | **Richness concentration:** Chrome stays calm so two moments — one physical artifact and one hero chart where each hue names a real series — carry all color. *(In Tori Design, render the shell in Twilight `.glass` / `.surface-card` and `Outfit` `450` figures.)* |
+| [`unslop-hero-after.webp`](./refs/unslop-hero-after.webp) | Billing hero where a paper plane woven from digits and currency glyphs crosses night sky above the rising app preview | **Moment + Signature in one:** The visual is made of the product's material; headline sits on calm open sky; product preview rises across the bottom fold to invite scroll. |
+| [`unslop-dashboard-after.webp`](./refs/unslop-dashboard-after.webp) | Finance overview with studio-lit payment cards on one stat tile and a multi-series curve over a quiet mirrored baseline | **Richness concentration:** Chrome stays calm so two moments, one physical artifact and one hero chart where each hue names a real series, carry all color. *(In Tori Design, render the shell in Twilight `.glass` / `.surface-card` and `Outfit` `450` figures.)* |
 | [`beacon-engraving.webp`](./refs/beacon-engraving.webp) | Incident-monitoring hero as a single cobalt coastal lighthouse engraving on warm paper | **World coherence:** A print medium succeeds because ink, paper ground, and headline share one unbroken world with generous open sky for copy. |
-| [`meadow-3d.webp`](./refs/meadow-3d.webp) | Closing horizon chapter with soft matte 3D hills, giant wordmark tucked behind the ridge, and quiet sky navigation | **Spatial depth & restraint:** Oversized brand type integrates *into* the landscape depth rather than shouting over busy cards, leaving crisp calm sky for footer links. |
-| [`story-dashboard-frames.webp`](./refs/story-dashboard-frames.webp) | Eight sequential frames from a 10-second in-place redline transformation reel | **Redline storytelling:** Nothing cuts — spacing, radii, and surfaces morph in a diagonal wave while live red measurement tags count to target values and turn white. |
+| [`meadow-3d.webp`](./refs/meadow-3d.webp) | Closing horizon chapter with soft matte 3D hills, giant wordmark tucked behind the ridge, and quiet sky navigation | **Spatial depth & restraint:** Oversized brand type integrates *into* the hills' depth rather than shouting over busy cards, leaving crisp calm sky for footer links. |
+| [`story-dashboard-frames.webp`](./refs/story-dashboard-frames.webp) | Eight sequential frames from a 10-second in-place redline transformation reel | **Redline storytelling:** Nothing cuts: spacing, radii, and surfaces morph in a diagonal wave while live red measurement tags count to target values and turn white. |

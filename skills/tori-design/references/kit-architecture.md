@@ -9,7 +9,7 @@ Read this when setting up `developer-docs/design/wireframes/app-kit/`, migrating
 A wireframe runs the real frontend. Build the kit on the stack the app runs.
 
 - **One source of truth:** tokens, stylesheets, primitives, shared components, views, and scene art load directly from the app's real source tree. The kit copies none of them.
-- **Same stack as the app:** use the app's own framework, language, bundler, and dev server — no second toolchain, no static HTML replica, no parallel stylesheet.
+- **Same stack as the app:** use the app's own framework, language, bundler, and dev server: no second toolchain, no static HTML replica, no parallel stylesheet.
 - **Minimum seams:** swap only modules that require a live backend (network, auth, persistence) for deterministic fixtures. Avoid aliasing or forking any UI module.
 - **Roles, not prescribed filenames:** every kit implements the roles in §2 using whatever file layout and naming conventions the app's stack already uses.
 - **Option = `index.html` + `option.css`:** each option folder under `drafts/<feature>/NN-<name>/` copies `assets/kit/option.html` and adds an `option.css` holding only the delta over the app's real stylesheet. `option.css` declares zero tokens, colours, text sizes, radii, durations, or z-values (`tori-design` §0).

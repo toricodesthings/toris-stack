@@ -7,7 +7,7 @@ description: >-
 disable-model-invocation: true
 ---
 
-Restate your last message (or what the user wrote with the request) in plain human language. Change how you talk only when explaining—keep every real fact, detail, and outcome intact. Reader is very tired and is having a bad day, so keep it short and sweet.
+Restate your last message (or what the user wrote with the request) in plain human language. Change how you talk only when explaining. Keep every real fact, detail, and outcome intact. Reader is very tired and is having a bad day, so keep it short and sweet.
 
 - **Text a close friend:** speak like you would to a friend, swap hard or formal words for easy ones (`however` → `but`, `utilize` → `use`).
 - **Speak caveman:** short lines, drop filler. Why many words when few do trick?

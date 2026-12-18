@@ -2,7 +2,7 @@
 
 Apply this module whenever designing, building, localizing, or auditing interfaces in **Arabic, Persian, Urdu, Hebrew**, or any context with `dir="rtl"`. **Where any rule here differs from the Latin defaults in [`./typography-and-copy.md`](./typography-and-copy.md) or layout guides, this module wins.**
 
-Most broken RTL interfaces are not merely sloppy — they are left-to-right layouts with translated strings dropped in, forcing the eye to read words right-to-left inside chrome that flows left-to-right. Fix **spatial direction first**, then apply Tori Design's material, spacing, and copy passes.
+Most broken RTL interfaces are not merely sloppy; they are left-to-right layouts with translated strings dropped in, forcing the eye to read words right-to-left inside chrome that flows left-to-right. Fix **spatial direction first**, then apply Tori Design's material, spacing, and copy passes.
 
 ---
 
@@ -20,8 +20,8 @@ Most broken RTL interfaces are not merely sloppy — they are left-to-right layo
    - Primary navigation sidebar docks on the **right**; brand mark sits **top-right**; inspector/detail rail opens on the **left**.
    - In action pairs, the primary `.accent-fill` / `.lit` button sits on the **right** (`inline-start`) and secondary action to its left.
    - Progress bars, timer fuses, sliders, and steppers fill **from right to left**.
-   - Mobile `Sheet` headers mirror automatically (`✕` or `<` back chevron — now pointing **right** `>` — sits on `inline-start` right; confirm `✓` sits on `inline-end` left).
-   - **Never** mirror containers with `transform: scaleX(-1)` — it flips text and numerals backward.
+   - Mobile `Sheet` headers mirror automatically (`✕` or `<` back chevron, now pointing **right** `>`, sits on `inline-start` right; confirm `✓` sits on `inline-end` left).
+   - **Never** mirror containers with `transform: scaleX(-1)`: it flips text and numerals backward.
 
 ---
 
@@ -43,7 +43,7 @@ Most broken RTL interfaces are not merely sloppy — they are left-to-right layo
 
 ## 4. Numeral Systems & Columnar Alignment
 
-- **Pick One Digit System per Screen — Never Mix:** Choose either Western Arabic digits (`0–9`, standard in North Africa, Israel, and technical/developer interfaces) or Eastern Arabic-Indic (`٠–٩`, suited to Gulf/Levant editorial, cultural, or traditional contexts) / Persian (`۰–۹` for `lang="fa"`). Mixing `٣` beside `3` on one screen is an immediate slop tell.
+- **Pick One Digit System per Screen (Never Mix):** Choose either Western Arabic digits (`0–9`, standard in North Africa, Israel, and technical/developer interfaces) or Eastern Arabic-Indic (`٠–٩`, suited to Gulf/Levant editorial, cultural, or traditional contexts) / Persian (`۰–۹` for `lang="fa"`). Mixing `٣` beside `3` on one screen is an immediate slop tell.
 - Format numbers programmatically via `Intl.NumberFormat` (`"ar-SA"`, `"ar-EG"`, `"fa-IR"`, or `numberingSystem: "latn"`), enforce `font-variant-numeric: tabular-nums`, and align numeric table columns to `inline-end` (the **left** edge in RTL).
 
 ---
@@ -75,4 +75,4 @@ Never let an Arabic or Hebrew interface fall back from `Sora` / `Outfit` to gene
 
 - **Native Punctuation:** Use Arabic comma `،`, semicolon `؛`, question mark `؟` (zero space before, one space after), and consistent quotes (`«»` or `""`).
 - **Natural Register & Zero Hype:** Rewrite stiff word-for-word English translations (such as `ال` jammed onto English nouns or mixed dialects across neighbor buttons) into calm, idiomatic Modern Standard Arabic (or one deliberate brand dialect). Ban Arabic AI-slop buzzwords (`ثوري`, `سحري`, `مذهل`, `بلا حدود`, `بضغطة زر`, `مدعوم بالذكاء الاصطناعي`), chatty `أهلاً بعودتك! 👋` greetings, exclamation marks, and verbose `ابحث عن أي شيء...` placeholders (write `بحث`).
-- **Scripture, Hadith & Classical Poetry Integrity:** Copy verses **verbatim** from a verified source with full vocalization — never paraphrase, truncate mid-verse, or invent placeholder scripture (leave a clean documented slot if awaiting user source text). Set in a dedicated reading face (`Amiri Quran` / `Amiri`), mark verse endings with `۝` (`U+06DD`) in the screen's digit system rather than glowing pills, and **never** apply gradients, neon glows, outlines, or animations to sacred or literary text.
+- **Scripture, Hadith & Classical Poetry Integrity:** Copy verses **verbatim** from a verified source with full vocalization: never paraphrase, truncate mid-verse, or invent placeholder scripture (leave a clean documented slot if awaiting user source text). Set in a dedicated reading face (`Amiri Quran` / `Amiri`), mark verse endings with `۝` (`U+06DD`) in the screen's digit system rather than glowing pills, and **never** apply gradients, neon glows, outlines, or animations to sacred or literary text.

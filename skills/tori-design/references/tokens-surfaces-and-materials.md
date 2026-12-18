@@ -18,8 +18,8 @@ Tori Design does not ship one palette. Each app chooses a **world** (its environ
 
 | World | Dark ladder | Light ladder | Ink | Edges & shadows |
 | --- | --- | --- | --- | --- |
-| **Twilight (Cadence)** | `#070e1a` → `#1c2f50` (midnight indigo) | — | starlight `#e8edf5` / `#b8c5d4` / `#8899b0` | `white 8%–18%` hairlines, midnight shadows |
-| **Daylight parchment (Cadence)** | — | `#f8f6f3` → `#d8d1c8` (warm alabaster) | slate `#1e293b` / `#475569` / `#64748b` | umber `rgb(60 40 10 / 0.08–0.14)` edges, `rgb(94 72 41 / 0.35–0.45)` floating shadows |
+| **Twilight (Cadence)** | `#070e1a` → `#1c2f50` (midnight indigo) | none | starlight `#e8edf5` / `#b8c5d4` / `#8899b0` | `white 8%–18%` hairlines, midnight shadows |
+| **Daylight parchment (Cadence)** | none | `#f8f6f3` → `#d8d1c8` (warm alabaster) | slate `#1e293b` / `#475569` / `#64748b` | umber `rgb(60 40 10 / 0.08–0.14)` edges, `rgb(94 72 41 / 0.35–0.45)` floating shadows |
 | **Blue Hour (Mixlog)** | `#060a14` → `#1b2848` (ink-deep night, a step deeper than Twilight so the accent glows) | `#f8f6f3` → `#d8d1c8` (warm cream, never cold white) | `#e8edf5` / `#b8c5d4` / `#8a9ab3`; light `#1e293b` / `#475569` / `#4f5b6e` | white `10%–20%` (dark) / black `8%–18%` (light) borders |
 | **Neutral glass (Wisp)** | `#121212` → `#1a1a1a` | `#f4f4f4` → `#fafafa` | `#ededed` / `#bdbdbd` / `#949494`; light `#1c1c1c` / `#4a4a4a` / `#5e5e5e` | white-alpha (dark) / black-alpha (light) edges, `rgb(0 0 0 / …)` shadows |
 
@@ -44,7 +44,7 @@ Desktop companions, floating islands, menubar popovers and translucent widgets s
 - **Clear glass derived from the chosen world:** `--glass-fill` is the world's dark/light base at roughly `70%–90%` in `oklab`, paired with an inner radial `--glass-glow` that adopts the warmth of what is live (album cover wash, solar hour, weather sky, or companion light) while keeping text contrast rock-solid over any wallpaper.
 
 ### G. Semantic Accent Discipline & Restraint
-- Components reference **only** semantic tokens (`--accent-primary`, `--accent-ink` / `--primary-foreground`, `--accent-primary-soft`, `--accent-secondary`) — never raw pigment variables — enabling `[data-palette]` or dynamic media/seasonal shifts with zero component edits.
+- Components reference **only** semantic tokens (`--accent-primary`, `--accent-ink` / `--primary-foreground`, `--accent-primary-soft`, `--accent-secondary`), never raw pigment variables, enabling `[data-palette]` or dynamic media/seasonal shifts with zero component edits.
 - **One striking accent, app-wide:** Each app has **one** primary accent, the same token on every route, and it must be *striking*: clearly above the low-chroma ground in chroma and contrast, so it reads as light in the room (Cadence's lantern amber, Mixlog's Signal blue `#6cb4ff` / `#1449c2`), never a timid pastel. Supporting hues are allowed only with a named job and a quieter presence (Mixlog's *Tube* `#e8b26a` for the other side of an A/B, *Haze* `#aaa8f2` for kinds), plus at most one rare moment light per screen (Mixlog's *Phantom* `#ff6bd6`). If two hues compete for the primary role, one of them is wrong.
 - **Scarcity gives the accent power:** In application chrome, `--accent-primary` covers only a few percent of the viewport (the single primary `.accent-fill` CTA, active toggle/selection state, or a live running figure). Semantic status colors (`--feedback-success`, `--feedback-error`) appear **only** when communicating real state or deltas, toned in `oklab` to sit inside the world.
 
@@ -53,8 +53,8 @@ Desktop companions, floating islands, menubar popovers and translucent widgets s
 ## 2. Ambient Light & Architectural Washes (Never Slop Blobs)
 
 - **Full-Viewport Sanctuary Ground (`.bg-sanctuary`):** Layer 2–3 ultra-low-opacity (`3%–6%`) asymmetric radial washes (`8% 0%` secondary cool light, `92% 8%` primary warm light, `50% 100%` horizon glow) over a `175deg` `--ground-deep` → `--ground-void` base.
-- **Directional Alcove & Stage Washes:** Inside focal cards, stages, or active instruments (like a running timer or live weather alcove), cast a single restrained directional radial wash (`88% 95% at 22% 50%` or `78% 50%`, `10%–12%` `oklab` mix fading to `transparent` by `73%`) anchored behind the dial/medallion side — never a centered neon blob behind body copy.
-- **Restrained Celestial Micro-Details:** Reserve 4-point star crests, `7px` rotated diamond gems, or hover-only micro-embers strictly for editorial mastheads or focal crests — never inside dense navigation, tables, or working lists.
+- **Directional Alcove & Stage Washes:** Inside focal cards, stages, or active instruments (like a running timer or live weather alcove), cast a single restrained directional radial wash (`88% 95% at 22% 50%` or `78% 50%`, `10%–12%` `oklab` mix fading to `transparent` by `73%`) anchored behind the dial/medallion side, never a centered neon blob behind body copy.
+- **Restrained Celestial Micro-Details:** Reserve 4-point star crests, `7px` rotated diamond gems, or hover-only micro-embers strictly for editorial mastheads or focal crests, never inside dense navigation, tables, or working lists.
 
 ---
 
@@ -69,7 +69,7 @@ Every container sits on **one** explicit rung from ground to floating overlay:
 | 2 | `.surface-shell` / `.glass` | Persistent structural chrome, islands, floating docks (`38%–80%` `oklab` ground mix + `backdrop-filter` or inner rim catchlights). |
 | 3 | `.surface-card` / `.alcove` | Grouped containers & instrument alcoves (`4.2%–22%` mix, `1px` perimeter hairline with brighter `11%–18%` top specular catchlight, soft ambient shadow). |
 | 4 | `.surface-item` / `.orb` | Nested tiles, `<kbd>` keycaps, icon medallions (`7%–40%` raised/ink mix). |
-| 5 | `.surface-row` | Interactive list/table/lap rows (`8%` mix → `16%` on hover, stateful `--row-wash` overlay — never hardcode `background-color` per state). |
+| 5 | `.surface-row` | Interactive list/table/lap rows (`8%` mix → `16%` on hover, stateful `--row-wash` overlay, never hardcode `background-color` per state). |
 | 6 | `.surface-control` | Neutral buttons, chips, segmented tracks (`item` / `35%` mix + `inset 0 1px 0` `8%` white catchlight + `6%–8%` ink hover lift). |
 | 7 | `.surface-dialog` / `.surface-floating` | Modals, popovers, menus, tooltips, toasts (`64%–80%` raised mix, `blur(12px–20px) saturate(≤1.4)`, `inset 0 1px 0` catchlight, deep ambient shadow). Mounted only while open, never inside another blur, opaque fallback under reduced transparency. Each blurred layer is a GPU pass on every frame it changes. |
 
@@ -103,7 +103,7 @@ Always pair `-webkit-backdrop-filter` before `backdrop-filter`, and **never nest
 
 Spacing is the first pass of every layout and audit because typography, color, and density read completely differently once rhythm and alignment lock into place:
 
-1. **The `4px` Scale:** Margins, paddings, gaps, and fixed heights snap to multiples of `4px` (`4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128` — intermediate multiples like `28px` or `104px` are valid). `2px` micro-steps are allowed **only** inside compact controls/chips or to optically center an element. Delete arbitrary one-offs (`mt-[13px]`, `py-[11px]`, `ml-[7px]`).
+1. **The `4px` Scale:** Margins, paddings, gaps, and fixed heights snap to multiples of `4px` (`4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128`: intermediate multiples like `28px` or `104px` are valid). `2px` micro-steps are allowed **only** inside compact controls/chips or to optically center an element. Delete arbitrary one-offs (`mt-[13px]`, `py-[11px]`, `ml-[7px]`).
 2. **Equal Role = Equal Size:** Every sibling row in a list shares one height and one gap; every sibling card or alcove in a row shares one height and padding.
 3. **Gestalt Proximity:** Space *inside* a group must be visibly smaller than space *between* groups (`2px–8px` between sibling rows; `12px–24px` between card groups; `32px–64px` between app sections; `80px–128px` between editorial landing chapters). A sidebar group label sits closer to its own items (`24px` above, `6px–8px` below) than to the group preceding it.
 4. **Density-Matched Padding:** Compact sidebars, islands, and alcoves `12px–16px`; standard cards `20px–24px`; desktop page gutters `24px–32px`. Navigation is the densest chrome (`32px–36px` fine-pointer row height, `44px` coarse-touch floor, `2px–4px` gap).

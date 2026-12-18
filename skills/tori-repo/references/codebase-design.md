@@ -6,20 +6,20 @@ Load this reference when designing, splitting, or deepening modules, interfaces,
 
 ## 1. Glossary
 
-- **Module:** any unit with a public interface and a private implementation, at any scale — a UI primitive, shared component, domain service, package, or feature slice.
+- **Module:** any unit with a public interface and a private implementation, at any scale: a UI primitive, shared component, domain service, package, or feature slice.
 - **Interface:** the narrow surface callers depend on: exported functions, types, props, error contracts, and invariants.
 - **Implementation:** the private helpers, state, and mechanics hidden behind the interface.
 - **Depth:** the ratio of capability hidden in the implementation to the surface area exposed in the interface.
 - **Seam:** an explicit substitution point where an external dependency can be swapped (for example, a port/adapter between production I/O and a test double). _Avoid_: bare `"boundary"` for adapter slots (keep `"trust boundary"` for security and `"import boundary"` for lint).
 - **Adapter:** a concrete implementation plugged into a seam (such as a Postgres repository vs an in-memory store).
-- **Leverage:** how much downstream complexity disappears when a module absorbs a tricky concern once.
+- **Payoff:** how much downstream complexity disappears when a module absorbs a tricky concern once.
 - **Locality:** keeping code that changes together in the same module, so edits stay contained instead of rippling across folders.
 
 ---
 
 ## 2. Deep vs Shallow Modules
 
-A **deep module** exposes a small, stable interface while hiding substantial complexity inside private single-job helpers. A **shallow module** exposes almost as much surface as it hides — callers must still understand its internals or chain several pass-through calls to get work done.
+A **deep module** exposes a small, stable interface while hiding substantial complexity inside private single-job helpers. A **shallow module** exposes almost as much surface as it hides: callers must still understand its internals or chain several pass-through calls to get work done.
 
 ```
 Deep module                         Shallow module
@@ -39,7 +39,7 @@ Deep module                         Shallow module
 Before exporting a new interface, answer three questions:
 
 1. **What can callers stop knowing?** If callers still pass five flags or call three methods in a secret order, pull that coordination inside the module.
-2. **What is the smallest honest contract?** Export only the entry points and types callers actually need. Hide internal helpers in unexported sibling files or an `internal/` subfolder — never re-export everything through a giant barrel `index.ts`.
+2. **What is the smallest honest contract?** Export only the entry points and types callers need. Hide internal helpers in unexported sibling files or an `internal/` subfolder, never re-export everything through a giant barrel `index.ts`.
 3. **Where does the module live?** Shared code moves up to `packages/` or the area's `lib/` (convention 11). Keep single-feature internals local to that feature.
 
 ---
@@ -47,7 +47,7 @@ Before exporting a new interface, answer three questions:
 ## 3. Principles
 
 - **Depth is a property of the interface, not file size.** Splitting a complex function (`complexity > 10`) into private single-job helpers inside the same module preserves depth; leaking each helper as a public export or single-caller micro-file destroys it.
-- **The Deletion Test:** ask what happens if you delete the module and inline it into its callers. UI primitives (`Button`, `Dialog`, convention 11) pass because deleting them scatters focus rings, motion, tokens, and accessibility across every caller. Pass-through wrappers that only rename arguments or forward one call fail — delete them.
+- **The Deletion Test:** ask what happens if you delete the module and inline it into its callers. UI primitives (`Button`, `Dialog`, convention 11) pass because deleting them scatters focus rings, motion, tokens, and accessibility across every caller. Pass-through wrappers that only rename arguments or forward one call fail, delete them.
 - **The interface is the test surface.** Write tests in `<area>/tests/` (convention 7) that exercise a deep module through its public entry point. When tests mirror every private helper file, refactoring internals breaks tests even though behavior never changed.
 - **One adapter is a hypothetical seam; two adapters is a real seam.** Do not invent an interface + factory + dependency-injection layer for a dependency that has only one real implementation. Introduce a seam only when two real adapters exist (typically production external I/O and a fast, deterministic test double).
 - **Minimize reader load** (the companion to the Deletion Test and 1-adapter rule):

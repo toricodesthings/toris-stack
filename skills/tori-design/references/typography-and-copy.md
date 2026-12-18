@@ -3,7 +3,7 @@
 Tori Design achieves warmth, poise, and razor-sharp UI legibility by pairing **two variable geometric-humanist typefaces** with strict optical sizing, restrained font weights, disciplined iconography, and ruthless copy economy.
 
 > **Order of Operations:** Always edit **Copy before Typography and Layout**. The real length of a headline, label, or metric determines its optical scale and how the layout balances around it.
-> *(For Arabic, Persian, Urdu, or Hebrew interfaces, apply the script overrides in [`./rtl-and-bidi.md`](./rtl-and-bidi.md) — they win wherever they differ from Latin rules below.)*
+> *(For Arabic, Persian, Urdu, or Hebrew interfaces, apply the script overrides in [`./rtl-and-bidi.md`](./rtl-and-bidi.md); they win wherever they differ from Latin rules below.)*
 
 ---
 
@@ -21,7 +21,7 @@ Tori Design achieves warmth, poise, and razor-sharp UI legibility by pairing **t
   - **Numerical readouts, dials, clocks, and stat figures** (`tabular-nums`, poised `450–550` weight)
 - **`Sora Variable` (`--font-sans`):** Open apertures and crisp clarity at small sizes. Default on `html` for:
   - List/table rows, card bodies, navigation items, menus, form inputs, chips, captions, and long-form prose
-- **`--font-mono`:** Reserved strictly for code snippets, commit hashes, raw IDs, `<kbd>` technical tokens, or dense telemetry tables — never as a substitute for `Outfit` figures.
+- **`--font-mono`:** Reserved strictly for code snippets, commit hashes, raw IDs, `<kbd>` technical tokens, or dense telemetry tables, never as a substitute for `Outfit` figures.
 - **Brand & Fallback Rules:**
   - If a product has a deliberate, non-slop brand typeface, keep it and apply Tori's scale/weight/tracking discipline. An unchosen default `Inter` or `Arial` may be upgraded to `Outfit` + `Sora`.
   - Preload variable `.woff2` files in `<head>`, set `font-optical-sizing: auto` and `-webkit-font-smoothing: antialiased` on `html`, and fall back cleanly to `system-ui` when external fonts are disallowed.
@@ -30,7 +30,7 @@ Tori Design achieves warmth, poise, and razor-sharp UI legibility by pairing **t
 
 ## 2. The Optical Type Ladder & Weight Restraint
 
-Hierarchy comes from **scale, placement, and ink contrast (`--ink-primary` / `--ink-soft` / `--ink-muted`) — never heavy bolding**. Keep UI weights between `400` and `600` (`650` max in prose `<strong>`); **ban `800–900` ultra-bold headings, gradient-clipped text, and UI italics**.
+Hierarchy comes from **scale, placement, and ink contrast (`--ink-primary` / `--ink-soft` / `--ink-muted`): never heavy bolding**. Keep UI weights between `400` and `600` (`650` max in prose `<strong>`); **ban `800–900` ultra-bold headings, gradient-clipped text, and UI italics**.
 
 **Comfort Is Contextual:** Tori's eyes are not great, so nothing may make a reader squint or lean in. That is a judgment in context, never one fixed number. The ladder below is the reference, and Cadence at its default (unscaled) size is the calibration of comfortable: a `10–11px` count badge or eyebrow is fine there because of its role, weight and spacing, while the same size on a sentence someone has to read is not. Size up where the context asks for it: text read at a glance or from a distance, phones, long reading, low-contrast grounds, and anything the task depends on. Keep user scaling (`root font-size` × a user setting) so people can go bigger still.
 
@@ -60,12 +60,12 @@ Hierarchy comes from **scale, placement, and ink contrast (`--ink-primary` / `--
 
 ## 3. Iconography & Zero-Emoji Discipline
 
-1. **Zero Emoji in Interface Chrome:** Never use emoji (`🏠`, `🚀`, `💰`, `👋`, `🔥`, `⚠️`, `👤`) as navigation icons, section prefixes, status badges, or inside counts (`18`). Replace every UI emoji with a clean single-stroke line icon — or remove it entirely when words or numbers read faster alone.
+1. **Zero Emoji in Interface Chrome:** Never use emoji (`🏠`, `🚀`, `💰`, `👋`, `🔥`, `⚠️`, `👤`) as navigation icons, section prefixes, status badges, or inside counts (`18`). Replace every UI emoji with a clean single-stroke line icon, or remove it entirely when words or numbers read faster alone.
 2. **No `✨` Sparkle Slop:** Never attach sparkles to buttons, headings, or pills merely to advertise AI; use a concrete tool icon only where it clarifies function.
 3. **Lucide, One Size, One Stroke:** Every UI icon comes from **Lucide**, through the framework's package (`lucide-react`, `lucide-svelte`, `lucide-vue-next`, `lucide-solid`, or `lucide` for vanilla). Bespoke SVG is reserved for focal moments and the brand glyph. Icons sit at **`16px` or `18px`** with **one** stroke width chosen in `1.5–1.8` and set explicitly on every icon (Lucide's default is `2`), `round` caps and joins.
 4. **Icon With Label by Default:** An icon beside its word separates items and makes a column scannable at a glance, so pair them by default. Icon-only is reserved for universal glyphs (close, back, more, search, play/pause, add) in dense toolbars, always with `aria-label` and `<Tip>`.
-5. **Monochrome Ink Roles & Fixed Columns:** Chrome icons inherit `--ink-soft` or `--ink-muted` (stepping to `--ink-primary` or `--accent-primary` on selection) — never give each sidebar row a different rainbow icon. When categories need color, render a quiet `6px–8px` flat dot. Place icons in a fixed-width box with a uniform `8px–10px` label gap so labels align vertically.
-6. **One Concept = One Icon, and Wordmark Integrity:** Never reuse the same icon for two unrelated actions across an app. Keep brand wordmarks clean (`Outfit` text + optional flat solid glyph — never a glossy gradient ball or glowing tile).
+5. **Monochrome Ink Roles & Fixed Columns:** Chrome icons inherit `--ink-soft` or `--ink-muted` (stepping to `--ink-primary` or `--accent-primary` on selection); never give each sidebar row a different rainbow icon. When categories need color, render a quiet `6px–8px` flat dot. Place icons in a fixed-width box with a uniform `8px–10px` label gap so labels align vertically.
+6. **One Concept = One Icon, and Wordmark Integrity:** Never reuse the same icon for two unrelated actions across an app. Keep brand wordmarks clean (`Outfit` text + optional flat solid glyph, never a glossy gradient ball or glowing tile).
 
 ---
 
@@ -82,11 +82,11 @@ Support desktop power density purely via `[data-density="compact"]` on `<html>`:
 
 Every word taxes working memory. Enforce these copy laws across product UI, marketing heroes, and mock previews:
 
-1. **Sentence Case Everywhere:** Write `Navigation`, `Paid this month`, `Wind from the NW`, `Mon` — never `PAID THIS MONTH` or `MON`.
+1. **Sentence Case Everywhere:** Write `Navigation`, `Paid this month`, `Wind from the NW`, `Mon`, never `PAID THIS MONTH` or `MON`.
 2. **Zero Exclamation Marks & Zero Trailing Periods:** Ban `!` and `!!` across UI copy. Headlines, subheads, labels, buttons, chips, tooltips, and single-line captions end **without a period** (periods belong strictly inside multi-sentence paragraphs).
 3. **Context Titles, Never Chatty Greetings:** Delete `Welcome back, Alex! 👋`. Title views by their real subject, place, or time (`October 2026`, `Weather`, or the live clock).
-4. **Terse Labels & Specific Verbs:** Write `Search` (not `Search anything...`), `Move to Trash` or `Set a place` (not `Submit`, `OK`, `Manage`, or `Click here`). State each fact **once** — delete eyebrows or subtitles that merely repeat the heading, active tab, or icon.
-5. **Baseline-Anchored Deltas:** Every change metric states what it compares against (`+12% vs last month`, `3 fewer vs last week`, `Sunset in 2h 14m` — never a bare `+12%`).
-6. **Ban Hype & Verify Every Claim:** Strip AI/SaaS buzzwords (*supercharge, seamless, unlock, magic, revolutionize, game-changing, next-gen, AI-powered*). Headlines state plainly what the product does and for whom using domain nouns. Never invent `Trusted by 10,000+ teams`, `10x faster`, or fake star strips — verify with the user first; make confirmed facts quiet and specific, and delete unverified ones.
+4. **Terse Labels & Specific Verbs:** Write `Search` (not `Search anything...`), `Move to Trash` or `Set a place` (not `Submit`, `OK`, `Manage`, or `Click here`). State each fact **once**; delete eyebrows or subtitles that merely repeat the heading, active tab, or icon.
+5. **Baseline-Anchored Deltas:** Every change metric states what it compares against (`+12% vs last month`, `3 fewer vs last week`, `Sunset in 2h 14m`, never a bare `+12%`).
+6. **Ban Hype & Verify Every Claim:** Strip AI/SaaS buzzwords (*supercharge, seamless, unlock, magic, revolutionize, game-changing, next-gen, AI-powered*). Headlines state plainly what the product does and for whom using domain nouns. Never invent `Trusted by 10,000+ teams`, `10x faster`, or fake star strips, verify with the user first; make confirmed facts quiet and specific, and delete unverified ones.
 7. **Coherent, Plausible Data:** Never ship `[X]`, `Lorem ipsum`, or `$123,456` in previews, stories, or empty states. Every linked surface on a screen must tell the **same story** (matching client names, invoice numbers, amounts, and timestamps).
-8. **Structured Empty & Error States:** Format errors calmly as `"Couldn't <verb> <noun>"` paired with a direct retry button — never raw stack traces or HTTP codes. Render empty views with a calm squircle icon medallion, one plain title, one helpful line, and an optional action chip — never loose italic `"No items found."` text. On long legal/changelog documents, show `Updated <Date> · <N> min read` (`220 WPM`) above a plain-English `"In short"` summary card.
+8. **Structured Empty & Error States:** Format errors calmly as `"Couldn't <verb> <noun>"` paired with a direct retry button, never raw stack traces or HTTP codes. Render empty views with a calm squircle icon medallion, one plain title, one helpful line, and an optional action chip, never loose italic `"No items found."` text. On long legal/changelog documents, show `Updated <Date> · <N> min read` (`220 WPM`) above a plain-English `"In short"` summary card.

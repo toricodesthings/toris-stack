@@ -2,7 +2,7 @@
 
 Use this module when **auditing, reviewing, or unslopping** an existing interface, and before your final quality gate on newly built screens. Walk every category below, log each violation with its file/location, and pair it with the **Tori Design** fix.
 
-> **Critical Boundary — Slop vs. Tori Craft:**
+> **Critical Boundary (Slop vs. Tori Craft):**
 > Generic minimalists strip slop by flattening everything into lightless flat grey, `Inter`, flat white buttons, and zero blur. **Never flatten Tori Design into generic matte minimalism.** Keep Tori's signature luminous atmosphere (the chosen `oklab` world with its light layer, overhead `inset 0 1px 0` specular catchlights, top-lit `.accent-fill`/`.lit` primary controls, `Outfit` + `Sora` typography, `superellipse(1.3)` squircles, and damped physical springs) while ruthlessly eliminating the AI-generated and corporate SaaS tells below.
 
 ---
@@ -61,7 +61,7 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | Same-kind controls styled differently, or unrelated items sharing one style | Gestalt similarity: one look per role; break similarity only for the single deliberate focal point. |
 | Grouping that only labels explain (cues disagree) | Make proximity, similarity and region agree with the meaning ([`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §5). |
 | Peeking card, edge fade, or `…` with nothing beyond it | Remove the closure cue; show "more" only where more exists. |
-| Everything rounded to `rounded-full` pills indiscriminately — OR raw sharp corners fighting rounded siblings | Concentric squircle ladder (`superellipse(1.3)` on boxes, $R_{\text{inner}} = \max(R_{\text{outer}} - (\text{padding} + \text{border}),\ R_{\text{outer}} / 2)$); true `9999px` capsules reserved for docks, orbs, chips, and compact tactile buttons. |
+| Everything rounded to `rounded-full` pills indiscriminately, OR raw sharp corners fighting rounded siblings | Concentric squircle ladder (`superellipse(1.3)` on boxes, $R_{\text{inner}} = \max(R_{\text{outer}} - (\text{padding} + \text{border}),\ R_{\text{outer}} / 2)$); true `9999px` capsules reserved for docks, orbs, chips, and compact tactile buttons. |
 | Desktop web app crushed into a narrow centered column, or equal-sized widget boxes tiled endlessly | Full desktop shell proportions (`220–280px` rail + fluid width-tiered canvas) and varied visual rhythm (compact alcoves/stats paired with one hero stage or chart). |
 
 ---
@@ -73,9 +73,9 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | Chatty greeting headers (`Welcome back, Damir! 👋`) | Name the real context, place, or time (`October 2026`, `Weather`, live clock readout). |
 | Exclamation marks (`!`, `!!`) and trailing periods on buttons, labels, titles, or captions | Calm declarative phrases with zero `!` and zero trailing periods outside multi-sentence prose. |
 | Unanchored deltas (`+12%!!`, `3 less`) | Always state the comparison baseline (`+12% vs last month`, `3 fewer vs last week`). |
-| Verbose placeholders (`Search anything...`) & hype copy (*supercharge, seamless, unlock, magic, revolutionize, AI-powered*) | Terse labels (`Search`) and plain domain nouns stating what the product actually does and for whom. |
+| Verbose placeholders (`Search anything...`) & hype copy (*supercharge, seamless, unlock, magic, revolutionize, AI-powered*) | Terse labels (`Search`) and plain domain nouns stating what the product does and for whom. |
 | `PRO`, `New ✨`, `Beta 🚀` badge litter and glowing shortcut pills | Delete unnecessary badges (or use one quiet text tag); render shortcuts as crisp `<kbd>` keycaps and counts as muted `tabular-nums`. |
-| Unverified social proof (`Trusted by 10,000+ teams`, `10x faster`, sourceless 5-star/avatar strips) | Ask the user if verified; if real, state quietly and specifically — otherwise remove. |
+| Unverified social proof (`Trusted by 10,000+ teams`, `10x faster`, sourceless 5-star/avatar strips) | Ask the user if verified; if real, state quietly and specifically, otherwise remove. |
 | Fake placeholder data (`$123,456`, `[X]`, `Lorem ipsum`) or inconsistent numbers across linked views | Plausible, coherent domain numbers and names telling the exact same story across list, chart, and detail views. |
 
 ---
@@ -86,7 +86,7 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | --- | --- |
 | Rainbow single-series bars, glowing pill bars, sparklines stuffed into every stat card, or two equal-sized charts | One hero chart (`≥ 2/3` width or central stage) on subtle hairlines with one semantic accent/ramp; secondary data as a compact strip/table/ribbon; stat cards hold clean figures (plus at most one authentic dial/object). |
 | Generic stacked-and-centered hero with `✨ Introducing 2.0` pill, 3+ CTAs, and floating purple blobs/robots/brains | Full-bleed world Scene Hero (text on calm open sky + real product rising from bottom) or Asymmetric Split (`≥ 50%` solid visual), with `1` `.accent-fill` CTA + `≤ 1` quiet secondary action. |
-| Generated image with baked-in gibberish UI text or a hard rectangular border clashing against page darks | Prompt with strict text/UI exclusions, match lighting to `--ground-*`, and blend edges seamlessly via `mask-image` radial/linear feathering. |
+| Generated image with baked-in gibberish UI text or a hard rectangular border clashing against page darks | Prompt with strict text/UI exclusions, match lighting to `--ground-*`, and feather edges via `mask-image` radial/linear feathering. |
 | `animate-pulse` / `animate-ping` on static elements, `transition-all`, `ease-in` entrances, `hover:scale-105` card jumps, or scroll-jacking parallax | Remove gratuitous loops; list explicit compositor properties; use Tori's `--ease-out-expo`, pre-sampled `linear()` springs, or `SPRINGS` (`bounce ≤ 0.15`), tactile `.press`, and lifecycle-paused ambient motion. |
 | Left-to-right layout with Arabic/Hebrew strings pasted in, positive/negative Arabic `letter-spacing`, or broken `12%+` signs | Apply [`./rtl-and-bidi.md`](./rtl-and-bidi.md): root `dir="rtl"` + `lang`, logical properties, selective icon mirroring, `<bdi>` isolation, `letter-spacing: 0` on Arabic, and script-native typefaces. |
 | **The Template Swap Tell:** Swapping the product name for another app's still fits the screen | Push the 5-line Direction harder in copy nouns, world tint, focal moment, and the single product signature. |
@@ -102,7 +102,7 @@ When asked to audit or redesign a live URL or standalone HTML page without sourc
 ```bash
 node <skill-dir>/scripts/snapshot.mjs <url-or-file> redesign/original.html [--dark | --light] [--width 1440] [--height 810]
 ```
-- Scrolls through the page to hydrate lazy images, inlines stylesheets and assets into `original.html`, and saves `original.live.png` so you inspect what humans actually see before editing. (Describe any JS-canvas animated backgrounds from the live screenshot in your audit.)
+- Scrolls through the page to hydrate lazy images, inlines stylesheets and assets into `original.html`, and saves `original.live.png` so you inspect what humans see before editing. (Describe any JS-canvas animated backgrounds from the live screenshot in your audit.)
 
 ### B. Render a 10-Second Redline Morph Video (`scripts/story.mjs`)
 When the user asks for a shareable transformation video (study [`./refs/story-dashboard-frames.webp`](./refs/story-dashboard-frames.webp) first):

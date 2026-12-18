@@ -1,6 +1,6 @@
 # Motion Physics, Pointer Dualism & Lifecycle Performance
 
-In Tori Design, **motion is physical and causal — it shows mass, spatial origin, and immediate acknowledgment of touch**. It never loops to beg for attention, bounces gratuitously on hover, or delays user input by a single millisecond.
+In Tori Design, **motion is physical and causal: it shows mass, spatial origin, and immediate acknowledgment of touch**. It never loops to beg for attention, bounces gratuitously on hover, or delays user input by a single millisecond.
 
 ---
 
@@ -21,8 +21,8 @@ Pass every candidate animation through this frequency filter before writing a si
 
 ### Hard Motion Bans (AI Slop Tells)
 - **No gratuitous infinite loops:** Ban `animate-pulse`, `animate-ping`, breathing neon glows, shimmering headings, floating/bobbing cards, and scroll-jacking parallax on static content. (A live status dot or active weather sky may move subtly **only** while genuinely live, freezing immediately when paused or stale.)
-- **No `hover:scale` card jumps or bouncy UI:** Hovering a card or row shifts surface tint or specular rim (`140ms`) — never scales cards up across neighbors or wobbles with undamped springs.
-- **No multi-directional load circus:** At most **one** calm entrance on initial page load (`6px–12px` rise + fade over `300ms–450ms`, `40ms–60ms` stagger across `≤ 6` items) — never cards flying in from four directions.
+- **No `hover:scale` card jumps or bouncy UI:** Hovering a card or row shifts surface tint or specular rim (`140ms`), never scales cards up across neighbors or wobbles with undamped springs.
+- **No multi-directional load circus:** At most **one** calm entrance on initial page load (`6px–12px` rise + fade over `300ms–450ms`, `40ms–60ms` stagger across `≤ 6` items), never cards flying in from four directions.
 - **No split units (common fate):** Shared motion reads as shared identity. Parts of one unit (a card's image, title and action; an island and its contents) move on one spring and one origin; unrelated elements never animate in lockstep.
 - **Never start from `scale(0)` or lock input:** Nothing physical materializes from zero volume (`scale: 0.95–0.96` minimum), and every transition remains clickable/interruptible mid-flight.
 
@@ -48,7 +48,7 @@ Use **CSS** for state transitions and predetermined spring morphs (compositor-dr
 - **Never write `transition: all` / `transition-all`:** Name exact properties (`background-color`, `border-color`, `box-shadow`, `color`, `opacity`, `translate`, `scale`, `filter`).
 
 ### B. Velocity-Inheriting JS Springs (`SPRINGS`)
-Standardize interactive gesture physics on **two** damped presets — never invent ad-hoc stiffness/damping per component, and **keep `bounce ≤ 0.15`** on standard UI controls (ambient desktop islands morphing their outer glass shell may use a dedicated `--ease-unfold` / `--ease-fold` `linear()` spring with gentle `≤ 0.22` settle):
+Standardize interactive gesture physics on **two** damped presets: never invent ad-hoc stiffness/damping per component, and **keep `bounce ≤ 0.15`** on standard UI controls (ambient desktop islands morphing their outer glass shell may use a dedicated `--ease-unfold` / `--ease-fold` `linear()` spring with gentle `≤ 0.22` settle):
 
 | Preset | Parameters (`visualDuration` + `bounce`) | Physics Equivalent | Primary Uses |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ A desktop mouse is a `1px` cursor that leaves the button visible; a human thumb 
 
 ## 5. Compositor Discipline & Lifecycle Hygiene
 
-1. **Compositor-Only Frame Loops:** Continuous or gesture-driven animations touch **only** `transform` (`translate`, `scale`, `rotate`), `opacity`, or `clip-path` — **never** `width`, `height`, `top`, `left`, `margin`, or per-frame `backdrop-filter` / `blur()`.
+1. **Compositor-Only Frame Loops:** Continuous or gesture-driven animations touch **only** `transform` (`translate`, `scale`, `rotate`), `opacity`, or `clip-path`, **never** `width`, `height`, `top`, `left`, `margin`, or per-frame `backdrop-filter` / `blur()`.
 2. **The `<svg>` Wrapper Rule:** Browsers often repaint `<svg>` transform animations on CPU. Wrap moving SVGs inside a plain `<div>` and animate `translate`/`scale`/`opacity` on the wrapper; bake static SVG glow filters once rather than animating filter primitives.
 3. **Leaf-Direct Style Writes:** Never update `--drag-y` or `--cursor-x` per frame on a high-level container (which invalidates styles across the entire subtree). Write `el.style.translate` / `el.style.transform` directly on the leaf element.
 4. **Scroll-Driven Edge Masks (`.fade-scroll-y`):** Feather top/bottom scroll edges via CSS `animation-timeline: scroll(self block)` + `@property` mask stops instead of main-thread scroll listeners or hard `1px` borders.
@@ -96,6 +96,6 @@ A desktop mouse is a `1px` cursor that leaves the button visible; a human thumb 
 
 ## 6. Three-Signal Accessibility Adaptation
 
-1. **Reduced Motion (`prefers-reduced-motion: reduce`, `[data-motion="reduced"]`, or `:root[data-calm="true"]`):** Collapse spring travel, slides, and scale presses to `1ms` (or gentle `150ms` opacity crossfades) and freeze ambient loops in a calm static pose — while keeping color/opacity state feedback clear.
+1. **Reduced Motion (`prefers-reduced-motion: reduce`, `[data-motion="reduced"]`, or `:root[data-calm="true"]`):** Collapse spring travel, slides, and scale presses to `1ms` (or gentle `150ms` opacity crossfades) and freeze ambient loops in a calm static pose, while keeping color/opacity state feedback clear.
 2. **Reduced Transparency (`prefers-reduced-transparency: reduce`):** Raise `--glass-fill`, `--card-tint`, and `--floating-tint` to near-opaque (`92%–98%`) and disable `backdrop-filter`.
 3. **Forced Colors (`@media (forced-colors: active)`):** Preserve explicit `1px–2px` `CanvasText` / `Highlight` borders on active indicators, toggles, and focus rings so state never depends on fills alone.

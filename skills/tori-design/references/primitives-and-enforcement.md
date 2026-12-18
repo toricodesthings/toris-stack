@@ -2,7 +2,7 @@
 
 **Specs here are CSS values and roles, in any framework.** Tailwind utilities, Svelte scoped CSS and plain CSS are different spellings of the same value; the mapping table at the end of §1 translates them, and a spec never depends on one spelling.
 
-Every interactive control in Tori Design is built **once** as a shared primitive (`ui/primitives/`) and reused everywhere. Feature components supply **layout placement, size choice, and content** — never restyling a primitive's fill, border, focus ring, or hover physics ad hoc.
+Every interactive control in Tori Design is built **once** as a shared primitive (`ui/primitives/`) and reused everywhere. Feature components supply **layout placement, size choice, and content**, never restyling a primitive's fill, border, focus ring, or hover physics ad hoc.
 
 **Inheritance chain (hard rule).** Headless base (Radix, Bits UI, Melt, Reka, Kobalte or the framework's equivalent) → primitive (`ui/primitives/Button`, `Dialog`) → shared component (`Navbar`, `SettingsDialog`, which compose `Button`) → feature. Only a primitive imports the headless base or renders a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>`. A missing look is a new prop or variant on the primitive, never a copy. Change the primitive once and every screen follows. A second implementation of a primitive is banned; lint enforces it (`tori/primitive-boundary`, §3) and `jscpd` (≤ 0.7%) catches the copies that slip past. Repo-side detail: `tori-repo` convention 11.
 
@@ -11,8 +11,8 @@ Every interactive control in Tori Design is built **once** as a shared primitive
 ## 1. Core Primitive Specifications
 
 ### A. Buttons (`Button` & Editorial `ButtonLink`)
-- **Base Contract:** `.btn` (from `backbone.css`) with `white-space: nowrap; cursor: pointer; user-select: none` + `.press` tactile physics + global `:focus-visible` ring. All buttons on a screen share consistent geometry — never drop sharp rectangular buttons beside capsule/squircle controls.
-- **Padding Formula (`.btn`) — every button that fits its label:** never fixed pixel padding (`padding: 8px 16px`), never side padding set by eye, never a hardcoded icon margin (`margin-inline-start: -6px`).
+- **Base Contract:** `.btn` (from `backbone.css`) with `white-space: nowrap; cursor: pointer; user-select: none` + `.press` tactile physics + global `:focus-visible` ring. All buttons on a screen share consistent geometry; never drop sharp rectangular buttons beside capsule/squircle controls.
+- **Padding Formula (`.btn`) (every button that fits its label):** never fixed pixel padding (`padding: 8px 16px`), never side padding set by eye, never a hardcoded icon margin (`margin-inline-start: -6px`).
 
   ```css
   .btn { --py: 0.5em; --px: calc(var(--py) + (1lh - 1cap) / 2); gap: var(--px); padding: var(--py) var(--px); }
@@ -22,7 +22,7 @@ Every interactive control in Tori Design is built **once** as a shared primitive
   - `--py` is the real top/bottom padding. Sizes set it from the height token, `--py: calc((40px - 1lh) / 2)`, so heights stay on the `4px` grid and the coarse-touch `44px` floor is one variable; with no size it is `0.5em` and scales with the font.
   - `--px` adds half the empty band above the cap height, so the **visual** side inset equals the **visual** top inset at any size. With Tori's `line-height: 1` label the band is small, and the formula still holds when an app changes the leading.
   - `gap: var(--px)` keeps icon spacing on the same rule. The icon fills the line box (`1lh`, so it scales with the label) and its negative margin pulls it in by exactly the extra side padding, leaving it `--py` from the edge and from the label. This replaces the old `+4px` trailing-pad trick.
-  - **Exception — long and wide buttons:** full-width or layout-sized CTAs (`.w-full`, `data-press="wide"`) and long multi-word labels (Mistwood's `Send me a code`) get their width from the layout or a `min-inline-size`, with the label centred. Keep `.btn` for height and icon spacing, and never widen them by bumping `--px` or hand-padding the sides.
+  - **Exception (long and wide buttons):** full-width or layout-sized CTAs (`.w-full`, `data-press="wide"`) and long multi-word labels (Mistwood's `Send me a code`) get their width from the layout or a `min-inline-size`, with the label centred. Keep `.btn` for height and icon spacing, and never widen them by bumping `--px` or hand-padding the sides.
 - **Label Legibility (calibrated on Mistwood's `.btn`: `font: 520 16px/1 Outfit; letter-spacing: 0.005em`):** `Outfit` is geometric and tight-set, so it closes up and goes muddy when small and heavy. The primitive owns these rules, so callers never set label type:
   - **`Outfit` floor `14px`.** At `≥ 14px` the label is `font-display`, weight `500–520`, tracking `+0.005em` to `+0.01em`, `line-height: 1` (the flex box centres it; never pad the text with leading).
   - **Below `14px` the label switches to `Sora`** (`font-sans`, `500`, `+0.01em`). Never shrink `Outfit` to fit a chip.
@@ -47,16 +47,16 @@ Every interactive control in Tori Design is built **once** as a shared primitive
 
 ### C. Keycaps (`<kbd>`) & Passive Counts
 - Render keyboard shortcuts as tactile `<kbd>` caps (`12px`, `padding: 2px 8px`, `border-radius: 7px`, `.surface-item` fill, `--ink-soft`, `inset 0 -1px 0 var(--glass-edge-line)`).
-- Render sidebar/tab counts and metadata as quiet `tabular-nums` `--ink-muted` text — **never** glowing neon badge pills.
+- Render sidebar/tab counts and metadata as quiet `tabular-nums` `--ink-muted` text, **never** glowing neon badge pills.
 
 ### D. Floating Menus & The `⋮` Overflow Grammar
 `DropdownMenu`, `ContextMenu`, `Select`, and `Popover` share `.surface-floating .layer-floating-ui .glass-edge .morph-surface` (`12px` outer radius, `4px` padding → `8px` concentric item radius, `min-width: 200px`, `8px` viewport collision margin):
-- **Menu Item:** `display: flex; align-items: center; gap: 8px; padding-inline: 12px; padding-block: 8px; min-height: 40px; font-size: 15px` (the row size), `8px` radius, + `8%` `--ink-primary` hover/highlight wash. The primitive owns the `8px` icon–label gap and `16px` icon box — callers never add ad-hoc icon margins.
+- **Menu Item:** `display: flex; align-items: center; gap: 8px; padding-inline: 12px; padding-block: 8px; min-height: 40px; font-size: 15px` (the row size), `8px` radius, + `8%` `--ink-primary` hover/highlight wash. The primitive owns the `8px` icon–label gap and `16px` icon box, callers never add ad-hoc icon margins.
 - **At most one `⋮` (`EllipsisVertical`) menu per view header**, ordered strictly:
   1. `.micro` (`--t-fine`) uppercase `--ink-muted` group label (**no icon**)
   2. Embedded `Segmented` view switcher (if applicable)
   3. Radio sort items (`Check`)
-  4. Inline `Switch` visibility rows (`pointer-events: none` thumb track on `inline-end` — never nested bordered boxes)
+  4. Inline `Switch` visibility rows (`pointer-events: none` thumb track on `inline-end`, never nested bordered boxes)
   5. `1px` `--border-subtle` divider + bottom `--feedback-error` destructive row
 
 ### E. Dialogs vs. AlertDialogs
@@ -89,7 +89,7 @@ Sidebar, rail and settings link lists keep their `2px–4px` row gap, but the ga
 
 - **One value:** change the gap only through `--nav-gap` (`style="--nav-gap: 2px"`); never set `gap` or the pseudo's `height` to a different literal.
 - **`position: relative` on the row**, or the pseudo anchors to the wrong ancestor.
-- **`li + li`:** the first row gets no pseudo — there is no gap above it.
+- **`li + li`:** the first row gets no pseudo; there is no gap above it.
 - **`::after`, not `::before`:** `.glass-edge` owns `::before` on the active row.
 - **No `overflow: hidden` on the row:** it clips the pseudo sticking out above it. Clip inner content instead (`truncate` on the label).
 - **Logical `inset-inline`:** the strip follows RTL mirroring for free.

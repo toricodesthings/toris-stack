@@ -80,7 +80,7 @@ Bottom `Cancel` / `Save` bars collide with home indicators and jump over virtual
 └──────────────────────────────────────────────┘
 ```
 - **Left slot:** `44×44px` circular `✕` close button (or `<` back chevron in sub-views, moving `✕` right).
-- **Center slot:** Mathematically centered `20px` `Outfit` title (`truncate`) — render an `aria-hidden` `44×44px` spacer on the right whenever no confirm button is present so the title never drifts off-center.
+- **Center slot:** Mathematically centered `20px` `Outfit` title (`truncate`); render an `aria-hidden` `44×44px` spacer on the right whenever no confirm button is present so the title never drifts off-center.
 - **Right slot (when confirming):** `44×44px` circular `.accent-fill` `✓` button (`onmousedown={(e) => e.preventDefault()}` so tapping `✓` never blurs an active input before commit runs).
 
 ### B. Sheet Drag & Velocity Thresholds (`SheetGesture`)
@@ -94,6 +94,6 @@ Bottom `Cancel` / `Save` bars collide with home indicators and jump over virtual
 
 ## 5. Safe Areas, Virtual Keyboard & Standalone Polish
 
-- **Viewport & Standalone Locks:** Include `viewport-fit=cover`, lock root overscroll in `standalone`/`fullscreen` display modes, and clamp edge chrome with `max()` (`padding-top: max(0.625rem, env(safe-area-inset-top))`, `padding-bottom: max(1rem, env(safe-area-inset-bottom))`, landscape `padding-inline` with `env(safe-area-inset-left/right)`).
+- **Viewport & Standalone Locks:** Include `viewport-fit=cover`, lock root overscroll in `standalone`/`fullscreen` display modes, and clamp edge chrome with `max()` (`padding-top: max(0.625rem, env(safe-area-inset-top))`, `padding-bottom: max(1rem, env(safe-area-inset-bottom))`, `orientation: landscape` `padding-inline` with `env(safe-area-inset-left/right)`).
 - **Virtual Keyboard Adaptation:** Track `window.visualViewport` to pin open sheets cleanly above the software keyboard and collapse bottom safe-area padding (`padding-bottom: 0`) while an input is focused so no dead band sits above the keys.
 - **Phone Header Glass Orbs (`< 768px`):** Icon-only header controls wear `44×44px` circular frosted glass (`rounded-full`, `blur(12px) saturate(1.4)`, `1px` subtle rim, `scale: 1.08` touch swell).

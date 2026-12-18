@@ -1,6 +1,6 @@
 # Page Layout Flows, Universal Archetypes, Data Views & Skeletons
 
-Every screen in Tori Design — from compact desktop stages and analytical dashboards to workspaces, landing heroes, and documentation — feels like **a composed, luminous room in the same atmospheric world**, choosing the spatial archetype that matches the user's real task.
+Every screen in Tori Design, from compact desktop stages and analytical dashboards to workspaces, landing heroes, and documentation, feels like **a composed, luminous room in the same atmospheric world**, choosing the spatial archetype that matches the user's real task.
 
 ---
 
@@ -36,15 +36,15 @@ Never stretch prose or list rows edge-to-edge across ultrawide monitors; pick an
 - **List & Table Discipline (`default` / `wide`):**
   - Collapsible section headers (chevron + sentence-case title + muted `tabular-nums` count).
   - **Distinct Table/List Row States:** Header row, resting row, active/in-use row, selected row (`--row-tint-up` / `--row-wash`), and `:focus-visible` keyboard row must each read clearly apart without neon borders. Right-align numeric columns (`tabular-nums`).
-- **Spatial / Kanban Board (`full`):** Horizontally scrollable `28px` squircle columns on desktop; on compact touch, **never force 2D micro-scrolling** — show **one full-width active column** beneath a `LensScrub` column chooser with horizontal swipe paging (`SPRINGS.GLIDE`).
+- **Spatial / Kanban Board (`full`):** Horizontally scrollable `28px` squircle columns on desktop; on compact touch, **never force 2D micro-scrolling**, show **one full-width active column** beneath a `LensScrub` column chooser with horizontal swipe paging (`SPRINGS.GLIDE`).
 
 ### Archetype 4: Analytical Dashboard, Telemetry & Charts
 *Job: Make trends, comparisons, and system health legible in seconds without dashboard slop.*
 - **Varied Grid Rhythm:** Never tile equal-width boxes each holding a mini-chart. Compose a clear hierarchy: e.g., `3–4` compact equal-height stat alcoves/cards in a top strip above **one** primary hero chart (`≥ 2/3` width, `280px–360px` tall) paired beside a narrower ranked list or table.
-- **Stat Cards Are Figures, Not Mini-Dashboards:** Each stat card holds a sentence-case label, a poised `28px–32px` `Outfit` `tabular-nums` figure, and a baseline-anchored delta (`+12% vs last month`). **Ban decorative sparklines, fake tallies, and filler icons** inside stat cards (an authentic rendered object or radial dial is allowed *only* when it literally represents the counted entity, such as a payment card beside card spend or a radial gauge beside active capacity).
+- **Stat Cards Are Figures, Not Mini-Dashboards:** Each stat card holds a sentence-case label, a poised `28px–32px` `Outfit` `tabular-nums` figure, and a baseline-anchored delta (`+12% vs last month`). **Ban decorative sparklines, fake tallies, and filler icons** inside stat cards (an authentic rendered object or radial dial is allowed *only* when it represents the counted entity, such as a payment card beside card spend or a radial gauge beside active capacity).
 - **Chart Craft:**
   - Match form to data: **line/area curve** for trends over time (e.g., hourly sky temperature), **bars** for discrete comparisons, **stacked split ribbon or bar list** for share/laps, **progress arc/fuse** for single targets.
-  - Sit charts on whisper-quiet hairlines with muted sentence-case labels (`Mon`, `Tue`, `160k` — never `MON`, `TUE`).
+  - Sit charts on whisper-quiet hairlines with muted sentence-case labels (`Mon`, `Tue`, `160k`, never `MON`, `TUE`).
   - **One Accent per Chart:** Highlight the primary series, current period, or tracked threshold in `--accent-primary` (or a physically meaningful environmental ramp); keep historical comparisons and secondary series in quiet neutral steps. Use multiple hues **only** when distinct series genuinely require differentiation, and even then let one lead with zero neon bar glows.
 
 ### Archetype 5: Temporal Schedule, Timeline & Matrix
@@ -58,12 +58,12 @@ Never stretch prose or list rows edge-to-edge across ultrawide monitors; pick an
 
 ### Archetype 7: Editorial Landing, Scene Heroes & Documentation
 *Job: Tell a product's story with unmistakable identity, or present long-form docs with effortless clarity.*
-- **Hero Composition (Three Valid Structures — Never Generic Centered Slop):**
+- **Hero Composition (three valid structures, never generic centered slop):**
   1. **World Scene Hero (Strongest):** One full-bleed painted/rendered horizon scene from the product's world fills the viewport; the subject anchors one side while the headline, subhead (`≤ 36rem`), and actions sit on **calm open sky/space** at optical upper-center, with the **real product preview** rising from the bottom edge to invite scrolling.
   2. **Asymmetric Split Hero:** Copy block vertically centered against **one solid product visual** given `≥ 50%` width (shorten tall visuals rather than pushing copy down; avoid scattered floating micro-cards).
   3. **Product-Stage Hero:** Short centered headline + actions above a wide, interactive or code-built product stage. *(Reserve visual-free centered stacks strictly for brief announcements.)*
 - **One Purpose, Top to Bottom:** A landing page has one purpose: one promise, one audience, one action (`Download`, `Start free`). Every chapter below the hero supports that one action; anything that doesn't (a second product, a newsletter, a feature catalogue) goes to its own page. Fewer, stronger chapters beat a long scroll of equal sections.
-- **Hero & Nav Restraint:** Quiet top nav (logo + links + quiet `Log in` text link + **one** button; collapses to one menu button on mobile). Inside the hero: **one** primary `.accent-fill` CTA and **at most one** secondary button — zero pill badges (`✨ Introducing 2.0`) above the `<h1>` and zero avatar/star clutter stacked under the buttons. Compose `100dvh` with no dead empty band.
+- **Hero & Nav Restraint:** Quiet top nav (logo + links + quiet `Log in` text link + **one** button; collapses to one menu button on mobile). Inside the hero: **one** primary `.accent-fill` CTA and **at most one** secondary button, zero pill badges (`✨ Introducing 2.0`) above the `<h1>` and zero avatar/star clutter stacked under the buttons. Compose `100dvh` with no dead empty band.
 - **Mobile Hero Simplification:** Stack in reading order (visual after actions) and **simplify** dense product previews (fewer rows/columns, no text `< 11px`) instead of scaling a desktop UI down into illegible micro-text.
 - **Narrative Chapters & Structured Docs:** Apply `content-visibility: auto` + `contain-intrinsic-size` to below-the-fold chapters. On documentation, changelog, and legal pages (`wide` tier), render an atmospheric masthead (`Updated <Date> · <N> min read`), desktop sticky `tabular-nums` TOC (`01`, `02`; mobile `<details>` drawer), and an `"In short"` `.surface-card` summary before detailed sections.
 
@@ -71,5 +71,5 @@ Never stretch prose or list rows edge-to-edge across ultrawide monitors; pick an
 
 ## 3. Instant Navigation & Geometry-Matched Skeletons
 
-1. **Switch routes on frame 1** with intent prefetching (`hover` / `pointerdown`) — never block navigation on network fetches.
+1. **Switch routes on frame 1** with intent prefetching (`hover` / `pointerdown`); never block navigation on network fetches.
 2. **Never flash blank or `EmptyState` while loading.** Render a view-matched `Skeleton` inside the real shell header matching exact squircle radii, alcove/card heights, and column widths with a calm `2s` translucent shimmer so hydration produces **zero Cumulative Layout Shift (CLS)**.

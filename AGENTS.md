@@ -23,7 +23,7 @@ Cross-harness Agent Skills bundle and deterministic verification scripts for Tor
 
 ## Gotchas
 
-- `hooks.json` + `plugin.json` at root serve Agent Plugins 1.1 (Codex, Antigravity, Copilot, Kiro); `hooks/hooks.json` is auto-discovered by Claude Code plugins — never duplicate a `"hooks"` entry in `.claude-plugin/plugin.json`, and keep `plugin.json` and `.claude-plugin/plugin.json` versions aligned.
+- `hooks.json` + `plugin.json` at root serve Agent Plugins 1.1 (Codex, Antigravity, Copilot, Kiro); `hooks/hooks.json` is auto-discovered by Claude Code plugins; never duplicate a `"hooks"` entry in `.claude-plugin/plugin.json`, and keep `plugin.json` and `.claude-plugin/plugin.json` versions aligned.
 - `skills/tori-design/resources/backbone.css` is copied into greenfield apps and must stay at 0 `scan.mjs` and 0 `[HL]` `measure.mjs` findings.
 
 ## Commands and gates
