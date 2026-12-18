@@ -111,7 +111,7 @@ Meta (linked homes):
 - Stop only for the irreversible list in [`references/worker-brief.md`](./references/worker-brief.md) and anything the repo's `.claude/settings.json` denies.
 - "No" is an acceptable answer when the request rests on a wrong premise.
 - Never hand the human a check you could run.
-- Commit each concern as it lands. Push after `proof` returns `VERIFIED`. No pull requests.
+- Commit each concern as it lands. Push once `proof` returns `VERIFIED`, or at an approved plan's Ship step. No pull requests.
 - Use git worktrees only in `achieve`.
 
 ---
@@ -120,9 +120,9 @@ Meta (linked homes):
 
 - You run the playbook and own every diff. Review each worker's diff and write the summary yourself.
 - Every kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, with `<tori-dev>` replaced by this skill's absolute folder path. Then give the goal, the done predicate, and file pointers.
+- One worker owns code-coupled work (an approved plan, one fix) from start to finish, as the plan's Building section says. Fan out only for independent artifacts: audits, separate investigations, competing prototypes.
 - Start fresh workers by default, for retries, follow-ups and verification. Resume one only when it holds costly state: its checkout, uncommitted changes, or a running process.
-- The builder never gives the verdict; [`proof`](./playbooks/proof.md) does.
-- With no subagent tool, write the kickoff and ask the user to run it in a fresh session. Until then the verdict is `NOT VERIFIED (no independent verifier)`.
+- With no subagent tool, build it yourself; [`proof`](./playbooks/proof.md) says how the verdict works then.
 
 ---
 
