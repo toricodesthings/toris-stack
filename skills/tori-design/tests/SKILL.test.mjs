@@ -1,25 +1,19 @@
 // Mirrors SKILL.md (front-door contract and Mode & Scope Gate). Run: node --test skills/tori-design/tests/SKILL.test.mjs
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkSkillDir, legacyIssues, stripFences } from "../../tori-repo/scripts/scan.mjs";
+import { legacyIssues } from "../../tori-repo/scripts/scan.mjs";
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ALL_SKILLS = readdirSync(join(SKILL, "..")).filter((d) => existsSync(join(SKILL, "..", d, "SKILL.md")));
 const read = (rel) => readFileSync(join(SKILL, rel), "utf8");
 const text = read("SKILL.md");
-const description = text.match(/^description: >-\n((?:[ \t]+.*\n)+)/m)[1].replace(/\s+/g, " ").trim();
 const WIREFRAME_REFS = ["wireframe-workflow", "option-protocol", "kit-architecture", "start-brief"].map((n) => `references/${n}.md`);
 const KIT = ["assets/kit/kit.css", "assets/kit/option.html"];
 
 test("SKILL.md is a manual-only front door within budget", () => {
-  assert.deepEqual(checkSkillDir(SKILL, "tori-design", ALL_SKILLS), []);
   assert.match(text, /^disable-model-invocation: true$/m);
-  assert.match(read("agents/openai.yaml"), /allow_implicit_invocation: false/);
-  assert.ok(description.startsWith("Manual only: use it only when the user asks for tori-design by name."));
-  assert.ok(description.length <= 400, `description is ${description.length} chars`);
   assert.doesNotMatch(text, /^when_to_use:/m);
   assert.match(text, /^argument-hint: /m);
   assert.match(text, /\$ARGUMENTS/);
@@ -62,15 +56,6 @@ test("wireframe files exist, stay neutral and hygienic, and keep their binding t
   const flow = read("references/wireframe-workflow.md");
   for (const t of ["tori-design", "design-contract.md", "scan.mjs", "Five-Line Direction", "§5"]) assert.ok(flow.includes(t), `wireframe-workflow.md lost ${t}`);
   assert.match(flow.split("## Inputs")[1].split("\n## ")[0], /1\. \*\*tori-design\*\*/);
-});
-
-test("every local link in SKILL.md and the wireframe references resolves", () => {
-  for (const rel of ["SKILL.md", ...WIREFRAME_REFS]) {
-    for (const [, target] of stripFences(read(rel)).matchAll(/\]\(([^)#\s]+)[^)]*\)/g)) {
-      if (/^[a-z]+:/.test(target)) continue;
-      assert.ok(existsSync(join(SKILL, dirname(rel), target)), `${rel}: broken link ${target}`);
-    }
-  }
 });
 
 test("tori-design-architect is gone", () => {

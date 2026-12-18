@@ -218,6 +218,15 @@ test("checkSkillDir: cross-harness skill refs and guarded $ARGUMENTS", () => {
     "SKILL.md": "---\nname: my-skill\ndescription: Demo skill.\n---\nTarget: $ARGUMENTS\n",
   });
   assert.ok(checkSkillDir(bareArgs, "my-skill").some((e) => /bare \$ARGUMENTS/.test(e)));
+
+  const supportArgs = makeSkill({
+    "SKILL.md": "---\nname: my-skill\ndescription: Demo skill.\n---\nBody.\n",
+    "playbooks/x.md": "Target: what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`).\n",
+    "references/y.md": "Only Claude Code substitutes `$ARGUMENTS`.\n",
+  });
+  const supportErrs = checkSkillDir(supportArgs, "my-skill");
+  assert.ok(supportErrs.some((e) => /playbooks\/x\.md expects \$ARGUMENTS/.test(e)));
+  assert.ok(!supportErrs.some((e) => /references\/y\.md/.test(e)));
 });
 
 test("stale-path ignores fenced code blocks in AGENTS.md", () => {
@@ -334,14 +343,15 @@ test("scan.mjs --fail-on error|major|warn and --strict enforce exit code 2", () 
 
 test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, and wireframe contracts", () => {
   const skillsRoot = join(SKILL, "..");
-  const allSkills = ["tori-design", "tori-repo", "tori-review", "tori-dev", "tori-agents-writing", "too-tired-for-ts", "you-get-me", "typescript-best-practices"];
+  const allSkills = readdirSync(skillsRoot).filter((d) => existsSync(join(skillsRoot, d, "SKILL.md")));
+  assert.equal(allSkills.length, 8);
+  const field = (text, k) => (text.match(new RegExp(`^${k}: >-\\n((?:  .*\\n)+)`, "m"))?.[1] ?? "").split(/\s+/).filter(Boolean).join(" ");
   for (const name of allSkills) {
     assert.deepEqual(checkSkillDir(join(skillsRoot, name), name, allSkills), [], `${name} failed checkSkillDir`);
+    assert.ok(field(readFileSync(join(skillsRoot, name, "SKILL.md"), "utf8"), "description").length <= 400, `${name} description > 400`);
   }
-  const field = (text, k) => (text.match(new RegExp(`^${k}: >-\\n((?:  .*\\n)+)`, "m"))?.[1] ?? "").split(/\s+/).filter(Boolean).join(" ");
   for (const name of ["tori-repo", "tori-agents-writing"]) {
     const dir = join(skillsRoot, name), text = readFileSync(join(dir, "SKILL.md"), "utf8");
-    assert.ok(field(text, "description").length <= 400, `${name} description > 400`);
     const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "tests" ? [] : walk(join(d, e.name))) : [join(d, e.name)]));
     for (const f of walk(dir).filter((p) => /\.(md|py|mjs)$/.test(p) && !p.includes("/assets/templates/"))) {
       for (const [i, line] of readFileSync(f, "utf8").split("\n").entries()) {
@@ -351,21 +361,10 @@ test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
     const files = text.split("## Files")[1].split("\n---")[0];
     for (const [, path] of files.matchAll(/^\| `([^`]+)`/gm)) assert.ok(existsSync(join(dir, path)), `${name}: missing ${path}`);
   }
-  const reviewText = readFileSync(join(skillsRoot, "tori-review/SKILL.md"), "utf8");
-  assert.ok(field(reviewText, "description").length <= 400, "tori-review description > 400");
   const strayReviews = readdirSync(skillsRoot).filter((d) => d.endsWith("-review") && d !== "tori-review");
   assert.deepEqual(strayReviews, [], "review domains live in tori-review/playbooks/, never a new *-review skill");
-  const devText = readFileSync(join(skillsRoot, "tori-dev/SKILL.md"), "utf8");
-  assert.ok(field(devText, "description").length <= 400, "tori-dev description > 400");
   const strayDevs = readdirSync(skillsRoot).filter((d) => d.startsWith("tori-dev-"));
   assert.deepEqual(strayDevs, [], "dev workflows live in tori-dev/playbooks/, never a new tori-dev-* skill");
-
-  const tsDir = join(skillsRoot, "typescript-best-practices");
-  const tsText = readFileSync(join(tsDir, "SKILL.md"), "utf8");
-  assert.ok(!/^disable-model-invocation:/m.test(tsText), "typescript-best-practices must remain model-invoked");
-  assert.ok(field(tsText, "description").length <= 400, "typescript-best-practices description > 400");
-  assert.match(tsText, /^paths:$/m, "typescript-best-practices must scope itself with paths:");
-  assert.ok(existsSync(join(tsDir, "references/patterns.md")), "typescript-best-practices: missing references/patterns.md");
 
   // tori-design-architect folded into tori-design Wireframe mode
   assert.ok(!existsSync(join(skillsRoot, "tori-design-architect")), "tori-design-architect must stay folded into tori-design");

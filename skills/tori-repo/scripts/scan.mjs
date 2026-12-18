@@ -176,7 +176,10 @@ export function checkSkillDir(dir, name, knownSkills = []) {
   }
   for (const md of walkSkillMd(dir)) {
     if (md === file) continue;
-    for (const m of stripFences(readFileSync(md, "utf8")).matchAll(refRe)) out.push(`${posix(relative(dir, md))} uses harness-specific skill syntax "${m[1]}${m[2]}": name skills bare (${m[2]})`);
+    const support = stripFences(readFileSync(md, "utf8"));
+    for (const m of support.matchAll(refRe)) out.push(`${posix(relative(dir, md))} uses harness-specific skill syntax "${m[1]}${m[2]}": name skills bare (${m[2]})`);
+    const expectsArgs = support.split("\n").some((l) => l.includes("$ARGUMENTS") && (/passes (it|them) here/i.test(l) || l.replace(/`[^`]*`/g, "").includes("$ARGUMENTS")));
+    if (expectsArgs) out.push(`${posix(relative(dir, md))} expects $ARGUMENTS: only SKILL.md receives it; name the target the kickoff or SKILL.md passes`);
   }
   // Guarded $ARGUMENTS
   for (const [i, line] of stripFences(body).split("\n").entries()) {

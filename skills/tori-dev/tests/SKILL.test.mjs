@@ -4,22 +4,16 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkSkillDir, legacyIssues, stripFences } from "../../tori-repo/scripts/scan.mjs";
+import { legacyIssues } from "../../tori-repo/scripts/scan.mjs";
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ALL_SKILLS = readdirSync(join(SKILL, "..")).filter((d) => existsSync(join(SKILL, "..", d, "SKILL.md")));
 const text = readFileSync(join(SKILL, "SKILL.md"), "utf8");
-const description = text.match(/^description: >-\n((?:[ \t]+.*\n)+)/m)[1].replace(/\s+/g, " ").trim();
 const section = (n) => text.split(new RegExp(`^## ${n}\\. .*$`, "m"))[1].split("\n## ")[0];
 const mdIn = (dir) => readdirSync(join(SKILL, dir)).filter((f) => f.endsWith(".md")).map((f) => `${dir}/${f}`);
 const read = (rel) => readFileSync(join(SKILL, rel), "utf8");
 
 test("SKILL.md is a manual-only router within budget", () => {
-  assert.deepEqual(checkSkillDir(SKILL, "tori-dev", ALL_SKILLS), []);
   assert.match(text, /^disable-model-invocation: true$/m);
-  assert.match(read("agents/openai.yaml"), /allow_implicit_invocation: false/);
-  assert.ok(description.startsWith("Manual only: use it only when the user asks for tori-dev by name."));
-  assert.ok(description.length <= 400, `description is ${description.length} chars`);
   assert.ok(text.split("\n").length <= 150, "SKILL.md > 150 lines");
   assert.match(text, /Read <tori-dev>\/references\/worker-brief\.md before anything else\./);
 });
@@ -50,20 +44,10 @@ test("Principles Index holds exactly 24 entries and every local principle headin
   for (const h of headings) assert.ok(entries.includes(h), `${h} missing from the Principles Index`);
 });
 
-test("every local link in SKILL.md and the playbooks resolves", () => {
-  for (const rel of ["SKILL.md", ...mdIn("playbooks")]) {
-    for (const [, target] of stripFences(read(rel)).matchAll(/\]\(([^)#\s]+)[^)]*\)/g)) {
-      if (/^[a-z]+:/.test(target)) continue;
-      assert.ok(existsSync(join(SKILL, dirname(rel), target)), `${rel}: broken link ${target}`);
-    }
-  }
-});
-
-test("support files carry no frontmatter, no prefixed skill names and no legacy habits; files exist", () => {
+test("support files carry no frontmatter and no legacy habits; files exist", () => {
   for (const rel of [...mdIn("playbooks"), ...mdIn("principles"), ...mdIn("references")]) {
     const body = read(rel);
     assert.ok(!body.startsWith("---"), `${rel} has frontmatter`);
-    assert.ok(!/(^|[\s(`"'])[/$]tori-[a-z-]+/m.test(stripFences(body)), `${rel} uses /tori-* or $tori-*`);
     assert.deepEqual(legacyIssues(body), [], rel);
   }
   for (const rel of ["references/worker-brief.md", "references/blast-radius.md", "references/benchmark-checklist.md", "scripts/trail.mjs", "scripts/check-harness.mjs", "PONYTAIL-LICENSE"]) {

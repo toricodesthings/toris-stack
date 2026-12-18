@@ -43,7 +43,7 @@ const PUNCTUATION = [
   ["Curly quotes", /[“”‘’]/, "straight quotes"],
   ["Decorative emoji", /(?![©®™‼⁉\u2190-\u21ff])\p{Extended_Pictographic}/u, "delete it"], // arrows are notation
   ["Em-dash", /—/, "a period or comma", (line) => /^#\s/.test(line)], // `# <path> — <job>` headings are the Tori form
-  ["En-dash join", /\p{L}\s+–\s+\p{L}/u, "a period or comma"], // unspaced ranges (1–2, §1A–B) and code ranges are fine
+  ["En-dash join", /\p{L}\s+–\s+\p{L}/u, "a period or comma"], // unspaced ranges (1–2, 1A–B) and code ranges are fine
 ];
 
 export function lint(text, lexicon = parseLexicon()) {

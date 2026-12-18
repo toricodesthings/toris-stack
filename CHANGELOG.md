@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Scan flags playbooks and references that expect `$ARGUMENTS`; only `SKILL.md` receives it.
+- `unslop.mjs` allows unspaced and code-span ranges and arrows; the stack now passes its own `unslop` gate.
 - `you-get-me` hands back the agreed prompt instead of building it; pass it to `tori-dev` to build.
 - `tori-dev` follows `pstack`'s proof bar: trivial changes skip `proof`; otherwise no worse than base and own tests pass.
 - **Breaking:** `tori-design-architect` folds into manual-only `tori-design`; reviews and fixes get no wireframes.
