@@ -1,19 +1,14 @@
 ---
 name: tori-repo
 description: >-
-  Repo conventions binding in every Tori repo. Load before adding, moving or
-  naming files, folders, areas, tests, scripts, skills or docs; splitting
-  functions; building primitives; changing lint or CI; or placing AGENTS.md,
-  CLAUDE.md, README.md or developer-docs/. Sets up or aligns repos. Not for
-  prose, PRs or slop (`tori-agents-writing`), UI (`tori-design`) or UI review
+  Manual only: use it only when the user asks for tori-repo by name.
+  Repo conventions for Tori repos: where files, folders, areas, tests,
+  scripts, skills and docs live; lint and CI wiring; AGENTS.md, CLAUDE.md,
+  README.md and developer-docs/ placement. Sets up or aligns repos. Not for
+  prose (`tori-agents-writing`), UI (`tori-design`) or reviews
   (`tori-review`).
-when_to_use: >-
-  "fix the drift", "align Wisp with Cadence", "set up a new repo", "add a
-  package", "where should this go", "where should this rule go", "should this
-  folder get an AGENTS.md", "set up a plan file", "add a lint rule", "dedupe
-  this", "make this shared", "this function does too much", "restructure the
-  docs". For prose, README, guide, PR, commit, skill, plan or anti-slop edits,
-  use tori-agents-writing; for audits, use tori-review.
+argument-hint: "[mode, repo path, or convention]"
+disable-model-invocation: true
 ---
 
 # Tori Repo
@@ -22,7 +17,7 @@ Every repo should teach a cold agent everything it needs in two reads, and every
 
 Load the sections the Files table names for your mode. Never work from memory of the rules.
 
-**Scope.** This skill decides *where* things live and *how* agent files are structured. `tori-agents-writing` owns prose, README, guide, PR, commit, skill, plan and anti-slop writing craft. A repo's `developer-docs/MANIFESTO.md` decides *what* the product is and *why*. If a repo's own `AGENTS.md` disagrees with this skill, that is drift: report it and don't quietly follow either one.
+**Scope.** This skill decides *where* things live and *how* agent files are structured. `tori-agents-writing` (read `../tori-agents-writing/SKILL.md`) owns prose, README, guide, PR, commit, skill, plan and anti-slop writing craft. A repo's `developer-docs/MANIFESTO.md` decides *what* the product is and *why*. If a repo's own `AGENTS.md` disagrees with this skill, that is drift: report it and don't quietly follow either one.
 
 ## Terms
 
@@ -48,7 +43,7 @@ Load the sections the Files table names for your mode. Never work from memory of
 
 Full detail lives in `references/conventions.md` under the matching number.
 
-1. **`AGENTS.md` is agent truth; `README.md` is for humans.** Take rules from `AGENTS.md` only and never cross-link the two; load `tori-agents-writing` for prose craft.
+1. **`AGENTS.md` is agent truth; `README.md` is for humans.** Take rules from `AGENTS.md` only and never cross-link the two; read `../tori-agents-writing/SKILL.md` for prose craft.
 2. **Pointers, never copies.** Every `AGENTS.md` has a `CLAUDE.md` (`@AGENTS.md`) beside it; no `CONTEXT.md`, orphan pointers, or instructions in other tools' files (`.cursorrules`, `.claude/rules/`).
 3. **The waterfall.** Root → area → sub-folder (`SKILL.md` §4), each within word and token budgets.
 4. **The root is small.** Copy `assets/templates/AGENTS.root.md` (with `_Avoid_` terms, the 3-part gotcha bar, and exact shared sections).
@@ -82,7 +77,7 @@ Follow loads only the `references/conventions.md` sections the change touches:
 | writes or splits a function | 12 |
 | adds a shared component, client or primitive | 11 |
 | changes lint, format or CI | 9 |
-| edits an agent file, doc, guide, PR or commit | 1, 2, 4, 5, 6 (plus `tori-agents-writing` for prose and anti-slop) |
+| edits an agent file, doc, guide, PR or commit | 1, 2, 4, 5, 6 (plus read `../tori-agents-writing/SKILL.md` for prose and anti-slop) |
 | adds a `.env` file, a publish, deploy or delete command, or edits `.claude/settings*.json` | 9 |
 
 ---
@@ -114,7 +109,7 @@ Follow loads only the `references/conventions.md` sections the change touches:
 ICM's context hierarchy applied recursively: each level routes down and adds only what holds at that level. Agents load nested files automatically (Codex/Antigravity walk up, Gemini CLI scans subdirectories, Claude Code loads sub-folder `CLAUDE.md` on read).
 
 - **Root:** facts every task needs; no area rules.
-- **Area:** always present — each app, service, crate or package group (`apps/*`, `packages/` in a monorepo; distinct stacks like `src/`, `src/server/`, `meter/` in a single-app repo).
+- **Area:** always present: each app, service, crate or package group (`apps/*`, `packages/` in a monorepo; distinct stacks like `src/`, `src/server/`, `meter/` in a single-app repo).
 - **Sub-folder:** only when rules hold *only* inside it **and** either push the area over budget or the folder is often edited alone (a domain, primitives kit, rig). One or two rules stay in the area file.
 - A child never restates its parent. Parents list each child in one line under "Where to go".
 - Over budget: split downward or move facts into code (types, tests, lint), never sideways into a doc.

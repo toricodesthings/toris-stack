@@ -42,7 +42,7 @@ In a single-app repo (no `apps/`), the areas are the top-level source folders th
 | `developer-docs/*` | both | plans, design, manifesto: private, never committed |
 
 - An agent never reads a `README.md` for context, including `developer-docs/README.md`. Anything an agent needs goes in `developer-docs/AGENTS.md`.
-- For writing voice (`AGENTS.md` vs humanized `README.md`), Diátaxis modes, sentence clarity, reader load, positive framing, anti-slop and pruning, load `tori-agents-writing`.
+- For writing voice (`AGENTS.md` vs humanized `README.md`), Diátaxis modes, sentence clarity, reader load, positive framing, anti-slop and pruning, read `../../tori-agents-writing/SKILL.md`.
 - No Markdown link from an `AGENTS.md` to a README, or the other way round [`cross-link`]. Mentioning the word is fine.
 - Edit a README only when the user asks, or when your change makes one of its lines wrong.
 
@@ -138,13 +138,13 @@ push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 | Skill | Lives in | Claude entry |
 | --- | --- | --- |
 | local (repo-wide or area-specific) | `.agents/skills/<name>/` (committed) | `.claude/skills/<name>` → `../../.agents/skills/<name>` |
-| from a plugin (`tori-design`, `tori-design-architect`, `tori-review`, `tori-dev`, `tori-repo`, `tori-agents-writing`, `typescript-best-practices`) | `.agents/skills/<name>` → symlink into the plugin's repo, git-ignored | none: the plugin serves Claude, and a second entry loads it twice |
+| from a plugin (`tori-design`, `tori-review`, `tori-dev`, `tori-repo`, `tori-agents-writing`, `typescript-best-practices`) | `.agents/skills/<name>` → symlink into the plugin's repo, git-ignored | none: the plugin serves Claude, and a second entry loads it twice |
 
 [`skills`] enforces both rows and rejects nested `<area>/.agents/skills/` or `<area>/.claude/skills/` folders: every `.claude/skills/` entry is a symlink to its `.agents/skills/` twin, every local skill has one, and a symlink that leaves the repo is git-ignored and has no `.claude/skills/` entry. Keep all skills at the root because Antigravity, Gemini CLI and Codex do not walk down into `<area>/.agents/skills/` when opened at the repo root. Edit a plugin skill only in its own repo.
 
 - **One folder per skill, never grouped** [`skills`]: agents scan only direct children of `.agents/skills/`. Share a name prefix (`tori-*`) instead of a parent folder, and ignore a plugin family with one glob (`.agents/skills/tori-*`).
-- **Cross-harness contract** [`skills`]: valid YAML frontmatter; `name` equals the folder (`a-z`, `0-9`, single hyphens, ≤ 64 chars); `description` is 1–1,024 chars and stands alone (`when_to_use` is Claude-only); manual-only skills set all three switches (`disable-model-invocation: true`, `agents/openai.yaml` `policy.allow_implicit_invocation: false`, and `"Manual only: use it only when the user asks for <name> by name."` in `description`); never invoke a manual-only skill from another skill; refer to sibling skills bare (`Load the <name> skill`, never `/x` or `$x`); guard `$ARGUMENTS` with `"what the user wrote with the request"`.
-- For skill authoring, pointer craft and invocation choices, load `tori-agents-writing`.
+- **Cross-harness contract** [`skills`]: valid YAML frontmatter; `name` equals the folder (`a-z`, `0-9`, single hyphens, ≤ 64 chars); `description` is 1–1,024 chars and stands alone (`when_to_use` is Claude-only); manual-only skills set all three switches (`disable-model-invocation: true`, `agents/openai.yaml` `policy.allow_implicit_invocation: false`, and `"Manual only: use it only when the user asks for <name> by name."` in `description`); never invoke a manual-only sibling through a harness skill tool: a router or specialist skill reads the sibling's `SKILL.md` or `references/*.md` directly by file path; refer to sibling skills bare (`Load the <name> skill`, never `/x` or `$x`); guard `$ARGUMENTS` with `"what the user wrote with the request"`.
+- For skill authoring, pointer craft and invocation choices, read `../../tori-agents-writing/SKILL.md`.
 
 ## 9. Deterministic first
 

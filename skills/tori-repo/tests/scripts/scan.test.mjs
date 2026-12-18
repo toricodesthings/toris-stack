@@ -132,11 +132,13 @@ test("index.py --check exits 2 on missing or drifted _index.md and 0 when curren
   assert.equal(spawnSync("python3", ["-I", idx, "--check", target], { encoding: "utf8" }).status, 2);
 });
 
-test("SKILL.md: description ≤ 400, when_to_use ≤ 500, no bare §, every Files path exists", () => {
+test("SKILL.md: manual-only, description ≤ 400, no when_to_use, no bare §, every Files path exists", () => {
   const text = readFileSync(join(SKILL, "SKILL.md"), "utf8");
   const field = (k) => (text.match(new RegExp(`^${k}: >-\\n((?:  .*\\n)+)`, "m"))?.[1] ?? "").split(/\s+/).filter(Boolean).join(" ");
   assert.ok(field("description").length <= 400, `description is ${field("description").length}`);
-  assert.ok(field("when_to_use").length <= 500);
+  assert.match(text, /^disable-model-invocation: true$/m);
+  assert.match(readFileSync(join(SKILL, "agents/openai.yaml"), "utf8"), /allow_implicit_invocation: false/);
+  assert.doesNotMatch(text, /^when_to_use:/m);
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "tests" ? [] : walk(join(d, e.name))) : [join(d, e.name)]));
   for (const f of walk(SKILL).filter((p) => /\.(md|py|mjs)$/.test(p) && !p.includes("/assets/templates/"))) {
     for (const [i, line] of readFileSync(f, "utf8").split("\n").entries()) {
@@ -340,7 +342,6 @@ test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
   for (const name of ["tori-repo", "tori-agents-writing"]) {
     const dir = join(skillsRoot, name), text = readFileSync(join(dir, "SKILL.md"), "utf8");
     assert.ok(field(text, "description").length <= 400, `${name} description > 400`);
-    assert.ok(field(text, "when_to_use").length <= 500, `${name} when_to_use > 500`);
     const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "tests" ? [] : walk(join(d, e.name))) : [join(d, e.name)]));
     for (const f of walk(dir).filter((p) => /\.(md|py|mjs)$/.test(p) && !p.includes("/assets/templates/"))) {
       for (const [i, line] of readFileSync(f, "utf8").split("\n").entries()) {
@@ -397,7 +398,6 @@ test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
 
   const writingDir = join(skillsRoot, "tori-agents-writing");
   const writingText = readFileSync(join(writingDir, "SKILL.md"), "utf8");
-  assert.ok(!/^disable-model-invocation:/m.test(writingText), "tori-agents-writing must remain model-invoked");
   for (const ref of ["references/prose-and-unslop.md", "references/skill-mechanics.md"]) {
     const refPath = join(writingDir, ref);
     assert.ok(existsSync(refPath), `tori-agents-writing: missing ${ref}`);

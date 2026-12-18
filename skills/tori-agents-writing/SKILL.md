@@ -1,18 +1,13 @@
 ---
 name: tori-agents-writing
 description: >-
-  Writing craft for agent and human docs: AGENTS.md, README.md, SKILL.md, plans,
-  specs, guides, RFCs, PR descriptions, commit messages, and prompts. Load when
-  writing or editing instructions, docs, or skills, tightening prose, reducing
-  reader load, or cutting AI slop. Not for code structure (`tori-repo`) or UI
-  microcopy (`tori-design`).
-when_to_use: >-
-  "write AGENTS.md", "edit README.md", "humanize the README", "write a guide",
-  "write an RFC", "write a PR description", "tighten commit message", "write a
-  skill", "improve skill description", "write a plan", "tighten this prompt",
-  "prune AGENTS.md", "cut AI slop", "unslop this doc", "tighten prose", "review
-  docs". For repo layout or code structure, use tori-repo; for UI text, use
-  tori-design.
+  Manual only: use it only when the user asks for tori-agents-writing by name.
+  Writing craft for agent and human docs: AGENTS.md, README.md, SKILL.md,
+  plans, specs, guides, RFCs, PR descriptions, commit messages and prompts.
+  Tightens prose, cuts reader load and AI slop. Not for code structure
+  (`tori-repo`) or UI microcopy (`tori-design`).
+argument-hint: "[doc path, prose pass, or writing task]"
+disable-model-invocation: true
 ---
 
 # Tori Agents Writing
@@ -52,8 +47,8 @@ Pick the audience and Diátaxis mode before writing the first line. Give every s
 - Pair every copy-paste command with one line explaining what it does or what success looks like.
 
 ### Dual-Audience Plans & Specs
-- **Human review layer (top — Explanation mode):** a calm 2–3 sentence **Goal**, crisp **In / Out** scope, and explicit **Decisions** naming the chosen option, why it won, what was rejected, and key trade-offs. Record non-blocking choices as `Assumed: <choice>` so ready plans hold zero open questions.
-- **Cold-agent execution layer (body — How-to mode):** ordered, self-contained steps naming exact file paths, exact symbols, exact changes, and a verifiable pass signal so a cold agent can build without guessing.
+- **Human review layer (top, Explanation mode):** a calm 2–3 sentence **Goal**, crisp **In / Out** scope, and explicit **Decisions** naming the chosen option, why it won, what was rejected, and key trade-offs. Record non-blocking choices as `Assumed: <choice>` so ready plans hold zero open questions.
+- **Cold-agent execution layer (body, How-to mode):** ordered, self-contained steps naming exact file paths, exact symbols, exact changes, and a verifiable pass signal so a cold agent can build without guessing.
 
 ---
 
@@ -108,14 +103,14 @@ Write every rule and sentence so a cold reader or coding agent parses it on the 
 
 Strong procedures combine two qualities that prevent premature completion:
 
-- **Clarity (binary done vs not-done):** state a checkable finish line — a passing command, a file on disk, a table row filled, a count under budget. Replace fuzzy verbs (`ensure quality`, `polish as needed`) with exact checks.
+- **Clarity (binary done vs not-done):** state a checkable finish line: a passing command, a file on disk, a table row filled, a count under budget. Replace fuzzy verbs (`ensure quality`, `polish as needed`) with exact checks.
 - **Demand (exhaustive bounds):** state the exact scope so the model does the latent legwork instead of sampling. Name the list to cover (`every unit in the waterfall`, `all five skills`, `every caller of foo`), including flat reference files when they can drift.
 
 ---
 
 ## 6. Leading Words & Positive Framing
 
-Models anchor heavily on strong domain words. Pick **leading words** that recruit the right prior — _tight_, _red_, _seam_, _cold read_, _surgical_ — and repeat the exact token consistently instead of rotating synonyms.
+Models anchor heavily on strong domain words. Pick **leading words** that recruit the right prior (_tight_, _red_, _seam_, _cold read_, _surgical_) and repeat the exact token consistently instead of rotating synonyms.
 
 Prefer **positive framing** over negation. Naming a forbidden pattern without its target activates that pattern (*"don't think of an elephant"*):
 
