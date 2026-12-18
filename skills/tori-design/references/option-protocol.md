@@ -83,7 +83,7 @@ Once the user reviews the three options, exactly one of three outcomes follows. 
 New UI and feel decisions run `tori-design` `Wireframe` mode. Everything else gets 0 options:
 
 - **UI review (audit, score, critique):** hand off to `tori-review` (design playbook), 0 options.
-- **Minor fix, bug fix or polish (spacing fix, colour step, copy line, single control, unslop):** edit app source directly with `tori-design` loaded, 0 options.
+- **Minor fix, bug fix or polish (spacing fix, colour step, copy line, single control, unslop):** edit app source directly following `tori-design`, 0 options.
 - **Refinement (after a pick, or on shipped UI):** edit directly; build **at most 1 prototype** showing what changed, and **only when the user explicitly asks for a prototype**.
 
 ---
