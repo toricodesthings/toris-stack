@@ -6,7 +6,7 @@ How to shape data, types and boundaries. These extend the target repo's root `AG
 
 Encode the real domain in a data structure instead of scattering it across conditionals.
 
-- A state machine instead of scattered booleans or phase checks.
+- No implicit state machines: replace coupled booleans (`isLoading` plus `isError`), nullable payloads tied to a flag, and ad-hoc mutable phase variables with one explicit state and an explicit transition function or table, so illegal states and illegal transitions cannot happen.
 - A typed object instead of loose parameters or repeated shape assumptions.
 - A map, registry, lookup table or discriminated union instead of branches spread across files.
 - A module organized around one body of domain knowledge, not around steps like load, validate, save.
@@ -26,6 +26,7 @@ Pairs with the root **Comments** rule: the contract and types are the comment.
 - Make matching exhaustive so a new variant fails compilation where a case is missing.
 - Derive types from the authoritative schema instead of hand-rolling a parallel one.
 - The test: if you can write a comment explaining when a combination of fields is valid, the type is too loose.
+- For TypeScript syntax and state-transition patterns, load `typescript-best-practices` (`references/patterns.md`).
 
 ### Boundary Discipline
 
