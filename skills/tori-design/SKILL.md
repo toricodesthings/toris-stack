@@ -33,7 +33,7 @@ Read what the user wrote with the request (Claude Code passes it here: `$ARGUMEN
 | --- | --- | --- | --- |
 | 1 | **Review (hand off)** | UI review, audit, score, critique, "how does this look" | Stop and recommend `tori-review` (design playbook); edit zero files. **0 options.** |
 | 2 | **Minor fix / tweak / polish** | Spacing, colour step, copy line, icon swap, alignment, state bug, CSS fix, single-control edit, or "fix / polish / unslop / tighten" on existing UI | Edit directly via §0, §4 and §5. **0 options.** |
-| 3 | **Refinement on existing UI** | Targeted rework of a shipped or already-approved screen or component | Edit directly via §4. **0 options** by default; build **at most 1 prototype** only when the user explicitly asks for one. |
+| 3 | **Refinement on existing UI** | Targeted rework of a shipped or already-approved screen or component (unless the user asks for options or a feel decision: row 4) | Edit directly via §4. **0 options** by default; build **at most 1 prototype** only when the user explicitly asks for one. |
 | 4 | **Wireframe (New UI / Feel)** | Brand-new screen, brand-new flow, brand-new major component with no precedent, or an explicit feel-decision, wireframe or options request | Run [`references/wireframe-workflow.md`](./references/wireframe-workflow.md): **3 options** on `app-kit/`, then wait for the user's approval before production code. |
 | 5 | **Greenfield / Contract** | New app wiring `resources/backbone.css`, or creating or updating `design-contract.md` | Follow §0 and [`design-contract.md`](./references/design-contract.md). **0 options.** |
 
