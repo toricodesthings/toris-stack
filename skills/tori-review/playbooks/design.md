@@ -31,10 +31,7 @@ Pick the mode from the request and the state of the work:
 | **Finished** | Shipped screen, ready PR, "review this" | Full gate. Verdict: **Ship**, **Polish** or **Rework**. |
 | **In progress** | Mid-build, partial diff, "check where I'm at" | Judge what exists. Anything not built yet is **Pending**, never failed. Flag drift early. Verdict: **On track**, **Drifting** or **Off course**, plus guardrails for what comes next. |
 
-**Target:** whatever the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`).
-- **Given** (path, component, route, URL, PR number, screenshot, design file, or a name like "the settings sheet"): review that.
-- **Empty:** review whatever is being designed right now. Take it from this conversation first (the screen or component being built or discussed), then from the UI in the current diff (`git diff` plus untracked UI files).
-- **Unclear:** ask before rendering anything if the target is empty and neither source names one thing, if they point at different things, or if a name matches more than one screen. List the candidates you found so the user can pick one.
+**Target:** the resolved target the kickoff names.
 
 **States:** list every state the target has: first load and entrance, empty, loading, error, stale, offline, hover, focus, pressed, open and close of every overlay, reduced motion, light and dark, desktop and phone, touch, RTL if localized. A review that skips a state says so.
 

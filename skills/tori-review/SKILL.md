@@ -66,7 +66,7 @@ Pass file pointers, never your own reasons why the code is right. Do not review 
 - **One domain:** return the reviewer's report as written.
 - **Several domains:** open with one **Overall Verdict**: the worst domain verdict wins, and any Blocker blocks **Ship**. Follow with a `Domain | Verdict | Blockers | Top Lever` table, then each full domain report, then one combined **Not checked**.
 
-Edit zero files. Offer to apply the fixes or write an update plan, and wait for approval.
+Edit zero tracked files. A playbook that ends in an update plan writes it under the git-ignored `developer-docs/updates/`. Offer to apply the fixes, and wait for approval.
 
 ---
 
