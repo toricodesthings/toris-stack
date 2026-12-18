@@ -4,20 +4,20 @@ description: >-
   Manual only: use it only when the user asks for you-get-me by name. Pause on
   an unclear or rough draft, clarify goals and assumptions, reframe missing
   domain terms when needed, sharpen the task deeper (not bigger) with raw
-  sources, methods, outside proof, and experimentable prototypes, then build or
-  hand back the agreed prompt.
+  sources, methods, outside proof, and experimentable prototypes, then hand
+  back the agreed prompt.
 disable-model-invocation: true
 ---
 
 # You Get Me
 
-Pause before acting on the user's draft, whether it is one line or many pages long. Turn that draft into one clear, deeper, unambiguous prompt that you and the user both agree on, then build from it (or hand back the prompt if asked).
+Pause before acting on the user's draft, whether it is one line or many pages long. Turn that draft into one clear, deeper, unambiguous prompt that you and the user both agree on, then hand it back.
 
 ## 1. Pause & Triage
 
 - Stop before editing files, running state-changing commands, or starting build work.
 - Read what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`). Run read-only checks on files, code, or symbols the user names so you ground every step in real code rather than guesses.
-- Apply the passes below automatically based on the draft, honoring any explicit user override (`"prompt only"`, `"just clarify"`, or `"reframe first"`):
+- Apply the passes below automatically based on the draft, honoring any explicit user override (`"just clarify"` or `"reframe first"`):
   - **Clarify (always):** run Section 2.
   - **Reframe (when concepts are murky):** read [`references/reframe.md`](./references/reframe.md) when the draft describes a symptom or rough idea without naming the real domain problem, or when the user asks to reframe. Skip silently when the draft already names the right concepts.
   - **Sharpen (default for non-trivial tasks):** run Section 3. Skip only for trivial one-line requests or when the user asks to `"just clarify"`.
@@ -54,10 +54,9 @@ Return these parts cleanly:
 
 Ask the user to confirm what matches and correct anything off. Update the affected parts and restate until zero open questions, unconfirmed assumptions, or disagreements remain.
 
-## 5. Build or Hand Back
+## 5. Hand Back
 
-- **Prompt-only mode:** if the user asked for `"prompt only"` (or to paste the prompt elsewhere), stop once both sides agree and hand back the confirmed prompt without editing files.
-- **Build mode (default):** once both sides agree, lock the confirmed rewritten prompt as the **agreed prompt**, feed it back as your execution instruction, and build across sub-tasks until the external proof check passes. Stay anchored to the agreed goal without adding unapproved scope.
+Once both sides agree, hand back the confirmed prompt and stop: edit no files. The user runs it, or passes it to `tori-dev`, which proves the result.
 
 ---
 

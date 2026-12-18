@@ -12,7 +12,7 @@ paths:
 
 # TypeScript best practices
 
-Apply `Type System Discipline` and `Model the Domain` (`tori-dev`) first; this table is their TypeScript form.
+Apply `Type System Discipline` and `Model the Domain` ([`architecture.md`](../tori-dev/principles/architecture.md)) first; this table is their TypeScript form.
 
 | Rule | Summary |
 | --- | --- |
@@ -28,7 +28,7 @@ Apply `Type System Discipline` and `Model the Domain` (`tori-dev`) first; this t
 | Type guards | A guard verifies its claim; a lying guard hides the bug behind a safe name. Name them `isX` or `hasX`. |
 | Exhaustiveness | Inline `const _exhaustive: never = x;` in default arms so a new variant fails compilation. |
 | `satisfies` over `as` | Validates the value without widening literal types. |
-| Boundary validation | Parse where data crosses in, into a named domain type, then trust types inside (`Boundary Discipline`, `tori-dev`). |
+| Boundary validation | Parse where data crosses in, into a named domain type, then trust types inside (`Boundary Discipline`, same file). |
 | Schema-derived types | Reach for `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` before declaring a new interface. |
 | Object args | Pass objects, not positional args, so argument order is self-documenting. Skip on hot paths (per-frame render, tokenizers, parsers). |
 | Structured telemetry | Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code. |

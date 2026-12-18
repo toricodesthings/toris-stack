@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `you-get-me` hands back the agreed prompt instead of building it; pass it to `tori-dev` to build.
 - `tori-dev` follows `pstack`'s proof bar: trivial changes skip `proof`; otherwise no worse than base and own tests pass.
 - **Breaking:** `tori-design-architect` folds into manual-only `tori-design`; reviews and fixes get no wireframes.
 - `tori-repo` and `tori-agents-writing` go manual-only; `tori-dev` and `tori-review` read siblings by path.
