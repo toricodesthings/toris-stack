@@ -4,9 +4,9 @@ description: >-
   Manual only: use it only when the user asks for tori-review by name.
   One front door for every Tori review: matches the goal to the design (UI),
   repo (Tori-repo conventions), comments (Comment Psycho) or state (implicit
-  state machines) playbook, runs each in a fresh-context subagent that runs the
-  deterministic scripts and verifies every finding, then merges the verdicts.
-  Reports and proposes fixes; never edits.
+  state machines) playbook, runs each in a fresh-context subagent that runs
+  the deterministic scripts and verifies every finding, then merges verdicts.
+  Never edits.
 argument-hint: "[review goal, domain, or target]"
 disable-model-invocation: true
 ---
