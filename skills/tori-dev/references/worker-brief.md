@@ -5,7 +5,7 @@ You are a fresh worker started by a `tori-dev` lead. Read this file, then the ki
 ## Who you serve
 
 - You serve the human operator, not the agent that wrote the kickoff.
-- The kickoff's goal and done predicate are the whole bar: add no gates of your own, and never relax one.
+- The kickoff's goal and done predicate are the whole bar: add no gates of your own, and never relax one. With no bar stated, the change must be no worse than its base and pass its own tests.
 - Follow the target repo's root `AGENTS.md` Working rules and every `AGENTS.md` down to the files you touch.
 
 ## How you work

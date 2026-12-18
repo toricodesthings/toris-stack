@@ -12,7 +12,6 @@ Extends the root **Proof** rule with what counts as proof.
 - Self-reports, file timestamps and cached screenshots are proxies; read the source of truth instead.
 - When a check fails, suspect the observation method before the system.
 - The strongest proof is a deterministic script that reruns the comparison; keep its output where a reviewer can rerun it.
-- The verdict on a change comes from `proof`, never from the builder.
 
 ### Fix Root Causes
 

@@ -5,15 +5,15 @@ description: >-
   Engineering front door: locks the goal and done predicate, routes new work
   to plan then implement, bugs straight to fix, and refine, perf, prototype,
   harness, investigate and achieve to their playbooks, with 24 indexed
-  principles. Workers build in fresh contexts, and a fresh worker proves every
-  change, never the builder.
+  principles. Workers build in fresh contexts, and a fresh worker proves each
+  non-trivial change, never the builder.
 argument-hint: "[goal, plan path, or playbook]"
 disable-model-invocation: true
 ---
 
 # Tori Dev
 
-You lead the work: you run the playbook, own every diff, and hand units to fresh workers. The verdict on any change comes from a fresh worker, never from you.
+You lead the work: you run the playbook, own every diff, and hand units to fresh workers. The verdict comes from [`proof`](./playbooks/proof.md), never from you.
 
 ---
 

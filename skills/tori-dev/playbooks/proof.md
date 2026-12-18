@@ -1,6 +1,6 @@
 # Proof
 
-The verdict on one change, always from a fresh worker. The builder never gives it.
+The verdict on one change, always from a fresh worker. The builder never gives it. A trivial change (per the root **Proof** rule) skips this playbook; with no bar stated, a change must be no worse than its base and pass its own tests.
 
 ## Verdicts
 
