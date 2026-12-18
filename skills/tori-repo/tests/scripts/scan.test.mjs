@@ -369,6 +369,17 @@ test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
 
   // tori-design-architect folded into tori-design Wireframe mode
   assert.ok(!existsSync(join(skillsRoot, "tori-design-architect")), "tori-design-architect must stay folded into tori-design");
+  const walkFiles = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkFiles(join(d, e.name)) : [join(d, e.name)]));
+  for (const f of walkFiles(skillsRoot).filter((p) => !p.endsWith("scan.test.mjs") && !p.endsWith("SKILL.test.mjs"))) {
+    assert.ok(!readFileSync(f, "utf8").includes("tori-design-architect"), `${f} still names tori-design-architect`);
+  }
+  for (const name of ["tori-design", "tori-repo", "tori-review", "tori-dev", "tori-agents-writing", "too-tired-for-ts", "you-get-me"]) {
+    const text = readFileSync(join(skillsRoot, name, "SKILL.md"), "utf8");
+    assert.match(text, /^disable-model-invocation: true$/m, `${name} must be manual-only`);
+    assert.match(readFileSync(join(skillsRoot, name, "agents/openai.yaml"), "utf8"), /allow_implicit_invocation: false/, `${name}: agents/openai.yaml`);
+    assert.ok(!/^when_to_use:/m.test(text), `${name} must omit when_to_use`);
+    assert.ok(field(text, "description").length <= 400, `${name} description > 400`);
+  }
   const designDir = join(skillsRoot, "tori-design");
   const wireframeFiles = ["assets/kit", ...["wireframe-workflow", "option-protocol", "kit-architecture", "start-brief"].map((n) => `references/${n}.md`)].map((r) => join(designDir, r));
 
