@@ -311,6 +311,20 @@ function checkDocLinks(paths, root, portable) {
     emitContext("broken documentation links", links.stdout + links.stderr, portable);
 }
 
+// Only what this session changed blocks Stop: the repo's older gaps belong to pre-commit and CI.
+function repoScanFailure(changed, root) {
+  const res = runCmd("node", [REPO_SCAN, "--json", "--fail-on", "major", root], root);
+  if (res.status === 0) return null;
+  try {
+    const own = JSON.parse(res.stdout)
+      .flatMap((repo) => repo.findings)
+      .filter((f) => f.severity !== "Minor" && changed.includes(f.where.replace(/:\d+$/, "")));
+    return own.map((f) => `${f.severity} ${f.id} ${f.where}: ${f.msg}`).join("\n") || null;
+  } catch {
+    return res.stdout + res.stderr;
+  }
+}
+
 function checkChangedRepo(dirty, root, base) {
   const uiFiles = dirty.filter(
     (f) => existsSync(join(root, f)) && isScannable(f, dirname(join(root, f)), root),
@@ -321,9 +335,8 @@ function checkChangedRepo(dirty, root, base) {
       return ["design scan found hard-line violations in changed files", scanFailure];
   }
   if (dirty.some((f) => REPO_TOUCHED.test(f)) && isToriRepo(root)) {
-    const res = runCmd("node", [REPO_SCAN, "--fail-on", "major", root], root);
-    if (res.status !== 0)
-      return ["tori-repo scan failed (--fail-on major)", res.stdout + res.stderr];
+    const repoFailure = repoScanFailure(dirty, root);
+    if (repoFailure) return ["tori-repo scan failed on files this session changed", repoFailure];
     if (existsSync(join(root, "developer-docs/map"))) {
       const stale = runCmd(
         "python3",
@@ -337,7 +350,7 @@ function checkChangedRepo(dirty, root, base) {
 }
 
 function dirtyFiles(root) {
-  const status = runCmd("git", ["status", "--porcelain"], root);
+  const status = runCmd("git", ["status", "--porcelain", "-uall"], root);
   if (status.status !== 0 || !status.stdout.trim()) return [];
   return status.stdout
     .split("\n")

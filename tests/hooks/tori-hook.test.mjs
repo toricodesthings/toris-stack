@@ -196,6 +196,26 @@ test("Stop scans work committed since the session's first edit; a clean tree wit
   assert.equal(JSON.parse(runHook(args, stop).stdout).decision, "deny");
 });
 
+test("Stop blocks on repo findings in changed files, never on gaps the repo already had", () => {
+  const dir = makeUiRepo();
+  const stop = { hook_event_name: "Stop", cwd: dir };
+  mkdirSync(join(dir, "developer-docs/updates"));
+  writeFileSync(join(dir, "developer-docs/updates/notes.txt"), "plan\n");
+  assert.equal(runHook(["--portable"], stop).stdout.trim(), "");
+
+  writeFileSync(join(dir, "AGENTS.md"), "# Demo — app\n\nEdited.\n");
+  const { reason } = JSON.parse(runHook(["--portable"], stop).stdout);
+  assert.match(reason, /AGENTS\.md/);
+  assert.doesNotMatch(reason, /oxlintrc/);
+});
+
+test("Stop design-scans files inside a new untracked folder", () => {
+  const dir = makeUiRepo();
+  mkdirSync(join(dir, "web"));
+  writeFileSync(join(dir, "web/page.html"), "<p>Ship 🚀</p>\n");
+  assert.equal(JSON.parse(runHook(["--portable"], { hook_event_name: "Stop", cwd: dir }).stdout).decision, "deny");
+});
+
 test("without a design contract Stop scans UI-only files but not script files", () => {
   const dir = mkdtempSync(join(tmpdir(), "tori-hook-nc-"));
   const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });
