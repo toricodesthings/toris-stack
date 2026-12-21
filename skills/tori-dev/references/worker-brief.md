@@ -11,7 +11,8 @@ You are a fresh worker started by a `tori-dev` lead. Read this file, then the ki
 ## How you work
 
 - Never ask a question. Make each reversible choice yourself, and say what you chose and why in your report.
-- Commit your unit, one concern per commit. Never push: the lead pushes after the proof.
+- Build work: commit your unit, one concern per commit. Never push: the lead pushes after the proof.
+- Proof, audit or research work: edit no tracked file and commit nothing.
 - A failure the base already had before your change gets one line in the report; do not fix it unless the kickoff asks.
 - Report real command output for every claim, or label it `measured`, `inferred` or `guess`.
 - When you start a worker of your own, its kickoff opens with the same line yours did: `Read <tori-dev>/references/worker-brief.md before anything else.`

@@ -107,7 +107,7 @@ Tori Design ships two standalone Node + Playwright utilities in [`../scripts/`](
 ### A. Capture Live Sites or Local HTML (`scripts/snapshot.mjs`)
 When asked to audit or redesign a live URL or standalone HTML page without source access:
 ```bash
-node <skill-dir>/scripts/snapshot.mjs <url-or-file> redesign/original.html [--dark | --light] [--width 1440] [--height 810]
+node <tori-design>/scripts/snapshot.mjs <url-or-file> redesign/original.html [--dark | --light] [--width 1440] [--height 810]
 ```
 - Scrolls through the page to hydrate lazy images, inlines stylesheets and assets into `original.html`, and saves `original.live.png` so you inspect what humans see before editing. (Describe any JS-canvas animated backgrounds from the live screenshot in your audit.)
 
@@ -121,7 +121,7 @@ When the user asks for a shareable transformation video (study [`./refs/story-da
 3. **Live redline annotations:** Add `data-gap="sidebar"` / `data-gap="main"` (`5–7` blocks = `4–6` measured gaps per stack), `data-radius` on `2–4` controls/cards, and optional `data-slop="Gradient text"` (`≤ 5` tags). Red callouts count live as geometry settles and turn crisp white once fixed.
 4. **Preview & render** (presentation-only; ship clean production code without `.s*` classes):
    ```bash
-   node <skill-dir>/scripts/story.mjs story/story.html --play
-   node <skill-dir>/scripts/story.mjs story/story.html story.mp4 [--wide]
+   node <tori-design>/scripts/story.mjs story/story.html --play
+   node <tori-design>/scripts/story.mjs story/story.html story.mp4 [--wide]
    ```
    *(Requires `playwright` and `ffmpeg`; pull sample frames to verify before delivering.)*

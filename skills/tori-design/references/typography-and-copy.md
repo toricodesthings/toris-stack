@@ -39,7 +39,7 @@ Hierarchy comes from **scale, placement, and ink contrast (`--ink-primary` / `--
 | Role | Size | Face & Weight | Leading & Tracking | Discipline & Hidden Rules |
 | --- | --- | --- | --- | --- |
 | **Micro Structural Eyebrow (`.micro`)** | `--t-fine` (`12px`) | `sans`, `500–600`, `uppercase` | `1`, `+0.12em` to `+0.22em` | `--ink-muted`. **Use sparingly** (group headers in menus, timezone/date anchors, drill-down context). **Never** pair with an icon, and **never** spam on stat cards, chart axes, or buttons! |
-| **Chips, Keycaps, Counts & Meta** | `11.5px` – `12.5px` | `sans`, `400–600` | `1.2–1.35`, `0` to `+0.01em` | Apply `tabular-nums` to all counts, percentages, and TOC indices (`01`, `02`). |
+| **Chips, Keycaps, Counts & Meta** | `--t-fine` (`12px`) | `sans`, `400–600` | `1.2–1.35`, `0` to `+0.01em` | Apply `tabular-nums` to all counts, percentages, and TOC indices (`01`, `02`). |
 | **Secondary Captions & Sub-lines** | `13px` – `14px` | `sans`, `400–500` | `1.35–1.45`, `0` | Constrain toast/helper lines to `max-width: 38ch`. Compact density controls use `--t-label`; no half-pixel sizes. |
 | **Button / Tab Label** | `14px` – `16px` (`md` `15–16px`) | `display`, **`500–520`** | `1`, `+0.005em` to `+0.01em` | `Outfit` floor is `14px`; chip labels under it are `Sora` `500`. `560–600` only at `≥ 16px` on `.lit`. Never negative tracking, synthetic bold or `scale()` on a label. |
 | **Signature UI Row / Card / Menu** | **`15px`** | `sans`, `400–500` | `1.35–1.45`, `0` | **The Tori sweet spot** for list rows, navigation items, settings rows, and card titles. |

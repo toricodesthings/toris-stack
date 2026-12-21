@@ -15,7 +15,7 @@ Read the target repo's `.agents/skills/verify-<app>/SKILL.md` first (`Launch`, `
 
 ## 2. Pick the Driver
 
-- **Web UI:** drive the running app through the installed Playwright MCP: `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_fill_form`, `browser_console_messages`, `browser_network_requests`. Use `browser_take_screenshot` only as evidence of a finding, saved under `review/`. Write no ad-hoc Playwright script. With a locked profile or no browser MCP, stop the browser probes and report `Not checked` with the exact reason.
+- **Web UI:** drive the running app through the installed Playwright MCP: `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_fill_form`, `browser_console_messages`, `browser_network_requests`. Some harnesses prefix these names with the server's (`mcp__playwright__browser_navigate`). Use `browser_take_screenshot` only as evidence of a finding, saved under `review/`. Write no ad-hoc Playwright script. With a locked profile or no browser MCP, stop the browser probes and report `Not checked` with the exact reason.
 - **API, worker or CLI:** drive the running process with real HTTP requests or CLI calls. Capture exit codes, headers and bodies.
 
 ## 3. Probe
@@ -33,5 +33,3 @@ Run `Cleanup` and keep the evidence under `review/`. Report, in order:
 4. **Findings:** `Severity | Flow | Repro Steps | Observed | Expected | Evidence`
 5. **Runtime Signals:** console, network and log errors
 6. **Not checked**
-
-Offer to hand confirmed bugs to `tori-dev` (`fix`).

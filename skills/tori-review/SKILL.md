@@ -32,7 +32,7 @@ You route the review; you never score it. The context that built the code carrie
 
 | Domain | Playbook | Reference | Route when |
 | --- | --- | --- | --- |
-| `code` | [`playbooks/code.md`](./playbooks/code.md) | [`references/code-checklist.md`](./references/code-checklist.md) | Code diff, branch, PR or module: correctness, boundaries, regressions, and run-proven adversarial review |
+| `code` | [`playbooks/code.md`](./playbooks/code.md) | [`references/code-checklist.md`](./references/code-checklist.md), [`references/blast-radius.md`](./references/blast-radius.md) | Code diff, branch, PR or module: correctness, boundaries, regressions, and run-proven adversarial review |
 | `qa` | [`playbooks/qa.md`](./playbooks/qa.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Live app behavior: end-to-end flows, runtime console and network health, or exploratory QA of a running UI, API, worker or CLI |
 | `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff touching UI files |
 | `repo` | [`playbooks/repo.md`](./playbooks/repo.md) | [`references/repo-checklist.md`](./references/repo-checklist.md) | Repo structure: `AGENTS.md` files, skills, docs, gates, conventions, or a whole-repo audit |
@@ -45,7 +45,7 @@ The user may name a domain outright. A target that matches several rows (a PR to
 
 ## 3. Dispatch Fresh-Context Reviewers
 
-For each selected domain, start one fresh-context subagent (several domains: start them all at once). Its kickoff opens with this line, with `<tori-review>` replaced by this skill's absolute folder path:
+For each selected domain, start one fresh-context subagent (several domains: start them all at once). Its kickoff opens with this line, with `<tori-review>` replaced by this skill's absolute folder path and `<domain>` by the row's name:
 
 ```text
 Read <tori-review>/references/reviewer-brief.md and <tori-review>/playbooks/<domain>.md before anything else.
@@ -62,6 +62,8 @@ Domains that drive the browser MCP (`qa`, and `design` when it uses Playwright M
 
 Pass file pointers, never your own reasons why the code is right. Do not review in this context while the subagents run.
 
+**No subagent tool:** if this session did not build the target, run each playbook here, one after the other, starting with `references/reviewer-brief.md`. If it did, give the user the kickoff to run in a fresh session, and report no verdict of your own.
+
 ---
 
 ## 4. Merge & Report
@@ -69,7 +71,9 @@ Pass file pointers, never your own reasons why the code is right. Do not review 
 - **One domain:** return the reviewer's report as written.
 - **Several domains:** open with one **Overall Verdict**: the worst domain verdict wins, and any Blocker blocks **Ship**. Follow with a `Domain | Verdict | Blockers | Top Lever` table, then each full domain report, then one combined **Not checked**.
 
-Edit zero tracked files. A playbook that ends in an update plan writes it under the git-ignored `developer-docs/updates/`. Offer to apply the fixes, and wait for approval.
+Edit zero tracked files. A playbook that ends in an update plan writes it under the git-ignored `developer-docs/updates/`.
+
+Close by offering the fixes, and wait for approval. Once the user approves, the review is over and this session applies them: UI fixes in the `tori-design` §4 pass order, a `repo` plan per `tori-repo` §5, and everything else through `tori-dev` (`fix` or `refine`).
 
 ---
 

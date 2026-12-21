@@ -6,7 +6,7 @@ Review a diff, branch, PR or module for correctness, boundaries and regressions.
 
 ## 1. Scope, Intent & Diff Type
 
-Resolve the named diff, branch (merge base through the working tree, untracked source included), PR or module. Restate the intent from the user's message, the commits and the PR description; ask when it stays unclear. Classify the diff type per [`code-checklist.md`](../references/code-checklist.md).
+Resolve the named diff, branch (merge base through the working tree, untracked source included), PR or module. Restate the intent from the user's message, the commits and the PR description. Classify the diff type per [`code-checklist.md`](../references/code-checklist.md).
 
 ## 2. Gates First
 
@@ -29,5 +29,3 @@ Walk each applicable Pass 1 class in [`code-checklist.md`](../references/code-ch
 5. **Blast Radius** (boundary diffs)
 6. **Dropped / Cleared**
 7. **Not checked**
-
-Offer to apply fixes through `tori-dev`.

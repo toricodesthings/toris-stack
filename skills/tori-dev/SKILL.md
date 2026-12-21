@@ -53,10 +53,10 @@ When the request is too vague to state a predicate, suggest `you-get-me` to the 
 - No row fits: use a matching `.agents/playbooks/<name>.md` in the repo. Still none and the work adds behavior: `plan`. Otherwise write a one-off playbook (steps plus a `**Reply:**` line) into the task list and run it once the user approves it.
 - Common chains: `resume` then the playbook it names; `investigate` then `fix` then `proof`; `forensics` then `fix` or `perf`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
 
-Sibling skills are manual-only, so read them by path:
+Sibling skills sit beside this folder. `<tori-dev>` means this skill's absolute folder path, and `<tori-design>`, `<tori-review>`, `<tori-repo>` and `<tori-agents-writing>` mean theirs; replace each one before running a command or briefing a worker. Most siblings are manual-only, so read them by path, never through a skill tool. When one is not installed, say so and work from the target repo's own rules.
 
-- UI work: read `../tori-design/SKILL.md` (pass `<tori-design>` to UI workers; obey its Mode & Scope Gate and never wireframe for fixes, tweaks or reviews).
-- Live verification, boundary interrogation or read-only review: read `../tori-review/SKILL.md` (pass `<tori-review>` to proof workers for `playbooks/qa.md`, `playbooks/code.md` and `references/blast-radius.md`).
+- UI work: read `../tori-design/SKILL.md`, pass `<tori-design>` to UI workers, and follow its Mode & Scope Gate.
+- Proof: pass `<tori-review>` to proof workers, who read its playbooks by path as [`proof`](./playbooks/proof.md) says. Only the user starts a full review (`../tori-review/SKILL.md`).
 - Repo layout, `AGENTS.md`, `developer-docs/`, skills, lint or CI: read `../tori-repo/SKILL.md`.
 - Plans, `AGENTS.md`, `README.md`, `SKILL.md`, commits, prose: read `../tori-agents-writing/SKILL.md`.
 
@@ -93,7 +93,7 @@ Verification ([`principles/verification.md`](./principles/verification.md)):
 - **Prove It Works**: before done. Check the real surface; compiling and lint never count.
 - **Fix Root Causes**: any bug. Fix the cause once in shared code, never the symptom.
 - **Sequence Verifiable Units**: multi-step work. Each unit ends in a passing check before the next starts.
-- **Explain the Number**: any measurement. Name the limiter and rule out what else it measured.
+- **Explain the Number**: any measurement. Name the limiter and rule out what else it measured ([`benchmark-checklist.md`](./references/benchmark-checklist.md)).
 
 Delegation ([`principles/delegation.md`](./principles/delegation.md)):
 
@@ -111,7 +111,7 @@ Meta (linked homes):
 
 ## 4. Autonomy
 
-- After plan approval, or once a fix starts, never ask. Decide, record `Assumed: …`, and keep going.
+- After plan approval, or once a bug is reproduced, never ask. Decide, record `Assumed: …`, and keep going.
 - Stop only for the irreversible list in [`references/worker-brief.md`](./references/worker-brief.md) and anything the repo's `.claude/settings.json` denies.
 - "No" is an acceptable answer when the request rests on a wrong premise.
 - Never hand the human a check you could run.
@@ -123,7 +123,7 @@ Meta (linked homes):
 ## 5. Workers
 
 - You run the playbook and own every diff. Review each worker's diff and write the summary yourself.
-- Every kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, with `<tori-dev>` replaced by this skill's absolute folder path. Then give the goal, the done predicate, and file pointers.
+- Every kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, with `<tori-dev>` replaced by its real path. Then give the goal, the done predicate, and file pointers.
 - One worker owns code-coupled work (an approved plan, one fix) from start to finish, as the plan's Building section says. Fan out only for independent artifacts: audits, separate investigations, competing prototypes.
 - Start fresh workers by default, for retries, follow-ups and verification. Resume one only when it holds costly state: its checkout, uncommitted changes, or a running process.
 - With no subagent tool, build it yourself; [`proof`](./playbooks/proof.md) says how the verdict works then.
@@ -134,7 +134,6 @@ Meta (linked homes):
 
 - Every claim carries real output or an evidence label from [`proof`](./playbooks/proof.md).
 - Follow the matched playbook's `**Reply:**` line.
-- Name principles only under the rule in §3.
 
 ---
 

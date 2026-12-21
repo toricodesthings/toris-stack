@@ -38,8 +38,6 @@ A comment survives only when it is one of these five. Doubt kills it.
 3. **Kept:** each surviving comment with the leash clause (1–5) that saved it.
 4. **Not checked:** files or languages you could not scan.
 
-Edit nothing. Offer to delete the approved comments and apply the approved encodings once the user confirms.
-
 ---
 
 *Adapted from Lauren Tan's `no-comments` and `comment-sicko` (`cursor/plugins` pstack), MIT; see `../../tori-agents-writing/PSTACK-LICENSE`.*

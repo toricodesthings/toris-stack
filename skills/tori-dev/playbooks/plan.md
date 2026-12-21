@@ -5,7 +5,7 @@ New work only. A bug never gets a plan: it goes to [`fix.md`](./fix.md).
 1. Run [`investigate.md`](./investigate.md) on the area the work touches.
 2. Settle forks:
    - A fork you can run (behavior, timing, approach): settle it with [`prototype.md`](./prototype.md).
-   - A one-way door: compare 2 to 3 real shapes (`Exhaust the Design Space`). UI screens, flows, or feel forks read `../tori-design/SKILL.md` (Wireframe mode); minor UI edits skip wireframing.
+   - A one-way door: compare 2 to 3 real shapes (`Exhaust the Design Space`). New UI screens, flows and feel forks go through `<tori-design>/SKILL.md` (Wireframe mode).
 3. Sketch the shapes as code before any step: the types, function signatures and module boundaries the work adds or changes (`Foundational Thinking`, `Type System Discipline`). The sketch goes in the plan.
 4. Write `developer-docs/updates/X.Y.Z.md` per the repo's `developer-docs/updates/AGENTS.md`. Each step names:
    - its files, symbols and exact change;

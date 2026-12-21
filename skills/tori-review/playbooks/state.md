@@ -32,5 +32,3 @@ Every script hit becomes a verified finding or a **Dismissed** row with its reas
 3. **Findings:** `Action | Where | Current Shape | Explicit Model`, one row per finding, citing `file:line`.
 4. **Dismissed:** `Where | Rule | Why orthogonal`.
 5. **Not checked:** files, languages or runtime paths you could not scan.
-
-Edit nothing. Offer to apply the approved refactors once the user confirms.

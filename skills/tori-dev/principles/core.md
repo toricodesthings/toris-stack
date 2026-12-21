@@ -76,7 +76,7 @@ When a one-way decision has no precedent in the codebase, compare 2 to 3 real sh
 - Skip it for established patterns, bug fixes, refactors with a clear target, and choices the constraints already settle.
 - A second flavor of the first shape does not count as an option.
 - Settle a runnable fork with `prototype`; compare the rest on paper with their tradeoffs.
-- UI options use `../tori-design/SKILL.md` (Wireframe mode).
+- UI options go through `<tori-design>/SKILL.md` (Wireframe mode).
 
 ## Build the Lever
 

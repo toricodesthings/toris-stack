@@ -10,7 +10,7 @@ Inspect every item below before sketching or writing option code (per `tori-desi
 
 | Inventory item | Typical location in a Tori repo | What to record |
 | --- | --- | --- |
-| **Design contract** | `developer-docs/design/design-contract.md` (or path named in `design/AGENTS.md`) | Token file path, closed colour list, `--t-*` type ladder, primitives inventory, declared deviations |
+| **Design contract** | `design-contract.md` at the app root, next to the token file | Token file path, closed colour list, `--t-*` type ladder, primitives inventory, declared deviations |
 | **Primitives** | `src/ui/primitives/` | Exact component names, props, and variants available to compose |
 | **Shared components** | `src/ui/` | Reusable domain/UI blocks already composed from primitives |
 | **Token stylesheet** | `src/app.css` (or token file named in the contract) | Surface ladder, ink roles, accent token, radii, spacing, z-layers, springs |

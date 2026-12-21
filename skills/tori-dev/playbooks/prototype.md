@@ -1,6 +1,6 @@
 # Prototype
 
-A throwaway spike that settles one non-UI fork (behavior, timing, approach) by running it. UI options read `../tori-design/SKILL.md` (Wireframe mode).
+A throwaway spike that settles one non-UI fork (behavior, timing, approach) by running it. UI options go through `<tori-design>/SKILL.md` (Wireframe mode).
 
 The laziness and proof bars invert here: speed over polish, no tests, and nothing lands in production source.
 
