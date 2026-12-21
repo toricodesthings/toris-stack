@@ -209,3 +209,17 @@ test("icon.stroke-off-range flags 2 and passes 1.75; motion.scale-from-zero flag
   assert.match(tw("scale-0"), /motion\.scale-from-zero/);
   assert.doesNotMatch(tw("scale-95"), /motion\.scale-from-zero/);
 });
+
+test("access.click-on-div, access.anchor-no-href and access.button-no-type flag the bad tag and pass the good one", () => {
+  const scan = (files) => run(app(CONTRACT(), { "src/other.css": "", ...files }));
+  const bad = scan({
+    "src/A.tsx": 'export const A = () => <><div onClick={go}>Go</div><a onClick={go}>Link</a></>;\n',
+    "src/primitives/Button.tsx": 'export const B = () => <button className="btn">Go</button>;\n',
+  });
+  for (const id of ["access.click-on-div", "access.anchor-no-href", "access.button-no-type"]) assert.match(bad, new RegExp(id.replace(".", "\\.")));
+  const good = scan({
+    "src/A.tsx": 'export const A = () => <><div role="button" onClick={go}>Go</div><a href="/x">Link</a><a {...props}>Spread</a><button className="x">Plain</button></>;\n',
+    "src/primitives/Button.tsx": 'export const B = () => <button type="button" className="btn">Go</button>;\n',
+  });
+  assert.doesNotMatch(good, /access\.(click-on-div|anchor-no-href|button-no-type)/);
+});

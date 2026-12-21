@@ -118,6 +118,9 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `motion.svg-animated` | 15 | | measure |  | Animate the `<svg>` wrapper, not its children. | motion §2 |
 | `motion.loop-under-reduced-motion` | 15 | | measure |  | No infinite animation under reduced motion. | motion §6 |
 | `motion.travel-under-reduced-motion` | 15 | | measure | `s=0.2` | No long transition under reduced motion. | motion §6 |
+| `access.click-on-div` | 16 | | scan |  | A click handler sits on a `<button>` or `<a>`, not on a `div` or `span` without a `role`. | primitives §2.2 |
+| `access.anchor-no-href` | 16 | | scan |  | Every `<a>` has an `href`; an action is a `<button>`. | primitives §2.2 |
+| `access.button-no-type` | 16 | | scan |  | Every `<button>` in the primitives folder sets `type`. | primitives §2.2 |
 | `access.dom-title` | 16 | | scan+measure |  | No DOM `title` attribute; use `<Tip>` and `aria-label`. | primitives §2 |
 | `access.img-no-alt` | 16 | 11 | scan+measure |  | Every `<img>` has `alt`. | primitives §2 |
 | `access.outline-removed` | 16 | 11 | scan |  | Removing an outline needs a `:focus-visible` replacement. | primitives §2 |
