@@ -1,6 +1,6 @@
 {
   "name": "toris-stack",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "Bundle of eight Agent Skills: Tori Design UI/UX and wireframe front door, repo conventions, a unified tori-review router for code, qa, design, repo, comments and state reviews, a tori-dev engineering router for plan, build, fix and proof, typescript-best-practices for TypeScript type and state modeling, technical writing craft, and prompt utilities",
   "author": {
     "name": "toricodesthings",
