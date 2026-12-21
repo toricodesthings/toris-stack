@@ -25,6 +25,7 @@ Read this when writing or editing a `SKILL.md`, tuning triggers, setting manual-
 - **Manual-only siblings are read by path.** A router or specialist reads the sibling's `SKILL.md` or `references/*.md` as a file and passes absolute paths to workers. It never starts the sibling through a skill tool. A model-invoked skill may only mention a manual-only one to the user.
 - **Paths:** use forward slashes. A Markdown link is relative to the file it sits in. A command or a worker brief uses a placeholder such as `<tori-repo>`, and `SKILL.md` says once that it means the skill's absolute folder path, because agents run commands from the user's repo.
 - **User input:** write *"what the user wrote with the request"* and mention `$ARGUMENTS` only as the Claude Code fallback. Only `SKILL.md` receives it.
+- **Say that running the skill asks for its subagents.** Some harnesses tell agents never to start one unless the user asks, and the skill then drops its fresh reviewer without failing.
 - **Optional tools need a fallback.** Say what to do with no subagent tool, no browser MCP or no installed sibling. The fallback reports the gap; it never reports a pass.
 - **MCP tools:** name the server beside the tool, because harnesses prefix tool names differently.
 - **Reviews and sweeps** start in a fresh context, so the builder's assumptions do not leak in.

@@ -122,6 +122,7 @@ Meta (linked homes):
 
 ## 5. Workers
 
+- The user asked for these workers by running this skill. A harness rule against starting subagents unasked is already met, so never skip a worker because of it.
 - You run the playbook and own every diff. Review each worker's diff and write the summary yourself.
 - Every kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, with `<tori-dev>` replaced by its real path. Then give the goal, the done predicate, and file pointers.
 - One worker owns code-coupled work (an approved plan, one fix) from start to finish, as the plan's Building section says. Fan out only for independent artifacts: audits, separate investigations, competing prototypes.
