@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- **Breaking:** pre-commit runs the design scan, unslop and an archive freeze; Stop also scans this session's commits.
+- `tori-review` measures base chroma, alignment lines, one primary per view, mixed corners and hover fill.
+- `tori-review` scans for off-range strokes, small `scale()` starts, `div` clicks, bare anchors, title case.
+- `tori-repo` checks wireframe option sets, changelog bullets, plan readiness and parent `Where to go` lists.
+- `tori-repo` oxlint template bans `any`, `as`, `console` and `@ts-ignore`; `shortcut:` tags need an upgrade trigger.
+- `tori-agents-writing` `unslop.mjs` checks the `§2` word rules, one H1 and no skipped heading level.
+
 - `tori-design` adds rules for fewest alignment lines, one-line button labels, eased gradients, WCAG focus rings, `svh`.
 - `tori-design` adds rules for tinted shadows on coloured grounds and hung quote marks; bans thin weights on small text.
 - `tori-review` checks the new rules: `scan.mjs` flags linear ramps, `vh`, thin weights; `measure.mjs` the rest.
