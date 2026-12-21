@@ -273,3 +273,20 @@ test("icon.stroke-off-range flags a Lucide icon at stroke 2 and passes 1.75", ()
   assert.ok(measureIds(icon(2), { args: ["--no-discover"] }).ids.has("icon.stroke-off-range"));
   assert.ok(!measureIds(icon(1.75), { args: ["--no-discover"] }).ids.has("icon.stroke-off-range"));
 });
+
+test("color.one-primary flags two primary fills or a hero pill; shape.mixed-corners flags a square card among rounded ones", () => {
+  const page = (second, pill, square) => `<style>
+      body { margin: 0; padding: 24px; font: 16px sans-serif; color: #101828; }
+      .lit { padding: 12px 16px; background: #2a3a5a; color: #fff; border: 0; border-radius: 12px; }
+      .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #dde6f5; margin-bottom: 8px; }
+      .grid { display: flex; gap: 16px; margin-top: 24px; } .card { padding: 16px; background: #eef2fa; border-radius: 12px; }
+      .card.sq { border-radius: ${square ? 0 : 12}px; }
+    </style>${pill ? '<div class="pill">New: shiny things</div>' : ""}<h1>Title</h1>
+    <button class="lit" type="button">Start</button>${second ? '<button class="lit" type="button">Also start</button>' : ""}
+    <div class="grid"><div class="card">One</div><div class="card">Two</div><div class="card sq">Three</div></div>`;
+  const bad = measureIds(page(true, false, true), { args: ["--no-discover"] }).ids;
+  assert.ok(bad.has("color.one-primary") && bad.has("shape.mixed-corners"), [...bad].join(", "));
+  assert.ok(measureIds(page(false, true, false), { args: ["--no-discover"] }).ids.has("color.one-primary"));
+  const good = measureIds(page(false, false, false), { args: ["--no-discover"] }).ids;
+  assert.ok(!good.has("color.one-primary") && !good.has("shape.mixed-corners"), [...good].join(", "));
+});

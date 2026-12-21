@@ -673,6 +673,27 @@
   const chromeSizes = Object.keys(iconSizes).filter((k) => k <= 24);
   if (chromeSizes.length > 2) add(12, null, "mixed-icon-sizes", null, Object.entries(iconSizes).map(([k, v]) => `${k}px x${v}`).join(", "));
 
+  // Siblings of one role share one corner style: all square, all rounded, all capsule.
+  const cornerGroups = new Map();
+  for (const el of els) {
+    const cls = [...el.classList][0];
+    if (el instanceof SVGElement || !cls || !el.parentElement || !isBox(cs(el))) continue;
+    const r = el.getBoundingClientRect();
+    const R = Math.max(...corners.map(([p]) => radiusOf(el, p, r)));
+    const kind = R <= 0 ? "square" : R >= Math.min(r.width, r.height) / 2 - 0.5 ? "capsule" : "rounded";
+    const key = [el.tagName, el.getAttribute("role"), cls].join("|");
+    const group = cornerGroups.get(el.parentElement)?.get(key) || [];
+    cornerGroups.set(el.parentElement, (cornerGroups.get(el.parentElement) || new Map()).set(key, [...group, { el, kind }]));
+  }
+  for (const byKey of cornerGroups.values()) {
+    for (const group of byKey.values()) {
+      const kinds = new Set(group.map((g) => g.kind));
+      if (group.length < 2 || kinds.size < 2) continue;
+      const minority = group.find((g) => group.filter((o) => o.kind === g.kind).length === Math.min(...[...kinds].map((k) => group.filter((o) => o.kind === k).length)));
+      add(10, 3, "mixed-corners", minority.el, `${[...kinds].join(" + ")} corners among ${group.length} siblings of one role`);
+    }
+  }
+
   // ---------- 4 / 2 Colour ----------
   const families = {};
   const addHue = (c, area, el, role) => {
@@ -702,6 +723,11 @@
   const baseGround = bgOf(document.body);
   const baseC = baseGround ? oklch(baseGround)[1] : 0;
   if (baseC > T("color.base-chroma", "max")) add(4, null, "base-chroma", document.body, `base ground oklch C ${baseC.toFixed(3)} is above ${T("color.base-chroma", "max")}`);
+  const primaries = els.filter((e) => e.matches(".lit,.accent-fill") && inView(e.getBoundingClientRect()) > 0);
+  if (primaries.length > T("color.one-primary", "max")) add(4, 6, "one-primary", primaries[1], `${primaries.length} primary fills in view: ${primaries.slice(0, 3).map(sel).join(", ")}`);
+  const h1 = els.find((e) => e.tagName === "H1");
+  const pills = h1 ? els.filter((e) => !e.matches(INTERACTIVE) && !e.closest("nav,header,[role=banner]") && e.textContent.trim().length > 0 && e.textContent.trim().length <= 40 && e.children.length < 3 && (e.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING) && !e.contains(h1) && !h1.contains(e) && num(cs(e).borderTopLeftRadius) >= Math.min(e.getBoundingClientRect().height, e.getBoundingClientRect().width) / 2 - 0.5 && isBox(cs(e)) && e.getBoundingClientRect().bottom <= h1.getBoundingClientRect().top + 1 && h1.getBoundingClientRect().top - e.getBoundingClientRect().bottom < 120) : [];
+  if (pills.length > T("color.one-primary", "pills")) add(4, 6, "one-primary", pills[0], `${pills.length} pill badge above the hero h1`);
   const fams = Object.values(families).sort((a, b) => b.area - a.area).map((f) => ({ ...f, share: +((f.area / varea) * 100).toFixed(2) }));
   if (!fams.length) add(4, 6, "no-accent", null, `no colour on screen reaches accent chroma (oklch C >= ${T("color.no-accent", "chroma")})`);
   else if (fams[1] && fams[1].area >= fams[0].area * T("color.competing-accents", "ratio")) add(4, 6, "competing-accents", null, `${fams[0].hue} ${fams[0].share}% vs ${fams[1].hue} ${fams[1].share}% of the view: is one the primary and the other a supporting hue with a named job?`);

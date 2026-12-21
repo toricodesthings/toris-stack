@@ -22,6 +22,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `color.raw-colour-outside-token` | 4 | | scan |  | No colour literal in a stylesheet outside a `--token:` declaration. | tokens §1 |
 | `color.no-accent` | 4 | 6 | measure | `chroma=0.07` | Some colour on screen reaches accent chroma (`oklch` C ≥ 0.07). | tokens §1G |
 | `color.competing-accents` | 4 | 6 | measure | `ratio=0.5` | One primary accent: two hues of near-equal weight compete. | tokens §1G |
+| `color.one-primary` | 4 | 6 | measure | `max=1 pills=0` | One `.lit` / `.accent-fill` per view, and no pill badge above the hero `<h1>`. | primitives §1, flows §3 |
 | `color.accent-not-scarce` | 4 | | measure | `share=15` | The accent covers a few percent of the view, not a wash. | tokens §1G |
 | `color.base-chroma` | 4 | | measure | `max=0.07` | Base ground chroma ≤ 0.07, tinted but never jarring; every element above the base is more vivid than it. | tokens §1A |
 | `color.world` | 4 | | judgment |  | Every hue traces to the world base, the one accent, or live content. | tokens §1D |
@@ -61,6 +62,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `shape.tiny-radius` | 10 | 3 | scan | `min=4` | No radius below 4px. | tokens §6 |
 | `shape.radius-under-4` | 10 | 3 | measure | `min=4` | Rendered radius is at least 4px. | tokens §6 |
 | `shape.not-concentric` | 10 | 3 | measure | `tol=1` | Inner radius = max(outer − padding − border, outer / 2), ±1px. | tokens §6 |
+| `shape.mixed-corners` | 10 | 3 | measure |  | Siblings of one role share one corner style: not square beside rounded, nor capsule beside rounded. | signs §4 |
 | `shape.no-squircle` | 10 | | scan+measure |  | Desktop rounded boxes use `corner-shape: superellipse(1.3)`. | tokens §6 |
 | `size.text-below-floor` | 11 | 4 | scan+measure | `px=10` | No text under 10px. | type §2 |
 | `size.small-text` | 11 | | measure | `px=12 words=4` | Four or more words under 12px is a candidate for "too small". | type §2 |

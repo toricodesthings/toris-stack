@@ -30,7 +30,7 @@ Every interactive control in Tori Design is built **once** as a shared primitive
   - **`560–600` only at `≥ 16px`**, and only for a `.lit` primary label. Never go heavier to make a small label stand out; size it up or give it `--ink-primary`.
   - **Never negative tracking, `font-synthesis`, or `transform: scale()` on a label.** Use the real variable weight; a tight label is fixed with size or face, never by squeezing.
 - **Variants:**
-  - `lit` / `primary` (`.accent-fill` / `.lit`): `--primary-foreground` / `--accent-ink` over `180deg` `oklab` top-lit gradient, `inset 0 1px 0` specular top highlight, subtle bottom lip, and soft tone-tinted shadow. *(Used **once** per view/stage for the primary action!)*
+  - `lit` / `primary` (`.accent-fill` / `.lit`): `--primary-foreground` / `--accent-ink` over `180deg` `oklab` top-lit gradient, `inset 0 1px 0` specular top highlight, subtle bottom lip, and soft tone-tinted shadow. *(`color.one-primary`)*
   - `control` / `secondary` (`.surface-control`): Calm neutral surface tint + `inset 0 1px 0` `8%` white catchlight + `6%–8%` ink hover lift (`selected` state adds a crisp `1px` `50%` `--accent-primary` inner ring, never a neon outer glow).
   - `ghost` / `quiet`: Transparent fill, `--ink-soft` → `--ink-primary` + subtle hover wash (marketing `Log in` links stay quiet text beside one primary nav button; editorial links reveal a `1px` underline).
   - `danger`: `10%–15%` `--feedback-error` wash + `--feedback-error` label; solid `--feedback-error` fill reserved strictly for the final destructive confirmation button.
