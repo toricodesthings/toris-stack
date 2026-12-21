@@ -1,5 +1,5 @@
 // The repo's own oxlint plugin: rename to tools/oxlint-<repo>.mjs and set meta.name to the repo slug.
-// Both rules are advisory ("warn"): they point at a seam worth a second look, never decide it.
+// The first two rules are advisory ("warn"): they point at a seam worth a second look, never decide it.
 const ALLOWED_AND = new Set(["dragAndDrop", "searchAndReplace"]); // domain terms that really are one thing
 
 const exportedFunctions = (node) => {
@@ -30,6 +30,19 @@ export default {
             for (const fn of exportedFunctions(node)) {
               const name = fn.id?.name ?? "";
               if (/[a-z]And[A-Z]/.test(name) && !ALLOWED_AND.has(name)) context.report({ node: fn.id ?? node, message: `${name} does two jobs; export one function per job.` });
+            }
+          },
+        };
+      },
+    },
+    "shortcut-format": {
+      meta: { type: "suggestion", docs: { description: "A `shortcut:` comment names its limit and when to upgrade: `shortcut: <limit>, <when to upgrade>`." } },
+      create(context) {
+        return {
+          Program() {
+            for (const comment of context.sourceCode.getAllComments()) {
+              const text = comment.value.trim().replace(/^\*+\s*/, "");
+              if (/^shortcut:/.test(text) && !/^shortcut: [^,]+, .+/.test(text)) context.report({ loc: comment.loc, message: "write `shortcut: <limit>, <when to upgrade>`." });
             }
           },
         };

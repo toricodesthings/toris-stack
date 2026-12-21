@@ -24,11 +24,11 @@ A comment survives only when it is one of these five. Doubt kills it.
 2. A proven external platform, library or protocol quirk, verified on a live path.
 3. Public API contract docs for a guarantee the type signature cannot express.
 4. A style-only formatter or lint ignore.
-5. An issue or RFC link for a constraint the code cannot express, or a valid `shortcut: <limit>, <when to upgrade>` debt tag.
+5. An issue or RFC link for a constraint the code cannot express, or a `shortcut:` debt tag that `repo/shortcut-format` accepts.
 
 ## 3. Classify Every Kill
 
-- **`KILL`:** narration, section banners, commented-out code, JSDoc that restates types, workaround excuses, and any correctness, safety or complexity suppression. A suppression also flags the symbol it hides as `MUST KILL`.
+- **`KILL`:** narration, section banners, commented-out code, JSDoc that restates types, workaround excuses, and any correctness, safety or complexity suppression (`typescript/ban-ts-comment` flags the TypeScript ones). A suppression also flags the symbol it hides as `MUST KILL`.
 - **`CONTRACT-ENCODE` (`MUST KILL`):** internal surprises, `do not remove` / `careful` / `do not change` warnings, and long justifications. Trace the symbol first (`git log -S '<symbol>'`), then name the cheapest structural replacement: a narrower type, branded primitive or discriminated union; a boundary guard; a rename or deep-module extract; a behavioural test; or a lint rule.
 
 ## 4. Report

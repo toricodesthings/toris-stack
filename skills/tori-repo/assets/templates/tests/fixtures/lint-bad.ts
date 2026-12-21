@@ -8,3 +8,6 @@ export function loadAndSave(id: string) {
 export function persist(id: string) {
   return save(id);
 }
+
+// shortcut: no cache
+export const cache = new Map<string, string>();
