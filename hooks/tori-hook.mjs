@@ -311,14 +311,21 @@ function checkDocLinks(paths, root, portable) {
     emitContext("broken documentation links", links.stdout + links.stderr, portable);
 }
 
+// A change to these files can cause a finding the scan reports against another path.
+const GATE_CONFIG = /^\.claude\/|^\.github\/|^package\.json$|^\.oxlintrc|^\.jscpd\.json$/;
+const GATE_IDS = new Set(["deny", "gates", "lint-plugin"]);
+
 // Only what this session changed blocks Stop: the repo's older gaps belong to pre-commit and CI.
 function repoScanFailure(changed, root) {
   const res = runCmd("node", [REPO_SCAN, "--json", "--fail-on", "major", root], root);
   if (res.status === 0) return null;
+  const configTouched = changed.some((f) => GATE_CONFIG.test(f));
+  const isOwn = (f) =>
+    changed.includes(f.where.replace(/:\d+$/, "")) || (configTouched && GATE_IDS.has(f.id));
   try {
     const own = JSON.parse(res.stdout)
       .flatMap((repo) => repo.findings)
-      .filter((f) => f.severity !== "Minor" && changed.includes(f.where.replace(/:\d+$/, "")));
+      .filter((f) => f.severity !== "Minor" && isOwn(f));
     return own.map((f) => `${f.severity} ${f.id} ${f.where}: ${f.msg}`).join("\n") || null;
   } catch {
     return res.stdout + res.stderr;

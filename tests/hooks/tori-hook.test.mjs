@@ -1,7 +1,7 @@
 // Mirrors hooks/tori-hook.mjs (convention 7). Covers Claude Code and Agent Plugins 1.1 portable protocols.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -202,6 +202,11 @@ test("Stop blocks on repo findings in changed files, never on gaps the repo alre
   mkdirSync(join(dir, "developer-docs/updates"));
   writeFileSync(join(dir, "developer-docs/updates/notes.txt"), "plan\n");
   assert.equal(runHook(["--portable"], stop).stdout.trim(), "");
+
+  mkdirSync(join(dir, ".github"));
+  writeFileSync(join(dir, ".github/ci.yml"), "on: push\n");
+  assert.match(JSON.parse(runHook(["--portable"], stop).stdout).reason, /deny/, "a gate config change keeps gate findings on other files");
+  rmSync(join(dir, ".github"), { recursive: true });
 
   writeFileSync(join(dir, "AGENTS.md"), "# Demo — app\n\nEdited.\n");
   const { reason } = JSON.parse(runHook(["--portable"], stop).stdout);
