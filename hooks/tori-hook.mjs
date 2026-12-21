@@ -150,22 +150,22 @@ function emitContext(label, detail, portable) {
   process.exit(2);
 }
 
-function stopCounterPath(dataDir, sessionId) {
+function sessionFilePath(dataDir, sessionId, prefix) {
   if (!dataDir || !sessionId || dataDir.includes("${")) return null;
   const safe = String(sessionId)
     .replace(/[^a-zA-Z0-9._-]/g, "_")
     .slice(0, 80);
-  return join(dataDir, `stop-count-${safe}.txt`);
+  return join(dataDir, `${prefix}-${safe}.txt`);
 }
 
 function readStopCount(dataDir, sessionId) {
-  const file = stopCounterPath(dataDir, sessionId);
+  const file = sessionFilePath(dataDir, sessionId, "stop-count");
   if (!file || !existsSync(file)) return 0;
   return Number.parseInt(readFileSync(file, "utf8").trim(), 10) || 0;
 }
 
 function writeStopCount(dataDir, sessionId, count) {
-  const file = stopCounterPath(dataDir, sessionId);
+  const file = sessionFilePath(dataDir, sessionId, "stop-count");
   if (!file) return;
   try {
     if (count === 0) rmSync(file, { force: true });
@@ -173,6 +173,23 @@ function writeStopCount(dataDir, sessionId, count) {
       mkdirSync(dataDir, { recursive: true });
       writeFileSync(file, `${count}\n`);
     }
+  } catch {}
+}
+
+function readSessionBase(dataDir, sessionId) {
+  const file = sessionFilePath(dataDir, sessionId, "session-base");
+  return file && existsSync(file) ? readFileSync(file, "utf8").trim() : "";
+}
+
+// First post-edit of a session records HEAD; later edits keep it.
+function writeSessionBase(dataDir, sessionId, root) {
+  const file = sessionFilePath(dataDir, sessionId, "session-base");
+  if (!file || existsSync(file)) return;
+  const head = runCmd("git", ["rev-parse", "HEAD"], root);
+  if (head.status !== 0) return;
+  try {
+    mkdirSync(dataDir, { recursive: true });
+    writeFileSync(file, `${head.stdout.trim()}\n`);
   } catch {}
 }
 
@@ -248,8 +265,8 @@ function extractModifiedPaths({ tool_profile: prof, tool_input: input = {} }) {
   return p ? [p] : [];
 }
 
-function designScanFailure(files, root) {
-  const res = runCmd("node", [DESIGN_SCAN, ...files, "--since", "HEAD", "--fail-on", "hl"], root);
+function designScanFailure(files, root, since = "HEAD") {
+  const res = runCmd("node", [DESIGN_SCAN, ...files, "--since", since, "--fail-on", "hl"], root);
   return res.status === 0 ? null : res.stdout + res.stderr;
 }
 
@@ -261,6 +278,7 @@ function handlePostToolUse(payload, portable, dataDir) {
   if (!paths.length) return;
   const root = gitRoot(dirname(paths[0]));
   if (!root) return;
+  writeSessionBase(dataDir, payload?.session_id, root);
 
   const uiFiles = paths.filter(
     (p) => UI_EXT.has(extname(p)) && hasDesignContract(dirname(p), root),
@@ -292,10 +310,10 @@ function handlePostToolUse(payload, portable, dataDir) {
   }
 }
 
-function checkDirtyRepo(dirty, root) {
+function checkChangedRepo(dirty, root, base) {
   const uiFiles = dirty.filter((f) => UI_EXT.has(extname(f)) && existsSync(join(root, f)));
   if (uiFiles.length && uiFiles.some((f) => hasDesignContract(dirname(join(root, f)), root))) {
-    const scanFailure = designScanFailure(uiFiles, root);
+    const scanFailure = designScanFailure(uiFiles, root, base || "HEAD");
     if (scanFailure)
       return ["design scan found hard-line violations in changed files", scanFailure];
   }
@@ -325,14 +343,21 @@ function dirtyFiles(root) {
     .filter(Boolean);
 }
 
+function committedFiles(root, base) {
+  if (!base) return [];
+  const res = runCmd("git", ["diff", "--name-only", base, "HEAD"], root);
+  return res.status === 0 ? res.stdout.split("\n").filter(Boolean) : [];
+}
+
 function handleStop(payload, portable, dataDir) {
   const stopCount = readStopCount(dataDir, payload.session_id);
   if (payload.stop_hook_active || stopCount >= MAX_STOP_BLOCKS) return;
   const root = gitRoot(payload.cwd ? resolve(payload.cwd) : process.cwd());
   if (!root) return;
-  const dirty = dirtyFiles(root);
-  if (!dirty.length) return;
-  const failure = checkDirtyRepo(dirty, root);
+  const base = readSessionBase(dataDir, payload.session_id);
+  const changed = [...new Set([...dirtyFiles(root), ...committedFiles(root, base)])];
+  if (!changed.length) return;
+  const failure = checkChangedRepo(changed, root, base);
   if (!failure) return;
   writeStopCount(dataDir, payload.session_id, stopCount + 1);
   emitDeny(failure[0], failure[1], portable);

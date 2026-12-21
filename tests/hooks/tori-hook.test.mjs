@@ -175,3 +175,23 @@ test("Agent Plugins 1.1 SessionStart, PostToolUse file.modify, and Stop loop gua
   });
   assert.equal(JSON.parse(runHook(["--portable", "--data", dataDir], stopPayload).stdout).decision, "deny");
 });
+
+test("Stop scans work committed since the session's first edit; a clean tree with no base is allowed", () => {
+  const dir = makeUiRepo();
+  const dataDir = mkdtempSync(join(tmpdir(), "tori-plugin-data-"));
+  const args = ["--portable", "--data", dataDir];
+  const stop = { hook_event_name: "Stop", session_id: "sess-c", cwd: dir };
+  assert.equal(runHook(args, stop).stdout.trim(), "");
+
+  writeFileSync(join(dir, "src/App.tsx"), "export const App = () => <p>Clean</p>;\n// edit\n");
+  runHook(args, {
+    hook_event_name: "PostToolUse",
+    session_id: "sess-c",
+    cwd: dir,
+    tool_profile: { name: "file.modify", input: { operations: [{ kind: "edit", path: join(dir, "src/App.tsx") }] } },
+  });
+  writeFileSync(join(dir, "src/App.tsx"), "export const App = () => <p>Ship 🚀</p>;\n");
+  execFileSync("git", ["add", "-A"], { cwd: dir });
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "work"], { cwd: dir });
+  assert.equal(JSON.parse(runHook(args, stop).stdout).decision, "deny");
+});
