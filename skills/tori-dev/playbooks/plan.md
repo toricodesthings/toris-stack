@@ -6,11 +6,12 @@ New work only. A bug never gets a plan: it goes to [`fix.md`](./fix.md).
 2. Settle forks:
    - A fork you can run (behavior, timing, approach): settle it with [`prototype.md`](./prototype.md).
    - A one-way door: compare 2 to 3 real shapes (`Exhaust the Design Space`). UI screens, flows, or feel forks read `../tori-design/SKILL.md` (Wireframe mode); minor UI edits skip wireframing.
-3. Write `developer-docs/updates/X.Y.Z.md` per the repo's `developer-docs/updates/AGENTS.md`. Each step names:
+3. Sketch the shapes as code before any step: the types, function signatures and module boundaries the work adds or changes (`Foundational Thinking`, `Type System Discipline`). The sketch goes in the plan.
+4. Write `developer-docs/updates/X.Y.Z.md` per the repo's `developer-docs/updates/AGENTS.md`. Each step names:
    - its files, symbols and exact change;
    - its proof per the root **Proof** rule;
    - its throughput: blocking first steps, independent workstreams, and shared state per `Separate Before Serializing Shared State`. A dimension that does not apply says `n/a: <reason>`.
-4. Record every ambiguous choice as `Assumed: …` under `## Decisions`, so the plan holds no open questions.
-5. Hand back and stop. Plan approval is the only gate; building starts with [`implement.md`](./implement.md) once the user approves.
+5. Record every ambiguous choice as `Assumed: …` under `## Decisions`, so the plan holds no open questions.
+6. Hand back and stop. Plan approval is the only gate; building starts with [`implement.md`](./implement.md) once the user approves.
 
 **Reply:** the plan path, its steps in one line each, and what stays unproven until the build.

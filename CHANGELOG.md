@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `tori-dev` `plan` sketches types, signatures and boundaries as code before writing steps.
+
 - `tori-dev` `prototype` names the parts of the losing variants worth grafting onto the winner.
 
 - `tori-dev` `correct` encodes a user correction from the current session at once, without waiting for a repeat.
