@@ -4,7 +4,7 @@
 
 - `tori-design` adds rules for fewest alignment lines, one-line button labels, eased gradients, WCAG focus rings, `svh`.
 - `tori-design` adds rules for tinted shadows on coloured grounds and hung quote marks; bans thin weights on small text.
-- `tori-review` design checks the new rules: `scan.mjs` flags linear ramps, `vh` and thin weights; `measure.mjs` the rest.
+- `tori-review` checks the new rules: `scan.mjs` flags linear ramps, `vh`, thin weights; `measure.mjs` the rest.
 - `backbone.css` eases every gradient, uses `svh`, draws a solid `2px` focus ring, swaps rim borders for inset shadows.
 
 - `tori-dev` runs repo playbooks from `.agents/playbooks/`, or an approved one-off when no playbook fits.
@@ -24,19 +24,19 @@
 - Scan flags playbooks and references that expect `$ARGUMENTS`; only `SKILL.md` receives it.
 - `unslop.mjs` allows unspaced and code-span ranges and arrows; the stack now passes its own `unslop` gate.
 - `you-get-me` hands back the agreed prompt instead of building it; pass it to `tori-dev` to build.
-- `tori-dev` follows `pstack`'s proof bar: trivial changes skip `proof`; otherwise no worse than base and own tests pass.
+- `tori-dev` follows `pstack`'s proof bar: trivial changes skip `proof`; others must not regress and pass own tests.
 - **Breaking:** `tori-design-architect` folds into manual-only `tori-design`; reviews and fixes get no wireframes.
 - `tori-repo` and `tori-agents-writing` go manual-only; `tori-dev` and `tori-review` read siblings by path.
 - Bundle `typescript-best-practices` (from `pstack`) with explicit state-transition patterns for `.ts`/`.tsx` files.
 - Add the `state` review and `state-scan.mjs` gate to `tori-review`; `tori-dev` bans implicit state machines.
-- Add `tori-dev`, a manual-only engineering router with 14 playbooks, from `investigate` and `plan` to `proof` and `achieve`.
+- Add `tori-dev`, a manual-only engineering router with 14 playbooks, from `investigate` to `achieve`.
 - Templates: a Proof rule replaces failing-test-first, and every build gets a fresh-context review.
 - **Breaking:** `tori-design-review` and `tori-repo-review` merge into `tori-review`; relink `.agents/skills/` symlinks.
 - `tori-review` runs each review domain (`design`, `repo`) in a fresh-context subagent and merges the verdicts.
 - Add the `comments` (Comment Psycho) review playbook; shared rule: the best comment is the code's contract and types.
 - Scan flags legacy agent instructions, missing deny rules and stray instruction files; leaner shared root rules.
-- Enforce deterministic exit codes (`--fail-on`, `--strict`, `--check`), Agent Plugins 1.1 + Claude hooks, CI, and browser tests.
-- Upgrade `you-get-me` with adaptive domain reframing (`references/reframe.md`), prompt sharpening, and prompt-only mode.
+- Enforce exit codes (`--fail-on`, `--strict`, `--check`), Agent Plugins 1.1 and Claude hooks, CI, browser tests.
+- `you-get-me` adds domain reframing (`references/reframe.md`), prompt sharpening and a prompt-only mode.
 - Validate `design-contract.md`: typos, unknown deviations and missing files report `contract.invalid`.
 - Repo scan checks lint-plugin wiring and module boundaries (`arch-boundaries`); starter oxlint templates.
 - Add `unslop.mjs`, a Markdown linter over the `prose-and-unslop.md` lexicon; UI hype words share one list.

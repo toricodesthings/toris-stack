@@ -21,7 +21,7 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 // Severity of each finding id, shared by the report in tori-review/playbooks/repo.md (never copy this table).
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
-  Major: ["stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives"],
+  Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives"],
   Minor: ["heading", "npm-prose"],
 };
 // A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings are Major, wireframe-kit warnings are Minor;
@@ -523,6 +523,12 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     else if (!newer(ver(name.slice(0, -3)), highest)) add("error", "plans", f, "version must be above every archived version");
     if (!["planned", "in progress"].includes(fm.status)) add("error", "plans", f, `status "${fm.status ?? ""}" must be planned or in progress (shipped plans move to archive/)`);
     if (!["patch", "minor", "major"].includes(fm.type)) add("error", "plans", f, `type "${fm.type ?? ""}" must be patch, minor or major`);
+  }
+
+  // [changelog] each bullet under [Unreleased] is one short line (root AGENTS.md)
+  if (has("CHANGELOG.md")) {
+    const unreleased = read("CHANGELOG.md").split(/^## /m).find((s) => s.startsWith("[Unreleased]")) ?? "";
+    for (const line of unreleased.split("\n")) if (line.startsWith("- ") && line.length > 120) add("error", "changelog", "CHANGELOG.md", `a bullet is ${line.length} chars (≤ 120): "${line.slice(0, 50)}…"`);
   }
 
   checkLintPlugin(root, has, read, files, add);

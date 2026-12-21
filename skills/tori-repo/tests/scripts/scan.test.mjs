@@ -546,3 +546,9 @@ test("wireframe-kit options: count, NN, name, caption, empty words and option.cs
   assert.ok(errors(set(draft("01-a", "01 Rows", BET, { "developer-docs/design/wireframes/drafts/home/01-a/option.css": ".a { border-radius: 12px; }\n" }))).some((m) => /option\.css declares/.test(m)));
   assert.deepEqual(errors(set(draft("01-a", "01 Rows", BET, { "developer-docs/design/wireframes/drafts/home/01-a/option.css": ".a { margin: 8px; }\n" }))), []);
 });
+
+test("changelog: a bullet over 120 chars under [Unreleased] is a finding; 120 passes", () => {
+  const log = (n) => repo({ "CHANGELOG.md": `# Changelog\n\n## [Unreleased]\n\n- ${"x".repeat(n - 2)}\n\n## [1.0.0]\n\n- ${"y".repeat(200)}\n` });
+  assert.ok(scan(log(121)).findings.some((f) => f.id === "changelog"));
+  assert.deepEqual(scan(log(120)).findings.filter((f) => f.id === "changelog"), []);
+});
