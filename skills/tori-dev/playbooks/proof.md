@@ -18,10 +18,10 @@ Only `VERIFIED` passes. A check run on the wrong surface also fails.
 
 ## Steps
 
-1. The lead starts a fresh worker. The kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, then the goal, the done predicate and the diff. It never carries the builder's reasons why the change is right.
-2. The worker picks the proof per the target repo's root **Proof** rule, using `.agents/skills/verify-<app>/` when it exists ([`harness.md`](./harness.md)).
-3. A boundary diff also runs [`blast-radius.md`](../references/blast-radius.md), plus a second fresh worker given the [`interrogate`](./interrogate.md) brief, from a different model family when the harness offers one. A finding survives only if a command reproduces it.
-4. Design work gets its verdict from a fresh reviewer, and the lead recommends `tori-review`.
+1. The lead starts a fresh worker. The kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, then the goal, the done predicate and the diff, plus the absolute path `<tori-review>` when the change is user-visible or a boundary diff. It never carries the builder's reasons why the change is right.
+2. The worker picks the proof per the target repo's root **Proof** rule, using `.agents/skills/verify-<app>/` when it exists ([`harness.md`](./harness.md)). Compiling, lint and mocked unit tests never sign off a user-visible change: for any UI, API, worker or CLI change, the worker runs `<tori-review>/playbooks/qa.md` in **Scoped sign-off** mode and attaches live output or Playwright MCP evidence.
+3. A boundary diff also runs `<tori-review>/references/blast-radius.md`, plus a second fresh worker given the adversarial brief in `<tori-review>/references/code-checklist.md`, from a different model family when the harness offers one. A finding survives only if a command reproduces it.
+4. Design work gets its verdict from a fresh reviewer, and the lead recommends `tori-review` (`design`, and full `qa` for substantial UI or a deep pre-ship pass).
 5. With no subagent tool, the lead writes the worker kickoff and asks the user to run it in a fresh session. Until then the verdict is `NOT VERIFIED (no independent verifier)`.
 
 **Reply:** the verdict, the evidence with its labels, and what was not checked.

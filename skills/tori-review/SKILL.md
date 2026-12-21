@@ -32,13 +32,14 @@ You route the review; you never score it. The context that built the code carrie
 
 | Domain | Playbook | Reference | Route when |
 | --- | --- | --- | --- |
+| `code` | [`playbooks/code.md`](./playbooks/code.md) | [`references/code-checklist.md`](./references/code-checklist.md) | Code diff, branch, PR or module: correctness, boundaries, regressions, and run-proven adversarial review |
 | `qa` | [`playbooks/qa.md`](./playbooks/qa.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Live app behavior: end-to-end flows, runtime console and network health, or exploratory QA of a running UI, API, worker or CLI |
 | `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff touching UI files |
 | `repo` | [`playbooks/repo.md`](./playbooks/repo.md) | [`references/repo-checklist.md`](./references/repo-checklist.md) | Repo structure: `AGENTS.md` files, skills, docs, gates, conventions, or a whole-repo audit |
 | `comments` | [`playbooks/comments.md`](./playbooks/comments.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Code comments and lint or type suppressions in a diff or file set |
 | `state` | [`playbooks/state.md`](./playbooks/state.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Implicit state machines: coupled booleans, optional-field bags, phase flags, or non-exhaustive switches in a diff or module |
 
-The user may name a domain outright. A target that matches several rows (a PR touching UI and repo structure) runs every matching domain, in parallel. Every `repo` review also runs `comments` on the repo's source, as its own reviewer.
+The user may name a domain outright. A target that matches several rows (a PR touching UI and repo structure) runs every matching domain, in parallel. Every `repo` review also runs `comments` on the repo's source, as its own reviewer. Every `code` review on source files also runs `state` and `comments` in parallel, unless the user asks for `code` alone.
 
 ---
 

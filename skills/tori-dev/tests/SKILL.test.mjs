@@ -26,7 +26,7 @@ test("SKILL.md reads manual-only siblings by path, and nothing names tori-design
 
 test("Playbook Directory rows match playbooks/*.md one to one, and each playbook ends in a Reply line", () => {
   const rows = [...section(2).matchAll(/^\| \[`([a-z-]+)`\]\(\.\/(playbooks\/[^)]+)\)/gm)];
-  assert.equal(rows.length, 14);
+  assert.equal(rows.length, 13);
   assert.deepEqual(rows.map((r) => r[2]).sort(), mdIn("playbooks").sort());
   for (const [, name, path] of rows) {
     assert.equal(path, `playbooks/${name}.md`);
@@ -50,8 +50,12 @@ test("support files carry no frontmatter and no legacy habits; files exist", () 
     assert.ok(!body.startsWith("---"), `${rel} has frontmatter`);
     assert.deepEqual(legacyIssues(body), [], rel);
   }
-  for (const rel of ["references/worker-brief.md", "references/blast-radius.md", "references/benchmark-checklist.md", "scripts/trail.mjs", "scripts/check-harness.mjs", "PONYTAIL-LICENSE"]) {
+  for (const rel of ["references/worker-brief.md", "references/benchmark-checklist.md", "scripts/trail.mjs", "scripts/check-harness.mjs", "PONYTAIL-LICENSE"]) {
     assert.ok(existsSync(join(SKILL, rel)), `${rel} missing`);
   }
+  for (const rel of ["playbooks/interrogate.md", "references/blast-radius.md"]) assert.ok(!existsSync(join(SKILL, rel)), `${rel} moved to tori-review`);
+  const proof = read("playbooks/proof.md");
+  for (const t of ["<tori-review>/playbooks/qa.md", "<tori-review>/references/blast-radius.md", "<tori-review>/references/code-checklist.md"]) assert.ok(proof.includes(t), `proof.md must name ${t}`);
+  assert.ok(text.includes("../tori-review/SKILL.md"), "SKILL.md must name ../tori-review/SKILL.md");
   assert.ok(read("references/worker-brief.md").trim().split("\n").length <= 35, "worker-brief.md > 35 lines");
 });

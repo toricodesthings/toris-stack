@@ -48,3 +48,11 @@ test("qa.md names its harness, drivers and scopes, and stays framework neutral",
 test("SKILL.md serializes browser-MCP domains", () => {
   assert.match(text, /one after the other, never in parallel/);
 });
+
+test("code.md names its checklist and report sections, blast-radius lives here, and SKILL.md pairs code with state and comments", () => {
+  const body = readFileSync(join(SKILL, "playbooks/code.md"), "utf8");
+  for (const t of ["code-checklist.md", "blast-radius.md", "Proven Defects", "Inferred Risks"]) assert.ok(body.includes(t), `code.md must name ${t}`);
+  assert.doesNotMatch(body, NEUTRAL);
+  for (const f of ["references/blast-radius.md", "references/code-checklist.md"]) assert.ok(existsSync(join(SKILL, f)), `${f} missing`);
+  assert.match(text, /`code` review on source files also runs `state` and `comments` in parallel/);
+});
