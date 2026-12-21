@@ -120,6 +120,7 @@ async function interactions(page, run, report, cfg) {
     if (!(await step(page, run, report, "click", selector, "open"))) continue;
     if (report.triggers) report.triggers.tested++;
     const opened = await run(page, { mode: "focus-state", selector });
+    if (opened.closes > 1) report.findings.push({ dim: 3, hl: null, check: "double-close", where: selector, detail: `${opened.closes} close controls (✕, Close, Cancel) in one dialog` });
     await step(page, run, report, "click", selector, "close");
     const closed = await run(page, { mode: "focus-state", selector });
     // Tabs and <details> keep focus where it is; only an overlay that took focus must hand it back.

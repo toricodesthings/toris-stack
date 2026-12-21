@@ -290,3 +290,13 @@ test("color.one-primary flags two primary fills or a hero pill; shape.mixed-corn
   const good = measureIds(page(false, false, false), { args: ["--no-discover"] }).ids;
   assert.ok(!good.has("color.one-primary") && !good.has("shape.mixed-corners"), [...good].join(", "));
 });
+
+test("primitive.double-close flags a dialog with both ✕ and Cancel, and passes one close", () => {
+  const dialog = (buttons) => `<button id="open" aria-haspopup="dialog" aria-controls="sheet">Open</button>
+    <div id="sheet" role="dialog" hidden>${buttons}</div>
+    <script>document.getElementById("open").onclick = () => { document.getElementById("sheet").hidden = false; };</script>`;
+  const bad = measureIds(dialog('<button type="button" aria-label="Close">✕</button><button type="button">Cancel</button>'));
+  assert.ok(bad.ids.has("primitive.double-close"), [...bad.ids].join(", "));
+  const good = measureIds(dialog('<button type="button" aria-label="Close">✕</button><button type="button">Save</button>'));
+  assert.ok(!good.ids.has("primitive.double-close"), [...good.ids].join(", "));
+});

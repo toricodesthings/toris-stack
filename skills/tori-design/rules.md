@@ -32,6 +32,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `primitive.headless-outside-primitives` | 3 | | scan |  | A headless-base import (`@radix-ui/react-*`) sits only in the primitives folder. | primitives §0 |
 | `primitive.raw-control` | 3 | | scan |  | A raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>` in a component sits only in the primitives folder. | primitives §0 |
 | `primitive.restyle` | 3 | 9 | scan |  | A consumer of a contract primitive sets layout only: never background, border, shadow or ring on it. | primitives §0 |
+| `primitive.double-close` | 3 | | measure |  | A dialog has one way to close itself: a ✕ and a Cancel together is two. | primitives §1E |
 | `primitive.one-look` | 3 | 9 | judgment |  | One look per role: no restyled or second implementation of a primitive. | primitives §0 |
 | `flow.visual-reorder` | 5 | | measure |  | DOM order matches visual order. | flows §2 |
 | `flow.focus-jumps-back` | 5 | | measure |  | Tab order never jumps up the page. | flows §2 |

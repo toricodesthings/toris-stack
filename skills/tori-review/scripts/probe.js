@@ -210,7 +210,8 @@
     const overlay = [...document.querySelectorAll('[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],dialog[open],[popover]')].find((el) => visible(el) && (!el.matches("[popover]") || el.matches(":popover-open")));
     const active = document.activeElement;
     const trigger = document.querySelector(opts.selector);
-    return { overlayFocused: !!overlay && overlay.contains(active), onTrigger: !!trigger && (trigger === active || trigger.contains(active)), active: active && active !== document.body ? sel(active) : "body" };
+    const closes = overlay && overlay.matches('[role="dialog"],[role="alertdialog"],dialog') ? [...overlay.querySelectorAll("button,[role=button]")].filter((b) => visible(b) && (/^(✕|✖|×|x|close|cancel)$/i.test(b.textContent.trim()) || /close|dismiss/i.test(b.getAttribute("aria-label") || ""))).length : 0;
+    return { closes, overlayFocused: !!overlay && overlay.contains(active), onTrigger: !!trigger && (trigger === active || trigger.contains(active)), active: active && active !== document.body ? sel(active) : "body" };
   }
   if (mode === "cls") {
     const cls = window.__toriCls || 0;
