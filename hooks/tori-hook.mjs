@@ -248,6 +248,11 @@ function extractModifiedPaths({ tool_profile: prof, tool_input: input = {} }) {
   return p ? [p] : [];
 }
 
+function designScanFailure(files, root) {
+  const res = runCmd("node", [DESIGN_SCAN, ...files, "--since", "HEAD", "--fail-on", "hl"], root);
+  return res.status === 0 ? null : res.stdout + res.stderr;
+}
+
 function handlePostToolUse(payload, portable, dataDir) {
   writeStopCount(dataDir, payload?.session_id, 0);
   const paths = extractModifiedPaths(payload)
@@ -260,19 +265,13 @@ function handlePostToolUse(payload, portable, dataDir) {
   const uiFiles = paths.filter(
     (p) => UI_EXT.has(extname(p)) && hasDesignContract(dirname(p), root),
   );
-  if (uiFiles.length) {
-    const res = runCmd(
-      "node",
-      [DESIGN_SCAN, ...uiFiles, "--since", "HEAD", "--fail-on", "hl"],
-      root,
+  const scanFailure = uiFiles.length ? designScanFailure(uiFiles, root) : null;
+  if (scanFailure) {
+    emitContext(
+      `design scan failed on ${uiFiles.map((f) => basename(f)).join(", ")}`,
+      scanFailure,
+      portable,
     );
-    if (res.status !== 0) {
-      emitContext(
-        `design scan failed on ${uiFiles.map((f) => basename(f)).join(", ")}`,
-        res.stdout + res.stderr,
-        portable,
-      );
-    }
   }
 
   const devDocsDir = join(root, "developer-docs") + sep;
@@ -296,13 +295,9 @@ function handlePostToolUse(payload, portable, dataDir) {
 function checkDirtyRepo(dirty, root) {
   const uiFiles = dirty.filter((f) => UI_EXT.has(extname(f)) && existsSync(join(root, f)));
   if (uiFiles.length && uiFiles.some((f) => hasDesignContract(dirname(join(root, f)), root))) {
-    const res = runCmd(
-      "node",
-      [DESIGN_SCAN, ...uiFiles, "--since", "HEAD", "--fail-on", "hl"],
-      root,
-    );
-    if (res.status !== 0)
-      return ["design scan found hard-line violations in changed files", res.stdout + res.stderr];
+    const scanFailure = designScanFailure(uiFiles, root);
+    if (scanFailure)
+      return ["design scan found hard-line violations in changed files", scanFailure];
   }
   if (dirty.some((f) => REPO_TOUCHED.test(f)) && isToriRepo(root)) {
     const res = runCmd("node", [REPO_SCAN, "--fail-on", "major", root], root);
