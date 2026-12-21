@@ -19,11 +19,10 @@ Pick one mode per standalone doc and hold its boundaries:
 
 ## 2. Human Prose & Global English Checklist
 
-- **Reader and tense:** address the reader as `you` in present tense (`Run the build`, `The server returns 200`). Write direct steps; drop `please`, `simply`, `easy`, and `quickly`.
-- **Openings and links:** state the point immediately; drop pre-announcing (`In this section, we will...`) and vary consecutive sentence openings. Write descriptive link text (`Read the migration guide`; drop `click here`).
-- **Headings and lists:** use sentence-case headings with one H1 and no skipped levels. Use numbered lists for sequences and bullets for sets, each introduced by a complete sentence ending in a colon with parallel items.
+- **Reader and tense:** address the reader as `you` in present tense (`Run the build`, `The server returns 200`). Write direct steps and state the point immediately; vary consecutive sentence openings. The banned filler words, openings, link text and Latin shorthand live in the §4 table, which `unslop.mjs` checks.
+- **Headings and lists:** use sentence-case headings; `unslop.mjs` checks one H1 and no skipped levels. Use numbered lists for sequences and bullets for sets, each introduced by a complete sentence ending in a colon with parallel items.
 - **Inline formatting:** put code, symbols, paths, and commands in `code font`, and UI labels in **bold**. Use serial commas (`a, b, and c`).
-- **Global English clarity:** name exact items instead of `etc.`; write `or` and `and` instead of slashes (`read/write`); pick singular or plural instead of `(s)`. Spell out arrows and Latin abbreviations (`for example`, `that is`, `versus`; drop `e.g.`, `i.e.`, `vs.`) in running human prose. Repeat articles (`the`, `a`, `an`) in a series when omitting them blurs scope.
+- **Global English clarity:** write `or` and `and` instead of slashes (`read/write`). Spell out arrows in running human prose. Repeat articles (`the`, `a`, `an`) in a series when omitting them blurs scope.
 - **Code snippets and generated facts:** match the repo's formatter in code blocks. When a human doc cites a count, table, or tree, verify it at commit time and name its regenerating command. Never cache trees or counts in `AGENTS.md`.
 
 ---
