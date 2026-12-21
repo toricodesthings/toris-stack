@@ -1,6 +1,6 @@
 # Adaptive Shells, Ambient Islands, Mobile Chrome & Sheet Physics
 
-Tori Design adapts spatial architecture to **host form factor × viewport geometry × pointer modality**. Full-viewport web/desktop workspaces recompose cleanly between macOS-grade desktop precision and iOS-grade thumb ergonomics, while compact desktop companions and overlays follow a calm, non-intrusive attention ladder.
+A shell adapts to **host × viewport × pointer**. Full workspaces switch between desktop precision and thumb reach; small desktop companions follow a quiet attention ladder.
 
 ## Contents
 

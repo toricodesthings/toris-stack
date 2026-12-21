@@ -1,9 +1,9 @@
 # Diagnostic Signs of Slop, Redlines & Story Video
 
-Use this module when **auditing, reviewing, or unslopping** an existing interface, and before your final quality gate on newly built screens. Walk every category below, log each violation with its file/location, and pair it with the **Tori Design** fix.
+Read this when you **audit, review or unslop** an interface, and before the final gate on a new screen. Walk every category, log each violation with its location, and pair it with the fix in the table.
 
-> **Critical Boundary (Slop versus Tori Craft):**
-> Generic minimalists strip slop by flattening everything into lightless flat grey, `Inter`, flat white buttons, and zero blur. **Never flatten Tori Design into generic matte minimalism.** Keep Tori's signature luminous atmosphere (the chosen `oklab` world with its light layer, overhead `inset 0 1px 0` specular catchlights, top-lit `.accent-fill`/`.lit` primary controls, `Outfit` + `Sora` typography, `superellipse(1.3)` squircles, and damped physical springs) while ruthlessly eliminating the AI-generated and corporate SaaS tells below.
+> **Remove slop, keep Tori:**
+> Do not fix slop by flattening the screen into grey, `Inter`, flat white buttons and no blur. Keep the world and its light: `inset 0 1px 0` catchlights, `.accent-fill` and `.lit` primary controls, `Outfit` and `Sora`, `superellipse(1.3)` squircles and damped springs. Remove only the tells below.
 
 ## Contents
 

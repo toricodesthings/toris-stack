@@ -1,6 +1,6 @@
 # Typography, Iconography & Microcopy Discipline
 
-Tori Design achieves warmth, poise, and razor-sharp UI legibility by pairing **two variable geometric-humanist typefaces** with strict optical sizing, restrained font weights, disciplined iconography, and ruthless copy economy.
+Two variable typefaces, few weights, one icon set and short copy carry warmth and legibility.
 
 > **Order of Operations:** Always edit **Copy before Typography and Layout**. The real length of a headline, label, or metric determines its optical scale and how the layout balances around it.
 > *(For Arabic, Persian, Urdu, or Hebrew interfaces, apply the script overrides in [`./rtl-and-bidi.md`](./rtl-and-bidi.md); they win wherever they differ from Latin rules below.)*

@@ -1,23 +1,22 @@
 ---
 name: you-get-me
 description: >-
-  Manual only: use it only when the user asks for you-get-me by name. Pause on
-  an unclear or rough draft, clarify goals and assumptions, reframe missing
-  domain terms when needed, sharpen the task deeper (not bigger) with raw
-  sources, methods, outside proof, and experimentable prototypes, then hand
-  back the agreed prompt.
+  Manual only: use it only when the user asks for you-get-me by name. Turns
+  an unclear or rough draft into one agreed prompt: clarifies the goal and
+  assumptions, names missing domain terms, and sharpens the task (deeper, not
+  bigger) with raw sources, methods and outside proof. Edits no files.
 disable-model-invocation: true
 ---
 
 # You Get Me
 
-Pause before acting on the user's draft, whether it is one line or many pages long. Turn that draft into one clear, deeper, unambiguous prompt that you and the user both agree on, then hand it back.
+Turn the user's draft, one line or many pages, into one clear prompt you both agree on, then hand it back. Do not start the work itself.
 
 ## 1. Pause & Triage
 
 - Stop before editing files, running state-changing commands, or starting build work.
-- Read what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`). Run read-only checks on files, code, or symbols the user names so you ground every step in real code rather than guesses.
-- Apply the passes below automatically based on the draft, honoring any explicit user override (`"just clarify"` or `"reframe first"`):
+- Read what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`). Run read-only checks on files, code, or symbols the user names so each step rests on real code.
+- Choose the passes from the draft, unless the user names one (`"just clarify"`, `"reframe first"`):
   - **Clarify (always):** run Section 2.
   - **Reframe (when concepts are murky):** read [`references/reframe.md`](./references/reframe.md) when the draft describes a symptom or rough idea without naming the real domain problem, or when the user asks to reframe. Skip silently when the draft already names the right concepts.
   - **Sharpen (default for non-trivial tasks):** run Section 3. Skip only for trivial one-line requests or when the user asks to `"just clarify"`.
@@ -28,16 +27,16 @@ Put the draft into your own words instead of repeating it verbatim. Match the us
 
 Include these four points:
 
-- **Goal:** one unmistakable, verifiable end state that defines when the work is done.
+- **Goal:** one end state you can check, which says when the work is done.
 - **What you are asking for:** the concrete change, behavior, or output.
 - **Problem being solved:** the real blocker or reason behind the request.
-- **Assumptions and gaps:** every guessed detail where the draft is vague or open to multiple readings, plus direct questions to settle each gap. Label every unconfirmed detail as an assumption until confirmed.
+- **Assumptions and gaps:** every detail you guessed, labeled as an assumption, with a direct question that settles it.
 
 ## 3. Sharpen: Deeper, Not Bigger
 
-Upgrade the task to be deeper without inflating its scope. Before writing the final prompt, answer four concrete questions (skip any item that genuinely does not apply, and state why in one clause rather than padding):
+Raise the rigor and keep the scope. Before writing the final prompt, answer four questions. Skip one that does not apply, and say why in one clause:
 
-1. **What a top professional would do here that the draft did not ask for:** name the invariants, failure modes, edge cases, or craft bar an expert treats as table stakes (deeper rigor, not extra features).
+1. **What a top professional would do here that the draft did not ask for:** name the invariants, failure modes, edge cases or quality bar an expert takes for granted. Add no features.
 2. **The rawest material to start from:** name the primary sources to inspect directly (source files, git history, raw logs, traces, live state, specs) instead of pre-digested summaries.
 3. **The specific methods and tools to use:** name the exact techniques, commands, tests, linters, or verification scripts that fit this task.
 4. **What, other than you or the user, proves the result is right:** name an external check (failing-then-passing test, real command output, before-and-after measurement, live capture, or saved artifact) that confirms success objectively.
@@ -50,9 +49,9 @@ Return these parts cleanly:
 
 1. Your **Clarify** summary and **Assumptions and gaps** (plus **Reframe** terms when Section 1 loaded `references/reframe.md`).
 2. Your four **Sharpen** answers in short, concrete bullets (when Section 3 ran).
-3. The **Rewritten Prompt** inside a single fenced block, ready to run verbatim, combining the agreed goal, reframed domain terms (if any), all four sharpen upgrades, and the prototype-vs-preference split. Leave zero fuzzy terms, zero unrequested scope creep, and zero silent guesses.
+3. The **Rewritten Prompt** inside a single fenced block, ready to run as written. It holds the agreed goal, any reframed terms, the sharpen answers, and the prototype-or-preference rule. It has no vague terms, no added scope and no silent guesses.
 
-Ask the user to confirm what matches and correct anything off. Update the affected parts and restate until zero open questions, unconfirmed assumptions, or disagreements remain.
+Ask the user to confirm or correct it. Update and restate until no question or unconfirmed assumption remains.
 
 ## 5. Hand Back
 

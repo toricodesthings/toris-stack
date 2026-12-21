@@ -1,6 +1,6 @@
 # Motion Physics, Pointer Dualism & Lifecycle Performance
 
-In Tori Design, **motion is physical and causal: it shows mass, spatial origin, and immediate acknowledgment of touch**. It never loops to beg for attention, bounces gratuitously on hover, or delays user input by a single millisecond.
+Motion shows mass, where something came from, and that a touch landed. It never loops for attention, bounces on hover, or delays input.
 
 ## Contents
 

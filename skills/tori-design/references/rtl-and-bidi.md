@@ -2,7 +2,7 @@
 
 Apply this module whenever designing, building, localizing, or auditing interfaces in **Arabic, Persian, Urdu, Hebrew**, or any context with `dir="rtl"`. **Where any rule here differs from the Latin defaults in [`./typography-and-copy.md`](./typography-and-copy.md) or layout guides, this module wins.**
 
-Most broken RTL interfaces are not merely sloppy; they are left-to-right layouts with translated strings dropped in, forcing the eye to read words right-to-left inside chrome that flows left-to-right. Fix **spatial direction first**, then apply Tori Design's material, spacing, and copy passes.
+Most broken RTL interfaces are left-to-right layouts with translated strings dropped in. Fix **direction first**, then apply the material, spacing and copy passes.
 
 ---
 

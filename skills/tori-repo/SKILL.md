@@ -17,7 +17,7 @@ Every repo should teach a cold agent everything it needs in two reads, and every
 
 Pick your mode first, then load the sections the Files table names for it. Never work from memory of the rules.
 
-**Scope.** This skill decides *where* things live and *how* agent files are structured. `tori-agents-writing` (read `../tori-agents-writing/SKILL.md`) owns prose, README, guide, PR, commit, skill, plan and anti-slop writing craft. A repo's `developer-docs/MANIFESTO.md` decides *what* the product is and *why*. If a repo's own `AGENTS.md` disagrees with this skill, that is drift: report it and don't quietly follow either one.
+**Scope.** This skill decides *where* things live and *how* agent files are structured. `tori-agents-writing` (`../tori-agents-writing/SKILL.md`) decides how they are written. A repo's `developer-docs/MANIFESTO.md` decides *what* the product is and *why*. If a repo's own `AGENTS.md` disagrees with this skill, that is drift: report it, and don't quietly follow either one.
 
 ## Terms
 
@@ -27,8 +27,7 @@ Pick your mode first, then load the sections the Files table names for it. Never
 - **drift:** any difference from these conventions or between repos.
 - **baseline:** a lint override that lists today's offending files and only shrinks.
 - **walk test:** the cold read of a repo that the `tori-review` repo playbook runs.
-- **ICM:** the source framework, credited at the end of this file.
-- **`<tori-repo>`:** the folder that holds this `SKILL.md`.
+- **`<tori-repo>`:** the absolute path of the folder that holds this `SKILL.md`. Replace it before running a command.
 
 ---
 
@@ -64,7 +63,7 @@ The first matching row wins.
 
 | Mode | When | Does |
 | --- | --- | --- |
-| **Align** | the request asks to change, fix, move or align a repo | Start from a `tori-review` repo report and its plan (if no review plan exists, run `scan.mjs` and check `../tori-review/references/repo-checklist.md` first), then the migration in `SKILL.md` §5. Applies changes only after approval, then re-scans. |
+| **Align** | the request asks to change, fix, move or align a repo | Start from the plan of a `tori-review` repo review. With none, run `scan.mjs` and work through `../tori-review/references/repo-checklist.md`. Then follow `SKILL.md` §5: changes land only after approval, and the scan runs again. |
 | **Set up** | a new repo | Explore existing files and configs first; confirm before overwriting anything present. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `developer-docs/`), fill placeholders, scan. |
 | **Add** | a new area, skill or `developer-docs/` folder | Explore existing files first and confirm before overwriting. Place by `SKILL.md` §4, copy its template, update the parent's "Where to go", scan. |
 | **Follow** | otherwise (loaded mid-task) | Apply the conventions above to the change in hand: place files, tests and rules where they belong, compose primitives, keep functions to one goal, keep the gates green. No report. Moving or renaming existing files still goes through `SKILL.md` §5. |
@@ -84,7 +83,12 @@ Follow loads only the `references/conventions.md` sections the change touches:
 
 ## 3. Scan
 
-`node <tori-repo>/scripts/scan.mjs [--fail-on error|major|warn] <repo> [<repo> ...]` checks every convention a script can decide (exit `2` when findings match `--fail-on`). Run it after every Set up, Add, Align, and in Follow whenever a change adds/moves files, edits `AGENTS.md`/`CLAUDE.md`/`developer-docs/`, or changes lint, CI, hooks, or skills. CI and hooks run `--fail-on major` (or `--strict`). Its output is evidence, not a verdict: confirm each flag in the file. A full audit, with the walk test and the read-only checks, is the `tori-review` repo playbook.
+`node <tori-repo>/scripts/scan.mjs [--fail-on error|major|warn] <repo> [<repo> ...]` checks every convention a script can decide. It exits `2` when a finding matches `--fail-on`, and `1` on a usage error.
+
+- **Run it** after every Set up, Add and Align. In Follow, run it when the change moves files or touches agent files, `developer-docs/`, lint, CI, hooks or skills.
+- **Read each flag as evidence:** confirm it in the file, fix it, and scan again until it is clean.
+- **CI and hooks** run `--fail-on major`.
+- **A full audit** is the `tori-review` repo playbook.
 
 ---
 
@@ -106,7 +110,7 @@ Follow loads only the `references/conventions.md` sections the change touches:
 
 ## 4. The Waterfall
 
-ICM's context hierarchy applied recursively: each level routes down and adds only what holds at that level. Agents load nested files automatically (Codex/Antigravity walk up, Gemini CLI scans subdirectories, Claude Code loads sub-folder `CLAUDE.md` on read).
+Each level routes down and adds only what holds at that level. How nested files load differs by agent, so the root tells every agent to read the `AGENTS.md` files down to the folder it edits.
 
 - **Root:** facts every task needs; no area rules.
 - **Area:** always present: each app, service, crate or package group (`apps/*`, `packages/` in a monorepo; distinct stacks like `src/`, `src/server/`, `meter/` in a single-app repo).

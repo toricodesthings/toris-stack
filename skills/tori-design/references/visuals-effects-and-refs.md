@@ -1,6 +1,6 @@
 # Visuals, Moments, Code Treatments & Reference Studies
 
-This module governs how to replace decorative AI filler with **authentic visual moments**: built in code where possible, or generated with discipline when a scene or studio object is warranted.
+How to replace decorative AI filler with **real visual moments**: built in code where possible, or generated when a scene or studio object is worth it.
 
 ## Contents
 
@@ -157,7 +157,7 @@ export function renderGlyphScene(canvas, image, { cell = 8, chars = ". ·:|+▪"
 
 ## 6. Annotated Visual Reference Studies (`./refs/`)
 
-Inspect these composition studies (by Damir Sokolovsky, [@heydamir](https://x.com/heydamir), CC BY 4.0) before designing a hero, dashboard, or story reel. **Extract their compositional discipline (one focal moment, quiet surrounding chrome, headlines on calm negative space: while always rendering surfaces, light, squircles, and `Outfit` + `Sora` typography in Tori Design's luminous world (never copying their flat grey non-Tori chrome or literal subjects)):**
+Look at these studies (by Damir Sokolovsky, [@heydamir](https://x.com/heydamir), CC BY 4.0) before designing a hero, dashboard or story reel. Take their **composition**: one focal moment, quiet chrome around it, and headlines on calm open space. Render the surfaces, light, squircles and type in Tori's own world; never copy their flat grey chrome or their subjects.
 
 | Study | Composition & Moment | Structural Lesson for Tori Design |
 | --- | --- | --- |

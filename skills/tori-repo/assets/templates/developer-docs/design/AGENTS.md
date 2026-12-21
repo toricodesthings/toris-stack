@@ -1,6 +1,6 @@
 # design — staged design work and wireframe kit
 
-Every design change lives here. Use `tori-design` `Wireframe` mode before any new design (how many options, divergence axes, outcomes, and refinement rules live there); reviews, minor fixes and tweaks get zero options. Only the user approves.
+Every design change lives here. `tori-design` decides whether a request gets wireframe options and how many. Only the user approves.
 
 ```
 <subject>/   drafts/<feature>/NN-<name>/   final/<feature>/   archive/<feature>/
@@ -12,7 +12,7 @@ Subjects are what gets designed: `wireframes/`, `mascot/`, `logo/`. Create a sub
 ## Inputs
 
 - Read `../MANIFESTO.md` and the repo's `design-contract.md` (if present).
-- Use `tori-design` `Wireframe` mode for new screens, flows, major components, or feel decisions (zero options for reviews, minor fixes, or tweaks), and `tori-design` for all UI rules.
+- Use `tori-design` for every UI rule, and its `Wireframe` mode for a new screen, flow, major component or feel decision.
 - Do not load `archive/` unless continuing a prior direction.
 
 ## Process

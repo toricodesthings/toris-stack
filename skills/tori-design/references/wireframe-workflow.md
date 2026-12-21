@@ -1,6 +1,6 @@
 # Wireframe Workflow
 
-`tori-design` `Wireframe` mode: the start sequence for a brand-new screen, flow, major component or feel-based product decision. `../SKILL.md` holds every design rule and the Mode & Scope Gate; this file holds the 7-step option sequence. Reviews, bug fixes, minor tweaks, polish and refinements never come here (0 options).
+`tori-design` `Wireframe` mode: the 7-step sequence for a brand-new screen, flow, major component or feel decision. `../SKILL.md` holds the design rules and the Mode & Scope Gate that sends work here.
 
 ---
 
@@ -23,7 +23,7 @@ Load in this exact order before writing a line of wireframe code:
    - Option rules, divergence axes, and the three outcomes: [`option-protocol.md`](./option-protocol.md).
    - Kit contract, roles, and drift test spec (when creating, updating, or migrating a kit): [`kit-architecture.md`](./kit-architecture.md).
 
-Do not run `tori-review` during design work (only the user starts it). Do not copy CSS, tokens, or components from another repo or from `backbone.css` into an existing app.
+Do not copy CSS, tokens, or components from another repo or from `backbone.css` into an existing app.
 
 ---
 
@@ -37,10 +37,7 @@ Follow these steps in order; never skip a step:
 4. **Build three options** under `developer-docs/design/<subject>/drafts/<feature>/NN-<name>/`, each loading from `app-kit/` with only a delta `option.css`. Apply `tori-design` §4 ordered passes to every option's code.
 5. **Render every option** across desktop (`1440px`) and phone (`390px`), light and dark themes, and every state the feature has. Inspect the renders visually.
 6. **Run Check below** on all three options. Fix any failing option before showing it; never present a rule-breaking option as a bolder direction.
-7. **Present and wait for the user's decision:** show the three options with their `"bets that ___"` captions and ask the user to pick one of the three outcomes:
-   - **None accepted:** user gives new requirements or guidance; archive all three and build three new options with continuing numbers.
-   - **One accepted:** keep it, move the other two to `archive/` immediately.
-   - **Hybrid:** user names parts to keep (up to all three) or asks for a full merge with creative freedom; build one merged prototype, archive the three sources, and re-verify symmetry, hierarchy, and one-purpose.
+7. **Present and wait for the user's decision:** show the three options with their `"bets that ___"` captions and ask the user to accept one, reject all, or name parts to merge. Follow [`option-protocol.md`](./option-protocol.md) §3 for what each answer triggers.
 
 Approval is the user's alone. Never promote a draft to `final/` without explicit approval.
 
@@ -75,7 +72,6 @@ Every option passes all gates before presentation. Each gate points to its home 
 | Design rules, tokens, materials, motion, copy, a11y, redlines, `design-contract.md` | `tori-design` |
 | Start sequence, 3-option protocol, divergence, kit contract | `tori-design` `Wireframe` mode (this file) |
 | Scored review of built UI | `tori-review` design playbook (user-invoked) |
-| Minor fixes and polish | `tori-design` direct edit (0 options) |
 | Stage folders, kit existence, and placement (`design/AGENTS.md`, `scan.mjs`) | `tori-repo` |
 | Audit of repo and kit structure | `tori-review` repo playbook (user-invoked) |
 

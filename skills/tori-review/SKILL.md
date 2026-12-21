@@ -39,13 +39,13 @@ You route the review; you never score it. The context that built the code carrie
 | `comments` | [`playbooks/comments.md`](./playbooks/comments.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Code comments and lint or type suppressions in a diff or file set |
 | `state` | [`playbooks/state.md`](./playbooks/state.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Implicit state machines: coupled booleans, optional-field bags, phase flags, or non-exhaustive switches in a diff or module |
 
-The user may name a domain outright. A target that matches several rows (a PR touching UI and repo structure) runs every matching domain, in parallel. Every `repo` review also runs `comments` on the repo's source, as its own reviewer. Every `code` review on source files also runs `state` and `comments` in parallel, unless the user asks for `code` alone.
+The user may name a domain outright. A target that matches several rows (a PR touching UI and repo structure) runs every matching domain. Every `repo` review also runs `comments` on the repo's source, as its own reviewer. Every `code` review on source files also runs `state` and `comments` in parallel, unless the user asks for `code` alone.
 
 ---
 
 ## 3. Dispatch Fresh-Context Reviewers
 
-For each selected domain, start one fresh-context subagent (several domains: start them all at once). Its kickoff opens with this line, with `<tori-review>` replaced by this skill's absolute folder path and `<domain>` by the row's name:
+For each selected domain, start one fresh-context subagent (several domains: start them together, except the browser domains below). Its kickoff opens with this line, with `<tori-review>` replaced by this skill's absolute folder path and `<domain>` by the row's name:
 
 ```text
 Read <tori-review>/references/reviewer-brief.md and <tori-review>/playbooks/<domain>.md before anything else.
@@ -56,7 +56,7 @@ Then give only:
 - the user's goal, in their words;
 - the mode;
 - the resolved target: paths, URL, branch or PR;
-- the absolute paths of `<tori-review>` and of the sibling skills the playbook loads (`tori-design`, `tori-repo`, `typescript-best-practices`).
+- the absolute paths behind `<tori-review>`, `<tori-design>` and `<tori-repo>`, and that of `typescript-best-practices`. All four folders sit side by side. When one the playbook needs is not installed, the reviewer lists it under **Not checked**.
 
 Domains that drive the browser MCP (`qa`, and `design` when it uses Playwright MCP) run one after the other, never in parallel, so two subagents never race on one browser profile. When a reviewer has no browser MCP, it reports `Not checked (no browser MCP)` and writes no script.
 

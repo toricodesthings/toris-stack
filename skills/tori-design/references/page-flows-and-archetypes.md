@@ -1,6 +1,6 @@
 # Page Layout Flows, Universal Archetypes, Data Views & Skeletons
 
-Every screen in Tori Design, from compact desktop stages and analytical dashboards to workspaces, landing heroes, and documentation, feels like **a composed, luminous room in the same atmospheric world**, choosing the spatial archetype that matches the user's real task.
+Every screen is one composed room in the same world. Pick the archetype that matches the user's task.
 
 ---
 

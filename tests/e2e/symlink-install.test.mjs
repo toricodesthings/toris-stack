@@ -1,4 +1,4 @@
-// README installs each skill as a symlink, so every script must run its CLI through one. Run: node --test tests/tools/
+// README installs each skill as a symlink, so every script must run its CLI through one. Run: node --test tests/e2e/
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, symlinkSync } from "node:fs";

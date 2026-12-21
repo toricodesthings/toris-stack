@@ -1,18 +1,17 @@
 # Option Protocol
 
-Read this when planning the three design directions, handling user feedback after review, or deciding whether a request needs options or a direct edit.
+Read this when planning the three design directions or handling the user's feedback on them.
 
 ---
 
 ## 1. New Design = 3 Options, 3 Directions
 
-The 3-option rule applies only to a genuinely new screen, a new flow, a new major component with no precedent, or a feel-based product decision where the user wants options. Each of those starts with **exactly 3 wireframe options** exploring **3 genuinely different design directions**.
+A new screen, a new flow, a new major component with no precedent, or a feel decision starts with **exactly 3 wireframe options** in **3 different design directions**.
 
-It never applies to a UI review, a bug fix, a minor fix or tweak, light polish or unslop, a single-control edit, or a refinement on existing UI: those get 0 options.
+Everything else follows the Mode & Scope Gate in [`../SKILL.md`](../SKILL.md): a UI review, a bug fix, a minor fix, polish and a refinement get 0 options.
 
 - All three options obey every rule in `tori-design` and the repo's `design-contract.md`.
-- Together, the three options exhaust the viable design space for the request.
-- Build three real bets: omit a fourth option and omit a "safe default" filler option.
+- Together they cover the workable directions. Skip a fourth option and a "safe default" filler.
 
 ### Product Feel Decisions
 
@@ -70,7 +69,7 @@ Once the user reviews the three options, exactly one of three outcomes follows. 
    - Keep the accepted option.
    - Move the other two to `archive/` immediately so only the active candidate remains in `drafts/`.
 3. **Hybrid:**
-   - Either the user names which parts of each option to keep (up to all three combined), or requests a full-scale merge with full creative freedom.
+   - The user names the parts to keep, or asks for a full merge with creative freedom.
    - Build **one merged prototype** combining the chosen qualities and move the three source options to `archive/`.
    - Treat the merge as a fresh design, not a collage: re-verify symmetry, visual hierarchy, and the one-purpose rule (`philosophy-and-laws.md` §1D) before presenting it.
 
@@ -78,20 +77,8 @@ Once the user reviews the three options, exactly one of three outcomes follows. 
 
 ---
 
-## 4. Reviews, Minor Fixes and Refinements
+## 4. Habits That Hold
 
-New UI and feel decisions run `tori-design` `Wireframe` mode. Everything else gets 0 options:
-
-- **UI review (audit, score, critique):** hand off to `tori-review` (design playbook), 0 options.
-- **Minor fix, bug fix or polish (spacing fix, colour step, copy line, single control, unslop):** edit app source directly following `tori-design`, 0 options.
-- **Refinement (after a pick, or on shipped UI):** edit directly; build **at most 1 prototype** showing what changed, and **only when the user explicitly asks for a prototype**.
-
----
-
-## 5. Habits That Hold
-
-- **Explore three real bets:** give every option a distinct structural or experiential hypothesis rather than subtle tweaks of one layout.
-- **Keep every option shippable:** pass every `tori-design` gate on all three options before showing them so the user judges direction, never broken craft.
-- **State each bet in one line:** write `"this option bets that ___"` in the option caption so the trade-off reads in seconds.
-- **Edit minor changes in place:** reserve prototypes for new designs, feel decisions, and explicitly requested refinements.
+- **Explore three real bets:** give every option its own structure or experience, never small tweaks of one layout.
+- **Keep every option shippable:** pass every `tori-design` gate on all three before showing them, so the user judges direction and never broken craft.
 - **Wait for explicit approval:** keep drafts in `drafts/` until the user says to promote to `final/`.

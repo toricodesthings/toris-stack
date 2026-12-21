@@ -54,7 +54,7 @@ Seven skills are manual-only and run only when you call them by name. Three are 
 | [`tori-agents-writing`](skills/tori-agents-writing/SKILL.md) | Manual only | Sets writing craft for `AGENTS.md`, `README.md`, `SKILL.md`, plans, PRs, commits, and prompts using Diátaxis modes, reader-load limits, and an unslop pass. |
 | [`typescript-best-practices`](skills/typescript-best-practices/SKILL.md) | Automatic | Loads on `.ts` and `.tsx` files: discriminated unions, explicit state transitions, exhaustive switches, branded types, and no `as` casts, with code examples. |
 | [`too-tired-for-ts`](skills/too-tired-for-ts/SKILL.md) | Manual only | Rewrites the last explanation or request in short, jargon-free everyday language. |
-| [`you-get-me`](skills/you-get-me/SKILL.md) | Manual only | Pauses on an unclear draft, clarifies goals and assumptions, reframes missing domain terms when needed, sharpens the task deeper (not bigger) with raw sources, methods, outside proof, and experimentable prototypes, then hands back the agreed prompt. |
+| [`you-get-me`](skills/you-get-me/SKILL.md) | Manual only | Turns an unclear draft into one agreed prompt: clarifies the goal and assumptions, names missing domain terms, and sharpens the task without growing its scope. |
 
 ## Repository Layout
 

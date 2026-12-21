@@ -1,6 +1,6 @@
 # Philosophy, Principles of Thinking & Behavioral Contracts
 
-Tori Design treats an interface as **a luminous, calm extension of the user's mind: an instrument, never an administrative chore**. Every visual, spatial, and behavioral rule derives from pairing **prestige atmospheric beauty** with **deliberate editorial restraint** so neither AI-generated slop nor corporate SaaS templates ever ship.
+An interface should feel like a calm instrument, never an administrative chore. Every rule here pairs atmosphere with restraint, so the result is neither AI slop nor a corporate SaaS template.
 
 ## Contents
 
@@ -18,12 +18,12 @@ Tori Design treats an interface as **a luminous, calm extension of the user's mi
 
 ## 1. Principles of Thinking (Before Touching Code)
 
-Work like a seasoned art director and systems engineer doing a redline pass; never jump straight into scattering styles.
+Work like an art director doing a redline pass: decide the direction before you touch styles.
 
 ### A. Where Richness Lives: Quiet Chrome versus Luminous Moments
-The defining difference between AI slop and prestige craft is **where visual richness goes**:
-- **Slop** smears saturation, gradients, glows, badges, and decoration across *every* chrome surface, border, button, and label until everything shouts and nothing is remembered.
-- **Tori Craft** keeps structural chrome calm, cohesive, and quiet on a temperature-tuned surface ladder (with **one** semantic accent used deliberately), concentrating rich color, multi-stop light, custom shaders/SVGs, or tactile objects into **one or two focal moments** per screen, a living celestial dial, an atmospheric weather medallion, a sculpted hero chart, a rendered physical object, or a painted horizon scene. Because the surrounding glass and ink stay composed, those moments shine effortlessly.
+AI slop and good craft differ in **where the visual richness goes**:
+- **Slop** spreads saturation, gradients, glows and badges over every surface, border and label, so nothing stands out.
+- **Tori craft** keeps the chrome quiet: one temperature-tuned surface ladder and **one** accent. It puts rich color, light and custom craft into **one or two focal moments** per screen, such as a celestial dial, a weather medallion, a sculpted hero chart, a rendered object or a painted horizon.
 
 ### B. Set the Five-Line Direction First
 Before designing a new product or overhauling a screen, write five short lines derived strictly from **what the product does and who uses it**, never from fleeting design trends:
@@ -33,7 +33,7 @@ Before designing a new product or overhauling a screen, write five short lines d
 4. **Moments:** The one or two specific places on screen that earn rich material, multi-hue meaning, or bespoke visual craft (for example, a solar sky arc, a sculpted telemetry curve, a studio-lit card or parcel). Name them explicitly.
 5. **Signature:** **One** unmistakable detail only this product would have, used consistently where it belongs and nowhere else (living companion eyes, a burning ember fuse, tactile `<kbd>` keycaps, a split lap ribbon, a route trace). One signature, never five competing gimmicks.
 
-*Brand preservation rule:* Keep any genuine existing brand mark, color, or domain identity and build the direction around it. However, a generic violet-to-blue gradient, glowing orb, or `✨` sparkle tile is **AI slop**, not a brand asset, replace or flatten it unless the user explicitly confirms it is canonical brand identity.
+*Brand rule:* keep a real brand mark, color or identity and build the direction around it. A generic violet-to-blue gradient, glowing orb or `✨` tile is **AI slop**, not a brand asset. Replace it unless the user confirms it is the brand.
 
 ### C. Honest Triage (Decide How Much to Change)
 Inspect the rendered screen visually before planning edits, then classify honestly:
@@ -58,12 +58,12 @@ Restraint is the default, not a style. Removing is the first move; adding needs 
 
 ## 2. Designing for Real Human Energy (Neurodivergent-First)
 
-Conventional software assumes a mythical user with uniform daily energy, tidy taxonomies, and endless patience for configuration modals. Tori Design builds for **real, overloaded human brains**:
+Most software assumes steady energy, tidy categories and patience for settings. Tori Design builds for **tired, overloaded brains**:
 
-- Users operate at sharp focus some hours and depleted, mid-call, or overwhelmed energy on others: **the interface must serve both without a "lite mode" toggle**.
-- **The Unburdened / Relief Test:** When a tired user opens or glances at the software, their reaction should not be *"Look at all these widgets"*; it should be ***"Thank god this shows what matters and asks nothing of me."*** Delight is **relief** paired with **quiet charm**: an answer read in under a second, an action completed in one gesture, a slip undone in one tap.
+- Users are sharp some hours and depleted or mid-call in others. **One interface serves both, with no "lite mode" toggle.**
+- **The Relief Test:** a tired user who opens the screen should think ***"this shows what matters and asks nothing of me"***, not *"look at all these widgets"*. An answer reads in under a second, an action takes one gesture, and a slip undoes in one tap.
 - **The Effort Audit:** For each main task, count the actions, decisions, required fields, screens and things to remember. Each one is a cost to a tired or executive-function-depleted user. Cut what the app could decide, default what it can guess, and put the primary task one action from where the user lands whenever the domain allows.
-- **Partial setup is 100% complete:** Screens with optional integrations disconnected or optional fields left blank must look poised and whole, never broken, half-empty, or nagged with setup progress bars.
+- **Partial setup is complete:** a screen with unconnected integrations or blank optional fields still looks whole, with no setup progress bars or nags.
 
 ---
 
@@ -83,7 +83,7 @@ $$\text{Clarity} \rightarrow \text{Calm} \rightarrow \text{Confidence} \rightarr
 
 ## 4. Prestige Atmospheric Fantasy: Without Cheapness or SaaS Sterility
 
-Tori Design fuses the **painterly light, twilight/daylight skies, and intentional negative space (*ma*)** of prestige Japanese animation with **Apple-grade optical materials and physical motion**.
+Tori Design joins the **painterly light and open space (*ma*)** of Japanese animation with **Apple-grade glass and physical motion**.
 
 | Channel This (Tori Prestige Craft) | Reject This (AI Slop & SaaS Monotony) |
 | --- | --- |
@@ -91,8 +91,8 @@ Tori Design fuses the **painterly light, twilight/daylight skies, and intentiona
 | One or two bespoke focal moments (celestial arcs, tactile dials, clean data curves, painted world horizons) framed by quiet chrome. | Glossy 3D blobs, chrome liquid orbs, holographic brains, stock robots, or rainbow-bar widget clutter. |
 | Restrained micro-craft: crisp line glyphs, superellipse squircles, poised `Outfit` figures, and physical springs with mass. | Gaudy RPG bevels, gamer RGB borders, cartoon clutter, emoji-stuffed labels (`New ✨`, `Beta 🚀`), or bouncy overshoot on hover. |
 
-- **Every view belongs to the same world:** Settings, empty states, error recovery, legal docs, and third-party embeds are unfinished until harmonized into the same token, surface, and typographic language.
-- **Wonder, not just tidiness:** Opening a screen should feel like turning to a chapter of a story in a world with its own light: something the user would want to show a friend. A tidy, correct screen that transports no one has failed the mandate. A small spark of world-native decor (a crest, a gem, an ember, a wash, an instrument cameo) in a masthead or focal crest is encouraged when it makes the page unmistakably its own.
+- **Every view belongs to the same world:** settings, empty states, errors, legal pages and third-party embeds are unfinished until they use the same tokens, surfaces and type.
+- **Wonder, not just tidiness:** opening a screen should feel like turning to a chapter of a story, something the user would show a friend. A correct screen that takes no one anywhere has failed. One small spark of world-native decor (a crest, a gem, an ember) in a masthead is welcome.
 - **Soft is never vague:** Translucency and atmosphere never excuse low contrast. Legibility and accessibility always win: over rich wallpapers or bright scenes, deepen surface tint opacity (`[data-bg-image="on"]`) rather than stripping the atmosphere.
 
 ---
