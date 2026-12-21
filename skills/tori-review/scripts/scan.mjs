@@ -62,9 +62,9 @@ const RULES = [
   [3, null, "headless-outside-primitives", "ui", /from\s+["']@radix-ui\/react-(?!icons)/, (m, line, text, file) => !PRIMITIVES.test(file.split("\\").join("/"))],
   [3, null, "raw-control", "ui", /<(button|input|select|textarea|dialog)\b/, (m, line, text, file) => !PRIMITIVES.test(file.split("\\").join("/")) && /\.(tsx|jsx|svelte|vue|astro)$/.test(file)],
   // 16 Semantic DOM. shortcut: single-line tags only, a tag split across lines is skipped; upgrade with a real parser.
-  [16, null, "click-on-div", "ui", /<(?:div|span)\b[^>]*(?:\bonClick|\bon:click|@click)\b[^>]*>/, (m) => !/\brole=/.test(m[0])],
-  [16, null, "anchor-no-href", "ui", /<a\b(?![^>]*(?:\bhref\b|\{\.\.\.))[^>]*>/],
-  [16, null, "button-no-type", "ui", /<button\b(?![^>]*(?:\btype\b|\{\.\.\.))[^>]*>/, (m, line, text, file) => PRIMITIVES.test(file.split("\\").join("/"))],
+  [16, null, "click-on-div", "ui", /<(?:div|span)(?=[\s>])(?:=>|[^>])*?(?:\bonClick|\bon:click|@click)\b(?:=>|[^>])*>/, (m) => !/\brole=/.test(m[0])],
+  [16, null, "anchor-no-href", "ui", /<a(?=[\s>])(?!(?:=>|[^>])*(?:\bhref\b|\{\.\.\.))(?:=>|[^>])*>/],
+  [16, null, "button-no-type", "ui", /<button(?=[\s>])(?!(?:=>|[^>])*(?:\btype\b|\{\.\.\.))(?:=>|[^>])*>/, (m, line, text, file) => PRIMITIVES.test(file.split("\\").join("/"))],
   // 16 RTL
   [16, null, "physical-css", "all", /\b(margin|padding)-(left|right)\s*:|(?<![\w-])(left|right)\s*:\s*[^;{]|text-align\s*:\s*(left|right)\b|(?<![\w-])(ml|mr|pl|pr|left|right|rounded-l|rounded-r)-[\w[]|\btext-(left|right)\b/, (m, line, text) => rtlOn(text)],
   [16, null, "scale-x-mirror", "all", /scaleX\(\s*-1\s*\)|scale\(\s*-1\b|(?<![\w-])-scale-x-100\b/, (m, line) => !ICONISH.test(line)],
@@ -228,7 +228,7 @@ for (const file of files) {
   if (/transition|animation|animate|motion/.test(text)) repo.motion++;
   for (const m of text.matchAll(/from\s+["'](lucide(-react|-svelte|-vue-next|-solid|-preact|-static)?|@lucide\/[\w-]+)["']/g)) repo.lucide.add(m[1]);
   for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)/g)) repo.strokes.set(m[1], (repo.strokes.get(m[1]) || 0) + 1);
-  for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)|stroke-width\s*[=:]\s*["']?([\d.]+)/g)) repo.strokeNums.add(m[1] ?? m[2]);
+  for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)|\.lucide\b[^{}]*\{[^}]*?stroke-width\s*:\s*([\d.]+)/g)) repo.strokeNums.add(m[1] ?? m[2]);
   const tokenHome = !contract || tokenFiles.has(resolve(file));
   for (const [, name] of text.matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
   // Set from markup or script: setProperty("--x"), style={{ "--x": … }}, style:--x=, style="--x: …", `--x:${…}`

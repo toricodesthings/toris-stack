@@ -244,3 +244,14 @@ test("color.hue-gradient flags an oklch blue to purple gradient and passes a one
   assert.match(scan(".a { background: linear-gradient(oklch(0.6 0.15 250), oklch(0.5 0.15 310)); }\n"), /color\.hue-gradient/);
   assert.doesNotMatch(scan(".a { background: linear-gradient(oklch(0.6 0.15 250), oklch(0.5 0.15 262)); }\n"), /color\.hue-gradient/);
 });
+
+test("semantic-DOM rules read past => in a handler; a chart's stroke-width is not a Lucide stroke", () => {
+  const scan = (files) => run(app(CONTRACT(), { "src/other.css": "", ...files }));
+  const arrow = scan({
+    "src/A.tsx": 'export const A = () => <><div onClick={() => go()} role="button" tabIndex={0}>Go</div><a onClick={() => go()} href="/x">L</a><a-foo>x</a-foo></>;\n',
+    "src/primitives/B.tsx": 'export const B = () => <button onClick={() => go()} type="button">Go</button>;\n',
+  });
+  assert.doesNotMatch(arrow, /access\.(click-on-div|anchor-no-href|button-no-type)/);
+  const chart = scan({ "src/I.tsx": 'import { Check } from "lucide-react";\nexport const I = () => <Check strokeWidth={1.75} />;\n', "src/chart.css": ".line { stroke-width: 2; }\n" });
+  assert.doesNotMatch(chart, /icon\.stroke-off-range/);
+});
