@@ -45,8 +45,8 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 2 | `CLAUDE.md` beside it: `@AGENTS.md` first, only `@`-imports the `AGENTS.md` also names | scan `pointer` |
 | 3 | Every workspace package or stack folder has an `AGENTS.md` (own or group folder) | scan `area` (monorepo), read (single-app) |
 | 3 | First line `# <path> — <job>`; within budget (area 1,200, sub 500, lines ≤ 400 chars); with its ancestors ≤ 8,000 tokens | scan `heading`, `budget`, `context-cost` |
-| 3 | Area opens with one paragraph: stack, owns, never does, where tests live | read |
-| 3 | Parent lists this unit in one line under "Where to go"; this unit never restates its parent | read |
+| 3 | Area opens with one paragraph: stack, owns, never does, where tests live | scan `area-intro` (paragraph present) + read |
+| 3 | Parent lists this unit in one line under "Where to go"; this unit never restates its parent | scan `where-to-go` (child named) + read |
 | 3 | A sub-folder file has earned its place (rules true only inside it, and over-budget parent or often edited alone) | read |
 | 5 | Every backticked path exists | scan `stale-path` |
 | 5 | No all-caps emphasis, effort words (`think hard`) or file trees in `AGENTS.md`, `CLAUDE.md` or a local `SKILL.md` | scan `legacy` |

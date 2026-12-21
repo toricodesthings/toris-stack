@@ -22,7 +22,7 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
   Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives"],
-  Minor: ["heading", "npm-prose"],
+  Minor: ["heading", "npm-prose", "where-to-go", "area-intro"],
 };
 // A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings are Major, wireframe-kit warnings are Minor;
 // an unprotected .env is a Blocker (secret leaks into the transcript); a git-ignored directive file is Minor (local only).
@@ -466,6 +466,16 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   };
   for (const a of agents) {
     const text = read(a), d = a === "AGENTS.md" ? 0 : depth(a);
+    // [where-to-go] a parent names each child's folder; [area-intro] an area opens with a paragraph before its first ##
+    const where = sections(text).get("Where to go") ?? "";
+    for (const child of agents) {
+      const [from, to] = [dirOf(a), dirOf(child)];
+      const under = (x, y) => y !== x && (x === "." ? y !== "." : y.startsWith(`${x}/`));
+      if (!under(from, to) || agents.some((o) => under(from, dirOf(o)) && under(dirOf(o), to))) continue;
+      const rel = from === "." ? to : to.slice(from.length + 1);
+      if (!where.includes(rel)) add("warn", "where-to-go", a, `"Where to go" does not name its child folder ${rel}/`);
+    }
+    if (d >= 1 && !text.split(/^## /m)[0].split("\n").slice(1).some((l) => l.trim() && !l.startsWith("#"))) add("warn", "area-intro", a, "an area opens with one paragraph before its first ##: what it owns, what it never does, and why");
     if (!/^# .+ — .+/.test(text.trimStart())) add("warn", "heading", a, "first line should be `# <path> — <its job>`");
     const words = text.split(/\s+/).filter(Boolean).length, kind = d === 0 ? "root" : d === 1 ? "area" : "sub";
     if (words > BUDGET[kind]) add("warn", "budget", a, `${words} words (${kind} ≤ ${BUDGET[kind]}): split downward or move facts into code`);

@@ -568,3 +568,22 @@ test("planUnready: a template copy is flagged; a finished plan and code-span men
   assert.ok(planUnready("# Update 1.0.0 — x\n\n## Check\n\n").some((m) => /empty/.test(m)));
   assert.deepEqual(planUnready("# Update 1.0.0 — x\n\n## Decisions\n\n- Assumed: `TBD` and `X.Y.Z` are words here.\n\n## Check\n\n`pnpm check` passes.\n"), []);
 });
+
+test("where-to-go and area-intro: a parent names each child folder; an area opens with a paragraph", () => {
+  const ptr = "@AGENTS.md\n";
+  const bad = repo({
+    "apps/a/AGENTS.md": "# apps/a — a job\n\n## Rules\n\nLine.\n", "apps/a/CLAUDE.md": ptr,
+    "apps/a/x/AGENTS.md": area("apps/a/x"), "apps/a/x/CLAUDE.md": ptr,
+  });
+  const found = scan(bad).findings;
+  assert.ok(found.some((f) => f.id === "where-to-go" && f.where === "AGENTS.md" && /apps\/a\//.test(f.msg)));
+  assert.ok(found.some((f) => f.id === "where-to-go" && f.where === "apps/a/AGENTS.md" && /x\//.test(f.msg)));
+  assert.ok(found.some((f) => f.id === "area-intro" && f.where === "apps/a/AGENTS.md"));
+  const good = repo({
+    "apps/a/AGENTS.md": "# apps/a — a job\n\nWhat it owns.\n\n## Where to go\n\n| Task | Read |\n| --- | --- |\n| x work | `x/AGENTS.md` |\n", "apps/a/CLAUDE.md": ptr,
+    "apps/a/x/AGENTS.md": area("apps/a/x"), "apps/a/x/CLAUDE.md": ptr,
+  });
+  const goodFound = scan(good).findings;
+  assert.ok(!goodFound.some((f) => f.id === "where-to-go" && f.where === "apps/a/AGENTS.md"));
+  assert.ok(!goodFound.some((f) => f.id === "area-intro"));
+});
