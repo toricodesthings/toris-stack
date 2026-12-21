@@ -55,9 +55,10 @@ function headingFindings(lines) {
     const level = line.match(/^(#{1,6})\s+\S/)?.[1].length;
     if (!level) return;
     if (level === 1 && ++h1 > 1) out.push({ line: i + 1, category: "Headings", match: line.slice(0, 40), target: "one H1 per doc" });
-    if (level > prev + 1 && prev > 0) out.push({ line: i + 1, category: "Headings", match: line.slice(0, 40), target: `no skipped level: H${prev} to H${level}` });
+    if (level > prev + 1) out.push({ line: i + 1, category: "Headings", match: line.slice(0, 40), target: `no skipped level: H${prev} to H${level}` });
     prev = level;
   });
+  if (prev > 0 && h1 === 0) out.push({ line: 1, category: "Headings", match: "(no H1)", target: "one H1 per doc" });
   return out;
 }
 

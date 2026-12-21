@@ -61,3 +61,9 @@ test("the §2 word rules are table terms, and the structural pass wants one H1 a
   assert.deepEqual(headings, ["one H1 per doc", "no skipped level: H1 to H3"]);
   assert.deepEqual(lint("# One\n\n## Two\n\n### Three\n"), []);
 });
+
+test("a doc with no H1, or one that opens at H3, is flagged", () => {
+  assert.ok(lint("## Only two\n\ntext\n").some((f) => f.match === "(no H1)"));
+  assert.ok(lint("### Opens deep\n").length >= 1);
+  assert.deepEqual(lint("plain text, no headings\n"), []);
+});

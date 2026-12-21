@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 export const SECTIONS = ["Launch", "Doctor", "Drive", "Evidence", "Cleanup"];
 const NEEDS_FENCE = new Set(["Launch", "Doctor", "Cleanup"]);
 const UI_ONLY_EXT = new Set([".tsx", ".jsx", ".svelte", ".vue", ".astro", ".html", ".css", ".scss", ".pcss"]);
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "coverage"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "coverage", ".venv", "venv", ".next", ".svelte-kit", ".output", "vendor", "target", "developer-docs"]);
 const MEASURE_GATE = /measure\.mjs[^\n]*--fail-on\s+hl\b/;
 const PLACEHOLDER = /\bTODO\b|\bTBD\b|<command>|<app>/;
 
