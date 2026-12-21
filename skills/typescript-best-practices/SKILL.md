@@ -21,17 +21,17 @@ Apply `Type System Discipline` and `Model the Domain` ([`architecture.md`](../to
 | Branded types | Brand primitives with `& { readonly __brand: "X" }` so they cannot be mixed up. A brand comes from a verifying type guard (`input is AgentId`), never from `as`. |
 | Constructive modeling | Build the shape so the illegal value cannot be constructed: `[T, ...T[]]` for non-empty, `[T, T][]` for even length, `start` plus `duration` for a range. |
 | Simplest total type | Keep `T[]` while every operation on it stays total. Strengthen to `NonEmpty<T>` only where the loose type forces `!`, a cast, or a "should never happen" throw. |
-| `unknown` over `any` | External data is `unknown`. |
+| `unknown` over `any` | External data is `unknown`. Lint: `typescript/no-explicit-any`. |
 | Schemas before guards | Before hand-writing a property-by-property guard, use the repo's runtime schema library and infer the type from it (`z.infer`). |
-| No `as` casts | Every `as` is a runtime crash waiting. Cast only after validation. |
+| No `as` casts | Every `as` is a runtime crash waiting. Cast only after validation. Lint: `typescript/consistent-type-assertions`. |
 | Narrowing hierarchy | Discriminant switch > `in` operator > `typeof`/`instanceof` > user-defined type guard > `as`. |
 | Type guards | A guard verifies its claim; a lying guard hides the bug behind a safe name. Name them `isX` or `hasX`. |
-| Exhaustiveness | Inline `const _exhaustive: never = x;` in default arms so a new variant fails compilation. |
+| Exhaustiveness | Inline `const _exhaustive: never = x;` in default arms so a new variant fails compilation. Lint: `typescript/switch-exhaustiveness-check`. |
 | `satisfies` over `as` | Validates the value without widening literal types. |
 | Boundary validation | Parse where data crosses in, into a named domain type, then trust types inside (`Boundary Discipline`, same file). |
 | Schema-derived types | Reach for `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` before declaring a new interface. |
 | Object args | Pass objects, not positional args, so argument order is self-documenting. Skip on hot paths (per-frame render, tokenizers, parsers). |
-| Structured telemetry | Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code. |
+| Structured telemetry | Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code. Lint: `eslint/no-console`. |
 
 Examples for every rule: [`references/patterns.md`](./references/patterns.md).
 

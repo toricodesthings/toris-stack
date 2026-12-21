@@ -1,7 +1,12 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "jsPlugins": ["./tools/oxlint-repo.mjs"],
+  "options": { "typeAware": true },
   "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+    "typescript/switch-exhaustiveness-check": "error",
+    "eslint/no-console": "error",
     "eslint/complexity": ["error", { "max": 10 }],
     "eslint/max-depth": ["error", { "max": 3 }],
     "eslint/max-params": ["error", { "max": 7 }],

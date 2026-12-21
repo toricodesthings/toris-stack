@@ -22,3 +22,13 @@ test("references/patterns.md holds the state-modeling sections with no frontmatt
   assert.deepEqual(legacyIssues(patterns), []);
   for (const h of ["## Discriminated unions", "## Explicit state transitions", "## Exhaustiveness"]) assert.ok(patterns.includes(`\n${h}\n`), `${h} missing`);
 });
+
+test("every lint rule SKILL.md names is enabled as an error in the tori-repo oxlint template", () => {
+  const template = JSON.parse(readFileSync(join(SKILL, "../tori-repo/assets/templates/oxlintrc.json"), "utf8"));
+  const named = [...text.matchAll(/Lint: `((?:typescript|eslint)\/[\w-]+)`/g)].map((m) => m[1]);
+  assert.ok(named.length >= 4, `only ${named.length} lint rules named`);
+  for (const rule of named) {
+    const level = [template.rules[rule]].flat()[0];
+    assert.equal(level, "error", `${rule} is not enabled as an error in the template`);
+  }
+});
