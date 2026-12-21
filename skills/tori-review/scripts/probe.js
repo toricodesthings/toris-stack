@@ -666,6 +666,9 @@
   if (textSizes.length > T("type.too-many-sizes", "max")) add(13, null, "too-many-sizes", null, `${textSizes.length} sizes: ${sizeList}`);
   const crowded = textSizes.slice(1).filter((k, i) => k - textSizes[i] < T("type.crowded-sizes", "gap")).map((k) => `${textSizes[textSizes.indexOf(k) - 1]}/${k}px`);
   if (crowded.length) add(13, null, "crowded-sizes", null, crowded.join(", "));
+  for (const [w, n] of Object.entries(strokes)) {
+    if (parseFloat(w) < T("icon.stroke-off-range", "min") || parseFloat(w) > T("icon.stroke-off-range", "max")) add(12, null, "stroke-off-range", null, `stroke-width ${w} x${n} is outside ${T("icon.stroke-off-range", "min")}–${T("icon.stroke-off-range", "max")}`);
+  }
   if (Object.keys(strokes).length > 1) add(12, null, "mixed-stroke-width", null, Object.entries(strokes).map(([k, v]) => `${k} x${v}`).join(", "));
   const chromeSizes = Object.keys(iconSizes).filter((k) => k <= 24);
   if (chromeSizes.length > 2) add(12, null, "mixed-icon-sizes", null, Object.entries(iconSizes).map(([k, v]) => `${k}px x${v}`).join(", "));

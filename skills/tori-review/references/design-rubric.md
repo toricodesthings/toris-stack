@@ -145,7 +145,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - Legibility is more than size: thin weights (nothing under `400`, least of all small text: `size.thin-weight`), `--ink-muted` over busy grounds, placeholder-grey text and text over imagery all count.
 
 ### 12. Icons
-*Sources: type §3; signs §3; primitives §1D, §1H* · **measure:** `icon.emoji`, `icon.non-lucide-icon`, `icon.icon-only-not-universal`, `icon.mixed-stroke-width`, `icon.mixed-icon-sizes` · **scan:** `icon.emoji`, `icon.non-lucide-icon-library`, `icon.mixed-stroke-width`, `icon.hand-rolled`, `icon.stroke-unset`
+*Sources: type §3; signs §3; primitives §1D, §1H* · **measure:** `icon.emoji`, `icon.non-lucide-icon`, `icon.icon-only-not-universal`, `icon.mixed-stroke-width`, `icon.stroke-off-range`, `icon.mixed-icon-sizes` · **scan:** `icon.emoji`, `icon.non-lucide-icon-library`, `icon.mixed-stroke-width`, `icon.stroke-off-range`, `icon.hand-rolled`, `icon.stroke-unset`
 
 - **Lucide only**, through the framework's package. Bespoke SVG only for focal moments and the brand glyph (judge each `icon.non-lucide-icon` flag against that).
 - One size, one stroke width set explicitly (`1.5–1.8`), round caps and joins; ink roles; colour coding by a `6–8px` dot.

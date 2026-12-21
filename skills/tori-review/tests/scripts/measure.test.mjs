@@ -267,3 +267,9 @@ test("color.base-chroma flags a jarring ground; layout.alignment-lines flags a l
   const good = measureIds(page("oklch(0.6 0.02 250)", 40), { args: ["--no-discover"] }).ids;
   assert.ok(!good.has("color.base-chroma") && !good.has("layout.alignment-lines"), [...good].join(", "));
 });
+
+test("icon.stroke-off-range flags a Lucide icon at stroke 2 and passes 1.75", () => {
+  const icon = (w) => `<svg class="lucide lucide-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}"><path d="M20 6 9 17l-5-5"/></svg>`;
+  assert.ok(measureIds(icon(2), { args: ["--no-discover"] }).ids.has("icon.stroke-off-range"));
+  assert.ok(!measureIds(icon(1.75), { args: ["--no-discover"] }).ids.has("icon.stroke-off-range"));
+});

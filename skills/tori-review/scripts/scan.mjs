@@ -76,7 +76,7 @@ const RULES = [
   [15, null, "ease-in-entry", "all", /\bease-in\b(?!-out)/, (m, line) => !/pop-out|exit|leave|close/i.test(line)], // --pop-out exits are the one allowed ease-in
   [15, null, "attention-loop", "all", /\banimate-(pulse|ping|bounce)\b/],
   [15, null, "hover-scale-jump", "all", /\bhover:(-?scale-|-?translate-y-)/],
-  [15, null, "scale-from-zero", "all", /\bscale-0\b|scale\(\s*0\s*\)|scale:\s*0\s*[;}]/],
+  [15, null, "scale-from-zero", "all", /(?<![\w-])scale-(\d+)\b|\bscale\(\s*(\d*\.?\d+)\s*[,)]|\bscale:\s*(\d*\.?\d+)\s*[;}]/, (m) => (m[1] === undefined ? +(m[2] ?? m[3]) : +m[1] / 100) < T("motion.scale-from-zero", "min")],
   // 2 / 4 Colour
   [2, 5, "tailwind-palette", "all", new RegExp(`\\b(bg|text|border|ring|from|via|to|fill|stroke|shadow|outline|divide|decoration|placeholder|caret|accent)-(${PALETTE})-\\d{2,3}\\b`)],
   [2, 5, "stark-white-black", "all", /\b(bg|text|border)-(white|black)\b(?!\\?\/)|\b#(fff|ffffff|000|000000|09090b)\b/i],
@@ -197,7 +197,7 @@ const sizeValues = (text) => new Set([
   ...[...text.matchAll(/\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])/g)].map((m) => `text-${m[1]}`),
   ...[...text.matchAll(/\btext-\[(\d[\w.]*|length:[^\]]+)\]/g)].map((m) => m[1]),
 ]);
-const repo = { css: 0, motion: 0, reduced: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), sizes: new Map() };
+const repo = { css: 0, motion: 0, reduced: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), strokeNums: new Set(), sizes: new Map() };
 for (const file of files) {
   const text = readFileSync(file, "utf8");
   const lines = text.split("\n");
@@ -211,6 +211,7 @@ for (const file of files) {
   if (/transition|animation|animate|motion/.test(text)) repo.motion++;
   for (const m of text.matchAll(/from\s+["'](lucide(-react|-svelte|-vue-next|-solid|-preact|-static)?|@lucide\/[\w-]+)["']/g)) repo.lucide.add(m[1]);
   for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)/g)) repo.strokes.set(m[1], (repo.strokes.get(m[1]) || 0) + 1);
+  for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)|stroke-width\s*[=:]\s*["']?([\d.]+)/g)) repo.strokeNums.add(m[1] ?? m[2]);
   const tokenHome = !contract || tokenFiles.has(resolve(file));
   for (const [, name] of text.matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
   // Set from markup or script: setProperty("--x"), style={{ "--x": … }}, style:--x=, style="--x: …", `--x:${…}`
@@ -265,6 +266,10 @@ if (buttonFile && existsSync(buttonFile)) {
 if (repo.globalStroke) for (let i = findings.length - 1; i >= 0; i--) if (findings[i].check === "stroke-unset") findings.splice(i, 1);
 if (repo.motion && !repo.reduced) findings.push({ dim: 15, hl: null, check: "no-reduced-motion", where: "(project)", detail: "motion is used but nothing reads prefers-reduced-motion, data-motion or data-calm" });
 if (repo.radius && !repo.cornerShape) findings.push({ dim: 10, hl: null, check: "no-squircle", where: "(project)", detail: "rounded corners but no corner-shape: superellipse(1.3) anywhere (desktop squircles)" });
+for (const w of repo.lucide.size ? repo.strokeNums : []) {
+  const [lo, hi] = [T("icon.stroke-off-range", "min"), T("icon.stroke-off-range", "max")];
+  if (+w < lo || +w > hi) findings.push({ dim: 12, hl: null, check: "stroke-off-range", where: "(project)", detail: `stroke width ${w} is outside ${lo}–${hi}` });
+}
 if (repo.strokes.size > 1) findings.push({ dim: 12, hl: null, check: "mixed-stroke-width", where: "(project)", detail: [...repo.strokes].map(([k, v]) => `${k} x${v}`).join(", ") });
 
 if (contract) {

@@ -196,3 +196,16 @@ test("surface.backdrop-bounds catches blur > 20px and saturate > 1.4, and backbo
   const res = spawnSync("node", [SCAN, backbone, "--fail-on", "any"], { encoding: "utf8" });
   assert.equal(res.status, 0, res.stdout + res.stderr);
 });
+
+test("icon.stroke-off-range flags 2 and passes 1.75; motion.scale-from-zero flags scale(0.5) and passes scale-95", () => {
+  const stroke = (w) => run(app(CONTRACT(), { "src/other.css": "", "src/I.tsx": `import { Check } from "lucide-react";\nexport const I = () => <Check strokeWidth={${w}} />;\n` }));
+  assert.match(stroke(2), /icon\.stroke-off-range/);
+  assert.doesNotMatch(stroke(1.75), /icon\.stroke-off-range/);
+  const scale = (v) => run(app(CONTRACT(), { "src/other.css": `.a { transform: ${v}; }\n` }));
+  assert.match(scale("scale(0.5)"), /motion\.scale-from-zero/);
+  assert.match(scale("scale(0)"), /motion\.scale-from-zero/);
+  assert.doesNotMatch(scale("scale(0.95)"), /motion\.scale-from-zero/);
+  const tw = (c) => run(app(CONTRACT(), { "src/other.css": "", "src/T.tsx": `export const T = () => <div className="${c}" />;\n` }));
+  assert.match(tw("scale-0"), /motion\.scale-from-zero/);
+  assert.doesNotMatch(tw("scale-95"), /motion\.scale-from-zero/);
+});

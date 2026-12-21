@@ -71,6 +71,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `icon.non-lucide-icon` | 12 | | measure |  | A rendered icon that is not Lucide is a bespoke focal-moment glyph or a finding. | type §3 |
 | `icon.mixed-stroke-width` | 12 | | scan+measure |  | One explicit stroke width (1.5–1.8) app-wide. | type §3 |
 | `icon.hand-rolled` | 12 | | scan |  | No hand-rolled icon set: a module of SVG path icons with no Lucide import, or a contract whose `icons` is not `lucide`. Bespoke glyphs are for focal moments and the brand mark only. | type §3 |
+| `icon.stroke-off-range` | 12 | | scan+measure | `min=1.5 max=1.8` | A Lucide stroke width is inside the range, not the default `2`. | type §3 |
 | `icon.stroke-unset` | 12 | | scan |  | Every Lucide icon sets its stroke width explicitly (`1.5–1.8`). | type §3 |
 | `icon.mixed-icon-sizes` | 12 | | measure |  | One icon size per context. | type §3 |
 | `icon.icon-only-not-universal` | 12 | | measure |  | Icon-only controls only for universal glyphs, with `aria-label`. | type §3 |
@@ -103,7 +104,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `motion.ease-in` | 15 | | measure |  | Rendered entry curve is not `ease-in`. | motion §2 |
 | `motion.attention-loop` | 15 | | scan |  | No `animate-pulse`, `-ping`, `-bounce`. | motion §1 |
 | `motion.hover-scale-jump` | 15 | | scan |  | No `hover:scale-*` or `hover:translate-y-*` jump. | motion §1 |
-| `motion.scale-from-zero` | 15 | | scan |  | Nothing animates from `scale(0)`. | motion §2 |
+| `motion.scale-from-zero` | 15 | | scan | `min=0.95` | Nothing animates from below `scale(0.95)`: no `scale(0)`, `scale-0` or `scale-50`. | motion §2 |
 | `motion.no-reduced-motion` | 15 | | scan |  | Motion is paired with `prefers-reduced-motion` or `data-calm`. | motion §6 |
 | `motion.no-motion` | 15 | 7 | measure |  | Things that appear, leave or change must move. | motion §1 |
 | `motion.stacked-motion` | 15 | 7 | measure |  | A child does not animate inside an animating parent. | motion §1 |
