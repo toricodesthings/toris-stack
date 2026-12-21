@@ -201,7 +201,7 @@ const sizeValues = (text) => new Set([
   ...[...text.matchAll(/\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])/g)].map((m) => `text-${m[1]}`),
   ...[...text.matchAll(/\btext-\[(\d[\w.]*|length:[^\]]+)\]/g)].map((m) => m[1]),
 ]);
-const repo = { css: 0, motion: 0, reduced: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), strokeNums: new Set(), sizes: new Map() };
+const repo = { css: 0, motion: 0, reduced: false, blur: false, reducedTransparency: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), strokeNums: new Set(), sizes: new Map() };
 for (const file of files) {
   const text = readFileSync(file, "utf8");
   const lines = text.split("\n");
@@ -209,6 +209,8 @@ for (const file of files) {
   if (/<style[\s>]/.test(text)) kinds.add("style"); // .html, .svelte, .vue carry CSS too
   const where = relative(process.cwd(), file);
   if (/prefers-reduced-motion|data-motion|data-calm|useReducedMotion|MotionConfig/.test(text)) repo.reduced = true;
+  if (/(?<![\w-])backdrop-filter\s*:\s*(?!none)|\bbackdrop-blur\b/.test(text)) repo.blur = true;
+  if (/prefers-reduced-transparency|data-transparency|useReducedTransparency/.test(text)) repo.reducedTransparency = true;
   if (/corner-shape/.test(text)) repo.cornerShape = true;
   if (/\.lucide\b[^{]*\{[^}]*stroke-width/.test(text)) repo.globalStroke = true; // one stroke set app-wide counts as explicit
   if (/border-radius|\brounded(-|\b)/.test(text)) repo.radius = true;
@@ -269,6 +271,7 @@ if (buttonFile && existsSync(buttonFile)) {
 }
 if (repo.globalStroke) for (let i = findings.length - 1; i >= 0; i--) if (findings[i].check === "stroke-unset") findings.splice(i, 1);
 if (repo.motion && !repo.reduced) findings.push({ dim: 15, hl: null, check: "no-reduced-motion", where: "(project)", detail: "motion is used but nothing reads prefers-reduced-motion, data-motion or data-calm" });
+if (repo.blur && !repo.reducedTransparency) findings.push({ dim: 14, hl: null, check: "no-reduced-transparency", where: "(project)", detail: "backdrop blur is used but nothing reads prefers-reduced-transparency" });
 if (repo.radius && !repo.cornerShape) findings.push({ dim: 10, hl: null, check: "no-squircle", where: "(project)", detail: "rounded corners but no corner-shape: superellipse(1.3) anywhere (desktop squircles)" });
 for (const w of repo.lucide.size ? repo.strokeNums : []) {
   const [lo, hi] = [T("icon.stroke-off-range", "min"), T("icon.stroke-off-range", "max")];

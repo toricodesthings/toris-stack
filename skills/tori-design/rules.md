@@ -98,6 +98,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `type.unhung-quote` | 13 | | measure |  | A start-aligned block that opens with a quote mark hangs the mark outside the text edge, so its letters sit on the alignment line. | type §2 |
 | `surface.raw-z-index` | 14 | | scan+measure | `max=10` | z-index comes from a named `.layer-*`. | tokens §4 |
 | `surface.backdrop-without-webkit` | 14 | | scan |  | `backdrop-filter` carries `-webkit-backdrop-filter`. | tokens §3 |
+| `surface.no-reduced-transparency` | 14 | | scan |  | Backdrop blur is paired with a `prefers-reduced-transparency` block that makes the fills near-opaque. | motion §6 |
 | `surface.backdrop-bounds` | 14 | | scan+measure | `blur=20 saturate=1.4` | `backdrop-filter` stays within `blur(≤20px)` and `saturate(≤1.4)`. | tokens §3 |
 | `surface.nested-blur` | 14 | | measure |  | No `backdrop-filter` inside another. | tokens §3 |
 | `surface.linear-ramp` | 14 | | scan+measure | `stops=5` | Gradients ease: at least `stops` stops (colour stops plus hints) on an ease curve, never a linear ramp between fewer. | tokens §4A |

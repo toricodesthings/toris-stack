@@ -223,3 +223,10 @@ test("access.click-on-div, access.anchor-no-href and access.button-no-type flag 
   });
   assert.doesNotMatch(good, /access\.(click-on-div|anchor-no-href|button-no-type)/);
 });
+
+test("surface.no-reduced-transparency flags blur with no reduced-transparency block, and passes with one", () => {
+  const blur = ".glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }\n";
+  const scan = (css) => run(app(CONTRACT(), { "src/other.css": css }));
+  assert.match(scan(blur), /surface\.no-reduced-transparency/);
+  assert.doesNotMatch(scan(`${blur}@media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; } }\n`), /surface\.no-reduced-transparency/);
+});
