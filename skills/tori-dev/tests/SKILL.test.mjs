@@ -39,7 +39,7 @@ test("Principles Index holds exactly 24 entries and every local principle headin
   const index = section(3);
   const entries = [...index.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1]);
   assert.equal(entries.length, 24);
-  const headings = mdIn("principles").flatMap((f) => [...read(f).matchAll(/^### (.+)$/gm)].map((m) => m[1]));
+  const headings = mdIn("principles").flatMap((f) => [...read(f).matchAll(/^## (.+)$/gm)].map((m) => m[1]));
   assert.equal(headings.length, 20);
   for (const h of headings) assert.ok(entries.includes(h), `${h} missing from the Principles Index`);
 });

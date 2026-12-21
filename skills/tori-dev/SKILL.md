@@ -66,7 +66,7 @@ Copy the matched playbook's steps into the task list before starting. When the w
 
 ## 3. Principles Index
 
-Read a principle's `###` section before you name it. The reply may name a principle only if you read its section this session, and only with the concrete choice it changed.
+Read a principle's `##` section before you name it. The reply may name a principle only if you read its section this session, and only with the concrete choice it changed.
 
 Core ([`principles/core.md`](./principles/core.md)):
 
