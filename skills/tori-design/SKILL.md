@@ -13,28 +13,26 @@ disable-model-invocation: true
 
 # Tori Design
 
-Tori Design is a universal, framework-agnostic interface philosophy, CSS engineering architecture, and anti-slop redline discipline. It fuses **luminous, anime-inspired atmospheric beauty** with **Apple-grade optical materials, physical spring motion, neurodivergent-first calm, and razor-sharp redline craft**.
+Tori Design is a design system for any web framework. It pairs anime-inspired light and atmosphere with Apple-grade glass, physical spring motion and exact craft. A Tori screen feels like a quiet, lantern-lit room over a painted horizon: beautiful, clear, and never busy.
 
-Opening or glancing at software built with Tori Design should feel like **a quiet, lantern-lit sanctuary or precision glass instrument overlooking a painterly horizon**: wondrous, tactile, effortless to read, and completely free of visual noise.
+- **Atmosphere, never AI slop:** use painterly skies, `oklab` glass, overhead catchlights and empty space. Never use purple-to-pink gradients, neon glows, emoji labels, glossy 3D blobs, or game-style chrome.
+- **Never sterile either:** reject stark `#fff` and `#09090b` admin boxes and corporate blue. Cleaning up a messy screen removes noise and keeps the light: glass, `Outfit` and `Sora`, squircles, springs. A flat grey result has failed.
+- **Quiet chrome, bright moments:** keep the structure calm, with one accent. Put rich color and custom craft into one or two focal moments per screen.
 
-> **Tone and aesthetic:**
-> - **Cinematic Atmosphere, Without Cheapness or AI Slop:** Channel painterly twilight/daylight skies, `oklab` refractive glass, overhead specular catchlights, and intentional negative space (*ma*), and **never** vibecoded purple-to-pink gradients, neon outer glows, emoji-stuffed labels (`New ✨`, `🚀`), glossy 3D blobs, RPG kitsch, or gamer RGB chrome.
-> - **Fiercely Anti-SaaS, Never Flattened into Grey Monotony:** Reject sterile `#fff`/`#09090b` enterprise cages and corporate blue slabs. **Equally important:** when unslopping a messy screen, **never** strip it down into lightless flat grey, default `Inter`, flat white buttons, or lifeless motion. Unslopping removes noise so Tori's luminous glass, the chosen world's light, `Outfit` + `Sora` voices, squircles, and physical springs shine clearly.
-> - **Where Richness Lives (Quiet Chrome, Luminous Moments):** Keep structural chrome calm on a single temperature-tuned elevation ladder with **one** semantic accent; concentrate rich multi-hue color, bespoke SVG/canvas craft, dials, or world art into **one or two memorable focal moments** per screen.
-> - **Cutting-Edge Web Craft:** Lean into `color-mix(in oklab, ...)`, `superellipse(1.3)` squircles, subpixel XOR `.glass-edge` rims, top-lit `.accent-fill`/`.lit` controls, CSS `linear()` springs, scroll-driven edge masks, `@container` blocks, and pointer-modality dualism.
+`<tori-design>` means the absolute path of the folder holding this file, and `<tori-review>` the `tori-review` folder beside it. Replace both before running a command.
 
 ---
 
 ## Mode & Scope Gate
 
-Read what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`) and take the first row that matches:
+Read what the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`) and take the first row that matches. A reviewer started by `tori-review` skips this gate and follows its own playbook.
 
 | # | Mode | Matches | Do |
 | --- | --- | --- | --- |
 | 1 | **Review (hand off)** | UI review, audit, score, critique, "how does this look" | Stop and recommend `tori-review` (design playbook); edit zero files. **0 options.** |
-| 2 | **Minor fix / tweak / polish** | Spacing, colour step, copy line, icon swap, alignment, state bug, CSS fix, single-control edit, or "fix / polish / unslop / tighten" on existing UI | Edit directly via §0, then only the §4 passes the fix touches, on the elements it touches, then §5A. **0 options.** |
-| 3 | **Refinement on existing UI** | Targeted rework of a shipped or already-approved screen or component (unless the user asks for options or a feel decision: row 4) | Edit directly via §4. **0 options** by default; build **at most 1 prototype** only when the user explicitly asks for one. |
-| 4 | **Wireframe (New UI / Feel)** | Brand-new screen, brand-new flow, brand-new major component with no precedent, or an explicit feel-decision, wireframe or options request | Run [`references/wireframe-workflow.md`](./references/wireframe-workflow.md): **3 options** on `app-kit/`, then wait for the user's approval before production code. |
+| 2 | **Minor fix / tweak / polish** | Spacing, colour step, copy line, icon swap, alignment, state bug, CSS fix, single-control edit, or "fix / polish / unslop / tighten" on existing UI | Edit directly: §0, then only the §4 passes the fix touches, on the elements it touches, then §5A. **0 options.** |
+| 3 | **Refinement on existing UI** | Targeted rework of a shipped or approved screen or component (if the user asks for options or a feel decision, use row 4) | Edit directly via §4. **0 options** by default; build **at most 1 prototype** only when the user explicitly asks for one. |
+| 4 | **Wireframe (New UI / Feel)** | Brand-new screen, flow or major component with no precedent, or an explicit request for wireframes, options or a feel decision | Run [`references/wireframe-workflow.md`](./references/wireframe-workflow.md): **3 options** on `app-kit/`, then wait for the user's approval before production code. |
 | 5 | **Greenfield / Contract** | New app wiring `resources/backbone.css`, or creating or updating `design-contract.md` | Follow §0 and [`design-contract.md`](./references/design-contract.md). **0 options.** |
 
 Default is direct edit (0 options). Never trigger 3 wireframe options for a review, bug fix, minor tweak, polish, unslop, or edit to existing UI.
@@ -44,47 +42,48 @@ Default is direct edit (0 options). Never trigger 3 wireframe options for a revi
 ## 0. Step 0: Inventory Before You Invent
 
 Before any UI change in an existing app, in this order:
-1. Read the app's `design-contract.md` (format: [`design-contract.md`](./references/design-contract.md)). It names the token file, the closed colour list, the `--t-*` ladder, the primitives and the **declared deviations** (the only rules the app may break). No contract: read the token file and primitives folder directly, and say the contract is missing.
+
+1. Read the app's `design-contract.md` (format: [`design-contract.md`](./references/design-contract.md)). It names the token file, the closed colour list, the `--t-*` type ladder, the primitives, and the **declared deviations**: the only Tori rules the app may break. If there is no contract, say so and work from the token file and primitives folder.
 2. List the primitives folder and read the token file.
 3. **Never create a token, colour, text size, radius, duration, z-value or primitive that is not already there.** A look the app lacks is a new variant on an existing primitive, or a contract change the user approves. Never copy a value from another app; map Tori's *role* to this app's token.
-4. After editing, run the §5A deterministic gate and fix every finding on your lines. Findings cite rule IDs from [`rules.md`](./rules.md).
+4. After editing, run the §5A gate and fix every finding on your lines. Findings cite rule IDs from [`rules.md`](./rules.md).
 
-Tori's own `backbone.css` is a **greenfield starter only**. An existing app keeps its tokens: never wire `backbone.css` into it or add a second token vocabulary beside its own.
-
----
-
-## 1. Principles of Thinking & The Five-Line Direction
-
-Before writing or refactoring UI, think like an art director executing an ordered redline pass:
-
-1. **Judge what humans see:** Render the screen or inspect a live screenshot first; never audit blindly from source text alone.
-2. **Triage honestly:** classify the screen (*Heavy Slop*, *Light Slop*, or *Already Strong*) per [`philosophy-and-laws.md`](./references/philosophy-and-laws.md) §1C before choosing scope.
-3. **Write the Five-Line Direction:** fill out Product, Character, World, Moments, and Signature per [`philosophy-and-laws.md`](./references/philosophy-and-laws.md) §1B before designing or overhauling a screen.
+Tori's own `backbone.css` is a **greenfield starter only**. Never wire it into an app that already has tokens, and never add a second set of token names beside the app's own.
 
 ---
 
-## 2. Core Invariant, Seven Laws & Framework Mapping
+## 1. Before Designing or Reworking a Screen
 
-**Master Invariant:** *Reduce cognitive load before adding capability.* Every feature must lower decisions, noise, and friction; sink complexity into smart defaults and progressive layers.
+1. **Look first:** render the screen or open a live screenshot. Never judge from source text alone.
+2. **Triage:** call the screen *Heavy Slop*, *Light Slop* or *Already Strong* per [`philosophy-and-laws.md`](./references/philosophy-and-laws.md) §1C, then choose how much to change.
+3. **Write the Five-Line Direction:** Product, Character, World, Moments and Signature, per [`philosophy-and-laws.md`](./references/philosophy-and-laws.md) §1B.
 
-**Less is more, one screen, one purpose.** Removing is the default move; adding needs a reason. Every important screen (a landing page, a home or today view, a primary flow step, an editor) has **one clear purpose** a stranger can name in a sentence. Hub screens such as settings may hold several purposes, as calm, separate groups. No Tori app feels overwhelming or busy, on any screen, in any state. Detail in `philosophy-and-laws.md` §1D.
+---
 
-| # | Law | Engineering Mandate |
+## 2. Core Rule, Seven Laws & Framework Mapping
+
+**Core rule:** reduce cognitive load before adding capability. Every feature must lower decisions, noise and friction.
+
+**One screen, one purpose.** Removing is the default; adding needs a reason. Every important screen (a landing page, a home view, a primary flow step, an editor) has **one clear purpose** a stranger can name in a sentence. Hub screens such as settings may hold several purposes as calm, separate groups. No screen feels busy, in any state. Detail: `philosophy-and-laws.md` §1D.
+
+| # | Law | What it requires |
 | --- | --- | --- |
-| 1 | **Instant Comprehension** | Every screen has one clear purpose; every state answers one primary question in human order (`< 1s` for glances/islands, `< 10s` for full workspaces), with one primary action and each fact stated **once**. |
-| 2 | **Progressive Discovery** | Layer 1 is unmistakable; Layer 2 opens via a clear trigger/alcove/switcher; Layer 3 (hotkeys, scrubbing, gestures) is **never** the sole path. |
-| 3 | **Visible Trust** | Surface live/stale/offline/sync state honestly beside affected data, once. Never discard user input on error. |
-| 4 | **Intact Identity** | One domain concept = one word + one icon + one behavior everywhere. Never create drifting shadow duplicates. |
-| 5 | **At Home on Every Host** | Adapt to **host × viewport × pointer** (`wide`, `laptop`, `tablet`, `phone` + `isTouch`, plus `island` companion shells and `dir="rtl"` mirroring). |
-| 6 | **Calm Before Power** | Priority order: **clarity → calm → confidence → speed → power**. Never invert for flash or widget density. |
-| 7 | **Mind's Shape, Not Schema's** | Group and name by human intent, never database tables, ORM nouns, or API providers. |
+| 1 | **Instant Comprehension** | Every state answers one main question, in under 1 second at a glance and under 10 seconds in a full workspace. One primary action; each fact stated **once**. |
+| 2 | **Progressive Discovery** | Layer 1 is unmistakable. Layer 2 opens from a clear trigger. Layer 3 (hotkeys, scrubbing, gestures) is **never** the only path. |
+| 3 | **Visible Trust** | Show live, stale, offline and sync state honestly beside the data it affects, once. Never discard user input on error. |
+| 4 | **Intact Identity** | One concept has one word, one icon and one behavior everywhere. |
+| 5 | **At Home on Every Host** | Adapt to **host × viewport × pointer**: `wide`, `laptop`, `tablet`, `phone`, touch, `island` companion shells, and `dir="rtl"`. |
+| 6 | **Calm Before Power** | Priority order: **clarity → calm → confidence → speed → power**. |
+| 7 | **Mind's Shape, Not Schema's** | Group and name by what the user means, never by database tables or API providers. |
 
-| Tori Concept | Svelte 5 / SvelteKit | React / Next | Vue 3 / Nuxt | Vanilla / Astro / WC |
+The rules are CSS values and roles, so they hold in every framework. Only the wiring differs:
+
+| Tori concept | Svelte 5 / SvelteKit | React / Next | Vue 3 / Nuxt | Vanilla / Astro / WC |
 | --- | --- | --- | --- | --- |
-| **Tokens & surfaces** | The app's token file (greenfield: `backbone.css`) | Same | Same | Same |
-| **Shell / media state** | Reactive `$derived` + `MediaQuery` | `useSyncExternalStore` | `ref` composable | `EventTarget` + `data-shell` on `<html>` |
+| **Shell / media state** | `$derived` + `MediaQuery` | `useSyncExternalStore` | `ref` composable | `EventTarget` + `data-shell` on `<html>` |
 | **Gesture / scrub actions** | Attachments `{@attach}` / `use:*` | Pointer ref hook + spring | Custom directive | Pointer controller writing `el.style.translate` |
-| **Theme / density / calm** | Synchronous `<head>` dataset (`data-theme`, `data-palette`, `data-density`, `data-calm` / `data-motion`) | Same `<head>` dataset | Same `<head>` dataset | Same `<head>` dataset |
+
+In every framework, tokens come from the app's token file, and an inline `<head>` script sets `data-theme`, `data-palette`, `data-density` and `data-calm` or `data-motion` before first paint. For a framework not listed, use its equivalent of the vanilla column.
 
 ---
 
@@ -107,47 +106,70 @@ Read the file the task needs before acting; never work token curves, physics or 
 | [`rules.md`](./rules.md) | citing or explaining a rule ID from `scan.mjs` or `measure.mjs` |
 | [`references/design-contract.md`](./references/design-contract.md) | creating, reading or updating an app's `design-contract.md` ([example](./assets/design-contract.example.md)) |
 | [`resources/backbone.css`](./resources/backbone.css) | wiring a greenfield app only |
-| [`scripts/snapshot.mjs`](./scripts/snapshot.mjs), [`story.mjs`](./scripts/story.mjs), [`story-path.mjs`](./scripts/story-path.mjs) | capturing an external URL, or rendering a redline video on request |
+| [`scripts/snapshot.mjs`](./scripts/snapshot.mjs), [`story.mjs`](./scripts/story.mjs), [`story-path.mjs`](./scripts/story-path.mjs) | run, don't read: capture an external URL, or render a redline video on request |
 | [`references/wireframe-workflow.md`](./references/wireframe-workflow.md) | Wireframe mode (it names [`option-protocol.md`](./references/option-protocol.md), [`kit-architecture.md`](./references/kit-architecture.md), [`start-brief.md`](./references/start-brief.md) and [`assets/kit/`](./assets/kit/)) |
 
 ---
 
 ## 4. Ordered Execution & Redline Workflow
 
-Apply passes **in this exact dependency order**: across the whole screen for new or reworked UI, and only on the touched elements for a minor fix (when building fresh or rewriting heavily, plan all passes in sequence and write clean code in one cohesive pass; keep verification renders to `≤ 3`):
+Work **in this order**, because each pass depends on the one before it. New or reworked UI gets every pass on the whole screen; a minor fix gets only the passes it touches. When you build fresh, plan all passes first, then write the code once. Keep verification renders to `≤ 3`.
 
-1. **Inspect & Audit:** Open/render the live screen (or capture external URLs via `node <skill>/scripts/snapshot.mjs`). Log every tell against [`signs-and-redlines.md`](./references/signs-and-redlines.md). If RTL applies, load [`rtl-and-bidi.md`](./references/rtl-and-bidi.md) first.
-2. **Triage & Confirm Direction:** Per the Mode & Scope Gate, `Review` hands off to `tori-review` and `Minor fix / tweak / polish` goes straight to Pass 1. For new UI, run [`wireframe-workflow.md`](./references/wireframe-workflow.md) (`Wireframe` mode; the user's pick replaces the confirmation). For *Light Polish* or *Already Strong*, classify per `philosophy-and-laws.md` §1C and confirm the Five-Line Direction before major edits. *(Do not rename the product or invent features/claims.)*
-3. **Pass 1: Spacing & Alignment:** Snap to the `4px` grid, equalize sibling heights/paddings, make Gestalt cues (proximity, similarity, common region) agree with what belongs together, align icon, label, and right-aligned number columns, size every mark to its neighbour (an icon beside title + subtext is the stack's exact height; controls in a row share one height), and put every edge on the fewest alignment lines (no near misses; rims as `inset` shadows, never borders). *(Spacing comes first because everything reads differently once rhythm locks in.)*
-4. **Pass 2: Atmosphere, Surfaces & Color:** Use the app's own tokens (greenfield only: wire `backbone.css`), place every container on the 8-step `oklab` surface ladder with overhead specular catchlights, restrict `--accent-primary` to primary intent/live focus, strip hue-to-hue surface gradients and neon outer glows, ease every gradient (no linear ramps), and tint each shadow with the hue of the ground it falls on.
-5. **Pass 3: Icons:** Replace every UI emoji and generic `✨` badge with Lucide icons (`16–18px`, one explicit `1.5–1.8` stroke, ink-role color, fixed box), paired with their label by default or remove unneeded icons.
-6. **Pass 4: Copy & Plausible Data:** Rewrite headlines in plain domain nouns, strip `!`, trailing periods, greetings, and hype words, anchor deltas (`+12% vs last month`), verify claims, make preview data realistic and cross-surface consistent, and keep every button label short enough for one line. *(Copy precedes Type & Layout because text length governs scale and balance.)*
-7. **Pass 5: Typography:** Set `Outfit` (`450–600`) for display/figures/buttons and `Sora` (`400–500`, `15px` rows, `≥ 16px` mobile inputs) for UI/prose, sentence case by default, uniform `tabular-nums`, zero small negative tracking, zero UI italics, no weight under `400` (never thin small text), opening quote marks hung outside the text edge; at most `5` text sizes on screen, all from named `--t-*` tokens, none within `1.5px` of another.
-8. **Pass 6: Shell, Layout & Component Details:** Verify `ShellMode` / island / mobile sheet recomposition, `svh` viewport heights, concentric `superellipse(1.3)` radii, `<kbd>` keycaps, single hero chart hierarchy, and varied card rhythm.
-9. **Pass 7: Visuals & Focal Moments:** Build code-crafted dials/medallions/charts or generate a World Scene / studio object ([`visuals-effects-and-refs.md`](./references/visuals-effects-and-refs.md)), blending edges cleanly into the ground.
-10. **Pass 8: Motion, Accessibility & Gate Check:** Wire compositor-only transitions, `.press` / `.morph-surface`, lifecycle pausing, `prefers-reduced-motion` / `[data-calm="true"]`, a `:focus-visible` ring (`2px`, `3:1`, never hidden under sticky chrome), and run the checklist below. *(Render `story.mjs` video only when requested.)*
+1. **Inspect:** open the live screen, or capture an external URL with `node <tori-design>/scripts/snapshot.mjs`. Log every tell from [`signs-and-redlines.md`](./references/signs-and-redlines.md).
+2. **Confirm the direction:** for *Light Slop* or *Already Strong*, confirm the Five-Line Direction with the user before major edits. In Wireframe mode the user's pick replaces this step; a minor fix skips it. Never rename the product or invent features or claims.
+3. **Pass 1: Spacing & Alignment**
+   - Snap to the `4px` grid. Give siblings equal heights and padding.
+   - Make proximity, similarity and shared regions agree with what belongs together.
+   - Put every edge on the fewest alignment lines, with no near misses. Draw rims as `inset` shadows, never borders.
+   - Size each mark to its neighbour: an icon beside a title and subtext is exactly as tall as the pair, and controls in one row share one height.
+4. **Pass 2: Atmosphere, Surfaces & Color**
+   - Use the app's own tokens. Place every container on one step of the 8-step surface ladder, with catchlights from above.
+   - Keep `--accent-primary` for the primary action and live focus.
+   - Ease every gradient, keep each in one hue, and tint each shadow with the hue of the ground under it. Remove neon glows.
+5. **Pass 3: Icons**
+   - Replace every UI emoji and `✨` badge with a Lucide icon: `16–18px`, one explicit `1.5–1.8` stroke, ink color, fixed box.
+   - Pair icons with labels by default, and delete icons that add nothing.
+6. **Pass 4: Copy & Plausible Data** (before type, because text length decides scale)
+   - Write headlines in plain domain nouns. Remove `!`, trailing periods, greetings and hype words.
+   - Anchor every delta (`+12% vs last month`) and verify every claim.
+   - Make preview data realistic and the same across linked views. Keep button labels on one line.
+7. **Pass 5: Typography**
+   - `Outfit` (`450–600`) for display, figures and buttons; `Sora` (`400–500`, `15px` rows, `≥ 16px` mobile inputs) for UI and prose.
+   - At most `5` text sizes on screen, all `--t-*` tokens, none within `1.5px` of another.
+   - Sentence case, `tabular-nums`, no weight under `400`, no italics in UI, no negative tracking on small text, and opening quote marks hung outside the text edge.
+8. **Pass 6: Shell, Layout & Component Details**
+   - Check how the shell recomposes across `ShellMode`, island and mobile sheet. Use `svh` heights.
+   - Check concentric `superellipse(1.3)` radii, `<kbd>` keycaps, one hero chart, and varied card rhythm.
+9. **Pass 7: Visuals & Focal Moments**
+   - Build dials, medallions or charts in code, or generate a scene or studio object ([`visuals-effects-and-refs.md`](./references/visuals-effects-and-refs.md)). Blend its edges into the ground.
+10. **Pass 8: Motion & Accessibility**
+    - Animate only compositor properties, with `.press` and `.morph-surface`. Pause ambient motion when hidden.
+    - Honor `prefers-reduced-motion` and `[data-calm="true"]`. Show a `2px`, `3:1` `:focus-visible` ring that sticky chrome never hides.
+    - Then run §5. Render a `story.mjs` video only when asked.
 
-When presenting **UI Audit / Review** findings, always use a single **`Before` | `After` | `Rule / Why`** Markdown table. A full scored review is the `tori-review` skill (design playbook): only the user starts it, so suggest it rather than invoking it.
+Present before-and-after findings in one **`Before` | `After` | `Rule / Why`** table.
 
 ---
 
 ## 5. Final Verification Checklist
 
-### 5A. Deterministic Gate (Script-Verified, Never Eyeball)
-Run the scripts and paste their finding counts; never tick `0.5px` symmetry, `4px` rhythm, alignment near misses, concentric radii, `≤ 5` text sizes, `44×44px` targets, emoji/`!`/DOM `title`, or text and focus-ring contrast by eye:
-- [ ] **Source gate:** `node <tori-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste counts (`scan: N total, 0 HL`).
-- [ ] **Rendered gate (new or layout-changed screens/components):** `node <tori-review>/scripts/measure.mjs <url> --matrix --fail-on hl` exits `0`: desktop and phone, light and dark, with overlay triggers discovered, focus restoration and layout shift checked. Add `--compare-skeleton <loading-url>` when the screen has a skeleton. Paste the `matrix:` line.
-- [ ] **Hard-line disposition:** Zero remaining `[HL]` findings or every remaining `[HL]` cites a declared deviation ID from `design-contract.md`.
+### 5A. Deterministic Gate (Script-Verified)
+Run the scripts and paste their finding counts. Never judge by eye what they measure: symmetry, grid, near misses, radii, text sizes, touch targets, contrast and focus rings.
+- [ ] **Source gate:** `node <tori-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste the counts (`scan: N total, 0 HL`).
+- [ ] **Rendered gate (new or layout-changed screens and components):** `node <tori-review>/scripts/measure.mjs <url> --matrix --fail-on hl` exits `0` across desktop and phone, light and dark. Add `--compare-skeleton <loading-url>` when the screen has a skeleton. Paste the `matrix:` line.
+- [ ] **Hard lines:** zero `[HL]` findings remain, or each one cites a declared deviation ID from `design-contract.md`.
+
+A script that cannot run (no `playwright`, no browser, no running app) is reported as not checked, never as passed. When a gate fails, fix the finding and run it again.
 
 ### 5B. Judgment Checklist (Eyes Only)
-- [ ] **Wonder & Harmony:** The screen transports (a world with light, a chapter, one focal moment, optionally a spark of world-native decor), and nothing on it looks borrowed from another app.
-- [ ] **5-Line Direction & Template Swap Test:** If you swapped the product name for another product's, would this screen still fit? If yes, sharpen the domain copy, world atmosphere, focal moment, and single signature detail.
-- [ ] **Tori Look Preserved:** Luminous world chosen per `tokens-surfaces-and-materials.md` §1, lit by catchlights, glow and live content and neither purple neon AI slop nor lightless flat grey.
-- [ ] **One Striking Accent:** One primary accent app-wide that clearly pops against the ground; supporting hues only with a named job; one rare moment light at most.
-- [ ] **One Purpose, Never Busy:** Name the screen's purpose in one sentence; everything on it serves that purpose or leaves (to Layer 2, another screen, or nowhere). Squint at it: if it reads as busy or overwhelming, cut until it doesn't.
-- [ ] **Economy & Effort:** Every element earns its place, each fact once; main tasks take the fewest actions, decisions and things to remember.
-- [ ] **Gestalt, Data & Visuals:** Groups read without labels, deliberate asymmetry has a nameable rule, at most one hero chart, realistic cross-surface preview data, and authentic scene or code-built focal moment with feathered edges.
-- [ ] **States, Shell & RTL:** Empty, loading, error, stale, offline, desktop/touch/island recomposition, and RTL mirroring verified where relevant.
+- [ ] **Wonder & Harmony:** the screen feels like a place, with its own light and one focal moment. Nothing looks borrowed from another app.
+- [ ] **Swap Test:** with a competitor's name on it, the screen would look wrong. If it still fits, sharpen the copy, world, focal moment and signature detail.
+- [ ] **Tori Look Kept:** the world follows `tokens-surfaces-and-materials.md` §1, lit by catchlights, glow and live content. It is neither neon slop nor flat grey.
+- [ ] **One Striking Accent:** one primary accent across the app, clearly above the ground. Supporting hues each have a named job, with at most one rare moment light.
+- [ ] **One Purpose, Never Busy:** you can name the purpose in one sentence, and everything on screen serves it. Squint: if the screen reads as busy, cut until it doesn't.
+- [ ] **Economy & Effort:** every element earns its place, and main tasks take the fewest actions, decisions and things to remember.
+- [ ] **Grouping & Data:** groups read without labels, any asymmetry has a rule you can name, and preview data tells one story.
+- [ ] **States, Shell & RTL:** empty, loading, error, stale, offline, desktop, touch, island and RTL are checked where they apply.
 
 ---
 

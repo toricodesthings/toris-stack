@@ -176,7 +176,7 @@ Every container on one ladder rung; overhead catchlights; single-layer glass wit
 
 **Discipline:** durations per the frequency gate; springs and ease-out curves, never `motion.ease-in` on entry (the `--pop-out` exit is the one exception); no `transition: all`; compositor-only properties; interruptible, never from `scale(0)`; common fate; hover gated behind `(hover: hover)`; no gratuitous loops or `hover:scale` jumps; ambient motion tied to live state and paused when hidden, away or stale; reduced motion, reduced transparency and forced colours honoured.
 
-`measure` only sees interactions you pass with `--click` / `--hover`; anything not exercised goes under **Not checked**.
+`measure` sees only the triggers it discovers or you pass with `--click` and `--hover`; anything not exercised goes under **Not checked**.
 
 ### 16. States, Shell & Access
 *Sources: shell §1–5; flows §1, §3; primitives §1–2; philosophy §6; rtl* · **measure:** `access.contrast`, `access.small-target`, `access.unnamed-control`, `access.unnamed-icon-control`, `access.img-no-alt`, `access.dom-title`, `access.no-focus-indicator`, `access.weak-focus-ring`, `access.focus-obscured`, `access.keyboard-trap`, `access.horizontal-overflow`, `access.phone-input-under-16`, `access.focus-not-restored`, `layout.cls`, `layout.skeleton-shift`, `rtl.root-attrs`, `rtl.scale-x-mirror`, `rtl.dir-auto-table` · **scan:** `access.dom-title`, `access.img-no-alt`, `access.outline-removed`, `rtl.physical-css` (with `--rtl`), `rtl.scale-x-mirror`, `rtl.dir-auto-table`, `shell.missing-safe-area`, `shell.unstable-vh`
