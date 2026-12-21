@@ -3,8 +3,8 @@
 ## [Unreleased]
 
 - Bash hook no longer blocks read-only commands that mention `post-commit` alongside a `-n` flag such as `sed -n`.
-- Add `code` (risk and adversarial review) and `qa` (live Playwright MCP, CLI or API verification) playbooks to `tori-review`.
-- Move `interrogate` and `blast-radius` from `tori-dev` into `tori-review`; `proof` needs live `qa` sign-off on visible changes.
+- Add `code` (adversarial diff review) and `qa` (live app verification) playbooks to `tori-review`.
+- Move `interrogate` and `blast-radius` into `tori-review`; `tori-dev` `proof` requires live `qa` sign-off.
 - `tori-dev` adds `correct` (repeated mistakes become checks), `pause` and `resume` playbooks, adapted from `pstack`.
 - Scan flags playbooks and references that expect `$ARGUMENTS`; only `SKILL.md` receives it.
 - `unslop.mjs` allows unspaced and code-span ranges and arrows; the stack now passes its own `unslop` gate.
