@@ -11,12 +11,14 @@ const real = (path) => (path && existsSync(path) ? realpathSync(path) : "");
 export const CLAUDE = real(process.env.CLAUDE_BIN ?? which("claude"));
 
 const readable = (paths) => paths.filter((path) => path && existsSync(path)).flatMap((path) => ["--ro-bind", path, path]);
+const NODE = real(process.execPath);
+const NPM = join(dirname(dirname(NODE)), "lib/node_modules");
 // Home, /run, /mnt and /tmp start empty, so no run sees your files, tokens or host sockets.
 const BASE = [
-  ..."--ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /mnt --unshare-pid --die-with-parent".split(" "),
+  ..."--ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /mnt --unshare-pid --new-session --die-with-parent".split(" "),
   "--tmpfs",
   HOME,
-  ...readable([ROOT, dirname(dirname(real(process.execPath))), process.env.PNPM_HOME, real("/etc/resolv.conf")]),
+  ...readable([ROOT, dirname(NODE), NPM, process.env.PNPM_HOME, real("/etc/resolv.conf")]),
 ];
 const envOf = (names) => Object.fromEntries(names.filter((name) => process.env[name]).map((name) => [name, process.env[name]]));
 
