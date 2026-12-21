@@ -2,7 +2,12 @@
 # Cross-harness pre-commit gate for Tori repos (enable via: git config core.hooksPath .githooks).
 set -eu
 
-if [ -f package.json ] && command -v pnpm >/dev/null 2>&1; then
+if [ -f package.json ] && ! command -v pnpm >/dev/null 2>&1; then
+  echo "pre-commit: pnpm not found" >&2
+  exit 1
+fi
+
+if [ -f package.json ]; then
   pnpm lint
   if node -e 'process.exit(require("./package.json").scripts?.typecheck ? 0 : 1)'; then
     pnpm typecheck
@@ -25,4 +30,23 @@ if [ -n "$STACK" ] && [ -f "$STACK/skills/tori-repo/scripts/scan.mjs" ]; then
     python3 -I "$STACK/skills/tori-repo/scripts/stale.py" --check --map developer-docs/map --repo .
     python3 -I "$STACK/skills/tori-repo/scripts/index.py" --check developer-docs/map/objects developer-docs/map/processes
   fi
+fi
+
+if [ -n "$STACK" ]; then
+  # shortcut: script files (.ts .js .mjs) are scanned only with a root design-contract.md, nested contracts are not found
+  UI='tsx|jsx|svelte|vue|astro|html|css|scss|pcss'
+  [ -f design-contract.md ] && UI="$UI|ts|js|mjs"
+  ui_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E "\\.($UI)$" || true)
+  if [ -n "$ui_files" ]; then
+    echo "$ui_files" | xargs node "$STACK/skills/tori-review/scripts/scan.mjs" --since HEAD --fail-on hl
+  fi
+  md_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.md$' | grep -v -E '^(developer-docs|design/[^/]+)/archive/' || true)
+  if [ -n "$md_files" ]; then
+    echo "$md_files" | xargs node "$STACK/skills/tori-agents-writing/scripts/unslop.mjs"
+  fi
+fi
+
+if [ -n "$(git diff --cached --name-only --diff-filter=M -- 'developer-docs/archive/*' 'design/*/archive/*')" ]; then
+  echo "pre-commit: archive is frozen (add or delete files, never modify)" >&2
+  exit 1
 fi

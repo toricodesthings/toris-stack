@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "test": "TORI_NO_SKIP=1 node --test tests/hooks/*.test.mjs tests/tools/*.test.mjs skills/tori-design/tests/*.test.mjs skills/tori-design/tests/lint/*.test.mjs skills/tori-design/tests/scripts/*.test.mjs skills/tori-review/tests/*.test.mjs skills/tori-review/tests/scripts/*.test.mjs skills/tori-repo/tests/scripts/*.test.mjs skills/tori-agents-writing/tests/scripts/*.test.mjs skills/tori-dev/tests/*.test.mjs skills/tori-dev/tests/scripts/*.test.mjs skills/typescript-best-practices/tests/*.test.mjs",
+    "test": "TORI_NO_SKIP=1 node --test tests/hooks/*.test.mjs tests/tools/*.test.mjs skills/tori-design/tests/*.test.mjs skills/tori-design/tests/lint/*.test.mjs skills/tori-design/tests/scripts/*.test.mjs skills/tori-review/tests/*.test.mjs skills/tori-review/tests/scripts/*.test.mjs skills/tori-repo/tests/scripts/*.test.mjs skills/tori-repo/tests/assets/templates/githooks/*.test.mjs skills/tori-agents-writing/tests/scripts/*.test.mjs skills/tori-dev/tests/*.test.mjs skills/tori-dev/tests/scripts/*.test.mjs skills/typescript-best-practices/tests/*.test.mjs",
     "lint": "pnpm exec oxlint && pnpm exec oxfmt --check hooks tools && pnpm exec jscpd . && node skills/tori-agents-writing/scripts/unslop.mjs skills AGENTS.md README.md CHANGELOG.md",
     "format": "pnpm exec oxfmt hooks tools",
     "check:repo": "node skills/tori-repo/scripts/scan.mjs --fail-on major . && python3 -I skills/tori-repo/scripts/links.py skills --skip archive --skip templates",
