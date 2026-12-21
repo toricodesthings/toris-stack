@@ -8,28 +8,26 @@
 - `tori-dev`, `tori-design` and `tori-agents-writing` give script and sibling paths that work from any repo.
 - `tori-repo` scan adds `skill-files`: `SKILL.md` length, unnamed support files, missing contents lists.
 - Skills use plainer wording and shorter instructions, and long references open with a contents list.
+
+## [1.0.0] - 2026-12-21
+
+The first release section, so it also covers 0.4.0 to 0.8.0.
+
 - **Breaking:** pre-commit runs the design scan, unslop and an archive freeze; Stop also scans this session's commits.
 - `tori-review` measures base chroma, alignment lines, one primary per view, mixed corners and hover fill.
 - `tori-review` scans for off-range strokes, small `scale()` starts, `div` clicks, bare anchors, title case.
 - `tori-repo` checks wireframe option sets, changelog bullets, plan readiness and parent `Where to go` lists.
 - `tori-repo` oxlint template bans `any`, `as`, `console` and `@ts-ignore`; `shortcut:` tags need an upgrade trigger.
 - `tori-agents-writing` `unslop.mjs` checks the `§2` word rules, one H1 and no skipped heading level.
-
 - `tori-design` adds rules for fewest alignment lines, one-line button labels, eased gradients, WCAG focus rings, `svh`.
 - `tori-design` adds rules for tinted shadows on coloured grounds and hung quote marks; bans thin weights on small text.
 - `tori-review` checks the new rules: `scan.mjs` flags linear ramps, `vh`, thin weights; `measure.mjs` the rest.
 - `backbone.css` eases every gradient, uses `svh`, draws a solid `2px` focus ring, swaps rim borders for inset shadows.
-
 - `tori-dev` runs repo playbooks from `.agents/playbooks/`, or an approved one-off when no playbook fits.
-
 - `tori-dev` `plan` sketches types, signatures and boundaries as code before writing steps.
-
 - `tori-dev` `prototype` names the parts of the losing variants worth grafting onto the winner.
-
 - `tori-dev` `correct` encodes a user correction from the current session at once, without waiting for a repeat.
-
 - `tori-dev` adds `forensics`: diagnose a failure from a live process or a captured profile, trace or log.
-
 - Bash hook no longer blocks read-only commands that mention `post-commit` alongside a `-n` flag such as `sed -n`.
 - Add `code` (adversarial diff review) and `qa` (live app verification) playbooks to `tori-review`.
 - Move `interrogate` and `blast-radius` into `tori-review`; `tori-dev` `proof` requires live `qa` sign-off.
