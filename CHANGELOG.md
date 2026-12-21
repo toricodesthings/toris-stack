@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `tori-dev` `prototype` names the parts of the losing variants worth grafting onto the winner.
+
 - `tori-dev` `correct` encodes a user correction from the current session at once, without waiting for a repeat.
 
 - `tori-dev` adds `forensics`: diagnose a failure from a live process or a captured profile, trace or log.
