@@ -2,7 +2,7 @@
 // Dual-protocol hooks for Toris Stack: Agent Plugins 1.1 (root hooks.json, --portable) and Claude Code (hooks/hooks.json).
 // Set TORI_HOOKS=0 to bypass; TORI_HOOKS=1 to force checks outside Tori repos.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DENY_BASELINE, readRuleCovers } from "../skills/tori-repo/scripts/scan.mjs";
@@ -382,7 +382,7 @@ function resolveEvent(subcommand, payload) {
   return payload?.hook_event_name ?? "";
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.env.TORI_HOOKS === "0") process.exit(0);
   const { portable: cliPortable, dataDir, subcommand } = parseCli(process.argv.slice(2));
   const payload = readPayload();

@@ -1,7 +1,7 @@
 // Validates a project-local verify-<app>/SKILL.md harness.
 // usage: node check-harness.mjs <path-to-verify-SKILL.md>
 // Exit codes: 0 clean, 1 usage error or missing file, 2 one "file: rule" line per failure.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -95,4 +95,4 @@ export function main(argv) {
   return issues.length ? 2 : 0;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Every script and the hook now run through a symlink; before, some printed nothing and passed.
+- `tori-review` design reviews no longer bounce back to `tori-review`, and reviewers only report fixes.
+- `tori-review` has a path for agents without subagents: run the review here, or in a fresh session.
+- `tori-dev`, `tori-design` and `tori-agents-writing` give script and sibling paths that work from any repo.
+- `tori-repo` scan adds `skill-files`: `SKILL.md` length, unnamed support files, missing contents lists.
+- Skills use plainer wording and shorter instructions, and long references open with a contents list.
 - **Breaking:** pre-commit runs the design scan, unslop and an archive freeze; Stop also scans this session's commits.
 - `tori-review` measures base chroma, alignment lines, one primary per view, mixed corners and hover fill.
 - `tori-review` scans for off-range strokes, small `scale()` starts, `div` clicks, bare anchors, title case.

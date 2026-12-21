@@ -735,12 +735,17 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   return { root, findings, waterfall, workspace };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), asJson = args.includes("--json"), ciMode = args.includes("--ci") || process.env.CI === "true";
   const failIdx = args.indexOf("--fail-on");
   const failOn = args.includes("--strict") ? "warn" : (failIdx >= 0 ? args[failIdx + 1] ?? "" : "error");
   if (!["error", "major", "warn"].includes(failOn)) {
     console.error(`--fail-on must be error, major or warn, got "${failOn}"`);
+    process.exit(1);
+  }
+  const unknown = args.find((a) => a.startsWith("--") && !["--json", "--ci", "--strict", "--fail-on"].includes(a));
+  if (unknown) {
+    console.error(`unknown flag ${unknown}\nusage: node scan.mjs [--json] [--strict | --fail-on error|major|warn] [repo ...]`);
     process.exit(1);
   }
   const flagValues = new Set(failIdx >= 0 ? [failIdx + 1] : []);

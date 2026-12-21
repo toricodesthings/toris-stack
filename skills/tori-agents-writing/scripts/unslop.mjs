@@ -2,7 +2,7 @@
 // usage: node unslop.mjs [file or dir ...] [--fail-on none|any] [--json out.json]   (default: .)
 // Exit codes: 0 clean, 1 usage error, 2 findings matched --fail-on (default: any).
 // Evidence, not verdicts: a banned word quoted on purpose is fine; rewrite the rest.
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -115,4 +115,4 @@ function usage(message) {
   return 1;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
