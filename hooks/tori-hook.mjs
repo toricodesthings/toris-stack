@@ -33,7 +33,13 @@ const REPO_TOUCHED =
 const posix = (p) => p.split(sep).join("/");
 const runCmd = (cmd, args, cwd) =>
   spawnSync(cmd, args, { cwd, encoding: "utf8", maxBuffer: 1 << 24 });
-const stripQuotes = (s) => s.replace(/(["'])(?:\\.|(?!\1).)*\1/g, "");
+const stripQuotes = (s, keep = "") => s.replace(/(["'])(?:\\.|(?!\1).)*\1/g, keep);
+const shellSegments = (command, keep) =>
+  stripQuotes(command, keep)
+    .split(/(?:&&|\|\||[;|\n])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+const GIT_OPTS_WITH_ARG = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace"]);
 
 function readPayload() {
   try {
@@ -82,8 +88,16 @@ function loadDenyRules(root) {
 
 // Block `git commit --no-verify` or `git commit -n` so local gates cannot be bypassed silently.
 export function isBypassCommit(command) {
-  if (!/\bgit\b[^;&|\n]*\bcommit\b/.test(command)) return false;
-  return /(?:^|\s)(--no-verify|-n)(?=\s|$)/.test(stripQuotes(command));
+  return shellSegments(command, "Q").some((seg) => {
+    const words = seg.split(/\s+/);
+    let i = 0;
+    while (/^\w+=/.test(words[i] ?? "")) i++;
+    if (words[i++] !== "git") return false;
+    while (words[i]?.startsWith("-")) i += GIT_OPTS_WITH_ARG.has(words[i]) ? 2 : 1;
+    return (
+      words[i] === "commit" && words.slice(i + 1).some((w) => w === "--no-verify" || w === "-n")
+    );
+  });
 }
 
 function bashRuleCovers(rule, segment) {
@@ -95,10 +109,7 @@ function bashRuleCovers(rule, segment) {
 
 export function matchDeniedShell(command, denyRules = DENY_BASELINE) {
   if (isBypassCommit(command)) return "git commit --no-verify/-n";
-  const segments = stripQuotes(command)
-    .split(/(?:&&|\|\||[;|\n])/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const segments = shellSegments(command);
   const bashRules = denyRules.filter((r) => r.startsWith("Bash("));
   for (const seg of segments) {
     const hit = bashRules.find((r) => bashRuleCovers(r, seg));

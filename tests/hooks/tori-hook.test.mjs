@@ -71,6 +71,11 @@ test("Claude Code pre-bash blocks bypass and destructive commands, allows normal
   assert.equal(isBypassCommit("git commit --no-verify -m 'fix'"), true);
   assert.equal(isBypassCommit("git commit -n -m 'fix'"), true);
   assert.equal(isBypassCommit("git commit -m 'mention --no-verify in text'"), false);
+  assert.equal(isBypassCommit("git -C 'my dir' commit -n"), true);
+  assert.equal(isBypassCommit("cd x && HUSKY=0 git commit --no-verify"), true);
+  assert.equal(isBypassCommit("cat .git/hooks/post-commit && sed -n 1,20p a.txt"), false);
+  assert.equal(isBypassCommit("git log -n 5 -- hooks/post-commit"), false);
+  assert.equal(isBypassCommit("git commit -m x; sed -n 1p a.txt"), false);
   assert.equal(matchDeniedShell("git reset --hard HEAD") !== null, true);
   assert.equal(matchDeniedShell("git push origin main --force") !== null, true);
   assert.equal(matchDeniedShell("git commit -m 'fix git clean bug'"), null);

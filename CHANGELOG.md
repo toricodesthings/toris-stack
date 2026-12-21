@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Bash hook no longer blocks read-only commands that mention `post-commit` alongside a `-n` flag such as `sed -n`.
 - `tori-dev` adds `interrogate`: adversaries try to break any diff, and only run-proven findings survive.
 - `tori-dev` adds `correct` (repeated mistakes become checks), `pause` and `resume` playbooks, adapted from `pstack`.
 - Scan flags playbooks and references that expect `$ARGUMENTS`; only `SKILL.md` receives it.
