@@ -190,6 +190,18 @@ export function checkSkillDir(dir, name, knownSkills = []) {
   return out;
 }
 
+// What keeps a plan from being buildable cold: template leftovers, TBD, an open question, an empty Check.
+export function planUnready(text) {
+  const body = stripFences(text).replace(/`[^`\n]*`/g, "");
+  const out = [];
+  if (/^# .*\bX\.Y\.Z\b/m.test(body) || /<short name>|<one calm sentence/.test(body)) out.push("template placeholder left in (X.Y.Z, <short name>, <one calm sentence>)");
+  if (/\b(TBD|TODO)\b/.test(body)) out.push("TBD or TODO left in");
+  const parts = sections(body);
+  if ((parts.get("Decisions") ?? "").split("\n").some((l) => l.trimEnd().endsWith("?"))) out.push("an open question under ## Decisions: choose and record it as `Assumed: …`");
+  if (!(parts.get("Check") ?? "").trim()) out.push("## Check is empty");
+  return out;
+}
+
 const OPTION_CSS_SHARED = /border-radius\s*:|(?:transition|animation)[\w-]*\s*:[^;]*\b\d*\.?\d+m?s\b|z-index\s*:\s*-?\d/;
 const DIRECTION_RE = new RegExp(`\\b(${DIRECTION_WORDS.join("|")})\\b`, "i");
 
@@ -524,6 +536,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     else if (!newer(ver(name.slice(0, -3)), highest)) add("error", "plans", f, "version must be above every archived version");
     if (!["planned", "in progress"].includes(fm.status)) add("error", "plans", f, `status "${fm.status ?? ""}" must be planned or in progress (shipped plans move to archive/)`);
     if (!["patch", "minor", "major"].includes(fm.type)) add("error", "plans", f, `type "${fm.type ?? ""}" must be patch, minor or major`);
+    for (const issue of planUnready(read(f))) add("error", "plans", f, issue);
   }
 
   // [changelog] each bullet under [Unreleased] is one short line (root AGENTS.md)

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { SEVERITY, checkSkillDir, legacyIssues, scan } from "../../scripts/scan.mjs";
+import { SEVERITY, checkSkillDir, legacyIssues, planUnready, scan } from "../../scripts/scan.mjs";
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const TEMPLATES = join(SKILL, "assets/templates");
@@ -68,7 +68,7 @@ test("npm-prose", () => {
 });
 
 test("plans: names, status, type and version order", () => {
-  const plan = (status, type) => `---\nversion: 1.0.0\nstatus: ${status}\ntype: ${type}\n---\n`;
+  const plan = (status, type) => `---\nversion: 1.0.0\nstatus: ${status}\ntype: ${type}\n---\n\n# Update 1.0.0 — x\n\n## Check\n\nRun it.\n`;
   assert.ok(!ids(repo({ "developer-docs/updates/0.1.0.md": plan("planned", "minor") })).includes("plans"));
   assert.ok(ids(repo({ "developer-docs/updates/notes.md": plan("planned", "minor") })).includes("plans"));
   assert.ok(ids(repo({ "developer-docs/updates/0.1.0.md": plan("shipped 2026-01-01", "minor") })).includes("plans"));
@@ -558,4 +558,13 @@ test("checkSkillDir: a model-invoked description is capped at 400 chars; a manua
   assert.ok(checkSkillDir(skill(401, false), "demo").some((e) => /1–400/.test(e)));
   assert.ok(!checkSkillDir(skill(400, false), "demo").some((e) => /description is/.test(e)));
   assert.ok(!checkSkillDir(skill(401, true), "demo").some((e) => /description is/.test(e)));
+});
+
+test("planUnready: a template copy is flagged; a finished plan and code-span mentions are not", () => {
+  const template = "# Update X.Y.Z — <short name>\n\n**Release title:** \"<one calm sentence a user will read>\"\n\n## Decisions\n\nTBD\n\n## Check\n\n";
+  const issues = planUnready(template);
+  assert.deepEqual(issues.map((m) => m.split(" ")[0]), ["template", "TBD", "##"]);
+  assert.ok(planUnready("# Update 1.0.0 — x\n\n## Decisions\n\n- Assumed: a. Why?\n\n## Check\n\nrun it\n").some((m) => /open question/.test(m)));
+  assert.ok(planUnready("# Update 1.0.0 — x\n\n## Check\n\n").some((m) => /empty/.test(m)));
+  assert.deepEqual(planUnready("# Update 1.0.0 — x\n\n## Decisions\n\n- Assumed: `TBD` and `X.Y.Z` are words here.\n\n## Check\n\n`pnpm check` passes.\n"), []);
 });
