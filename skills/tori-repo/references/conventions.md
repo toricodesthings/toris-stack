@@ -12,6 +12,7 @@ The twelve conventions from `SKILL.md`, one section each. `assets/templates/` ho
 ├─ CHANGELOG.md         ## [Unreleased] on top
 ├─ .claude/settings.json  deny and ask rules for what can't be undone
 ├─ .agents/skills/      repo skills; git-ignored plugin symlinks
+├─ .agents/playbooks/   repo-local tori-dev playbooks, committed
 ├─ .claude/skills/      symlinks to ../../.agents/skills/<name>
 ├─ tools/               oxlint-<repo>.mjs and repo scripts
 ├─ apps/<area>/         AGENTS.md, CLAUDE.md, README.md, src/ (or app/), tests/

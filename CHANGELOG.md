@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `tori-dev` runs repo playbooks from `.agents/playbooks/`, or an approved one-off when no playbook fits.
+
 - `tori-dev` `plan` sketches types, signatures and boundaries as code before writing steps.
 
 - `tori-dev` `prototype` names the parts of the losing variants worth grafting onto the winner.

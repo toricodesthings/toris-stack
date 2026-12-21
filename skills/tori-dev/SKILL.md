@@ -50,7 +50,7 @@ When the request is too vague to state a predicate, suggest `you-get-me` to the 
 
 - New work goes to `plan`, then to `implement` once the user approves the plan.
 - A bug goes to `fix`, never to `plan`.
-- No row fits and the work adds behavior: `plan`.
+- No row fits: use a matching `.agents/playbooks/<name>.md` in the repo. Still none and the work adds behavior: `plan`. Otherwise write a one-off playbook (steps plus a `**Reply:**` line) into the task list and run it once the user approves it.
 - Common chains: `resume` then the playbook it names; `investigate` then `fix` then `proof`; `forensics` then `fix` or `perf`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
 
 Sibling skills are manual-only, so read them by path:
@@ -141,6 +141,8 @@ Meta (linked homes):
 ## 7. Adding a Playbook
 
 A new workflow is one frontmatter-free `playbooks/<name>.md` ending in a `**Reply:**` line, plus one row in §2. It never becomes a separate `skills/tori-dev-*` skill.
+
+A one-off playbook a repo runs twice is saved in that repo as `.agents/playbooks/<name>.md`, in the same shape, never in this skill's folder. One that proves useful across repos moves here as a normal commit to Toris Stack.
 
 ---
 
