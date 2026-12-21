@@ -12,6 +12,7 @@ Every interactive control in Tori Design is built **once** as a shared primitive
 
 ### A. Buttons (`Button` & Editorial `ButtonLink`)
 - **Base Contract:** `.btn` (from `backbone.css`) with `white-space: nowrap; cursor: pointer; user-select: none` + `.press` tactile physics + global `:focus-visible` ring. All buttons on a screen share consistent geometry; never drop sharp rectangular buttons beside capsule/squircle controls.
+- **One Line, Always:** a button or tab label never wraps to a second line and never spills or clips out of its box (`type.wrapped-control-label`). When it doesn't fit, shorten the copy, let the layout give the button its width, or move the detail out of the label; never shrink the label below its floors to squeeze it in.
 - **Padding Formula (`.btn`) (every button that fits its label):** never fixed pixel padding (`padding: 8px 16px`), never side padding set by eye, never a hardcoded icon margin (`margin-inline-start: -6px`).
 
   ```css
@@ -65,7 +66,7 @@ Every interactive control in Tori Design is built **once** as a shared primitive
 - **Touch Phone:** Standard `Dialog` docks as a draggable bottom sheet (`28px` top radius); destructive `AlertDialog` floats inset (`inset-inline: 16px; bottom: max(1rem, env(safe-area-inset-bottom))`) so high-consequence choices feel unmistakably distinct. Never render two `Cancel`/`✕` controls simultaneously (`:has([data-dialog-footer]) > [data-dialog-x] { display: none; }`).
 
 ### F. Composite Focus Containers (`[data-focus-container]`)
-Mark composite input shells (search bars, command boxes, inline duration editors) with `data-focus-container`: suppress inner `<input>:focus-visible` rings and illuminate the **outer** shell via `:focus-within` (`1px` accent/specular rim + `4px` `10%` accent halo). Auto-focus inside `requestAnimationFrame` with `{ preventScroll: true }`.
+Mark composite input shells (search bars, command boxes, inline duration editors) with `data-focus-container`: suppress inner `<input>:focus-visible` rings and draw the §2 focus ring on the **outer** shell instead (`[data-focus-container]:has(:focus-visible)`, in `backbone.css`). A soft `4px` `10%` accent halo on `:focus-within` may add warmth, but it is never the indicator: it fails `3:1`. Auto-focus inside `requestAnimationFrame` with `{ preventScroll: true }`.
 
 ### G. Toasts (`.tori-toast`) & The "Where Did It Go?" Rule
 - **Silence when obvious:** Never toast actions whose result is already visible at the pointer (toggling a switch, editing text in place).
@@ -119,6 +120,7 @@ A Tailwind app uses the middle column and a plain-CSS or Svelte app the right on
 1. **Touch Targets `≥ 44×44px`:** Guarantee `44×44px` minimum hit area on coarse pointers (using invisible hit padding or negative margins when visual chrome is compact).
 2. **Semantic DOM & Contrast (`≥ 4.5:1`):** Real `<button type="button">` for actions, real `<a href>` for links, labelled inputs, `≥ 4.5:1` contrast on text and accent fills (adjusting `--primary-foreground` dark/light accordingly), and distinct table/list row states (header, active, selected, keyboard-focused).
 3. **Focus Restoration & Visible `:focus-visible`:** Restore focus (`{ preventScroll: true }`) to the trigger whenever a sheet, dialog, or menu closes. Never strip focus outlines without providing Tori's `:focus-visible` ring in the same scope.
+4. **A Focus Ring That Meets WCAG (2.4.7, 2.4.11, 2.4.13, 1.4.11):** every focusable control shows Tori's ring on keyboard focus: a solid `2px` `--accent-primary` outline at `2px` offset, at least `2px` thick and `3:1` against the ground it sits on (`access.weak-focus-ring`; a translucent accent fails on light grounds). A focused control is never entirely hidden behind a sticky header, dock or toast: give scroll containers `scroll-padding` the height of that chrome (`access.focus-obscured`).
 
 ---
 

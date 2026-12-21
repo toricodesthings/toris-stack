@@ -245,6 +245,18 @@
     return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.borderColor, s.backgroundColor].join("|");
   };
   const focusRings = (el) => [el, el && el.closest("[data-focus-container]"), el && el.parentElement].filter(Boolean);
+  const SHADOWS = /,(?![^()]*\))/;
+  // Rings the focus drew: a non-UA outline, or a 0-offset 0-blur box-shadow that wasn't there before focus.
+  const ringsOf = (el, baseShadow) => {
+    const s = cs(el);
+    const rings = [];
+    if (!/none|auto/.test(s.outlineStyle) && num(s.outlineWidth) > 0) rings.push({ px: num(s.outlineWidth), color: s.outlineColor, ground: el.parentElement || el });
+    if (s.boxShadow !== baseShadow) for (const sh of s.boxShadow.split(SHADOWS)) {
+      const m = sh.trim().match(/^(.+\))\s+0px\s+0px\s+0px\s+([\d.]+)px(\s+inset)?$/);
+      if (m) rings.push({ px: +m[2], color: m[1], ground: m[3] ? el : el.parentElement || el });
+    }
+    return rings.map((r) => { const g = bgOf(r.ground); return { px: r.px, ratio: g ? contrast(over(rgba(r.color), g), g) : null }; });
+  };
   if (mode === "focus-baseline") {
     const base = new Map();
     for (const el of root.querySelectorAll(INTERACTIVE)) for (const r of focusRings(el)) base.set(r, focusSnap(r));
@@ -259,7 +271,14 @@
     const s = cs(el);
     const ring = (s.outlineStyle !== "none" && num(s.outlineWidth) > 0) || changed;
     const r = el.getBoundingClientRect();
-    return { where: sel(el), indicator: ring, x: Math.round(r.left), y: Math.round(r.top + scrollY) };
+    const rings = [el, el.closest("[data-focus-container]")].filter(Boolean).flatMap((e) => ringsOf(e, (base.get(e) || "").split("|")[3]));
+    const [px, ratio] = [T("access.weak-focus-ring", "px"), T("access.weak-focus-ring", "ratio")];
+    const best = rings.sort((a, b) => b.px - a.px || (b.ratio ?? 99) - (a.ratio ?? 99))[0];
+    const weakRing = rings.length && !rings.some((g) => g.px >= px && (g.ratio === null || g.ratio >= ratio)) ? `${best.px}px ring${best.ratio === null ? "" : ` at ${best.ratio.toFixed(2)}:1`}; needs ${px}px at ${ratio}:1 against its ground` : null;
+    // WCAG 2.4.11: entirely hidden means every sample point lands on something unrelated (a sticky header, a dock).
+    const hits = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]].map(([fx, fy]) => document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy));
+    const obscuredBy = hits.every((h) => h && h !== el && !el.contains(h) && !h.contains(el)) ? sel(hits[0]) : null;
+    return { where: sel(el), indicator: ring, weakRing, obscuredBy, x: Math.round(r.left), y: Math.round(r.top + scrollY) };
   }
 
   // ---------- collect ----------
@@ -278,7 +297,7 @@
   for (let n; (n = tw.nextNode()); ) {
     const el = n.parentElement;
     if (!el || skipTags.has(el.tagName) || el.closest("svg") || !visible(el)) continue;
-    texts.push({ el, text: n.nodeValue.trim().replace(/\s+/g, " ") });
+    texts.push({ el, node: n, text: n.nodeValue.trim().replace(/\s+/g, " ") });
     textEls.add(el);
   }
 
@@ -456,7 +475,7 @@
       fonts[`${family} ${weight}`] = (fonts[`${family} ${weight}`] || 0) + 1;
       if (size < floor) add(11, 4, "text-below-floor", el, `${size}px "${snippet(text)}"`);
       else if (size < readingFloor && text.trim().split(/\s+/).length >= T("size.small-text", "words")) add(11, null, "small-text", el, `reading text at ${size}px: "${snippet(text)}"`);
-      if (weight < T("size.thin-weight", "min")) add(11, 4, "thin-weight", el, `${weight}`);
+      if (weight < T("size.thin-weight", "min")) add(11, 4, "thin-weight", el, `${weight} at ${size}px "${snippet(text)}"`);
       if (weight > T("type.weight-over-650", "max")) add(13, null, "weight-over-650", el, `${weight} "${snippet(text)}"`);
       if (!/outfit|sora|mono|menlo|consolas|courier|cascadia|jetbrains|monaco/i.test(family)) add(13, null, "off-system-font", el, family);
       if (num(s.letterSpacing) < 0 && size < T("type.negative-tracking-small", "px")) add(13, null, "negative-tracking-small", el, `${s.letterSpacing} at ${size}px`);
@@ -510,6 +529,75 @@
       const c = cs(el, p).content;
       if (c && c !== "none" && c !== "normal" && EMOJI.test(stripMarks(c))) add(12, 1, "emoji", el, `${p} content ${c}`);
     }
+
+  // ---------- 9 / 13 Alignment lines, hung quotes, one-line labels ----------
+  // The inline start edge a text node opens a line on, or null (mid-line, centred, end-aligned or indented text).
+  // An opening quote outside the edge is hung, so the edge is where its letters start.
+  const OPENER = /^[“‘"'«‹„‚]/;
+  const startEdge = (node) => {
+    let b = node.parentElement;
+    while (b && /^(inline|contents)$/.test(cs(b).display)) b = b.parentElement;
+    if (!b) return null;
+    const s = cs(b), rtl = s.direction === "rtl";
+    if (!["start", "justify", rtl ? "right" : "left"].includes(s.textAlign)) return null;
+    const r = b.getBoundingClientRect();
+    const edge = rtl ? r.right - num(s.borderRightWidth) - num(s.paddingRight) : r.left + num(s.borderLeftWidth) + num(s.paddingLeft);
+    const i = node.nodeValue.search(/\S/);
+    const range = document.createRange();
+    range.setStart(node, i);
+    range.setEnd(node, i + 1);
+    const glyph = range.getClientRects()[0];
+    if (!glyph) return null;
+    const outside = rtl ? glyph.right - edge : edge - glyph.left;
+    const opener = OPENER.test(node.nodeValue.slice(i));
+    if (Math.abs(outside) > 1 && !(opener && outside > 0)) return null;
+    return { block: b, edge, opener, hung: opener && outside > 0.5 };
+  };
+  // A boxed control's label and icon align to the control, not to the page.
+  const BOXED = "button,[role=button],[role=tab],select,input,textarea,.btn";
+  const boxedControl = (el) => { const c = el.closest(BOXED); return c && isBox(cs(c)) ? c : null; };
+  const edges = [];
+  const blocks = new Set();
+  for (const { el, node, text } of texts) {
+    if (boxedControl(el)) continue;
+    const start = startEdge(node);
+    if (!start || blocks.has(start.block)) continue;
+    blocks.add(start.block);
+    edges.push({ x: start.edge, el: start.block });
+    if (start.opener && !start.hung) add(13, null, "unhung-quote", start.block, `"${snippet(text)}" opens on the text edge; hang the mark outside it`);
+  }
+  for (const el of els) {
+    if (el === root || ![null, el].includes(boxedControl(el)) || !(el.matches("img,svg,video,canvas,picture") || isBox(cs(el)))) continue;
+    const r = el.getBoundingClientRect();
+    edges.push({ x: cs(el).direction === "rtl" ? r.right : r.left, el });
+  }
+  edges.sort((a, b) => a.x - b.x);
+  const alignLines = [];
+  for (const e of edges) {
+    const line = alignLines.at(-1);
+    if (line && e.x - line.at(-1).x <= T("space.near-miss-edge", "tol")) line.push(e);
+    else alignLines.push([e]);
+  }
+  for (let i = 1; i < alignLines.length; i++) {
+    const [a, b] = [alignLines[i - 1], alignLines[i]];
+    const d = b[0].x - a.at(-1).x;
+    if (d <= T("space.near-miss-edge", "near")) add(9, 2, "near-miss-edge", b[0].el, `starts at ${+b[0].x.toFixed(1)}px, ${+d.toFixed(1)}px from the line at ${+a.at(-1).x.toFixed(1)}px (${sel(a.at(-1).el)})`);
+  }
+  // A label that wraps or spills out of its box; cards made clickable (paragraphs, long text) are not labels.
+  for (const el of interactive) {
+    if (!el.matches("button,[role=button],[role=tab],.btn") || el.querySelector("p,h1,h2,h3,h4,h5,h6,ul,ol") || el.innerText.trim().length > 60) continue;
+    const box = el.getBoundingClientRect();
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode()); ) {
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const rects = [...range.getClientRects()].filter((q) => q.width > 1);
+      if (!rects.length) continue;
+      const wrapped = rects.some((q) => q.top >= rects[0].bottom - 2);
+      const spill = Math.max(box.left - Math.min(...rects.map((q) => q.left)), Math.max(...rects.map((q) => q.right)) - box.right);
+      if (wrapped || spill > 0.5) { add(13, null, "wrapped-control-label", el, `"${snippet(el.innerText.trim())}" ${wrapped ? "wraps to a second line" : `spills ${spill.toFixed(1)}px out of its box`}`); break; }
+    }
+  }
 
   // ---------- 13 / 16 RTL ----------
   const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
@@ -628,8 +716,31 @@
 
   // ---------- 14 Surfaces ----------
   const LAYERS = new Set([10, 20, 30, 60, 70, 80, 90, 95, 100, 110, 120, 200]);
+  // Computed gradients list resolved colours and bare positions (hints); fewer stops than a curve needs is a ramp.
+  const GRADIENT = /(?<![\w-])(?:linear|radial|conic)-gradient\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g;
+  const isRamp = (inner) => {
+    const parts = inner.split(SHADOWS).map((p) => p.trim());
+    const colours = parts.map((p) => (p.match(/^(?:rgba?|color|oklab|oklch|lab|lch|hsla?|hwb)\([^)]*\)/) || [])[0]).filter(Boolean);
+    const hints = parts.filter((p) => /^-?[\d.]+(px|%)$/.test(p)).length;
+    return new Set(colours).size > 1 && colours.length + hints < T("surface.linear-ramp", "stops");
+  };
+  const [tintC, neutralC, tintHue] = [T("surface.untinted-shadow", "chroma"), T("surface.untinted-shadow", "neutral"), T("surface.untinted-shadow", "hue")];
   for (const el of els) {
     const s = cs(el);
+    const ramp = [s.backgroundImage, s.maskImage || s.webkitMaskImage].flatMap((v) => [...(v || "").matchAll(GRADIENT)]).find(([, inner]) => isRamp(inner));
+    if (ramp) add(14, null, "linear-ramp", el, snippet(ramp[0]));
+    const ground = s.boxShadow !== "none" && bgOf(el.parentElement || el);
+    const [, gC, gH] = ground ? oklch(ground) : [0, 0, 0];
+    if (gC >= tintC) for (const sh of s.boxShadow.split(SHADOWS)) {
+      const lengths = sh.match(/-?[\d.]+px/g) || [];
+      if (/inset/.test(sh) || lengths.slice(0, 3).every((v) => !num(v))) continue; // inner light or a ring, not a cast shadow
+      const c = rgba((sh.match(COLOR_TOKEN) || [])[0]);
+      const [, C, H] = oklch(c);
+      if (c[3] && (C < neutralC || Math.abs(((H - gH + 540) % 360) - 180) > tintHue)) {
+        add(14, null, "untinted-shadow", el, `${C < neutralC ? "neutral" : `${hueName(H)} ${Math.round(H)}°`} shadow on the ${hueName(gH)} ${Math.round(gH)}° ground (C ${gC.toFixed(3)})`);
+        break;
+      }
+    }
     if (s.position !== "static" && s.zIndex !== "auto") {
       const z = parseInt(s.zIndex, 10);
       if (!LAYERS.has(z) && !(z >= -1 && z <= T("surface.raw-z-index", "max"))) add(14, null, "raw-z-index", el, `z-index ${z}`);
@@ -708,7 +819,7 @@
 
   return {
     meta: { url: location.href, viewport: `${vw}x${vh}`, touch, rootScale, elements: els.length, texts: texts.length, squircleSupported: !!squircleOK },
-    stats: { textSizes: histogram, fonts, iconSizes, strokes, lucide: lucideCount, otherIcons: otherCount, iconOnly, hues: fams.map(({ hue, share, examples }) => ({ hue, share, examples })), uppercase: uppercase.length, loops, pixelContrastSkipped: pixelSkipped },
+    stats: { textSizes: histogram, fonts, alignmentLines: alignLines.map((l) => +l[0].x.toFixed(1)), iconSizes, strokes, lucide: lucideCount, otherIcons: otherCount, iconOnly, hues: fams.map(({ hue, share, examples }) => ({ hue, share, examples })), uppercase: uppercase.length, loops, pixelContrastSkipped: pixelSkipped },
     pixelContrastQueue: pixelQueue,
     findings,
   };

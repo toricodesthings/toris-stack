@@ -14,6 +14,8 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | Purple-to-blue, violet-to-pink, or multi-hue gradients on cards, sidebars, buttons, or active nav items | Temperature-tuned `.surface-*` or `.glass` elevation step; reserve `.accent-fill` (`oklab` single-hue top-lit vertical gradient) for the single primary action. |
 | Stark `#ffffff`, `#000000`, `#09090b`, or raw Tailwind `slate-*`/`zinc-*`/`blue-*` slabs | A world from `tokens-surfaces-and-materials.md` §1 with its light layer (catchlights, glow, washes), or adaptive translucent OS glass (`--glass-fill`). |
 | Colored outer neon glows (`shadow-[0_0_20px_rgba(139,92,246,0.5)]`), `drop-shadow` on emoji, or glowing count pills | Remove outer neon glows; build depth from surface tint steps, `1px` overhead specular catchlights (`inset 0 1px 0`), and shadows derived from the chosen world. |
+| Two-stop linear ramps on washes, scrims, scroll fades or lit buttons, leaving a hard band where the ramp meets flat colour | Eased ramps: `5`+ stops on a smoothstep curve ([`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §4A). |
+| Neutral black or grey drop shadows on a tinted world or a coloured surface, reading as dirt | A shadow in the ground's own hue, darkened (umber on parchment, midnight on twilight; tokens §1A). |
 | Loud blurred color blobs or floating neon orbs competing behind text | Replace with ultra-subtle (`3%–12%`) asymmetric architectural horizon/alcove washes (`color-mix(in oklab, ...)`) or clean negative space. |
 | Slop glass (thick white borders + colored outer shadow + blur stacked inside blur) | Single-layer `.glass` / `.glass-edge` (subpixel XOR perimeter rim), tint-only nested `.surface-item` children, zero nested `backdrop-filter`. |
 | Neon or high-contrast colored card borders | Hairline `1px` rim (`6%–18%` white on dark, `8%–14%` of an edge darkened from the world base on light). |
@@ -27,6 +29,9 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | Sign of Slop | Tori Design Fix |
 | --- | --- |
 | Bloated `800`–`900` ultra-bold headings or chunky oversized figures | `Outfit Variable` at `450`–`550` for poised figures/readouts and `500`–`600` for headings/CTAs (`650` max for prose `<strong>`); let scale and contrast create hierarchy. |
+| Light `100`–`300` weights on captions, meta and small labels that break up on dark grounds | `400`+ everywhere, sized up rather than thinned down; hierarchy from scale and ink role. |
+| Button or tab labels wrapping onto a second line, or clipped by the button edge | One line, always: shorter copy or a layout-given width ([`primitives-and-enforcement.md`](./primitives-and-enforcement.md) §1A). |
+| A pull quote whose opening mark pushes its first line in, off the column | Hang the mark outside the text edge so the letters sit on the column line ([`typography-and-copy.md`](./typography-and-copy.md) §2, law 5). |
 | Gradient-clipped text (`bg-clip-text text-transparent`) on titles, stats, or wordmarks | Solid `--ink-primary` (or `--accent-primary` only on an active live figure, such as a running timer). |
 | `UPPERCASE TRACKED LABELS` spammed on every stat card, nav item, button, and chart axis (`MON TUE`) | Sentence case (`Paid this month`, `Mon`, `Tue`). Reserve `--t-fine` uppercase (`--ink-muted`, never with an icon) strictly for rare structural dividers or drill-down context. |
 | Unchosen default `Inter` / `Arial` or 4+ competing font families | Two-voice `Outfit Variable` (`--font-display`) + `Sora Variable` (`--font-sans`), plus `--font-mono` only for code/technical tokens (or script-native pairs in RTL). |
@@ -54,6 +59,8 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | --- | --- |
 | Arbitrary off-grid values (`mt-[13px]`, `ml-[7px]`, `py-[11px]`, `h-[31px]`) | Snap to the `4px` spatial scale (`2px` allowed only inside micro-controls or exact optical centering). |
 | Sibling list rows or stat alcoves with uneven heights, paddings, or gaps | Equal role = identical height, padding, and gap. |
+| A new start edge for every group, or two edges a pixel or two apart (a bordered card's content `1px` off its neighbours) | Fewest alignment lines: snap to lines already on screen and draw rims as `inset` shadows (tokens §5, item 9). |
+| Full-height layouts on `100vh` / `h-screen` that hide under the phone's browser bars, or `100dvh` pages that jump as the bars slide | `100svh`; `dvh` only on a fixed overlay ([`apple-shell-and-mobile.md`](./apple-shell-and-mobile.md) §5). |
 | Buttons with fixed px padding (`padding: 8px 16px`, `px-4`), side padding set by eye, or a hardcoded icon nudge (`-ml-1.5`) | `.btn` padding formula: `--px` derives from `--py` and the cap height; the `1lh` icon pulls in by `--py − --px` ([`primitives-and-enforcement.md`](./primitives-and-enforcement.md) §1A). Long or full-width CTAs size by layout or `min-inline-size` instead. |
 | Dead gaps between nav rows: hover wash flickers off and clicks miss as the pointer crosses the `2–4px` gap | `.nav-list`: each gap belongs to the row below it via a `::after` strip sized by `--nav-gap` ([`primitives-and-enforcement.md`](./primitives-and-enforcement.md) §1I). |
 | Section headers floating equidistant between groups (or closer to the group above), or one gap used everywhere | Gestalt proximity: inner gap strictly tighter than outer group gap (e.g., `24px` above section label, `6–8px` below). |

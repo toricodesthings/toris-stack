@@ -68,6 +68,9 @@ const RULES = [
   // 16 Shell: a bottom-fixed bar clears the home indicator
   [16, null, "missing-safe-area", "style", /position\s*:\s*fixed/, (m, line, text, file, i, lines) => { const block = blockAround(lines, i); return /(^|[\s;{])bottom\s*:\s*0(px)?\s*[;}]/.test(block) && !/safe-area-inset-bottom/.test(block); }],
   [16, null, "missing-safe-area", "ui", /\bfixed\b(?=[^"'`]*\bbottom-0\b)|\bbottom-0\b(?=[^"'`]*\bfixed\b)/, (m, line) => !/safe-area|safe-bottom|pb-safe/.test(line)],
+  // 16 Shell: svh heights; dvh only on a fixed overlay; a vh line followed by its svh override is a fallback
+  [16, null, "unstable-vh", "all", /(?<![\w.-])\d+(?:\.\d+)?([dl]?)vh\b/, (m, line, text, file, i, lines) => { const block = blockAround(lines, i); return m[1] === "d" ? !/\bfixed\b/.test(block) : !/\dsvh\b/.test(block); }],
+  [16, null, "unstable-vh", "ui", /\b(?:min-|max-)?h-(screen|dvh|lvh)\b/, (m, line) => !(m[1] === "dvh" && /\bfixed\b/.test(line))],
   // 15 Motion
   [15, null, "transition-all", "all", /\btransition-all\b|transition(-property)?\s*:\s*all\b/],
   [15, null, "ease-in-entry", "all", /\bease-in\b(?!-out)/, (m, line) => !/pop-out|exit|leave|close/i.test(line)], // --pop-out exits are the one allowed ease-in
@@ -90,6 +93,7 @@ const RULES = [
   [10, 3, "tiny-radius", "all", /\brounded-(sm)(?![\w-])|\brounded-\[(\d+(?:\.\d+)?)(?:px)?\]|border-radius\s*:\s*(\d+(?:\.\d+)?)px/, (m) => m[1] === "sm" || (+(m[2] ?? m[3]) > 0 && +(m[2] ?? m[3]) < T("shape.tiny-radius", "min"))],
   // 11 Size
   [11, 4, "text-below-floor", "all", /\btext-\[(\d+(?:\.\d+)?)(px|rem)\]|font-size\s*:\s*(\d+(?:\.\d+)?)(px|rem)/, (m) => toPx(m) < T("size.text-below-floor", "px")],
+  [11, 4, "thin-weight", "all", /\bfont-(?:thin|extralight|light)\b|font-weight\s*:\s*(\d+)/, (m, line, text, file, i, lines) => (!m[1] || +m[1] < T("size.thin-weight", "min")) && !insideFontFace(lines, i)],
   [11, 4, "icon-squint", "ui", /\bsize=\{?["']?(\d+)/, (m, line) => +m[1] < T("size.icon-squint", "px") && /lucide|Icon|<[A-Z]\w*\s[^>]*size=/.test(line)],
   // 12 Icons
   [12, 1, "emoji", "ui", /\p{Extended_Pictographic}/u, (m, line) => !/^\s*(\/\/|\*|\/\*)/.test(line) && /[^©®™‼⁉]/u.test(m[0])],
@@ -106,6 +110,7 @@ const RULES = [
   [14, null, "raw-z-index", "all", /\bz-(\[\d+\]|20|30|40|50)\b|z-index\s*:\s*(?!var)(\d+)/, (m) => !m[2] || +m[2] > T("surface.raw-z-index", "max")],
   [14, null, "backdrop-without-webkit", "style", /^\s*backdrop-filter\s*:/, (m, line, text, file, i, lines) => !lines.slice(Math.max(0, i - 3), i + 4).some((l) => /-webkit-backdrop-filter/.test(l))],
   [14, null, "backdrop-bounds", "style", /(?<![\w-])backdrop-filter\s*:\s*([^;}]+)/, (m) => backdropOutOfBounds(m[1])],
+  [14, null, "linear-ramp", "all", /\bbg-(?:gradient-to|linear|radial|conic)(?=-|[\s"'`]|$)/], // Tailwind from-/via-/to- stops can't ease
   // 16 Access
   [16, null, "dom-title", "ui", /<(?!iframe\b)[a-z][\w-]*\b[^>]*\stitle=/],
   [16, 11, "img-no-alt", "ui", /<img\b(?![^>]*\balt=)[^>]*>/],
@@ -135,6 +140,26 @@ const backdropOutOfBounds = (val) => {
   const blurPx = blur ? +blur[1] : 0;
   const satVal = sat ? (sat[2] === "%" ? +sat[1] / 100 : +sat[1]) : 0;
   return blurPx > T("surface.backdrop-bounds", "blur") || satVal > T("surface.backdrop-bounds", "saturate");
+};
+// The arguments of the call whose "(" ends at `at`, split on top-level commas.
+const callArgs = (text, at) => {
+  const args = [""];
+  for (let i = at, depth = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === ")" && depth === 0) break;
+    if (c === "," && depth === 0) { args.push(""); continue; }
+    if (c === "(") depth++;
+    if (c === ")") depth--;
+    args[args.length - 1] += c;
+  }
+  return args.map((a) => a.trim());
+};
+// Two distinct colours on fewer stops than an ease curve needs. Tailwind arbitrary values use _ for spaces.
+const GRADIENT_SETUP = /^(?:(?:to|from|in|at)[\s_]|-?[\d.]+(?:deg|turn|g?rad)\b|circle|ellipse|closest-|farthest-)|[\s_]at[\s_]/;
+const linearRamp = (args) => {
+  const stops = GRADIENT_SETUP.test(args[0]) ? args.slice(1) : args;
+  const colours = stops.filter((a) => !/^(-?[\d.]+(px|%|r?em)?|calc\(.*\))$/.test(a)).map((a) => a.replace(/([\s_]+-?[\d.]+(px|%|r?em)?)+$/, ""));
+  return new Set(colours).size > 1 && stops.length < T("surface.linear-ramp", "stops");
 };
 const insideFontFace = (lines, i) => {
   for (let j = i; j >= Math.max(0, i - 12); j--) if (lines[j].includes("{")) return /@font-face/.test(lines[j]);
@@ -219,6 +244,11 @@ for (const file of files) {
       findings.push({ dim, hl, check, where: `${where}:${i + 1}`, detail: line.trim().slice(0, 140) });
     }
   });
+  for (const m of text.matchAll(/(?<![\w-])(?:linear|radial|conic)-gradient\(/g)) {
+    const i = (text.slice(0, m.index).match(/\n/g) ?? []).length;
+    if (lines[i].length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(lines[i])) continue;
+    if (linearRamp(callArgs(text, m.index + m[0].length))) findings.push({ dim: 14, hl: null, check: "linear-ramp", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
+  }
 }
 for (const f of contract?.tokenFiles ?? []) if (existsSync(f)) for (const [, name] of readFileSync(f, "utf8").matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
 for (const [name, at, detail] of varUses) if (!declaredAnywhere.has(name) && !RUNTIME_VAR.test(name)) findings.push({ dim: 3, hl: null, check: "undefined", where: at, detail: `${name} is declared nowhere · ${detail}` });

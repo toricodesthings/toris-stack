@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- `tori-design` adds rules for fewest alignment lines, one-line button labels, eased gradients, WCAG focus rings, `svh`.
+- `tori-design` adds rules for tinted shadows on coloured grounds and hung quote marks; bans thin weights on small text.
+- `tori-review` design checks the new rules: `scan.mjs` flags linear ramps, `vh` and thin weights; `measure.mjs` the rest.
+- `backbone.css` eases every gradient, uses `svh`, draws a solid `2px` focus ring, swaps rim borders for inset shadows.
+
 - `tori-dev` runs repo playbooks from `.agents/playbooks/`, or an approved one-off when no playbook fits.
 
 - `tori-dev` `plan` sketches types, signatures and boundaries as code before writing steps.

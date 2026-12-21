@@ -30,7 +30,7 @@ Tori Design achieves warmth, poise, and razor-sharp UI legibility by pairing **t
 
 ## 2. The Optical Type Ladder & Weight Restraint
 
-Hierarchy comes from **scale, placement, and ink contrast (`--ink-primary` / `--ink-soft` / `--ink-muted`): never heavy bolding**. Keep UI weights between `400` and `600` (`650` max in prose `<strong>`); **ban `800–900` ultra-bold headings, gradient-clipped text, and UI italics**.
+Hierarchy comes from **scale, placement, and ink contrast (`--ink-primary` / `--ink-soft` / `--ink-muted`): never heavy bolding**. Keep UI weights between `400` and `600` (`650` max in prose `<strong>`); **ban `800–900` ultra-bold headings, gradient-clipped text, and UI italics**. Never go under `400`, least of all on small text: thin strokes break up first at small sizes and on dark grounds (`size.thin-weight`).
 
 **Comfort Is Contextual:** Tori's eyes are not great, so nothing may make a reader squint or lean in. That is a judgment in context, never one fixed number. The ladder below is the reference, and Cadence at its default (unscaled) size is the calibration of comfortable: a `10–11px` count badge or eyebrow is fine there because of its role, weight and spacing, while the same size on a sentence someone has to read is not. Size up where the context asks for it: text read at a glance or from a distance, phones, long reading, low-contrast grounds, and anything the task depends on. Keep user scaling (`root font-size` × a user setting) so people can go bigger still.
 
@@ -55,6 +55,7 @@ Hierarchy comes from **scale, placement, and ink contrast (`--ink-primary` / `--
 2. **Uniform Number Formatting:** Every number on screen wears `font-variant-numeric: tabular-nums` and shares **one consistent format** per context (never place `$48,210` beside `$124,860.40`, or `7` beside `07`).
 3. **No Italic UI Emphasis:** Browsers slant UI glyphs poorly and dark ink halates; differentiate secondary values (like forecast lows `12°` beside highs `19°`) via size, weight (`400` vs `550`), and `--ink-muted` (`font-style: normal`).
 4. **Truncation & Contrast Safety:** Always pair `truncate` / `text-overflow: ellipsis` with `min-width: 0` on flex/grid wrappers, and never fade `--ink-muted` below `0.9` opacity (`0.7` allowed only on oversized decorative background type; use `opacity: 0.55–0.58` only to signal explicitly stale/offline data alongside a recovery action).
+5. **Hang Opening Quotes:** A start-aligned block (pull quote, testimonial, quoted line) that opens with a quote mark hangs the mark outside the text edge, so the letters sit on the alignment line (`type.unhung-quote`). Pull the first line back by the mark's own width (`text-indent: -0.4em`, tuned to the face); where `@supports (hanging-punctuation: first)` holds, use that with `text-indent: 0` instead, or the mark hangs twice. Centred and end-aligned quotes stay as they are.
 
 ---
 

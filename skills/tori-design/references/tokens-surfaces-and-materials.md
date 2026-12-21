@@ -12,7 +12,7 @@ Tori Design does not ship one palette. Each app chooses a **world** (its environ
 1. **One base hue**, base chroma `oklch` C ≤ 0.07 (C = 0 for a neutral world). The base is the world or canvas: it may be tinted but never jarring, and every element above it (accent, supporting hues, live content) must be more vivid than the base. Pick one base for dark and one for light.
 2. **Ground ladder:** derive `--ground-void` … `--ground-elevated` by `oklab` lightness steps from that base. Never introduce a second surface hue.
 3. **Ink (3 roles):** `--ink-primary`, `--ink-soft`, `--ink-muted` from the same base, each `≥ 4.5:1` on the surface it sits on.
-4. **Edges and shadows:** from the base too: black (dark) or black at a low alpha (light) for a neutral world; the base darkened for a tinted world (umber in parchment).
+4. **Edges and shadows:** from the base too: black (dark) or black at a low alpha (light) for a neutral world; the base darkened for a tinted world (umber in parchment). A shadow always takes the hue of the ground it falls on: on a tinted world or a coloured surface (an accent banner, a tinted card), neutral black or grey reads as dirt, so darken that ground's own hue instead (`surface.untinted-shadow`).
 
 ### B. Example Worlds (examples, never defaults)
 
@@ -53,7 +53,7 @@ Desktop companions, floating islands, menubar popovers and translucent widgets s
 ## 2. Ambient Light & Architectural Washes (Never Slop Blobs)
 
 - **Full-Viewport Sanctuary Ground (`.bg-sanctuary`):** Layer 2–3 ultra-low-opacity (`3%–6%`) asymmetric radial washes (`8% 0%` secondary cool light, `92% 8%` primary warm light, `50% 100%` horizon glow) over a `175deg` `--ground-deep` → `--ground-void` base.
-- **Directional Alcove & Stage Washes:** Inside focal cards, stages, or active instruments (like a running timer or live weather alcove), cast a single restrained directional radial wash (`88% 95% at 22% 50%` or `78% 50%`, `10%–12%` `oklab` mix fading to `transparent` by `73%`) anchored behind the dial/medallion side, never a centered neon blob behind body copy.
+- **Directional Alcove & Stage Washes:** Inside focal cards, stages, or active instruments (like a running timer or live weather alcove), cast a single restrained directional radial wash (`88% 95% at 22% 50%` or `78% 50%`, `10%–12%` `oklab` mix easing to `transparent` by `73%`, §4A) anchored behind the dial/medallion side, never a centered neon blob behind body copy.
 - **Restrained Celestial Micro-Details:** Reserve 4-point star crests, `7px` rotated diamond gems, or hover-only micro-embers strictly for editorial mastheads or focal crests, never inside dense navigation, tables, or working lists.
 
 ---
@@ -86,12 +86,13 @@ Light falls gently from above:
 - Dark cards, alcoves, and controls carry `inset 0 1px 0 color-mix(in oklab, white 8%–18%, transparent)` paired with a `1px` `3.2%–10%` perimeter hairline (or `inset 0 -1px 0` bottom rim on suspended glass islands).
 - Daylight surfaces invert or soften the rim (`inset 0 1px 0 color-mix(in oklab, white 70%–90%, transparent)` + `1px` edge darkened from the world base: umber in parchment, black-alpha in neutral) so panels sit crisply against warm alabaster.
 - **No gradients across hues on surfaces:** Surface gradients are restricted to subtle single-tone `oklab` luminance shifts or whisper-level (`≤ 12%`) directional washes.
+- **Every gradient eases, never a linear ramp (`surface.linear-ramp`):** a straight ramp between two stops leaves a hard band where it meets flat colour. Place at least `5` stops on an ease curve: across each span, step `0 / 16 / 50 / 84 / 100%` of the change at its quarters (smoothstep), or use more stops from an easing-gradient generator. This covers washes, scrims, scroll-fade masks and lit fills alike; a solid layer (`linear-gradient(x, x)`) is not a ramp. Utility gradients built from `from-`/`via-`/`to-` stops cannot ease, so write the stops out. `backbone.css` carries an eased version of every gradient it ships.
 
 ### B. Subpixel XOR-Masked Refractive Perimeter (`.glass-edge`)
-Standard `border-image` breaks `border-radius`. Render diagonal refractive rims (`160deg`: `38%` white top-left → `6%` mid → `transparent` → `14%` bottom-right) on `::before` (`inset: 0; padding: 1px; border-radius: inherit; pointer-events: none`) masked with `-webkit-mask-composite: xor; mask-composite: exclude`.
+Standard `border-image` breaks `border-radius`. Render diagonal refractive rims (`160deg`: `38%` white top-left → `6%` mid → `transparent` → `14%` bottom-right, each span eased per §4A) on `::before` (`inset: 0; padding: 1px; border-radius: inherit; pointer-events: none`) masked with `-webkit-mask-composite: xor; mask-composite: exclude`.
 
 ### C. Lit Interactive Fills (`.accent-fill` / `.lit`) vs. Flat Passive Metadata
-- **Primary interactive controls** (primary CTA, play/start button, active toggle thumb track, confirm checkmark) wear `.accent-fill` / `.lit`: a `180deg` `oklab` gradient (`14%–16%` white-lifted top → pure `--accent-primary` at `58%` → `6%` black-shaded base), `inset 0 1px 0 rgb(255 255 255 / 0.28–0.40)` top specular highlight, `inset 0 -1px 0 rgb(0 0 0 / 0.12)` bottom lip, and `0 6px 18px -6px` tone-tinted shadow (`filter: brightness(1.07)` or `--fill-lift: 20%` on `:hover`).
+- **Primary interactive controls** (primary CTA, play/start button, active toggle thumb track, confirm checkmark) wear `.accent-fill` / `.lit`: a `180deg` `oklab` gradient (`14%–16%` white-lifted top → pure `--accent-primary` at `58%` → `6%` black-shaded base, both spans eased per §4A), `inset 0 1px 0 rgb(255 255 255 / 0.28–0.40)` top specular highlight, `inset 0 -1px 0 rgb(0 0 0 / 0.12)` bottom lip, and `0 6px 18px -6px` tone-tinted shadow (`filter: brightness(1.07)` or `--fill-lift: 20%` on `:hover`).
 - **Passive elements** (counts, category dots, status tags, keyboard `<kbd>` caps) stay **flat** on `.surface-item` with zero drop shadow or bevel so passive metadata never impersonates a button.
 
 ### D. Backdrop-Filter Discipline
@@ -132,6 +133,10 @@ Cue strength when they conflict: **connectedness > common region > proximity > s
    - **Controls in one row** (input + button, search + filter, segmented + action) share one height. Trailing values, chevrons and switches centre on the whole stack, not its first line.
    - **Scale together:** when the text steps up (phone, `lg`, user scaling), the mark steps with it. Size marks in the same `--t-*` / line-height terms as their text, never a fixed `px` that stops matching.
    - **Never by eye:** derive the size from the neighbour's line-heights and gap, and measure it.
+9. **Fewest Alignment Lines:** Every edge is a line the eye has to track, so a screen uses as few as it can: one page gutter, one content inset, one start per column. Before a new start edge, snap to a line already on screen; separate groups by spacing and surface steps, never by nudging a group onto a line of its own. That is what lets a screen with many parts read as one symmetrical whole (`layout.alignment-lines`; `measure` prints the count as `alignment lines`).
+   - **Near misses:** two edges within `4px` are one line drawn twice (`space.near-miss-edge`). Snap them onto one.
+   - **Rims never move content:** draw a surface's `1px` rim as an `inset` box-shadow, never a `border`, so content inside a rimmed card starts on the same line as content beside it.
+   - **Hung punctuation keeps the line:** an opening quote mark hangs outside it, so the letters, not the mark, sit on the line ([`typography-and-copy.md`](./typography-and-copy.md) §2, law 5).
 
 ---
 

@@ -150,6 +150,47 @@ test("rtl.*: Arabic tracking, mixed digits, missing dir, dir=auto cells and mirr
   assert.ok(measureIds("<p>Hello</p>", { args: ["--rtl"] }).ids.has("rtl.root-attrs"));
 });
 
+test("near-miss edges, unhung quotes, wrapped labels, linear ramps and untinted shadows; the clean twin passes", () => {
+  const page = (ok) => `
+    <style>
+      body { margin: 0; } p, blockquote { margin: 16px 0; padding: 0 40px; }
+      .off { padding-inline-start: ${ok ? 40 : 42}px; }
+      blockquote { text-indent: ${ok ? "-0.4em" : "0"}; }
+      .btn { width: ${ok ? "auto" : "90px"}; padding: 8px; border: 0; background: #2a3a5a; color: #e8edf5; font-size: 16px; white-space: ${ok ? "nowrap" : "normal"}; }
+      .banner { margin: 24px 40px; padding: 24px; background: oklch(0.75 0.15 70); color: #101828; }
+      .chip { padding: 8px; background: oklch(0.8 0.1 70); box-shadow: 0 8px 24px ${ok ? "oklch(0.35 0.08 70 / 0.4)" : "rgb(0 0 0 / 0.4)"}; }
+      .ramp { height: 40px; background: linear-gradient(#1c2f50, ${ok ? "color-mix(in oklab, #1c2f50, #070e1a 16%) 25%, color-mix(in oklab, #1c2f50, #070e1a) 50%, color-mix(in oklab, #1c2f50, #070e1a 84%) 75%," : ""} #070e1a); }
+    </style>
+    <p>On the forty line</p><p class="off">Maybe two pixels off</p>
+    <blockquote>“A quote at the start of a block”</blockquote>
+    <p><button class="btn" type="button">Save all my changes</button></p>
+    <div class="banner"><span class="chip">Chip</span></div><div class="ramp"></div>`;
+  const NEW = ["space.near-miss-edge", "type.unhung-quote", "type.wrapped-control-label", "surface.linear-ramp", "surface.untinted-shadow"];
+  const bad = measureIds(page(false), { args: ["--no-discover"] });
+  for (const id of NEW) assert.ok(bad.ids.has(id), `${id} missing in ${[...bad.ids]}`);
+  assert.match(bad.stdout, /alignment lines: \d+ start edges at /);
+  const good = measureIds(page(true), { args: ["--no-discover"] }).ids;
+  assert.deepEqual(NEW.filter((id) => good.has(id)), []);
+});
+
+test("access.weak-focus-ring and access.focus-obscured on the Tab walk; a 2px accent ring in view passes", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tori-focus-"));
+  const walk = (body) => {
+    const html = join(dir, "page.html");
+    const out = join(dir, "page.json");
+    writeFileSync(html, `<!doctype html><html lang="en"><head><meta charset="utf-8" /><style>body { background: #101828; color: #e8edf5; font: 16px sans-serif; } a { display: inline-block; padding: 12px; color: #e8edf5; }</style></head><body>${body}</body></html>`);
+    const res = runMeasure(html, "--no-discover", "--json", out);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    return new Set(JSON.parse(readFileSync(out, "utf8")).findings.map((f) => f.id));
+  };
+  const bad = walk(`<style>a:focus-visible { outline: 1px solid #1a2436; }</style><a href="#a">Faint ring</a>
+    <div style="position: fixed; inset: 0 0 auto 0; height: 160px; background: #101828"></div><a href="#b" style="position: absolute; top: 60px">Under the bar</a>`);
+  assert.ok(bad.has("access.weak-focus-ring"), [...bad].join(", "));
+  assert.ok(bad.has("access.focus-obscured"), [...bad].join(", "));
+  const good = walk(`<style>a:focus-visible { outline: 2px solid #ffc98a; outline-offset: 2px; }</style><a href="#a">Clear ring</a>`);
+  assert.ok(!good.has("access.weak-focus-ring") && !good.has("access.focus-obscured"), [...good].join(", "));
+});
+
 test("access.contrast pixel-samples text over gradients and glass", () => {
   const bad = measureIds(`<div style="background: linear-gradient(90deg, #fff, #ffe9a8); padding: 24px"><p style="color: #f4f4f4">Light text on a bright wash</p></div>`);
   assert.ok(bad.ids.has("access.contrast"), [...bad.ids].join(", "));

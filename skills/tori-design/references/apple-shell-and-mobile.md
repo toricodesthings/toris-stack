@@ -95,5 +95,6 @@ Bottom `Cancel` / `Save` bars collide with home indicators and jump over virtual
 ## 5. Safe Areas, Virtual Keyboard & Standalone Polish
 
 - **Viewport & Standalone Locks:** Include `viewport-fit=cover`, lock root overscroll in `standalone`/`fullscreen` display modes, and clamp edge chrome with `max()` (`padding-top: max(0.625rem, env(safe-area-inset-top))`, `padding-bottom: max(1rem, env(safe-area-inset-bottom))`, `orientation: landscape` `padding-inline` with `env(safe-area-inset-left/right)`).
+- **Stable Viewport Heights (`shell.unstable-vh`):** size full-height layouts with `svh`, the viewport with the browser bars showing, so nothing hides under the phone's toolbars and nothing jumps when they slide away. Never `vh`, `lvh` or a `100vh` utility (`h-screen`); `dvh` only on a `position: fixed` overlay or sheet that must track the visible viewport (`min(92dvh, 50rem)`).
 - **Virtual Keyboard Adaptation:** Track `window.visualViewport` to pin open sheets cleanly above the software keyboard and collapse bottom safe-area padding (`padding-bottom: 0`) while an input is focused so no dead band sits above the keys.
 - **Phone Header Glass Orbs (`< 768px`):** Icon-only header controls wear `44×44px` circular frosted glass (`rounded-full`, `blur(12px) saturate(1.4)`, `1px` subtle rim, `scale: 1.08` touch swell).

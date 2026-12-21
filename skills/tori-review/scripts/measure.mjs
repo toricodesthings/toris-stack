@@ -149,6 +149,8 @@ async function keyboard(page, run, report) {
   const backwards = stops.filter((s, i) => i && s.y < stops[i - 1].y - 40).map((s) => s.where);
   report.keyboard = { stops: stops.length, noRing, backwards, trap: stops.some((s) => s.trap) };
   for (const w of noRing) report.findings.push({ dim: 16, hl: 11, check: "no-focus-indicator", where: w, detail: "Tab focus shows no visible change" });
+  for (const s of stops.filter((x) => x.weakRing)) report.findings.push({ dim: 16, hl: 11, check: "weak-focus-ring", where: s.where, detail: s.weakRing });
+  for (const s of stops.filter((x) => x.obscuredBy)) report.findings.push({ dim: 16, hl: 11, check: "focus-obscured", where: s.where, detail: `focused but entirely covered by ${s.obscuredBy}` });
   if (report.keyboard.trap) report.findings.push({ dim: 16, hl: 11, check: "keyboard-trap", where: stops.at(-1).where, detail: "Tab stopped moving" });
   for (const w of backwards) report.findings.push({ dim: 5, hl: null, check: "focus-jumps-back", where: w, detail: "Tab order jumps up the page: DOM order differs from visual order" });
 }
@@ -191,6 +193,7 @@ function print(report) {
   for (const [id, [reason, n]] of report.suppressed) console.log(`suppressed by contract deviation: ${id} x${n} (${reason})`);
   console.log(`text sizes: ${Object.entries(stats.textSizes).sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}px x${v}`).join(", ")}`);
   console.log(`fonts: ${Object.entries(stats.fonts).map(([k, v]) => `${k} x${v}`).join(", ")}`);
+  console.log(`alignment lines: ${stats.alignmentLines.length} start edges at ${stats.alignmentLines.slice(0, 16).join(", ")}px${stats.alignmentLines.length > 16 ? ", ..." : ""}`);
   console.log(`icons: ${stats.lucide} Lucide, ${stats.otherIcons} other, ${stats.iconOnly} icon-only · sizes ${Object.entries(stats.iconSizes).map(([k, v]) => `${k}px x${v}`).join(", ") || "none"} · strokes ${Object.keys(stats.strokes).join(", ") || "n/a"}`);
   if (stats.pixelContrastSkipped) console.log(`pixel contrast: ${stats.pixelContrastSkipped} text elements over gradients or glass past the first 50 were not sampled`);
   console.log(`hues: ${stats.hues.map((h) => `${h.hue} ${h.share}%`).join(", ") || "none at accent chroma"}`);

@@ -36,6 +36,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `flow.focus-jumps-back` | 5 | | measure |  | Tab order never jumps up the page. | flows §2 |
 | `layout.box-in-box` | 6 | | measure |  | No container whose only job is to hold one same-looking container. | tokens §5 |
 | `layout.one-purpose` | 6 | 8 | judgment |  | One screen, one purpose, nameable in a sentence. | philosophy §1D |
+| `layout.alignment-lines` | 6 | | judgment |  | Fewest alignment lines: every start edge reuses a line another element already sits on; groups separate by spacing, never by a new line, so the whole reads symmetrical. | tokens §5 |
 | `copy.hype-word` | 7 | | scan+measure |  | No hype words (`seamless`, `supercharge`, `unlock`, `AI-powered`). | type §5 |
 | `copy.chatty-greeting` | 7 | | scan+measure |  | No `Welcome back`, `Hi there`. | type §5 |
 | `copy.exclamation` | 7 | | scan+measure |  | No `!` in UI strings. | type §5 |
@@ -56,13 +57,14 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `space.mark-stack-mismatch` | 9 | | measure | `tol=1` | A mark beside a text stack is exactly the stack's height (±1px). | tokens §5 |
 | `space.uneven-row-controls` | 9 | | measure | `tol=0.5` | Controls in one row share one height. | tokens §5 |
 | `space.off-centre` | 9 | 2 | measure | `tol=0.5` | Centred items are centred (±0.5px). | tokens §5 |
+| `space.near-miss-edge` | 9 | 2 | measure | `tol=0.5 near=4` | Two start edges within `near` px are one alignment line drawn twice: snap them onto one. | tokens §5 |
 | `shape.tiny-radius` | 10 | 3 | scan | `min=4` | No radius below 4px. | tokens §6 |
 | `shape.radius-under-4` | 10 | 3 | measure | `min=4` | Rendered radius is at least 4px. | tokens §6 |
 | `shape.not-concentric` | 10 | 3 | measure | `tol=1` | Inner radius = max(outer − padding − border, outer / 2), ±1px. | tokens §6 |
 | `shape.no-squircle` | 10 | | scan+measure |  | Desktop rounded boxes use `corner-shape: superellipse(1.3)`. | tokens §6 |
 | `size.text-below-floor` | 11 | 4 | scan+measure | `px=10` | No text under 10px. | type §2 |
 | `size.small-text` | 11 | | measure | `px=12 words=4` | Four or more words under 12px is a candidate for "too small". | type §2 |
-| `size.thin-weight` | 11 | 4 | measure | `min=400` | No thin weight at reading size. | type §2 |
+| `size.thin-weight` | 11 | 4 | scan+measure | `min=400` | No weight under 400, least of all on small text, where thin strokes break up first. | type §2 |
 | `size.icon-squint` | 11 | 4 | scan+measure | `px=12` | No icon under 12px. | type §3 |
 | `icon.emoji` | 12 | 1 | scan+measure |  | Zero emoji or `✨` in chrome. | type §3 |
 | `icon.non-lucide-icon-library` | 12 | | scan |  | Icons come from Lucide, not another package. | type §3 |
@@ -85,13 +87,17 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `type.uppercase-control` | 13 | | measure |  | No uppercase control labels. | type §2 |
 | `type.uppercase-with-icon` | 13 | | measure |  | `.micro` is never paired with an icon. | type §2 |
 | `type.cramped-control-label` | 13 | | measure | `px=14 heavy=16 weight=560` | A control label is `≥ 14px` in Outfit, Sora below. | type §2 |
+| `type.wrapped-control-label` | 13 | | measure |  | A button or tab label sits on one line inside its box: never wrapped to a second line, never clipped. | primitives §1A |
 | `type.too-many-sizes` | 13 | | measure | `max=5` | At most 5 text sizes in the view. | type §2 |
 | `type.crowded-sizes` | 13 | | measure | `gap=1.5` | No two text sizes within 1.5px. | type §2 |
 | `type.no-tabular-nums` | 13 | | measure |  | Figures use `tabular-nums`. | type §4 |
+| `type.unhung-quote` | 13 | | measure |  | A start-aligned block that opens with a quote mark hangs the mark outside the text edge, so its letters sit on the alignment line. | type §2 |
 | `surface.raw-z-index` | 14 | | scan+measure | `max=10` | z-index comes from a named `.layer-*`. | tokens §4 |
 | `surface.backdrop-without-webkit` | 14 | | scan |  | `backdrop-filter` carries `-webkit-backdrop-filter`. | tokens §3 |
 | `surface.backdrop-bounds` | 14 | | scan+measure | `blur=20 saturate=1.4` | `backdrop-filter` stays within `blur(≤20px)` and `saturate(≤1.4)`. | tokens §3 |
 | `surface.nested-blur` | 14 | | measure |  | No `backdrop-filter` inside another. | tokens §3 |
+| `surface.linear-ramp` | 14 | | scan+measure | `stops=5` | Gradients ease: at least `stops` stops (colour stops plus hints) on an ease curve, never a linear ramp between fewer. | tokens §4A |
+| `surface.untinted-shadow` | 14 | | measure | `chroma=0.02 neutral=0.01 hue=45` | A shadow on a coloured ground (oklch C ≥ `chroma`, tinted worlds included) carries the ground's hue (within `hue`°), darkened; never neutral black or grey (C < `neutral`). | tokens §1A |
 | `motion.transition-all` | 15 | | scan+measure |  | No `transition: all`. | motion §1 |
 | `motion.ease-in-entry` | 15 | | scan |  | No `ease-in` on entry (`--pop-out` exits excepted). | motion §2 |
 | `motion.ease-in` | 15 | | measure |  | Rendered entry curve is not `ease-in`. | motion §2 |
@@ -116,6 +122,8 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `access.unnamed-control` | 16 | 11 | measure |  | Every control has an accessible name. | primitives §2 |
 | `access.unnamed-icon-control` | 16 | 11 | measure |  | Every icon-only control has an `aria-label`. | primitives §2 |
 | `access.no-focus-indicator` | 16 | 11 | measure |  | Tab focus shows a visible change. | primitives §2 |
+| `access.weak-focus-ring` | 16 | 11 | measure | `px=2 ratio=3` | The focus ring is at least `px` thick and `ratio`:1 against the ground it sits on (WCAG 2.4.13, 1.4.11). | primitives §2 |
+| `access.focus-obscured` | 16 | 11 | measure |  | A focused control is never entirely hidden behind sticky or fixed content (WCAG 2.4.11). | primitives §2 |
 | `access.keyboard-trap` | 16 | 11 | measure |  | Tab keeps moving. | primitives §2 |
 | `access.horizontal-overflow` | 16 | | measure |  | No horizontal page overflow. | shell §4 |
 | `access.phone-input-under-16` | 16 | | measure | `px=16` | Phone inputs are ≥ 16px. | type §2 |
@@ -129,3 +137,4 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `layout.cls` | 16 | | measure | `max=0.05` | Cumulative Layout Shift during load and settle stays ≤ `max` (shifts right after input excluded). | flows §3 |
 | `layout.skeleton-shift` | 16 | | measure | `tol=1` | With `--compare-skeleton`, each matched region (`data-skeleton-for`, `data-slot`, landmarks) keeps its top and height within `tol` px from skeleton to loaded. | flows §3 |
 | `shell.missing-safe-area` | 16 | | scan |  | A `position: fixed` bar or dock at `bottom: 0` pads with `env(safe-area-inset-bottom)`. | shell §5 |
+| `shell.unstable-vh` | 16 | | scan |  | Viewport heights use `svh`: never `vh`, `lvh` or `h-screen`, and `dvh` only on a fixed overlay, so nothing hides under or jumps with the phone's browser bars. | shell §5 |

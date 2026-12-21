@@ -85,6 +85,30 @@ test("shell.missing-safe-area: a bottom-fixed bar without the safe-area inset", 
   assert.match(out, /shell\.missing-safe-area x2/);
 });
 
+test("surface.linear-ramp, shell.unstable-vh and size.thin-weight, with their allowed forms", () => {
+  const out = run(app(CONTRACT(), {
+    "src/other.css": "",
+    "src/ramp.css": [
+      ".a {\n  background: linear-gradient(\n    to bottom,\n    var(--a),\n    var(--b)\n  );\n}",
+      ".eased { background: radial-gradient(circle at 0% 0%, var(--a), color-mix(in oklab, var(--a) 84%, transparent) 25%, color-mix(in oklab, var(--a) 50%, transparent) 50%, color-mix(in oklab, var(--a) 16%, transparent) 75%, transparent); }",
+      ".solid { mask: linear-gradient(#000 0 0) content-box, linear-gradient(black, black); }",
+      ".stripes { background: repeating-linear-gradient(45deg, var(--a), var(--b) 4px); }",
+      ".shell { min-height: 100vh; }",
+      ".fallback {\n  min-height: 100vh;\n  min-height: 100svh;\n}",
+      ".page { height: 100dvh; }",
+      ".sheet {\n  position: fixed;\n  max-height: 92dvh;\n}",
+      ".light { font-weight: 300; }",
+      ".body { font-weight: 400; }",
+      "@font-face {\n  font-family: Sora;\n  font-weight: 100 900;\n}",
+    ].join("\n") + "\n",
+    "src/Hero.tsx": 'export const H = () => <><div className="bg-gradient-to-b from-[var(--a)] to-[var(--b)] h-screen font-light" /><div className="fixed h-dvh" /><div className="min-h-svh" /></>;\n',
+  }));
+  assert.match(out, /surface\.linear-ramp x2/);
+  assert.match(out, /ramp\.css:2/);
+  assert.match(out, /shell\.unstable-vh x3/);
+  assert.match(out, /\[HL 4\] size\.thin-weight x2/);
+});
+
 test("--since reports only lines changed since the ref", () => {
   const dir = app(CONTRACT());
   const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });

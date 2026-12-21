@@ -64,11 +64,12 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Fails:** the eye lands on decoration or a secondary control first; the primary action needs hunting.
 
 ### 6. Layout, Gestalt, Separation of Concerns & Progressive Disclosure
-*Sources: tokens §5 (Gestalt table); philosophy §5; flows §1–2; primitives §1D* · **measure:** `layout.box-in-box`
+*Sources: tokens §5 (Gestalt table, 9 Fewest Alignment Lines); philosophy §5; flows §1–2; primitives §1D* · **measure:** `layout.box-in-box`, the `alignment lines` count · **judgment:** `layout.alignment-lines`
 
 - **Cover-labels test:** with text blurred, groups still read correctly.
 - Proximity, similarity and region agree; resolve conflicts by spacing, then styling, then a region. Never by an explanatory label.
 - No box-in-box; no closure cue (peek, fade, `…`) with nothing behind it; parts of one unit move together.
+- **Fewest alignment lines:** read `measure`'s `alignment lines` list. Every start edge should be a line another element already uses; groups separate by spacing and surface steps, never by sitting on a line of their own. A line with no job → snap its group onto an existing one.
 - **Separation of concerns:** one region does one job. Status, content, settings and actions don't share a container.
 - Right archetype for the task, right width tier, varied rhythm (not an equal-box grid).
 - **Three layers:** Layer 1 unmistakable; Layer 2 one obvious step away with reset; Layer 3 (hotkeys, gestures, scrubbing) never the only path. At most one `⋮` per view header.
@@ -108,7 +109,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 ## Lens III. Measure
 
 ### 9. Spacing & Symmetry
-*Sources: tokens §5 (incl. 7 Symmetry); signs §4; shell §4A; primitives §1A* · **measure:** `space.unequal-gaps`, `space.unequal-sibling-size`, `space.uneven-inline-padding`, `space.uneven-block-padding`, `space.mark-stack-mismatch`, `space.uneven-row-controls`, `space.off-centre`, `space.off-4px-grid` · **scan:** `space.off-grid-px`, `space.half-step-spacing`, `space.button-formula`
+*Sources: tokens §5 (incl. 7 Symmetry); signs §4; shell §4A; primitives §1A* · **measure:** `space.unequal-gaps`, `space.unequal-sibling-size`, `space.uneven-inline-padding`, `space.uneven-block-padding`, `space.mark-stack-mismatch`, `space.uneven-row-controls`, `space.off-centre`, `space.near-miss-edge`, `space.off-4px-grid` · **scan:** `space.off-grid-px`, `space.half-step-spacing`, `space.button-formula`
 
 - `4px` grid on margins, paddings, gaps and fixed heights (`2px` steps only inside micro-controls or for optical centring).
 - **Equal role = equal size, padding and gap** within `0.5px`. Over that → HL 2.
@@ -116,6 +117,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - Columnar axes: fixed icon box, fixed label gap, labels on one line, numbers in one end-aligned column.
 - **Symmetry:** equal start and end padding; centred items centred within `0.5px`; flanking alcoves mirror; sheet titles stay centred (spacer when there's no confirm button).
 - **Proportional symmetry:** a mark (icon, medallion, avatar, badge) beside a text stack is the stack's exact height (`1px`); beside one line, its box is the line box; controls in one row share one height; marks scale with their text. A mismatch is an accident, never a style.
+- **Near misses:** two start edges within `4px` (`space.near-miss-edge`) are one alignment line drawn twice → HL 2. The usual cause is a `border` rim pushing a card's content `1px` off its neighbours; the fix is an `inset` rim.
 - **Asymmetry as style:** state the rule in one sentence (`2/3 split`, `content offset one column`). Can't → HL 2.
 - **Buttons:** padding comes from the `.btn` formula (primitives §1A); fixed px padding, eyeballed sides, or a hardcoded icon margin → HL 2. Its derived, off-grid values are not grid defects (the probe skips `.btn`). Long and full-width CTAs may be wider than the formula.
 - **Not defects:** optical nudges of play glyphs; push-apart gaps (`ml-auto`), which the probe ignores when over 3× the median gap.
@@ -129,7 +131,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - Capsules, orbs, dials, toggles: `9999px`, round. No radius below `4px`; no sharp corner beside rounded siblings.
 
 ### 11. Size & Legibility
-*Sources: type §2 (Comfort Is Contextual), §3, §4; primitives §2; flows §2* · **measure:** `size.text-below-floor`, `size.small-text`, `size.thin-weight`, `size.icon-squint`, text-size histogram · **scan:** `size.text-below-floor`, `size.icon-squint`
+*Sources: type §2 (Comfort Is Contextual), §3, §4; primitives §2; flows §2* · **measure:** `size.text-below-floor`, `size.small-text`, `size.thin-weight`, `size.icon-squint`, text-size histogram · **scan:** `size.text-below-floor`, `size.thin-weight`, `size.icon-squint`
 
 **Comfort is circumstantial, not a number.** The calibration is Cadence at its default (unscaled) size: if it would read comfortably there, it passes. Judge each small size by its role, not its pixel count:
 
@@ -140,7 +142,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 
 **Squint test (judgment):** view the desktop and phone screenshots at 100%. Anything Tori would lean in for fails (HL 4). The scripts only point at candidates: `size.text-below-floor` (any text under `10px`), `size.small-text` (four or more words under `12px`) and `size.icon-squint` (icons under `12px`). Judge each by its role before it becomes a finding.
 
-- Legibility is more than size: thin weights, `--ink-muted` over busy grounds, placeholder-grey text and text over imagery all count.
+- Legibility is more than size: thin weights (nothing under `400`, least of all small text: `size.thin-weight`), `--ink-muted` over busy grounds, placeholder-grey text and text over imagery all count.
 
 ### 12. Icons
 *Sources: type §3; signs §3; primitives §1D, §1H* · **measure:** `icon.emoji`, `icon.non-lucide-icon`, `icon.icon-only-not-universal`, `icon.mixed-stroke-width`, `icon.mixed-icon-sizes` · **scan:** `icon.emoji`, `icon.non-lucide-icon-library`, `icon.mixed-stroke-width`, `icon.hand-rolled`, `icon.stroke-unset`
@@ -152,14 +154,14 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - **Zero emoji** and zero `✨` in chrome → HL 1.
 
 ### 13. Typography
-*Sources: type §1–2; signs §2; rtl* · **measure:** `type.off-system-font`, `type.weight-over-650`, `type.negative-tracking-small`, `type.ui-italic`, `type.uppercase-control`, `type.cramped-control-label`, `type.too-many-sizes`, `type.crowded-sizes`, `type.uppercase-with-icon`, `type.no-tabular-nums`, `rtl.arabic-letter-spacing`, `rtl.mixed-digits` · **scan:** `type.off-system-font`, `type.default-font`, `type.ui-italic`, `type.heavy-weight`, `type.negative-tracking`, `type.uppercase`, `type.raw-size`, `type.size-count`
+*Sources: type §1–2; signs §2; rtl* · **measure:** `type.off-system-font`, `type.weight-over-650`, `type.negative-tracking-small`, `type.ui-italic`, `type.uppercase-control`, `type.cramped-control-label`, `type.too-many-sizes`, `type.crowded-sizes`, `type.uppercase-with-icon`, `type.no-tabular-nums`, `type.wrapped-control-label`, `type.unhung-quote`, `rtl.arabic-letter-spacing`, `rtl.mixed-digits` · **scan:** `type.off-system-font`, `type.default-font`, `type.ui-italic`, `type.heavy-weight`, `type.negative-tracking`, `type.uppercase`, `type.raw-size`, `type.size-count`
 
-`Outfit` for display, buttons and figures (`450–600`); a control label in `Outfit` is `≥ 14px`, `500–520`, `+0.005em` (`560–600` only `≥ 16px` on `.lit`), and is `Sora` below `14px`; `Sora` for UI and prose (`400–500`); **at most `5` text sizes in the view as it stands (open overlays included), none within `1.5px` of another, all from named `--t-*` tokens** (hard limit; a sixth size is always a finding); mono only for code and readouts; weights `400–650`; `tabular-nums` everywhere with one format per context; sentence case; `.micro` uppercase rare and icon-free; no negative tracking under `16px`; no UI italics; no gradient text; truncation paired with `min-width: 0`. RTL script overrides win.
+`Outfit` for display, buttons and figures (`450–600`); a control label in `Outfit` is `≥ 14px`, `500–520`, `+0.005em` (`560–600` only `≥ 16px` on `.lit`), and is `Sora` below `14px`; `Sora` for UI and prose (`400–500`); **at most `5` text sizes in the view as it stands (open overlays included), none within `1.5px` of another, all from named `--t-*` tokens** (hard limit; a sixth size is always a finding); mono only for code and readouts; weights `400–650`; `tabular-nums` everywhere with one format per context; sentence case; `.micro` uppercase rare and icon-free; no negative tracking under `16px`; no UI italics; no gradient text; truncation paired with `min-width: 0`; button and tab labels on one line, never clipped; opening quote marks hung outside the text edge. RTL script overrides win.
 
 ### 14. Surfaces & Light
-*Sources: tokens §2–4, §7; signs §1* · **measure:** `surface.raw-z-index`, `surface.nested-blur` · **scan:** `surface.raw-z-index`, `surface.backdrop-without-webkit`
+*Sources: tokens §1A, §2–4, §7; signs §1* · **measure:** `surface.raw-z-index`, `surface.nested-blur`, `surface.backdrop-bounds`, `surface.linear-ramp`, `surface.untinted-shadow` · **scan:** `surface.raw-z-index`, `surface.backdrop-without-webkit`, `surface.backdrop-bounds`, `surface.linear-ramp`
 
-Every container on one ladder rung; overhead catchlights; single-layer glass with no nested `backdrop-filter`; `.lit` / `.accent-fill` only on primary controls, passive metadata flat; hairline rims, no neon borders; three ink roles; named `.layer-*` z-index; `[data-bg-image="on"]` boost over wallpapers. Lightless surfaces are judgment: check the screenshot.
+Every container on one ladder rung; overhead catchlights; single-layer glass with no nested `backdrop-filter`; `.lit` / `.accent-fill` only on primary controls, passive metadata flat; hairline rims, no neon borders; every gradient eased, never a linear ramp; shadows in the hue of the ground they fall on; three ink roles; named `.layer-*` z-index; `[data-bg-image="on"]` boost over wallpapers. Lightless surfaces are judgment: check the screenshot.
 
 ---
 
@@ -177,9 +179,9 @@ Every container on one ladder rung; overhead catchlights; single-layer glass wit
 `measure` only sees interactions you pass with `--click` / `--hover`; anything not exercised goes under **Not checked**.
 
 ### 16. States, Shell & Access
-*Sources: shell §1–5; flows §1, §3; primitives §1–2; philosophy §6; rtl* · **measure:** `access.contrast`, `access.small-target`, `access.unnamed-control`, `access.unnamed-icon-control`, `access.img-no-alt`, `access.dom-title`, `access.no-focus-indicator`, `access.keyboard-trap`, `access.horizontal-overflow`, `access.phone-input-under-16`, `access.focus-not-restored`, `layout.cls`, `layout.skeleton-shift`, `rtl.root-attrs`, `rtl.scale-x-mirror`, `rtl.dir-auto-table` · **scan:** `access.dom-title`, `access.img-no-alt`, `access.outline-removed`, `rtl.physical-css` (with `--rtl`), `rtl.scale-x-mirror`, `rtl.dir-auto-table`, `shell.missing-safe-area`
+*Sources: shell §1–5; flows §1, §3; primitives §1–2; philosophy §6; rtl* · **measure:** `access.contrast`, `access.small-target`, `access.unnamed-control`, `access.unnamed-icon-control`, `access.img-no-alt`, `access.dom-title`, `access.no-focus-indicator`, `access.weak-focus-ring`, `access.focus-obscured`, `access.keyboard-trap`, `access.horizontal-overflow`, `access.phone-input-under-16`, `access.focus-not-restored`, `layout.cls`, `layout.skeleton-shift`, `rtl.root-attrs`, `rtl.scale-x-mirror`, `rtl.dir-auto-table` · **scan:** `access.dom-title`, `access.img-no-alt`, `access.outline-removed`, `rtl.physical-css` (with `--rtl`), `rtl.scale-x-mirror`, `rtl.dir-auto-table`, `shell.missing-safe-area`, `shell.unstable-vh`
 
 - **States (judgment):** empty (medallion, title, one line, optional action), loading (view-matched skeleton: `layout.skeleton-shift`; zero CLS: `layout.cls`), error (`Couldn't <verb> <noun>` + retry, input kept), stale and offline (honest, beside the data), success without needless toasts.
-- **Shell (judgment):** `ShellMode` recomposition (sidebar ↔ dock, split rail ↔ sheet, context menu ↔ swipe + `⋮`); phone header and sheet grammar; safe areas; real desktop proportions.
-- **Access:** `≥ 4.5:1` contrast over every ground (`access.contrast` pixel-samples text over gradients, images and glass, the first 50 such elements per run); `:focus-visible` everywhere; names and roles; zero DOM `title`; `44px` coarse targets; keyboard reaches everything; focus restored on close (`access.focus-not-restored`); colour and motion never carry meaning alone. Any break → HL 11.
+- **Shell (judgment):** `ShellMode` recomposition (sidebar ↔ dock, split rail ↔ sheet, context menu ↔ swipe + `⋮`); phone header and sheet grammar; safe areas; `svh` viewport heights; real desktop proportions.
+- **Access:** `≥ 4.5:1` contrast over every ground (`access.contrast` pixel-samples text over gradients, images and glass, the first 50 such elements per run); a `:focus-visible` ring everywhere, `≥ 2px` and `≥ 3:1` against its ground, never hidden under sticky chrome (WCAG 2.4.7, 2.4.11, 2.4.13, 1.4.11); names and roles; zero DOM `title`; `44px` coarse targets; keyboard reaches everything; focus restored on close (`access.focus-not-restored`); colour and motion never carry meaning alone. Any break → HL 11.
 - **RTL** when localized: the `rtl` checklist.

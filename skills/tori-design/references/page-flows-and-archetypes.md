@@ -6,7 +6,7 @@ Every screen in Tori Design, from compact desktop stages and analytical dashboar
 
 ## 1. Universal Outer Shell Rhythm & Width Tiers
 
-In full-viewport applications, lock the outer shell to `height: 100dvh; overflow: hidden;` (on marketing and editorial pages, let the document grow naturally to its content height) and scroll only the inner `.fade-scroll-y` canvas (`min-h-0 flex-1 overflow-y-auto overscroll-contain`), clearing compact floating docks via `padding-bottom: calc(6.5rem + env(safe-area-inset-bottom))`.
+In full-viewport applications, lock the outer shell to `height: 100svh; overflow: hidden;` ([`apple-shell-and-mobile.md`](./apple-shell-and-mobile.md) §5) (on marketing and editorial pages, let the document grow naturally to its content height) and scroll only the inner `.fade-scroll-y` canvas (`min-h-0 flex-1 overflow-y-auto overscroll-contain`), clearing compact floating docks via `padding-bottom: calc(6.5rem + env(safe-area-inset-bottom))`.
 
 Never stretch prose or list rows edge-to-edge across ultrawide monitors; pick an explicit width tier:
 
@@ -63,7 +63,7 @@ Never stretch prose or list rows edge-to-edge across ultrawide monitors; pick an
   2. **Asymmetric Split Hero:** Copy block vertically centered against **one solid product visual** given `≥ 50%` width (shorten tall visuals rather than pushing copy down; avoid scattered floating micro-cards).
   3. **Product-Stage Hero:** Short centered headline + actions above a wide, interactive or code-built product stage. *(Reserve visual-free centered stacks strictly for brief announcements.)*
 - **One Purpose, Top to Bottom:** A landing page has one purpose: one promise, one audience, one action (`Download`, `Start free`). Every chapter below the hero supports that one action; anything that doesn't (a second product, a newsletter, a feature catalogue) goes to its own page. Fewer, stronger chapters beat a long scroll of equal sections.
-- **Hero & Nav Restraint:** Quiet top nav (logo + links + quiet `Log in` text link + **one** button; collapses to one menu button on mobile). Inside the hero: **one** primary `.accent-fill` CTA and **at most one** secondary button, zero pill badges (`✨ Introducing 2.0`) above the `<h1>` and zero avatar/star clutter stacked under the buttons. Compose `100dvh` with no dead empty band.
+- **Hero & Nav Restraint:** Quiet top nav (logo + links + quiet `Log in` text link + **one** button; collapses to one menu button on mobile). Inside the hero: **one** primary `.accent-fill` CTA and **at most one** secondary button, zero pill badges (`✨ Introducing 2.0`) above the `<h1>` and zero avatar/star clutter stacked under the buttons. Compose `100svh` with no dead empty band.
 - **Mobile Hero Simplification:** Stack in reading order (visual after actions) and **simplify** dense product previews (fewer rows/columns, no text `< 11px`) instead of scaling a desktop UI down into illegible micro-text.
 - **Narrative Chapters & Structured Docs:** Apply `content-visibility: auto` + `contain-intrinsic-size` to below-the-fold chapters. On documentation, changelog, and legal pages (`wide` tier), render an atmospheric masthead (`Updated <Date> · <N> min read`), desktop sticky `tabular-nums` TOC (`01`, `02`; mobile `<details>` drawer), and an `"In short"` `.surface-card` summary before detailed sections.
 
