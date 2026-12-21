@@ -40,10 +40,10 @@ Never stretch prose or list rows edge-to-edge across ultrawide monitors; pick an
 
 ### Archetype 4: Analytical Dashboard, Telemetry & Charts
 *Job: Make trends, comparisons, and system health legible in seconds without dashboard slop.*
-- **Varied Grid Rhythm:** Never tile equal-width boxes each holding a mini-chart. Compose a clear hierarchy: e.g., `3–4` compact equal-height stat alcoves/cards in a top strip above **one** primary hero chart (`≥ 2/3` width, `280px–360px` tall) paired beside a narrower ranked list or table.
+- **Varied Grid Rhythm:** Never tile equal-width boxes each holding a mini-chart. Compose a clear hierarchy: for example, `3–4` compact equal-height stat alcoves/cards in a top strip above **one** primary hero chart (`≥ 2/3` width, `280px–360px` tall) paired beside a narrower ranked list or table.
 - **Stat Cards Are Figures, Not Mini-Dashboards:** Each stat card holds a sentence-case label, a poised `28px–32px` `Outfit` `tabular-nums` figure, and a baseline-anchored delta (`+12% vs last month`). **Ban decorative sparklines, fake tallies, and filler icons** inside stat cards (an authentic rendered object or radial dial is allowed *only* when it represents the counted entity, such as a payment card beside card spend or a radial gauge beside active capacity).
 - **Chart Craft:**
-  - Match form to data: **line/area curve** for trends over time (e.g., hourly sky temperature), **bars** for discrete comparisons, **stacked split ribbon or bar list** for share/laps, **progress arc/fuse** for single targets.
+  - Match form to data: **line/area curve** for trends over time (for example, hourly sky temperature), **bars** for discrete comparisons, **stacked split ribbon or bar list** for share/laps, **progress arc/fuse** for single targets.
   - Sit charts on whisper-quiet hairlines with muted sentence-case labels (`Mon`, `Tue`, `160k`, never `MON`, `TUE`).
   - **One Accent per Chart:** Highlight the primary series, current period, or tracked threshold in `--accent-primary` (or a physically meaningful environmental ramp); keep historical comparisons and secondary series in quiet neutral steps. Use multiple hues **only** when distinct series genuinely require differentiation, and even then let one lead with zero neon bar glows.
 

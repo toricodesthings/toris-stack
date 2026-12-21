@@ -26,7 +26,7 @@ A wireframe runs the real frontend. Build the kit on the stack the app runs.
 | --- | --- |
 | **Dev-server config** | Serves the repo root so options import real app modules, swapping only backend seams (auth, API, storage) for fixtures. |
 | **Fixtures** | Deterministic local data for every domain state (populated, empty, loading, error, edge cases) with zero network calls. |
-| **Screen map & driver** | Drives real app views through every state via query parameters (e.g. `?page=`, `?fail=`, `?still`, `?bare`, `?open=`) so captures are reproducible. |
+| **Screen map & driver** | Drives real app views through every state via query parameters (for example `?page=`, `?fail=`, `?still`, `?bare`, `?open=`) so captures are reproducible. |
 | **Mount entry** | Imports the app's real stylesheet, scene/atmosphere layer, and views; mounts the requested screen and appends the `.wf-caption` overlay. |
 | **`kit.css`** | Styles only `.wf-caption`, catalogue layout helpers (`.wf-sheet`, `.wf-row`, `.wf-icons`), and `[data-still]` animation freeze. Declares zero custom properties (`--x:`). Starter: [`../assets/kit/kit.css`](../assets/kit/kit.css). |
 | **`option.html` starter** | Minimal HTML entry copied into each `drafts/<feature>/NN-<name>/index.html`; loads `kit.css`, `./option.css`, and calls `mount({ name, caption })`. Starter: [`../assets/kit/option.html`](../assets/kit/option.html). |

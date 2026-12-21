@@ -8,7 +8,7 @@ Tori's rules are shared; an app's names are its own. The contract is the one sma
 
 | Section | Keys | Meaning |
 | --- | --- | --- |
-| `## Files` | `tokens` (comma list of files that may declare `--x:` or hold colour data, such as a theme-preset or palette module), `primitives` (folder), `icons` (`lucide` or the path of a custom icon module), `theme-attribute` (e.g. `data-theme=light\|dark`) | Where things live. |
+| `## Files` | `tokens` (comma list of files that may declare `--x:` or hold colour data, such as a theme-preset or palette module), `primitives` (folder), `icons` (`lucide` or the path of a custom icon module), `theme-attribute` (for example `data-theme=light\|dark`) | Where things live. |
 | `## Tokens` | `<tori role>: <app token>` | Tori role to app token. Roles: `ground.void\|deep\|base`, `ink.primary\|soft\|muted`, `accent.primary\|ink\|soft\|on`, `feedback.error\|ok`, `glass.fill\|rim`, `shadow.ambient`. An app that kept Tori's names writes identity lines. |
 | `## Colours` | `accent`, `supporting.<name>: <token> \| <job>`, `moment` (token or `none`), `world` (comma list of scene-art tokens), `foreign.<name>: <literal> \| <why>` | The closed colour list. Any colour must be a listed token, a `foreign.*` literal, or `color-mix(in oklab, <listed>, …)`. |
 | `## Type` | `ladder` (the `--t-*` tokens, five at most), `fonts` | Every text size comes from `ladder`. |
@@ -21,5 +21,5 @@ Tori's rules are shared; an app's names are its own. The contract is the one sma
 **Rules for writing one**
 - A fact lives here once; AGENTS.md and the manifesto point at the contract instead of restating it (`tori-repo` convention: a rule stated in two places is drift).
 - Never list a token that is not declared. `scan.mjs` reports contract tokens missing from the token file as `token.undeclared`.
-- A deviation needs the user's approval and a reason; an app that is simply unmigrated has no deviation, it has findings. Those go in the app's per-app baseline, not here.
+- A deviation needs the user's approval and a reason; an app that is unmigrated has no deviation, it has findings. Those go in the app's per-app baseline, not here.
 - The contract holds names, never thresholds. Thresholds live in [`../rules.md`](../rules.md).

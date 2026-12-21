@@ -2,7 +2,7 @@
 
 How to shape data, types and boundaries. These extend the target repo's root `AGENTS.md` Working rules; they never restate them.
 
-### Model the Domain
+## Model the Domain
 
 Encode the real domain in a data structure instead of scattering it across conditionals.
 
@@ -14,7 +14,7 @@ Encode the real domain in a data structure instead of scattering it across condi
 - Skip it when the current shape is already clear, local and unlikely to grow.
 - The sign you skipped it: a feature that grows an if/else chain by one more branch, or a second boolean that must stay in sync with the first.
 
-### Type System Discipline
+## Type System Discipline
 
 Pairs with the root **Comments** rule: the contract and types are the comment.
 
@@ -28,7 +28,7 @@ Pairs with the root **Comments** rule: the contract and types are the comment.
 - The test: if you can write a comment explaining when a combination of fields is valid, the type is too loose.
 - For TypeScript syntax and state-transition patterns, load `typescript-best-practices` (`references/patterns.md`).
 
-### Boundary Discipline
+## Boundary Discipline
 
 Extends the root **Smallest change** rule's "keep validation": put validation in one place, at the boundary.
 
@@ -38,7 +38,7 @@ Extends the root **Smallest change** rule's "keep validation": put validation in
 - Business logic lives in pure functions with no framework imports; the shell around them is thin.
 - The test: is this data crossing a boundary right now? If not, the check is redundant.
 
-### Make Operations Idempotent
+## Make Operations Idempotent
 
 Every state-changing operation converges to the right state however many times it runs and wherever it starts.
 
@@ -49,7 +49,7 @@ Every state-changing operation converges to the right state however many times i
 - Locks detect a dead holder and recover.
 - If any answer is "it depends on what was left behind", add a reconciliation step.
 
-### Migrate Callers Then Delete Legacy APIs
+## Migrate Callers Then Delete Legacy APIs
 
 When a new API is the right design, migrate every caller and delete the old one in the same wave.
 
@@ -59,7 +59,7 @@ When a new API is the right design, migrate every caller and delete the old one 
 - Update tests to assert the new contract and delete tests that only pinned the old internals.
 - A temporary adapter is the exception and gets a removal step in the same plan.
 
-### Separate Before Serializing Shared State
+## Separate Before Serializing Shared State
 
 When concurrent actors might share mutable state, first ask whether they need the same object at all.
 

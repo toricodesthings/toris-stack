@@ -89,7 +89,7 @@ A desktop mouse is a `1px` cursor that leaves the button visible; a human thumb 
 3. **Leaf-Direct Style Writes:** Never update `--drag-y` or `--cursor-x` per frame on a high-level container (which invalidates styles across the entire subtree). Write `el.style.translate` / `el.style.transform` directly on the leaf element.
 4. **Scroll-Driven Edge Masks (`.fade-scroll-y`):** Feather top/bottom scroll edges via CSS `animation-timeline: scroll(self block)` + `@property` mask stops instead of main-thread scroll listeners or hard `1px` borders.
 5. **Zero Idle Drain (Automatic Lifecycle Pausing):**
-   - Run `requestAnimationFrame` loops **only** while their view is mounted, visible, and actively running (e.g., an active stopwatch or visible canvas), cancelling immediately on pause/unmount.
+   - Run `requestAnimationFrame` loops **only** while their view is mounted, visible, and actively running (for example, an active stopwatch or visible canvas), cancelling immediately on pause/unmount.
    - Pause CSS ambient loops behind modal scrims (`body:has(.layer-system-dialog, .layer-route-backdrop, .layer-stacked-backdrop) .ambient-loop`), during cold boot (`[data-startup-hidden]`), when the window/tab is unfocused (`:root[data-away]`), or when data is stale.
 
 ---

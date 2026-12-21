@@ -22,7 +22,8 @@ export function parseLexicon(md = readFileSync(REFERENCE, "utf8")) {
 }
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const termRe = (term) => new RegExp(`(?<![\\w-])${escape(term)}(?![\\w-])`, "i");
+// A word boundary only where the term starts or ends with a word character: `(s)` and `etc.` end in punctuation.
+const termRe = (term) => new RegExp(`${/^\w/.test(term) ? "(?<![\\w-])" : ""}${escape(term)}${/\w$/.test(term) ? "(?![\\w-])" : ""}`, "i");
 
 // Prose only: no frontmatter, fences, inline code or link targets. Line numbers are kept.
 export function proseLines(text) {
@@ -46,8 +47,22 @@ const PUNCTUATION = [
   ["En-dash join", /\p{L}\s+–\s+\p{L}/u, "a period or comma"], // unspaced ranges (1–2, 1A–B) and code ranges are fine
 ];
 
+// One H1, and no heading level skipped on the way down.
+function headingFindings(lines) {
+  const out = [];
+  let prev = 0, h1 = 0;
+  lines.forEach((line, i) => {
+    const level = line.match(/^(#{1,6})\s+\S/)?.[1].length;
+    if (!level) return;
+    if (level === 1 && ++h1 > 1) out.push({ line: i + 1, category: "Headings", match: line.slice(0, 40), target: "one H1 per doc" });
+    if (level > prev + 1 && prev > 0) out.push({ line: i + 1, category: "Headings", match: line.slice(0, 40), target: `no skipped level: H${prev} to H${level}` });
+    prev = level;
+  });
+  return out;
+}
+
 export function lint(text, lexicon = parseLexicon()) {
-  const findings = [];
+  const findings = headingFindings(proseLines(text));
   const checks = lexicon.map(({ category, term, target }) => [category, termRe(term), target]);
   proseLines(text).forEach((line, i) => {
     for (const [category, re, target, exempt] of [...checks, ...PUNCTUATION]) {

@@ -8,7 +8,7 @@ Tori Design treats an interface as **a luminous, calm extension of the user's mi
 
 Work like a seasoned art director and systems engineer doing a redline pass; never jump straight into scattering styles.
 
-### A. Where Richness Lives: Quiet Chrome vs. Luminous Moments
+### A. Where Richness Lives: Quiet Chrome versus Luminous Moments
 The defining difference between AI slop and prestige craft is **where visual richness goes**:
 - **Slop** smears saturation, gradients, glows, badges, and decoration across *every* chrome surface, border, button, and label until everything shouts and nothing is remembered.
 - **Tori Craft** keeps structural chrome calm, cohesive, and quiet on a temperature-tuned surface ladder (with **one** semantic accent used deliberately), concentrating rich color, multi-stop light, custom shaders/SVGs, or tactile objects into **one or two focal moments** per screen, a living celestial dial, an atmospheric weather medallion, a sculpted hero chart, a rendered physical object, or a painted horizon scene. Because the surrounding glass and ink stay composed, those moments shine effortlessly.
@@ -16,9 +16,9 @@ The defining difference between AI slop and prestige craft is **where visual ric
 ### B. Set the Five-Line Direction First
 Before designing a new product or overhauling a screen, write five short lines derived strictly from **what the product does and who uses it**, never from fleeting design trends:
 1. **Product:** What it does and for whom, in one plain sentence.
-2. **Character:** Two or three concrete, sensory words (e.g., *calm, exact, lantern-warm* or *brisk, instrument-grade, tactile*). **Banned empty words:** *clean, modern, sleek, minimal, premium, cutting-edge, seamless*: they describe every template and guide zero decisions.
+2. **Character:** Two or three concrete, sensory words (for example, *calm, exact, lantern-warm* or *brisk, instrument-grade, tactile*). **Banned empty words:** *clean, modern, sleek, minimal, premium, cutting-edge, seamless*: they describe every template and guide zero decisions.
 3. **World:** The physical place, light, or material the product naturally inhabits (a desktop companion lives in twilight glass and warm lantern light; a maritime monitor lives near fog, charts, and beacons; an audio studio lives near anodized dials and warm VU meters). The world governs surface temperature, semantic accent hue, and imagery within Tori's material physics.
-4. **Moments:** The one or two specific places on screen that earn rich material, multi-hue meaning, or bespoke visual craft (e.g., a solar sky arc, a sculpted telemetry curve, a studio-lit card or parcel). Name them explicitly.
+4. **Moments:** The one or two specific places on screen that earn rich material, multi-hue meaning, or bespoke visual craft (for example, a solar sky arc, a sculpted telemetry curve, a studio-lit card or parcel). Name them explicitly.
 5. **Signature:** **One** unmistakable detail only this product would have, used consistently where it belongs and nowhere else (living companion eyes, a burning ember fuse, tactile `<kbd>` keycaps, a split lap ribbon, a route trace). One signature, never five competing gimmicks.
 
 *Brand preservation rule:* Keep any genuine existing brand mark, color, or domain identity and build the direction around it. However, a generic violet-to-blue gradient, glowing orb, or `✨` sparkle tile is **AI slop**, not a brand asset, replace or flatten it unless the user explicitly confirms it is canonical brand identity.
@@ -110,7 +110,7 @@ Fewer visible controls must **never** mean fewer ways to act:
 Internal schemas, API providers, and state machines must never leak into user-facing copy:
 
 - **Different in the mind = visibly distinct on screen; same in the mind = unified on screen**, regardless of which backend table or external service supplied the record.
-- **Maintain one canonical glossary per product** (e.g., *Place* instead of *GeolocationCoordinates*, *Queue* instead of *PendingJobBuffer*).
+- **Maintain one canonical glossary per product** (for example, *Place* instead of *GeolocationCoordinates*, *Queue* instead of *PendingJobBuffer*).
 - **State each fact once:** If the active tab, icon, or figure already establishes context, delete redundant uppercase kickers, repeated subtitles, and duplicate unit labels.
 - **Every element fights for its place:** For each element, ask what job it does that nothing else on screen already does. No job → delete it. Same job as another → merge them.
 - **Never invent features, metrics, or claims:** Build previews and copy strictly from real or plausible domain truths; verify any quantitative marketing claim with the user before keeping it.

@@ -50,3 +50,14 @@ test("exit codes: 0 clean, 2 findings, 1 usage; README passes", () => {
   assert.equal(run(join(dir, "missing.md")).status, 1);
   assert.equal(run("README.md").status, 0);
 });
+
+test("the §2 word rules are table terms, and the structural pass wants one H1 and no skipped level", () => {
+  const terms = ["please", "simply", "easy", "quickly", "In this section, we will", "click here", "etc.", "e.g.", "i.e.", "vs.", "(s)", "could potentially"];
+  const lexicon = parseLexicon().map((e) => e.term.toLowerCase());
+  for (const t of terms) assert.ok(lexicon.includes(t.toLowerCase()), `${t} is not in the Banned column`);
+  assert.equal(lint("Add the file(s) now.").length, 1);
+  assert.equal(lint("Add files, tools, etc. today.").length, 1);
+  const headings = lint("# One\n\n# Two\n\n### Skipped\n").map((f) => f.target);
+  assert.deepEqual(headings, ["one H1 per doc", "no skipped level: H1 to H3"]);
+  assert.deepEqual(lint("# One\n\n## Two\n\n### Three\n"), []);
+});

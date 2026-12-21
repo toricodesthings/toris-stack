@@ -60,7 +60,7 @@ Every interactive control in Tori Design is built **once** as a shared primitive
   4. Inline `Switch` visibility rows (`pointer-events: none` thumb track on `inline-end`, never nested bordered boxes)
   5. `1px` `--border-subtle` divider + bottom `--feedback-error` destructive row
 
-### E. Dialogs vs. AlertDialogs
+### E. Dialogs versus AlertDialogs
 - Share `.surface-dialog .layer-system-dialog` (`28px` radius, `24px` padding, `16px` gap) above a `--scrim` scrim (a world-ink mix at `55%`, never a `bg-black/*` class) (`200ms` in / `150ms` out).
 - **Desktop:** Centered (`max-width: 32rem`), `scale: 0.96 -> 1` + fade.
 - **Touch Phone:** Standard `Dialog` docks as a draggable bottom sheet (`28px` top radius); destructive `AlertDialog` floats inset (`inset-inline: 16px; bottom: max(1rem, env(safe-area-inset-bottom))`) so high-consequence choices feel unmistakably distinct. Never render two `Cancel`/`✕` controls simultaneously (`:has([data-dialog-footer]) > [data-dialog-x] { display: none; }`).

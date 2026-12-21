@@ -8,7 +8,7 @@ Most broken RTL interfaces are not merely sloppy; they are left-to-right layouts
 
 ## 1. Document Direction & Logical CSS Architecture
 
-1. **Root Attributes Are Mandatory:** Set both `dir="rtl"` and the exact `lang` tag on `<html>` (e.g., `<html lang="ar" dir="rtl">`, `lang="fa"`, `lang="ur"`, `lang="he"`). Omitting them breaks browser fallback font selection, line-end punctuation placement, and assistive tech reading order.
+1. **Root Attributes Are Mandatory:** Set both `dir="rtl"` and the exact `lang` tag on `<html>` (for example, `<html lang="ar" dir="rtl">`, `lang="fa"`, `lang="ur"`, `lang="he"`). Omitting them breaks browser fallback font selection, line-end punctuation placement, and assistive tech reading order.
 2. **Logical Properties Everywhere:** Write layout geometry exclusively with CSS logical properties so the entire shell mirrors automatically without duplicate stylesheets:
    - `margin-inline-start` / `margin-inline-end` (Tailwind `ms-*`, `me-*`)
    - `padding-inline-start` / `padding-inline-end` (`ps-*`, `pe-*`)

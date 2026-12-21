@@ -234,7 +234,7 @@ const userSchema: z.ZodType<User> = z.object({ id: z.string(), name: z.string() 
 When refactoring an `as` out of existing code, identify why TypeScript can't infer:
 
 - Missing discriminant: add one, switch to a discriminated union.
-- Overly wide source type (e.g. `Record<string, unknown>`): narrow it.
+- Overly wide source type (for example `Record<string, unknown>`): narrow it.
 - Untyped boundary: parse with the schema that owns the shape. Add a schema only where none exists.
 - Genuinely inexpressible: use a branded type or `satisfies`.
 

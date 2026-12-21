@@ -10,7 +10,7 @@ This module governs how to replace decorative AI filler with **authentic visual 
 2. **Landing heroes and editorial chapters thrive on one true visual:**
    - **With an image generation tool:** Generate a wide **World Scene** from the 5-line Direction as the full-bleed hero backdrop: subject anchored on one side, calm open sky/space on the other for the `Outfit` headline and actions, and a **real code-built product preview** rising from the bottom edge.
    - **Without an image tool (or below the scene):** Build a crisp, authentic **product preview in code** proving the headline's exact promise, one decisive workflow moment (not the entire app crammed at 40% zoom) using real components, Tori tokens, and coherent data.
-3. **The One-Sentence Visual Gate:** Before generating or coding any hero visual, state what it depicts in **one plain sentence** derived from the product's world (e.g., *a small lighthouse on a dark rocky coast casting its beam into twilight mist*, or *a steaming cup of tea on a dawn windowsill*). If it takes two sentences or relies on abstract buzzwords, simplify the idea first.
+3. **The One-Sentence Visual Gate:** Before generating or coding any hero visual, state what it depicts in **one plain sentence** derived from the product's world (for example, *a small lighthouse on a dark rocky coast casting its beam into twilight mist*, or *a steaming cup of tea on a dawn windowsill*). If it takes two sentences or relies on abstract buzzwords, simplify the idea first.
 4. **Banned AI Filler:** Never generate or render glossy 3D blobs, chrome liquid orbs, purple nebulas, floating cubes, neon circuit grids, holograms, glowing brains, stock robots, or generic rockets.
 
 ---
@@ -46,7 +46,7 @@ When placing a generated or rendered object inside UI:
 
 ## 4. Image Generation Workflow & 7-Part Prompt Recipe
 
-When an image tool is available (e.g., `image-generator` subagent or an image MCP server):
+When an image tool is available (for example, `image-generator` subagent or an image MCP server):
 1. **Confirm before spending:** Show the user the prompt, target dimensions/aspect ratio, and tool/model first whenever generation incurs cost or shapes the hero direction.
 2. **Build the prompt in this exact 7-part order:**
    - **Subject:** The concrete one-sentence physical subject.

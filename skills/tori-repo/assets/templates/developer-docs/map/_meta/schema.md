@@ -11,7 +11,7 @@ No other types. `effects/index.md` is a catalog, not a node.
 
 ## Clusters
 
-{Closed list, grouped by how an editor asks, e.g. `island`, `ui`, `music`. Add one only with its first card.}
+{Closed list, grouped by how an editor asks, for example `island`, `ui`, `music`. Add one only with its first card.}
 
 ## Fields
 

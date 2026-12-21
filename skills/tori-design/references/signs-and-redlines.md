@@ -2,7 +2,7 @@
 
 Use this module when **auditing, reviewing, or unslopping** an existing interface, and before your final quality gate on newly built screens. Walk every category below, log each violation with its file/location, and pair it with the **Tori Design** fix.
 
-> **Critical Boundary (Slop vs. Tori Craft):**
+> **Critical Boundary (Slop versus Tori Craft):**
 > Generic minimalists strip slop by flattening everything into lightless flat grey, `Inter`, flat white buttons, and zero blur. **Never flatten Tori Design into generic matte minimalism.** Keep Tori's signature luminous atmosphere (the chosen `oklab` world with its light layer, overhead `inset 0 1px 0` specular catchlights, top-lit `.accent-fill`/`.lit` primary controls, `Outfit` + `Sora` typography, `superellipse(1.3)` squircles, and damped physical springs) while ruthlessly eliminating the AI-generated and corporate SaaS tells below.
 
 ---
@@ -19,7 +19,7 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | Loud blurred color blobs or floating neon orbs competing behind text | Replace with ultra-subtle (`3%–12%`) asymmetric architectural horizon/alcove washes (`color-mix(in oklab, ...)`) or clean negative space. |
 | Slop glass (thick white borders + colored outer shadow + blur stacked inside blur) | Single-layer `.glass` / `.glass-edge` (subpixel XOR perimeter rim), tint-only nested `.surface-item` children, zero nested `backdrop-filter`. |
 | Neon or high-contrast colored card borders | Hairline `1px` rim (`6%–18%` white on dark, `8%–14%` of an edge darkened from the world base on light). |
-| Ten near-identical tinted text hexes (e.g., five lavenders) | Strictly three ink roles: `--ink-primary`, `--ink-soft`, `--ink-muted` (`≥ 0.9` opacity floor). |
+| Ten near-identical tinted text hexes (for example, five lavenders) | Strictly three ink roles: `--ink-primary`, `--ink-soft`, `--ink-muted` (`≥ 0.9` opacity floor). |
 | Every card, badge, and button highlighted in accent color | One semantic accent covering a small fraction of the screen (primary CTA, active indicator, or active live readout); richness lives in 1–2 focal moments. |
 
 ---
@@ -63,7 +63,7 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 | Full-height layouts on `100vh` / `h-screen` that hide under the phone's browser bars, or `100dvh` pages that jump as the bars slide | `100svh`; `dvh` only on a fixed overlay ([`apple-shell-and-mobile.md`](./apple-shell-and-mobile.md) §5). |
 | Buttons with fixed px padding (`padding: 8px 16px`, `px-4`), side padding set by eye, or a hardcoded icon nudge (`-ml-1.5`) | `.btn` padding formula: `--px` derives from `--py` and the cap height; the `1lh` icon pulls in by `--py − --px` ([`primitives-and-enforcement.md`](./primitives-and-enforcement.md) §1A). Long or full-width CTAs size by layout or `min-inline-size` instead. |
 | Dead gaps between nav rows: hover wash flickers off and clicks miss as the pointer crosses the `2–4px` gap | `.nav-list`: each gap belongs to the row below it via a `::after` strip sized by `--nav-gap` ([`primitives-and-enforcement.md`](./primitives-and-enforcement.md) §1I). |
-| Section headers floating equidistant between groups (or closer to the group above), or one gap used everywhere | Gestalt proximity: inner gap strictly tighter than outer group gap (e.g., `24px` above section label, `6–8px` below). |
+| Section headers floating equidistant between groups (or closer to the group above), or one gap used everywhere | Gestalt proximity: inner gap strictly tighter than outer group gap (for example, `24px` above section label, `6–8px` below). |
 | Box-in-box: cards inside cards, or a border around every group | Group by proximity first; add a surface-ladder region only where spacing alone can't separate groups. |
 | Same-kind controls styled differently, or unrelated items sharing one style | Gestalt similarity: one look per role; break similarity only for the single deliberate focal point. |
 | Grouping that only labels explain (cues disagree) | Make proximity, similarity and region agree with the meaning ([`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §5). |

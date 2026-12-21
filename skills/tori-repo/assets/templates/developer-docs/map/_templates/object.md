@@ -23,7 +23,7 @@ cites: [{repo/relative/path.ts}, {repo/relative/other.rs}]
 
 - **owns:** {cards this one contains, as relative links}
 - **owned-by:**
-- **joins:** {cards it talks to across a boundary, e.g. Tauri command or event}
+- **joins:** {cards it talks to across a boundary, for example Tauri command or event}
 - **looks-like-but-is-not:** {the near-miss an editor would confuse it with}
 
 ## If you change this

@@ -2,7 +2,7 @@
 
 How to know the work is done and the numbers are real. These extend the target repo's root `AGENTS.md` Working rules; they never restate them.
 
-### Prove It Works
+## Prove It Works
 
 Extends the root **Proof** rule with what counts as proof.
 
@@ -13,7 +13,7 @@ Extends the root **Proof** rule with what counts as proof.
 - When a check fails, suspect the observation method before the system.
 - The strongest proof is a deterministic script that reruns the comparison; keep its output where a reviewer can rerun it.
 
-### Fix Root Causes
+## Fix Root Causes
 
 Trace every bug to its cause and fix it there.
 
@@ -24,7 +24,7 @@ Trace every bug to its cause and fix it there.
 - When state is unclear, instrument and read the real values instead of guessing.
 - A failure that appears only after a restart points at stale persistent state first: config, caches, lock files, serialized state.
 
-### Sequence Verifiable Units
+## Sequence Verifiable Units
 
 Order work as small units that each end in a check, and start the next only when the current one passes.
 
@@ -34,7 +34,7 @@ Order work as small units that each end in a check, and start the next only when
 - Commit in the order that tells the story: the subtraction before the reshape, the baseline before the change, the scaffold before the feature.
 - Each commit leaves the gates passing on its own.
 
-### Explain the Number
+## Explain the Number
 
 A measured number is a claim; before you report or act on it, find what limits it and rule out that it measured something else.
 

@@ -2,7 +2,7 @@
 
 How to choose what to build and how much of it. These extend the target repo's root `AGENTS.md` Working rules; they never restate them.
 
-### Laziness Protocol
+## Laziness Protocol
 
 Extends the root **Smallest change** rule with what goes beyond it.
 
@@ -16,7 +16,7 @@ Extends the root **Smallest change** rule with what goes beyond it.
 - The shortest diff wins only once you know everything it must touch.
 - The test: if a maintainer would find the code tiring to keep, it is the wrong solution.
 
-### Foundational Thinking
+## Foundational Thinking
 
 Structural decisions protect option value; code-level decisions protect simplicity.
 
@@ -27,7 +27,7 @@ Structural decisions protect option value; code-level decisions protect simplici
 - Each step lands a coherent abstraction or deepens one that exists, instead of spreading special cases across callers.
 - Remove dead code before laying foundations.
 
-### Redesign from First Principles
+## Redesign from First Principles
 
 When a new requirement arrives, design as if it had been there from the start instead of bolting it on.
 
@@ -37,7 +37,7 @@ When a new requirement arrives, design as if it had been there from the start in
 - Think through the whole redesign, then deliver it in units per `Sequence Verifiable Units`.
 - Distinct from `Attack the Premise`, which questions a fact the current design assumes.
 
-### Attack the Premise
+## Attack the Premise
 
 When two fixes that share one premise have failed the same check, suspect the premise, not the fixes.
 
@@ -48,7 +48,7 @@ When two fixes that share one premise have failed the same check, suspect the pr
 - If the evidence is even, the premise is not the cause. Keep the evidence and look elsewhere.
 - This applies to the request too: when the goal rests on a wrong premise, say so. "No" is an acceptable answer.
 
-### Subtract Before You Add
+## Subtract Before You Add
 
 Extends the root **Smallest change** rule: remove complexity first, then build.
 
@@ -58,7 +58,7 @@ Extends the root **Smallest change** rule: remove complexity first, then build.
 - A reference with no new content gets deleted, not left as a stub.
 - Leave the design simpler behind the same or a smaller surface than you found it.
 
-### Outcome-Oriented Execution
+## Outcome-Oriented Execution
 
 Aim at the verifiable end state, not at smooth intermediate states.
 
@@ -68,7 +68,7 @@ Aim at the verifiable end state, not at smooth intermediate states.
 - Keep fast checks running on the touched area while migrating, and run the full `## Check` at the end.
 - Renames follow the repo's one-commit rename rule; see `Migrate Callers Then Delete Legacy APIs`.
 
-### Exhaust the Design Space
+## Exhaust the Design Space
 
 When a one-way decision has no precedent in the codebase, compare 2 to 3 real shapes before building.
 
@@ -78,7 +78,7 @@ When a one-way decision has no precedent in the codebase, compare 2 to 3 real sh
 - Settle a runnable fork with `prototype`; compare the rest on paper with their tradeoffs.
 - UI options use `../tori-design/SKILL.md` (Wireframe mode).
 
-### Build the Lever
+## Build the Lever
 
 When the work is not trivial, build the tool that does it instead of doing it by hand.
 

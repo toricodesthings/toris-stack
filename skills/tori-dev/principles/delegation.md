@@ -2,7 +2,7 @@
 
 How to spend context and keep the run moving. These extend the target repo's root `AGENTS.md` Working rules; they never restate them.
 
-### Guard the Context Window
+## Guard the Context Window
 
 The lead's context is finite for the whole session; every token in it should earn its cost.
 
@@ -12,7 +12,7 @@ The lead's context is finite for the whole session; every token in it should ear
 - Pass file pointers to workers, never pasted file contents.
 - When the lead's context fills, finish the current unit and commit before starting another.
 
-### Never Block on the Human
+## Never Block on the Human
 
 After the plan is approved, or once a fix has started, the run decides and keeps going. Where it must stop is in `tori-dev` §4 Autonomy.
 

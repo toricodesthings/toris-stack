@@ -54,6 +54,10 @@ Run this pass before shipping human-facing docs, PRs, or announcements. Rewrite 
 | Throat-clearing | `in order to`, `it is important to note that`, `at the end of the day` | `to`, or delete |
 | Chatbot openers and closers | `Sure!`, `Great question`, `Hope this helps`, `I hope this helps` | start and end with substance |
 | Vague attribution | `experts say`, `studies show` | the named doc, benchmark or person |
+| Direct-address filler | `please`, `simply`, `easy`, `quickly`, `could potentially` | a direct step, or delete |
+| Pre-announcing | `In this section, we will` | state the point |
+| Vague links and lists | `click here`, `etc.` | descriptive link text, or the named items |
+| Latin shorthand | `e.g.`, `i.e.`, `vs.`, `(s)` | `for example`, `that is`, `versus`, singular or plural |
 
 - **Judgment the table can't catch:** `features` used as a verb, `vector` outside maths, and abstract nouns standing in for a mechanism. Keep real repo domain terms (`primitive`, `harness`, `surface`) when naming system concepts.
 - **Mechanisms and numbers:** state what the code does or measure its effect (`cuts cold start by 120ms`; drop `feels snappy`). Delete generic sentences reusable in any project.

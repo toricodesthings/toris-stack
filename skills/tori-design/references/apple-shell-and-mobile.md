@@ -25,7 +25,7 @@ export function getShellMode(width: number, isTouch: boolean): ShellMode {
 - **Real Desktop Proportions:** Full-viewport apps fill the viewport cleanly (`240px–280px` left sidebar + fluid canvas capped at `1440px–1600px`, `24px–32px` page gutters). **Never** shrink a desktop app into a cramped narrow centered column; if rendered inside a marketing preview frame, keep window chrome explicit and preserve real desktop proportions inside.
 - **State Continuity Across Resizes:** Branch shell chrome on `ShellMode` (`data-shell` on `<html>`), never scattering structural `sm:`/`md:` hides that unmount active inputs or lose scroll position.
 
-### Desktop vs. Compact Touch Recomposition
+### Desktop versus Compact Touch Recomposition
 
 | Architectural Slot | Desktop (`wide` / `laptop`) | Compact Touch (`tablet` / `phone`) |
 | --- | --- | --- |
