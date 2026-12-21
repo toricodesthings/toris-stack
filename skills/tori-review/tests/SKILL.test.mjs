@@ -36,3 +36,15 @@ test("playbooks carry no frontmatter and keep their contract terms", () => {
     if (f === "state.md") for (const t of ["state-scan.mjs", "`MODEL-EXPLICIT`", "`EXHAUSTIVE-CHECK`", "typescript-best-practices/references/patterns.md"]) assert.ok(body.includes(t), `state.md must name ${t}`);
   }
 });
+
+const NEUTRAL = /\b(react|preact|vue|svelte|solid|next\.?js|nuxt|astro|vite|webpack|express|django|rails)\b/i;
+
+test("qa.md names its harness, drivers and scopes, and stays framework neutral", () => {
+  const body = readFileSync(join(SKILL, "playbooks/qa.md"), "utf8");
+  for (const t of ["verify-<app>", "browser_snapshot", "browser_console_messages", "browser_network_requests", "Scoped sign-off", "Exploratory audit"]) assert.ok(body.includes(t), `qa.md must name ${t}`);
+  assert.doesNotMatch(body, NEUTRAL);
+});
+
+test("SKILL.md serializes browser-MCP domains", () => {
+  assert.match(text, /one after the other, never in parallel/);
+});
