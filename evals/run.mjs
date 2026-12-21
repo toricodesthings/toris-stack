@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs each case in a fresh sandboxed copy of the fixture app and grades what the agent left behind.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -146,6 +146,7 @@ async function runCase({ test, model, arm }) {
 const arms = opts.baseline ? ["skill", "plain"] : ["skill"];
 const queue = arms.flatMap((arm) => opts.models.split(",").flatMap((model) => cases.map((test) => ({ test, model, arm }))));
 const rows = [];
+mkdirSync(join(OUT, "grading"));
 console.log(`${queue.length} runs, output in ${OUT}`);
 await Promise.all(
   Array.from({ length: Number(opts.jobs) }, async () => {
