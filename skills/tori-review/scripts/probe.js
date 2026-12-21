@@ -213,6 +213,17 @@
     const closes = overlay && overlay.matches('[role="dialog"],[role="alertdialog"],dialog') ? [...overlay.querySelectorAll("button,[role=button]")].filter((b) => visible(b) && (/^(✕|✖|×|x|close|cancel)$/i.test(b.textContent.trim()) || /close|dismiss/i.test(b.getAttribute("aria-label") || ""))).length : 0;
     return { closes, overlayFocused: !!overlay && overlay.contains(active), onTrigger: !!trigger && (trigger === active || trigger.contains(active)), active: active && active !== document.body ? sel(active) : "body" };
   }
+  // Resting or hovered fill of one control: its background alpha and whether an inset ring is drawn.
+  if (mode === "fill-state") {
+    const el = document.querySelector(opts.selector);
+    if (!el) return { alpha: 0, ring: false, findings: [] };
+    const st = cs(el);
+    const now = { alpha: rgba(st.backgroundColor)[3], ring: /inset/.test(st.boxShadow) };
+    const rest = opts.rest;
+    const factor = T("surface.hover-faint", "alpha");
+    const faint = rest && rest.alpha > 0 && rest.alpha < 0.5 && now.alpha > rest.alpha && now.alpha < rest.alpha * factor && !(now.ring && !rest.ring);
+    return { ...now, findings: faint ? [{ dim: 14, hl: null, check: "hover-faint", where: sel(el), detail: `hover fill ${now.alpha.toFixed(3)} vs ${rest.alpha.toFixed(3)} at rest: under ${factor}x` }] : [] };
+  }
   if (mode === "cls") {
     const cls = window.__toriCls || 0;
     return { cls, findings: cls > T("layout.cls", "max") ? [{ dim: 16, hl: null, check: "cls", where: "(page)", detail: `layout shift ${cls.toFixed(3)} during load and settle` }] : [] };

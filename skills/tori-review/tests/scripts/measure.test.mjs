@@ -300,3 +300,10 @@ test("primitive.double-close flags a dialog with both ✕ and Cancel, and passes
   const good = measureIds(dialog('<button type="button" aria-label="Close">✕</button><button type="button">Save</button>'));
   assert.ok(!good.ids.has("primitive.double-close"), [...good.ids].join(", "));
 });
+
+test("surface.hover-faint flags a 3% to 4% hover and passes one that doubles the fill", () => {
+  const page = (hover) => `<style>body { background: #101828; padding: 24px; } button { padding: 12px 16px; border: 0; color: #e8edf5; font-size: 16px; background: rgb(255 255 255 / 0.03); } button:hover { background: rgb(255 255 255 / ${hover}); }</style><button id="b" type="button">Hover me</button>`;
+  const run = (hover) => measureIds(page(hover), { args: ["--no-discover", "--hover", "#b"] }).ids;
+  assert.ok(run(0.04).has("surface.hover-faint"));
+  assert.ok(!run(0.08).has("surface.hover-faint"));
+});

@@ -127,7 +127,11 @@ async function interactions(page, run, report, cfg) {
     if (kind === "overlay" && opened.overlayFocused && !closed.onTrigger) report.findings.push({ dim: 16, hl: 11, check: "focus-not-restored", where: selector, detail: `after Escape, focus is on ${closed.active}, not the trigger` });
     if (isolate || page.url() !== target) await load(page, target, cfg);
   }
-  for (const selector of hovers) await step(page, run, report, "hover", selector, "hover");
+  for (const selector of hovers) {
+    const rest = await run(page, { mode: "fill-state", selector });
+    if (!(await step(page, run, report, "hover", selector, "hover"))) continue;
+    report.findings.push(...(await run(page, { mode: "fill-state", selector, rest })).findings);
+  }
   for (const it of report.interactions) {
     for (const s of it.stacked || []) report.findings.push({ dim: 15, hl: 7, check: "stacked-motion", where: s.inner, detail: `animates (${s.props}) inside ${s.outer}, which is already animating (${it.kind} ${it.selector} ${it.step})` });
     for (const w of it.missing || []) report.findings.push({ dim: 15, hl: 7, check: "change-without-motion", where: w, detail: `appeared or changed state with no animation (${it.kind} ${it.selector} ${it.step})` });
