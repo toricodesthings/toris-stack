@@ -2,6 +2,15 @@
 
 In Tori Design, **motion is physical and causal: it shows mass, spatial origin, and immediate acknowledgment of touch**. It never loops to beg for attention, bounces gratuitously on hover, or delays user input by a single millisecond.
 
+## Contents
+
+1. The Animation Decision Gate & Slop Bans
+2. The Two-Engine Motion Architecture
+3. Pointer-Modality Dualism (Signature Tactile Craft)
+4. Expand/Collapse (`Reveal`) & Directional View Transitions
+5. Compositor Discipline & Lifecycle Hygiene
+6. Three-Signal Accessibility Adaptation
+
 ---
 
 ## 1. The Animation Decision Gate & Slop Bans

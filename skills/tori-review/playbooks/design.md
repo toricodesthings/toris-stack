@@ -6,6 +6,16 @@ Read `<tori-design>/SKILL.md` first (then each reference as its dimension comes 
 
 Project rules beat this skill: if the repo has a manifesto, `AGENTS.md` or design docs, read them first and judge against them too. Where they conflict with Tori, the project wins; say so in the finding.
 
+## Contents
+
+0. Who Tori Is
+1. Mode & Scope
+2. Look, Then Measure
+3. The Four Lenses
+4. Hard Lines
+5. Verify Every Finding
+6. Report
+
 ---
 
 ## 0. Who Tori Is

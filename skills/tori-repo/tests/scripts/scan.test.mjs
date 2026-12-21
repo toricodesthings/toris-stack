@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { SEVERITY, checkSkillDir, legacyIssues, planUnready, scan } from "../../scripts/scan.mjs";
+import { SEVERITY, checkSkillDir, legacyIssues, planUnready, scan, skillFileIssues } from "../../scripts/scan.mjs";
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const TEMPLATES = join(SKILL, "assets/templates");
@@ -202,6 +202,18 @@ test("checkSkillDir: 3-switch manual-only parity (0 and 3 pass; 1 and 2 fail)", 
   assert.deepEqual(checkSkillDir(three, "demo"), []);
 });
 
+test("skill-files: long SKILL.md, unnamed support file and missing contents list are Minor; a linked, listed file passes", () => {
+  const long = "# Ref\n" + "x\n".repeat(120);
+  const bad = makeSkill({ "SKILL.md": "x\n".repeat(501), "references/a.md": long });
+  const msgs = skillFileIssues(bad).join("\n");
+  for (const re of [/501 lines/, /a\.md is not named/, /no "## Contents"/]) assert.match(msgs, re);
+  const good = makeSkill({ "SKILL.md": "Read `references/a.md`.\n", "references/a.md": `## Contents\n${long}` });
+  assert.deepEqual(skillFileIssues(good), []);
+  const skill = "---\nname: demo\ndescription: A skill.\n---\n# Demo\n";
+  const got = find(repo({ ".agents/skills/demo/SKILL.md": skill, ".agents/skills/demo/references/a.md": "# A\n" }), "skill-files");
+  assert.deepEqual(got.map((f) => f.severity), ["Minor"]);
+});
+
 test("checkSkillDir: cross-harness skill refs and guarded $ARGUMENTS", () => {
   const badRef = makeSkill({
     "SKILL.md": "---\nname: my-skill\ndescription: Run /my-skill or $tori-review.\nwhen_to_use: Use /my-skill.\n---\nRun $tori-review.\n",
@@ -348,6 +360,7 @@ test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
   const field = (text, k) => (text.match(new RegExp(`^${k}: >-\\n((?:  .*\\n)+)`, "m"))?.[1] ?? "").split(/\s+/).filter(Boolean).join(" ");
   for (const name of allSkills) {
     assert.deepEqual(checkSkillDir(join(skillsRoot, name), name, allSkills), [], `${name} failed checkSkillDir`);
+    assert.deepEqual(skillFileIssues(join(skillsRoot, name)), [], `${name} failed skillFileIssues`);
     assert.ok(field(readFileSync(join(skillsRoot, name, "SKILL.md"), "utf8"), "description").length <= 400, `${name} description > 400`);
   }
   for (const name of ["tori-repo", "tori-agents-writing"]) {

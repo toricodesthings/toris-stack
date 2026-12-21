@@ -9,6 +9,12 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 - The scripts print the ID from this table (`tori-review/scripts/rules.mjs`), and its `rules.test.mjs` fails when a check a script can emit has no row, a `scan` or `measure` row has no implementation, or a threshold is read but not listed (or listed but never read).
 - A rule an app deliberately breaks is a **deviation** declared in that app's design contract (`design-contract.md`), by ID, with a reason.
 
+## Contents
+
+Search this file for the ID a script printed; you rarely need the whole table. Areas, in order: `color`, `token`, `contract`, `primitive`, `flow`, `layout`, `copy`, `space`, `shape`, `size`, `icon`, `type`, `surface`, `motion`, `access`, `rtl`, `shell`.
+
+## Registry
+
 | ID | Dim | HL | Check | Threshold | Rule | Source |
 | --- | --- | --- | --- | --- | --- | --- |
 | `color.tailwind-palette` | 2 | 5 | scan |  | No Tailwind default palette classes (`bg-slate-800`, `text-blue-500`). | tokens §1 |

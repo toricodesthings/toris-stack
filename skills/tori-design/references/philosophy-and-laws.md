@@ -2,6 +2,18 @@
 
 Tori Design treats an interface as **a luminous, calm extension of the user's mind: an instrument, never an administrative chore**. Every visual, spatial, and behavioral rule derives from pairing **prestige atmospheric beauty** with **deliberate editorial restraint** so neither AI-generated slop nor corporate SaaS templates ever ship.
 
+## Contents
+
+1. Principles of Thinking (Before Touching Code)
+2. Designing for Real Human Energy (Neurodivergent-First)
+3. The Priority Stack: Calm Before Power
+4. Prestige Atmospheric Fantasy: Without Cheapness or SaaS Sterility
+5. Progressive Discovery (The Three-Layer Rule)
+6. Agency, Forgiveness & Neutral State
+7. Mental-Model Vocabulary (Law 7)
+8. The Invisible Secretary Contract (AI Surfaces)
+9. Hard Behavioral & Product Anti-Patterns ("Never Build")
+
 ---
 
 ## 1. Principles of Thinking (Before Touching Code)

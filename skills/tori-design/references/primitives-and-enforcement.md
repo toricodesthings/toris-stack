@@ -6,6 +6,12 @@ Every interactive control in Tori Design is built **once** as a shared primitive
 
 **Inheritance chain (hard rule).** Headless base (Radix, Bits UI, Melt, Reka, Kobalte or the framework's equivalent) → primitive (`ui/primitives/Button`, `Dialog`) → shared component (`Navbar`, `SettingsDialog`, which compose `Button`) → feature. Only a primitive imports the headless base or renders a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>`. A missing look is a new prop or variant on the primitive, never a copy. Change the primitive once and every screen follows. A second implementation of a primitive is banned; lint enforces it (`tori/primitive-boundary`, §3) and `jscpd` (≤ 0.7%) catches the copies that slip past. Repo-side detail: `tori-repo` convention 11.
 
+## Contents
+
+1. Core Primitive Specifications
+2. Non-Negotiable Accessibility Floor
+3. The Shared `tori/*` Lint Plugin
+
 ---
 
 ## 1. Core Primitive Specifications

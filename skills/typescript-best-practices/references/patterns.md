@@ -2,6 +2,24 @@
 
 Code examples for each rule in `SKILL.md`. The language-agnostic principles live in `tori-dev` (`Model the Domain`, `Type System Discipline`, `Boundary Discipline`).
 
+## Contents
+
+- Branded types
+- Discriminated unions
+- Explicit state transitions
+- Constructive modeling
+- Simplest total type
+- `unknown` over `any`
+- Schemas before hand-rolled guards
+- No `as` casts
+- Narrowing hierarchy
+- Type guards
+- Exhaustiveness
+- `satisfies` over `as`
+- Boundary validation
+- Schema-derived types
+- Object args
+
 ## Branded types
 
 Brand primitives so they can't be mixed up. Validate once at the boundary. Downstream code trusts the type.

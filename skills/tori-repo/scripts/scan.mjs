@@ -22,7 +22,7 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
   Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives"],
-  Minor: ["heading", "npm-prose", "where-to-go", "area-intro"],
+  Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files"],
 };
 // A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings are Major, wireframe-kit warnings are Minor;
 // an unprotected .env is a Blocker (secret leaks into the transcript); a git-ignored directive file is Minor (local only).
@@ -186,6 +186,21 @@ export function checkSkillDir(dir, name, knownSkills = []) {
   // Guarded $ARGUMENTS
   for (const [i, line] of stripFences(body).split("\n").entries()) {
     if (line.includes("$ARGUMENTS") && !/user wrote|Claude Code/i.test(line)) out.push(`SKILL.md body line ${i + 1} uses bare $ARGUMENTS: phrase as "what the user wrote with the request" (Claude Code fallback)`);
+  }
+  return out;
+}
+
+// [skill-files] progressive disclosure: a short SKILL.md that names every support file, and long files that open with a contents list.
+export function skillFileIssues(dir) {
+  const main = readFileSync(join(dir, "SKILL.md"), "utf8"), out = [];
+  const lineCount = (text) => text.trimEnd().split("\n").length;
+  if (lineCount(main) > 500) out.push(`SKILL.md is ${lineCount(main)} lines (max 500): move detail into references/`);
+  for (const md of walkSkillMd(dir)) {
+    const rel = posix(relative(dir, md));
+    if (rel === "SKILL.md") continue;
+    if (!main.includes(rel)) out.push(`${rel} is not named in SKILL.md: agents skim or miss a file they reach only through another file`);
+    const text = readFileSync(md, "utf8");
+    if (lineCount(text) > 100 && !/^## Contents$/m.test(text)) out.push(`${rel} is ${lineCount(text)} lines with no "## Contents" list: a partial read hides the rest`);
   }
   return out;
 }
@@ -701,7 +716,9 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
         if (has(`${claudeDir}/${name}`) && pluginRoot(target)) add("error", "skills", wholeFolder ? claudeDir : `${claudeDir}/${name}`, wholeFolder ? `links the whole ${agentsDir}, so plugin skill ${name} loads twice; link each skill instead` : "plugin skill also listed for Claude: it loads twice; delete this entry");
       } else if (!has(`${claudeDir}/${name}`)) add("error", "skills", p, `no ${claudeDir}/${name} symlink`);
       for (const msg of checkSkillDir(target, name, skillNames)) add("error", "skills", p, msg);
-      if (!isLink && has(`${p}/SKILL.md`)) for (const msg of legacyIssues(read(`${p}/SKILL.md`))) add("warn", "legacy", `${p}/SKILL.md`, msg);
+      if (isLink || !has(`${p}/SKILL.md`)) continue;
+      for (const msg of legacyIssues(read(`${p}/SKILL.md`))) add("warn", "legacy", `${p}/SKILL.md`, msg);
+      for (const msg of skillFileIssues(abs)) add("warn", "skill-files", p, msg);
     }
     const ign = ignoredSet(links);
     for (const p of links) if (!ign.has(p)) add("error", "skills", p, "symlink leaves the repo but is not git-ignored (broken on every other machine)");

@@ -5,6 +5,16 @@ Use this module when **auditing, reviewing, or unslopping** an existing interfac
 > **Critical Boundary (Slop versus Tori Craft):**
 > Generic minimalists strip slop by flattening everything into lightless flat grey, `Inter`, flat white buttons, and zero blur. **Never flatten Tori Design into generic matte minimalism.** Keep Tori's signature luminous atmosphere (the chosen `oklab` world with its light layer, overhead `inset 0 1px 0` specular catchlights, top-lit `.accent-fill`/`.lit` primary controls, `Outfit` + `Sora` typography, `superellipse(1.3)` squircles, and damped physical springs) while ruthlessly eliminating the AI-generated and corporate SaaS tells below.
 
+## Contents
+
+1. Surfaces, Light & Color
+2. Typography
+3. Icons & Marks
+4. Spacing & Layout Rhythm
+5. Copy, Data & Claims
+6. Charts, Heroes, Visuals & Motion
+7. Live Snapshot & Redline Story Video Tooling
+
 ---
 
 ## 1. Surfaces, Light & Color

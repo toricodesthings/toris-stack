@@ -1,6 +1,6 @@
 # Prose, Diátaxis & Unslop Reference
 
-Read this when writing or reviewing `README.md`, guides, tutorials, how-tos, RFCs, PR descriptions, commit messages, or running an AI-slop editing pass. Core agent rules and always-on sentence clarity live in `../SKILL.md`.
+Read this when writing or reviewing a `README.md`, guide, RFC, PR description or commit message, or running an AI-slop pass. The sentence rules in `../SKILL.md` section 4 apply here too.
 
 ---
 
@@ -22,16 +22,14 @@ Pick one mode per standalone doc and hold its boundaries:
 - **Reader and tense:** address the reader as `you` in present tense (`Run the build`, `The server returns 200`). Write direct steps and state the point immediately; vary consecutive sentence openings. The banned filler words, openings, link text and Latin shorthand live in the Unslop Editing Pass table below, which `unslop.mjs` checks.
 - **Headings and lists:** use sentence-case headings; `unslop.mjs` checks one H1 and no skipped levels. Use numbered lists for sequences and bullets for sets, each introduced by a complete sentence ending in a colon with parallel items.
 - **Inline formatting:** put code, symbols, paths, and commands in `code font`, and UI labels in **bold**. Use serial commas (`a, b, and c`).
-- **Global English clarity:** write `or` and `and` instead of slashes (`read/write`). Spell out arrows in running human prose. Repeat articles (`the`, `a`, `an`) in a series when omitting them blurs scope.
-- **Code snippets and generated facts:** match the repo's formatter in code blocks. When a human doc cites a count, table, or tree, verify it at commit time and name its regenerating command. Never cache trees or counts in `AGENTS.md`.
+- **Global English clarity:** write `or` and `and` instead of slashes (`read/write`). Spell out arrows in running human prose. Keep `the`, `a` and `that` when dropping them forces a reread.
+- **Code snippets and generated facts:** match the repo's formatter in code blocks. When a human doc cites a count, table, or tree, verify it at commit time and name its regenerating command.
 
 ---
 
 ## 3. PR Descriptions & Commit Messages
 
-Apply every layer of `SKILL.md` and this reference except Diátaxis mode separation:
-
-- **Sub-1-minute briefing:** write the PR body so a reviewer grasps what changed, why, and how it was verified in under a minute.
+- **Briefing:** write the PR body so a reviewer learns what changed, why, and how it was verified in under a minute.
 - **Link bulk artifacts:** link swarm logs, commit SHA lists, benchmark dumps, and metric tables instead of pasting them.
 
 ---

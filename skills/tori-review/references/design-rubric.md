@@ -6,6 +6,13 @@ What to check for each of the 16 dimensions, which script check covers it, where
 
 **Scripts:** `scan` = `scripts/scan.mjs` (source), `measure` = `scripts/measure.mjs` (rendered page, via `scripts/probe.js`). Check IDs are the registry IDs in [`../../tori-design/rules.md`](../../tori-design/rules.md); the scripts print them. `HL n` = hard line *n* in `../playbooks/design.md` §4. A dimension marked *judgment* has no script: you are the instrument.
 
+## Contents
+
+- Lens I. Feel: 1 Wonder & Story, 2 Never Sterile, 3 Harmony, 4 Color & Accent
+- Lens II. Read: 5 Scan Path, 6 Layout & Disclosure, 7 Element Economy & Copy, 8 Effort
+- Lens III. Measure: 9 Spacing & Symmetry, 10 Geometry, 11 Size & Legibility, 12 Icons, 13 Typography, 14 Surfaces & Light
+- Lens IV. Live: 15 Motion, 16 States, Shell & Access
+
 ---
 
 ## Lens I. Feel

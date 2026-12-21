@@ -2,6 +2,14 @@
 
 Tori Design adapts spatial architecture to **host form factor × viewport geometry × pointer modality**. Full-viewport web/desktop workspaces recompose cleanly between macOS-grade desktop precision and iOS-grade thumb ergonomics, while compact desktop companions and overlays follow a calm, non-intrusive attention ladder.
 
+## Contents
+
+1. Full-Viewport Shell Matrix (`ShellMode`)
+2. Ambient, Companion & Overlay Shells (Islands, Menubar Popovers & HUDs)
+3. Liquid-Glass Bottom Dock & Magnetic `LensScrub`
+4. Top-Bar Sheet Grammar & Rubber-Band Physics
+5. Safe Areas, Virtual Keyboard & Standalone Polish
+
 ---
 
 ## 1. Full-Viewport Shell Matrix (`ShellMode`)

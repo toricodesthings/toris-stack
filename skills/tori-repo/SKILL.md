@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 Every repo should teach a cold agent everything it needs in two reads, and every repo should do it the same way.
 
-Load the sections the Files table names for your mode. Never work from memory of the rules.
+Pick your mode first, then load the sections the Files table names for it. Never work from memory of the rules.
 
 **Scope.** This skill decides *where* things live and *how* agent files are structured. `tori-agents-writing` (read `../tori-agents-writing/SKILL.md`) owns prose, README, guide, PR, commit, skill, plan and anti-slop writing craft. A repo's `developer-docs/MANIFESTO.md` decides *what* the product is and *why*. If a repo's own `AGENTS.md` disagrees with this skill, that is drift: report it and don't quietly follow either one.
 
@@ -67,7 +67,7 @@ The first matching row wins.
 | **Align** | the request asks to change, fix, move or align a repo | Start from a `tori-review` repo report and its plan (if no review plan exists, run `scan.mjs` and check `../tori-review/references/repo-checklist.md` first), then the migration in `SKILL.md` §5. Applies changes only after approval, then re-scans. |
 | **Set up** | a new repo | Explore existing files and configs first; confirm before overwriting anything present. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `developer-docs/`), fill placeholders, scan. |
 | **Add** | a new area, skill or `developer-docs/` folder | Explore existing files first and confirm before overwriting. Place by `SKILL.md` §4, copy its template, update the parent's "Where to go", scan. |
-| **Follow** | otherwise (loaded mid-task) | Apply the conventions below to the change in hand: place files, tests and rules where they belong, compose primitives, keep functions to one goal, keep the gates green. No report. Moving or renaming existing files still goes through `SKILL.md` §5. |
+| **Follow** | otherwise (loaded mid-task) | Apply the conventions above to the change in hand: place files, tests and rules where they belong, compose primitives, keep functions to one goal, keep the gates green. No report. Moving or renaming existing files still goes through `SKILL.md` §5. |
 
 Follow loads only the `references/conventions.md` sections the change touches:
 

@@ -2,6 +2,15 @@
 
 This module governs how to replace decorative AI filler with **authentic visual moments**: built in code where possible, or generated with discipline when a scene or studio object is warranted.
 
+## Contents
+
+1. Decide Whether the Screen Needs an Image
+2. Visual Directions That Harmonize with Tori Design
+3. Studio Objects & Crisp HTML-over-Hardware Composition
+4. Image Generation Workflow & 7-Part Prompt Recipe
+5. Canvas & SVG Code Treatments
+6. Annotated Visual Reference Studies (`./refs/`)
+
 ---
 
 ## 1. Decide Whether the Screen Needs an Image

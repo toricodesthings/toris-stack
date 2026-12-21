@@ -2,6 +2,15 @@
 
 Load this reference when designing, splitting, or deepening modules, interfaces, seams, or adapters under conventions 11 and 12. Examples below use TypeScript for illustration; the rules apply identically in Rust, Python, Go, and JS/TS.
 
+## Contents
+
+1. Glossary
+2. Deep vs Shallow Modules
+3. Principles
+4. Designing for Testability
+5. Relationships & Rejected Framings
+6. Deepening an Existing Module
+
 ---
 
 ## 1. Glossary

@@ -2,6 +2,22 @@
 
 The twelve conventions from `SKILL.md`, one section each. `assets/templates/` holds copies to start from. `scripts/scan.mjs` enforces every rule here that a script can check; each rule names its check id in brackets.
 
+## Contents
+
+- The canonical tree
+1. AGENTS.md is the truth, for agents only
+2. Pointers, never copies
+3. The waterfall
+4. The root is small
+5. Now, once
+6. `developer-docs/` holds every doc
+7. `tests/` mirrors the source
+8. Skills live at the repo root
+9. Deterministic first
+10. Change by proposal
+11. Build once, inherit everywhere
+12. One job per function
+
 ## The canonical tree
 
 ```
@@ -144,8 +160,8 @@ push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 [`skills`] enforces both rows and rejects nested `<area>/.agents/skills/` or `<area>/.claude/skills/` folders: every `.claude/skills/` entry is a symlink to its `.agents/skills/` twin, every local skill has one, and a symlink that leaves the repo is git-ignored and has no `.claude/skills/` entry. Keep all skills at the root because Antigravity, Gemini CLI and Codex do not walk down into `<area>/.agents/skills/` when opened at the repo root. Edit a plugin skill only in its own repo.
 
 - **One folder per skill, never grouped** [`skills`]: agents scan only direct children of `.agents/skills/`. Share a name prefix (`tori-*`) instead of a parent folder, and ignore a plugin family with one glob (`.agents/skills/tori-*`).
-- **Cross-harness contract** [`skills`]: valid YAML frontmatter; `name` equals the folder (`a-z`, `0-9`, single hyphens, ≤ 64 chars); `description` is 1–1,024 chars and stands alone (`when_to_use` is Claude-only); manual-only skills set all three switches (`disable-model-invocation: true`, `agents/openai.yaml` `policy.allow_implicit_invocation: false`, and `"Manual only: use it only when the user asks for <name> by name."` in `description`); never invoke a manual-only sibling through a harness skill tool: a router or specialist skill reads the sibling's `SKILL.md` or `references/*.md` directly by file path; refer to sibling skills bare (`Load the <name> skill`, never `/x` or `$x`); guard `$ARGUMENTS` with `"what the user wrote with the request"`.
-- For skill authoring, pointer craft and invocation choices, read `../../tori-agents-writing/SKILL.md`.
+- **Cross-harness contract** [`skills`]: frontmatter, names, description length, the three manual-only switches, bare skill names and guarded `$ARGUMENTS`. The rules live in [`skill-mechanics.md`](../../tori-agents-writing/references/skill-mechanics.md); read it before writing or editing a skill.
+- **Skill files** [`skill-files`]: `SKILL.md` is at most 500 lines and names every support file, and a support file over 100 lines has a `## Contents` list.
 
 ## 9. Deterministic first
 

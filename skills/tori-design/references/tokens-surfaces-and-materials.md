@@ -2,6 +2,16 @@
 
 All visual styling in Tori Design flows from a single global CSS source of truth (see [`../resources/backbone.css`](../resources/backbone.css)). Components **never** hardcode one-off hex literals, raw RGB/HSL/OKLCH values, framework default color utilities (`slate-*`, `gray-*`, `zinc-*`, `blue-*`, `violet-*`), or `bg-white/*` / `bg-black/*` classes.
 
+## Contents
+
+1. Colour: World, Light & Harmony
+2. Ambient Light & Architectural Washes (Never Slop Blobs)
+3. The 8-Step Surface Elevation Ladder
+4. Refractive Glass & Lit-Material Physics
+5. The `4px` Spatial Grid, Gestalt Perception & Columnar Alignment
+6. Superellipse Squircles & Concentric Corner Radii
+7. Universal Semantic Z-Index Scale (`.layer-*`)
+
 ---
 
 ## 1. Colour: World, Light & Harmony

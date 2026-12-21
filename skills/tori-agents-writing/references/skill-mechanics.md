@@ -1,39 +1,51 @@
 # Skill Mechanics
 
-Read this when authoring or editing a `SKILL.md`, tuning triggers, configuring manual-only switches, or deciding whether to split a skill. For `.agents/skills/` directory layout, symlinks, and `[skills]` scan checks, see `tori-repo/references/conventions.md` convention 8.
+Read this when writing or editing a `SKILL.md`, tuning triggers, setting manual-only switches, or deciding whether to split a skill. Where skill folders live and how they are linked is in `tori-repo/references/conventions.md` convention 8.
 
 ---
 
-## 1. Invocation Choice
+## 1. Who Starts It
 
-Every skill is either **model-invoked** (loaded automatically when a task matches its `description`) or **user-invoked** (manual-only, triggered only when the user asks for it by name).
-
-- **Model-invoked:** pays permanent context load in every session because its `description` sits in the system prompt. Keep `description` standalone, compact (≤ 400 chars in Tori skills), and structured around distinct trigger branches. `when_to_use` is read only by Claude Code: it may add extra user phrases, never the sole trigger.
-- **User-invoked (manual-only):** use for heavy audits, destructive operations, or workflows the user explicitly initiates. Requires all **three** cross-harness switches in sync:
-  1. `disable-model-invocation: true` in `SKILL.md` frontmatter (Claude Code).
+- **Model-invoked:** the agent loads it when a task matches its `description`. That description sits in every session's prompt, so keep it at 400 chars or fewer. `when_to_use` is read only by Claude Code, so it never holds the only trigger.
+- **Manual-only:** the user starts it by name. Use it for heavy audits, destructive work, or workflows the user should choose. It needs all three switches, because each harness reads a different one:
+  1. `disable-model-invocation: true` in the `SKILL.md` frontmatter (Claude Code).
   2. `agents/openai.yaml` with `policy: { allow_implicit_invocation: false }` (Codex).
-  3. `description` opening with `"Manual only: use it only when the user asks for <name> by name."` and stripped of auto-trigger phrase lists (Gemini CLI, Antigravity).
-- **Shared reference between user-invoked skills:** if two manual-only skills share a rubric or checklist, store it in a plain external reference file (`references/*.md`) that both read directly instead of cross-invoking another manual skill.
+  3. A `description` that opens with `"Manual only: use it only when the user asks for <name> by name."` and lists no auto-trigger phrases (Gemini CLI, Antigravity).
+
+**Write the description** in the third person. Say what the skill does and when to use it, with the words a user would type. Name near misses it is not for.
 
 ---
 
-## 2. Harness-Agnostic Authoring
+## 2. Works in Every Harness
 
-Write every skill against the open standard so it works identically in Claude Code, Codex, Gemini CLI, and Antigravity:
-
-- **Valid YAML frontmatter:** wrap in `---` delimiters with unique keys. Quote any single-line scalar containing `: ` or leading YAML indicator characters (`[`, `{`, `*`, `&`, `!`, `%`, `@`, `` ` ``), or use a folded block scalar (`>-`). Keep `name` identical to the folder name (`a-z`, `0-9`, single hyphens, ≤ 64 chars).
-- **Bare skill names:** refer to other skills as `Load the <name> skill` or bare `` `<name>` ``. Never hardcode one harness's slash/dollar syntax or Claude-only `"Call the Skill tool"`.
-- **Never auto-invoke a manual-only skill:** a model-invoked skill may mention a manual-only skill to the user or read its reference file directly, never instruct the agent to invoke it automatically.
-- **Path-based sibling reads:** a manual-only router or skill may read a manual-only sibling's `SKILL.md` or `references/*.md` directly by file path (`<tori-design>/SKILL.md`) and pass absolute sibling paths to fresh workers, never invoking it through a harness skill tool.
-- **Guard arguments:** only Claude Code substitutes `$ARGUMENTS`. Always phrase target inputs as *"what the user wrote with the request"* and only mention `$ARGUMENTS` parenthetically as the Claude Code fallback.
-- **Fresh context windows:** when a skill dispatches a review or read-only sweep to a subagent, specify starting it in a fresh context window so prior build assumptions do not bleed into the review.
+- **Frontmatter:** valid YAML between `---` lines, with unique keys. Quote any one-line value that contains `: ` or starts with a YAML symbol, or use `>-`.
+- **Name:** identical to the folder name: `a-z`, `0-9` and single hyphens, 64 chars or fewer, without `claude` or `anthropic`.
+- **Description:** 1 to 1,024 chars, no XML tags.
+- **Skill names are bare:** write `Load the <name> skill` or `` `<name>` ``, never one harness's slash or dollar syntax, and never "call the Skill tool".
+- **Manual-only siblings are read by path.** A router or specialist reads the sibling's `SKILL.md` or `references/*.md` as a file and passes absolute paths to workers. It never starts the sibling through a skill tool. A model-invoked skill may only mention a manual-only one to the user.
+- **Paths:** use forward slashes. A Markdown link is relative to the file it sits in. A command or a worker brief uses a placeholder such as `<tori-repo>`, and `SKILL.md` says once that it means the skill's absolute folder path, because agents run commands from the user's repo.
+- **User input:** write *"what the user wrote with the request"* and mention `$ARGUMENTS` only as the Claude Code fallback. Only `SKILL.md` receives it.
+- **Optional tools need a fallback.** Say what to do with no subagent tool, no browser MCP or no installed sibling. The fallback reports the gap; it never reports a pass.
+- **MCP tools:** name the server beside the tool, because harnesses prefix tool names differently.
+- **Reviews and sweeps** start in a fresh context, so the builder's assumptions do not leak in.
 
 ---
 
-## 3. Splitting by Invocation & Router Skills
+## 3. Files in a Skill
 
-Split a model-invoked skill into two only when the second skill has an **independent trigger word** or **cross-skill reach** that justifies its permanent description tax. If two topics always trigger together, keep one skill with disclosed `references/*.md`.
+- `SKILL.md` stays within 500 lines and routes. Detail goes in `references/`, `playbooks/` or `principles/`.
+- Every support file is named in `SKILL.md`, because agents skim files they reach only through another file.
+- A support file over 100 lines opens with a `## Contents` list, so a partial read still shows what is there.
+- `scan.mjs` in `tori-repo` checks the three rules above and the switches in section 1.
+- A check that a script can make ships as a script with a real exit code. Say whether the agent runs it or reads it, and what it needs installed.
+- Test a changed skill on a real task, in a fresh session, with the smallest model you expect to run it.
 
-When a workspace accumulates many user-invoked skills, use a lightweight **router skill** to index them by task and hint which skill name the user can run, never auto-firing manual-only skills behind the user's back. A manual-only router may instead own its domains as `playbooks/*.md` and dispatch one fresh-context subagent per domain that reads its playbook by path (as `tori-review` does), so the domains never appear as separate top-level skills.
+---
 
-Toris Stack pairs three manual-only front doors (`tori-dev` for engineering, `tori-design` for UI/UX, `tori-review` for reviews) with manual-only leaves the front doors read by path (`tori-repo`, `tori-agents-writing`).
+## 4. Splitting & Routers
+
+- Split a model-invoked skill only when the second half has its own trigger. Topics that always load together stay one skill with `references/`.
+- A **router** is one manual-only skill that owns a domain. Its `SKILL.md` holds a table of `playbooks/<name>.md` rows with a "Route when" column. It reads the row that matches, or gives it to a fresh worker, so the playbooks never appear as separate skills.
+- Two manual-only skills that share a checklist both read one reference file.
+
+Toris Stack has three routers (`tori-dev` for engineering, `tori-design` for UI/UX, `tori-review` for reviews) and two leaves they read by path (`tori-repo`, `tori-agents-writing`).
