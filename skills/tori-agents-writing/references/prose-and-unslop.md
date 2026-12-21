@@ -19,7 +19,7 @@ Pick one mode per standalone doc and hold its boundaries:
 
 ## 2. Human Prose & Global English Checklist
 
-- **Reader and tense:** address the reader as `you` in present tense (`Run the build`, `The server returns 200`). Write direct steps and state the point immediately; vary consecutive sentence openings. The banned filler words, openings, link text and Latin shorthand live in the §4 table, which `unslop.mjs` checks.
+- **Reader and tense:** address the reader as `you` in present tense (`Run the build`, `The server returns 200`). Write direct steps and state the point immediately; vary consecutive sentence openings. The banned filler words, openings, link text and Latin shorthand live in the Unslop Editing Pass table below, which `unslop.mjs` checks.
 - **Headings and lists:** use sentence-case headings; `unslop.mjs` checks one H1 and no skipped levels. Use numbered lists for sequences and bullets for sets, each introduced by a complete sentence ending in a colon with parallel items.
 - **Inline formatting:** put code, symbols, paths, and commands in `code font`, and UI labels in **bold**. Use serial commas (`a, b, and c`).
 - **Global English clarity:** write `or` and `and` instead of slashes (`read/write`). Spell out arrows in running human prose. Repeat articles (`the`, `a`, `an`) in a series when omitting them blurs scope.
