@@ -552,3 +552,10 @@ test("changelog: a bullet over 120 chars under [Unreleased] is a finding; 120 pa
   assert.ok(scan(log(121)).findings.some((f) => f.id === "changelog"));
   assert.deepEqual(scan(log(120)).findings.filter((f) => f.id === "changelog"), []);
 });
+
+test("checkSkillDir: a model-invoked description is capped at 400 chars; a manual-only one at 1024", () => {
+  const skill = (len, manual) => makeSkill({ "SKILL.md": `---\nname: demo\ndescription: ${"x".repeat(len)}\n${manual ? "disable-model-invocation: true\n" : ""}---\n# Demo\n` });
+  assert.ok(checkSkillDir(skill(401, false), "demo").some((e) => /1–400/.test(e)));
+  assert.ok(!checkSkillDir(skill(400, false), "demo").some((e) => /description is/.test(e)));
+  assert.ok(!checkSkillDir(skill(401, true), "demo").some((e) => /description is/.test(e)));
+});

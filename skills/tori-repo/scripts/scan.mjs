@@ -161,9 +161,10 @@ export function checkSkillDir(dir, name, knownSkills = []) {
   const out = [...errors], n = field("name"), desc = field("description"), when = field("when_to_use");
   if (n !== name) out.push(`name "${n}" must equal its folder "${name}"`);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n) || n.length > 64) out.push(`name "${n}": a-z, 0-9 and single hyphens, ≤ 64 chars`);
-  if (!desc || desc.length > 1024) out.push(`description is ${desc.length} chars: 1–1024, and it alone must say when to use the skill`);
-  // 3-switch manual-only parity
   const hasDisable = field("disable-model-invocation") === "true";
+  const maxDesc = hasDisable ? 1024 : 400; // a model-invoked description sits in every session's prompt
+  if (!desc || desc.length > maxDesc) out.push(`description is ${desc.length} chars: 1–${maxDesc}${hasDisable ? "" : " (model-invoked)"}, and it alone must say when to use the skill`);
+  // 3-switch manual-only parity
   const openaiPath = join(dir, "agents/openai.yaml");
   const hasOpenAi = existsSync(openaiPath) && /allow_implicit_invocation:\s*false/.test(readFileSync(openaiPath, "utf8"));
   const hasManualDesc = /\bmanual[- ]only\b|only when the user asks for\b/i.test(desc);
