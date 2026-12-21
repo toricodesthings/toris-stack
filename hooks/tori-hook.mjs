@@ -13,12 +13,9 @@ const REPO_SCAN = join(PLUGIN_ROOT, "skills/tori-repo/scripts/scan.mjs");
 const LINKS_PY = join(PLUGIN_ROOT, "skills/tori-repo/scripts/links.py");
 const STALE_PY = join(PLUGIN_ROOT, "skills/tori-repo/scripts/stale.py");
 const MAX_STOP_BLOCKS = 2;
-const UI_EXT = new Set([
+const UI_ONLY_EXT = new Set([
   ".tsx",
   ".jsx",
-  ".ts",
-  ".js",
-  ".mjs",
   ".svelte",
   ".vue",
   ".astro",
@@ -27,6 +24,11 @@ const UI_EXT = new Set([
   ".scss",
   ".pcss",
 ]);
+const SCRIPT_EXT = new Set([".ts", ".js", ".mjs"]);
+// UI-only files are always design-scanned; script files only under a design contract.
+const isScannable = (file, dir, root) =>
+  UI_ONLY_EXT.has(extname(file)) || (SCRIPT_EXT.has(extname(file)) && hasDesignContract(dir, root));
+
 const REPO_TOUCHED =
   /(^|\/)(AGENTS|CLAUDE)\.md$|^developer-docs\/|^\.github\/|^\.claude\/|^\.oxlintrc|^\.jscpd\.json|^package\.json|^plugin\.json|^hooks\.json|^skills\//;
 
@@ -280,9 +282,7 @@ function handlePostToolUse(payload, portable, dataDir) {
   if (!root) return;
   writeSessionBase(dataDir, payload?.session_id, root);
 
-  const uiFiles = paths.filter(
-    (p) => UI_EXT.has(extname(p)) && hasDesignContract(dirname(p), root),
-  );
+  const uiFiles = paths.filter((p) => isScannable(p, dirname(p), root));
   const scanFailure = uiFiles.length ? designScanFailure(uiFiles, root) : null;
   if (scanFailure) {
     emitContext(
@@ -312,8 +312,10 @@ function checkDocLinks(paths, root, portable) {
 }
 
 function checkChangedRepo(dirty, root, base) {
-  const uiFiles = dirty.filter((f) => UI_EXT.has(extname(f)) && existsSync(join(root, f)));
-  if (uiFiles.length && uiFiles.some((f) => hasDesignContract(dirname(join(root, f)), root))) {
+  const uiFiles = dirty.filter(
+    (f) => existsSync(join(root, f)) && isScannable(f, dirname(join(root, f)), root),
+  );
+  if (uiFiles.length) {
     const scanFailure = designScanFailure(uiFiles, root, base || "HEAD");
     if (scanFailure)
       return ["design scan found hard-line violations in changed files", scanFailure];

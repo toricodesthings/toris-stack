@@ -195,3 +195,18 @@ test("Stop scans work committed since the session's first edit; a clean tree wit
   execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "work"], { cwd: dir });
   assert.equal(JSON.parse(runHook(args, stop).stdout).decision, "deny");
 });
+
+test("without a design contract Stop scans UI-only files but not script files", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tori-hook-nc-"));
+  const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });
+  mkdirSync(join(dir, "developer-docs"));
+  writeFileSync(join(dir, "AGENTS.md"), "# Demo\n");
+  git("init", "-q");
+  git("add", "-A");
+  git("commit", "-qm", "init");
+  const stop = { hook_event_name: "Stop", cwd: dir };
+  writeFileSync(join(dir, "note.ts"), "export const a = '🚀';\n");
+  assert.equal(runHook(["--portable"], stop).stdout.trim(), "");
+  writeFileSync(join(dir, "page.html"), "<p>Ship 🚀</p>\n");
+  assert.equal(JSON.parse(runHook(["--portable"], stop).stdout).decision, "deny");
+});
