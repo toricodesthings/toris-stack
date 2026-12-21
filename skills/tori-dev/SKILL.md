@@ -44,7 +44,7 @@ When the request is too vague to state a predicate, suggest `you-get-me` to the 
 | [`harness`](./playbooks/harness.md) | Create or maintain the project's `verify-<app>` harness |
 | [`proof`](./playbooks/proof.md) | The fresh-context verdict on one change |
 | [`achieve`](./playbooks/achieve.md) | A measurable goal whose path is unknown and needs repeated attempts |
-| [`correct`](./playbooks/correct.md) | Agents keep repeating a mistake; turn it into a check |
+| [`correct`](./playbooks/correct.md) | Agents keep repeating a mistake, or the user corrected one this session; encode it |
 | [`pause`](./playbooks/pause.md) | The user asks to stop cleanly so the work can resume later |
 | [`resume`](./playbooks/resume.md) | Picking up work a prior agent or session left |
 

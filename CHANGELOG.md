@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `tori-dev` `correct` encodes a user correction from the current session at once, without waiting for a repeat.
+
 - `tori-dev` adds `forensics`: diagnose a failure from a live process or a captured profile, trace or log.
 
 - Bash hook no longer blocks read-only commands that mention `post-commit` alongside a `-n` flag such as `sed -n`.
