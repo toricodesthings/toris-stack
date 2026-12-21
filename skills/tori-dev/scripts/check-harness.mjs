@@ -1,12 +1,15 @@
 // Validates a project-local verify-<app>/SKILL.md harness.
 // usage: node check-harness.mjs <path-to-verify-SKILL.md>
 // Exit codes: 0 clean, 1 usage error or missing file, 2 one "file: rule" line per failure.
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { basename, dirname, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SECTIONS = ["Launch", "Doctor", "Drive", "Evidence", "Cleanup"];
 const NEEDS_FENCE = new Set(["Launch", "Doctor", "Cleanup"]);
+const UI_ONLY_EXT = new Set([".tsx", ".jsx", ".svelte", ".vue", ".astro", ".html", ".css", ".scss", ".pcss"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "coverage"]);
+const MEASURE_GATE = /measure\.mjs[^\n]*--fail-on\s+hl\b/;
 const PLACEHOLDER = /\bTODO\b|\bTBD\b|<command>|<app>/;
 
 function frontmatterField(fm, key) {
@@ -45,7 +48,22 @@ function sectionIssues(found) {
   return out;
 }
 
-export function checkHarness(markdown, folderName) {
+// A repo has a UI when it holds a design contract or any UI-only file outside build and dependency folders.
+export function isUiRepo(root) {
+  if (existsSync(join(root, "design-contract.md"))) return true;
+  return readdirSync(root, { withFileTypes: true }).some((e) =>
+    e.isDirectory() ? !SKIP_DIRS.has(e.name) && isUiRepo(join(root, e.name)) : UI_ONLY_EXT.has(extname(e.name)),
+  );
+}
+
+function repoRootOf(file) {
+  for (let dir = dirname(resolve(file)); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, ".git"))) return dir;
+    if (dirname(dir) === dir) return null;
+  }
+}
+
+export function checkHarness(markdown, folderName, uiRepo = false) {
   const fm = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
   if (!fm) return ["missing frontmatter"];
   const out = [];
@@ -56,6 +74,7 @@ export function checkHarness(markdown, folderName) {
   const found = sections(markdown.slice(fm[0].length)).filter((s) => SECTIONS.includes(s.name));
   if (found.map((s) => s.name).join() !== SECTIONS.join()) out.push(`H2 sections must be ${SECTIONS.join(", ")}, in that order`);
   if (PLACEHOLDER.test(markdown)) out.push("placeholder token left in (TODO, TBD, <command>, <app>)");
+  if (uiRepo && !MEASURE_GATE.test(markdown)) out.push("UI repo: the harness must run measure.mjs with --fail-on hl");
   return [...out, ...sectionIssues(found)];
 }
 
@@ -65,7 +84,8 @@ export function main(argv) {
     console.error(`${file ? `${file} not found` : "missing path"}\nusage: node check-harness.mjs <path-to-verify-SKILL.md>`);
     return 1;
   }
-  const issues = checkHarness(readFileSync(file, "utf8"), basename(dirname(resolve(file))));
+  const root = repoRootOf(file);
+  const issues = checkHarness(readFileSync(file, "utf8"), basename(dirname(resolve(file))), root ? isUiRepo(root) : false);
   for (const issue of issues) console.error(`${file}: ${issue}`);
   return issues.length ? 2 : 0;
 }

@@ -62,7 +62,7 @@ Every option passes all gates before presentation. Each gate points to its home 
 - [ ] **Five-Line Direction written** (`philosophy-and-laws.md` §1B): distinct per option, inside the contract, zero empty template words.
 - [ ] **One purpose named** (`philosophy-and-laws.md` §1D): one sentence per option; everything on screen serves it.
 - [ ] **Ordered passes applied** (`tori-design` §4): spacing, atmosphere, icons, copy, type, shell/layout, visuals, motion/a11y applied to each option.
-- [ ] **Lint, checklist, and renders clean**: `node <tori-review>/scripts/scan.mjs <option files> --since HEAD` clean, `tori-design` §5 checklist ticked per option, and `1440` + `390` light/dark renders inspected.
+- [ ] **Lint, checklist, and renders clean**: `node <tori-review>/scripts/scan.mjs <option files> --since HEAD` clean, `tori-design` §5 checklist ticked per option, and `1440` + `390` light/dark renders inspected. `node <tori-review>/scripts/measure.mjs --matrix --fail-on hl` exits 0.
 - [ ] **Declared deviations only**: zero undeclared deviations from `design-contract.md`.
 - [ ] **Divergence and kit integrity**: three options differ on named allowed axes (not tokens or primitives); repo kit drift test passes.
 

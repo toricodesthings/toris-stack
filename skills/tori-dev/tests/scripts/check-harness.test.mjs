@@ -84,3 +84,25 @@ test("CLI exits 1 on usage or missing file, 2 with file: rule lines", () => {
   assert.equal(res.status, 2);
   assert.match(res.stderr, /SKILL\.md: placeholder token left in/);
 });
+
+test("a UI repo's harness must run measure.mjs with --fail-on hl; a non-UI repo is exempt", () => {
+  const withGate = VALID.replace("ls artifacts/", "node tori-review/scripts/measure.mjs --matrix --fail-on hl\nls artifacts/");
+  assert.deepEqual(checkHarness(VALID, "verify-shop", false), []);
+  assert.deepEqual(checkHarness(VALID, "verify-shop", true), ["UI repo: the harness must run measure.mjs with --fail-on hl"]);
+  assert.deepEqual(checkHarness(withGate, "verify-shop", true), []);
+});
+
+test("CLI: repo with a UI-only file and no measure gate exits 2, a repo without UI files exits 0", () => {
+  const repo = (files) => {
+    const root = mkdtempSync(join(tmpdir(), "tori-ui-"));
+    mkdirSync(join(root, ".git"));
+    for (const f of files) writeFileSync(join(root, f), "");
+    mkdirSync(join(root, "verify-shop"));
+    writeFileSync(join(root, "verify-shop/SKILL.md"), VALID);
+    return join(root, "verify-shop/SKILL.md");
+  };
+  const ui = run([repo(["app.css"])]);
+  assert.equal(ui.status, 2);
+  assert.match(ui.stderr, /measure\.mjs/);
+  assert.equal(run([repo(["server.js"])]).status, 0);
+});
