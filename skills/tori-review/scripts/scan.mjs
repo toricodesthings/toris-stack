@@ -192,7 +192,7 @@ function changedLines(ref) {
   const out = new Map(git("ls-files", "--others", "--exclude-standard", "--full-name").split("\n").filter(Boolean).map((f) => [join(top, f), true]));
   let cur = null;
   for (const l of git("diff", "-U0", "--no-color", "--no-ext-diff", ref).split("\n")) {
-    const file = l.match(/^\+\+\+ b\/(.+)$/);
+    const file = l.replace(/\t$/, "").match(/^\+\+\+ b\/(.+)$/); // git adds a tab after names with spaces
     if (file) { cur = new Set(); out.set(join(top, file[1]), cur); continue; }
     const hunk = cur && l.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/);
     if (hunk) for (let n = 0; n < +(hunk[2] ?? 1); n++) cur.add(+hunk[1] + n);

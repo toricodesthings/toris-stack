@@ -63,3 +63,9 @@ test("package.json without pnpm exits 1 instead of skipping", () => {
   assert.equal(res.status, 1);
   assert.match(res.stderr, /pnpm not found/);
 });
+
+test("a staged file name with a space is still scanned", () => {
+  const res = run(repo({ "my page.html": "<p>Ship \u{1F680}</p>\n" }));
+  assert.notEqual(res.status, 0);
+  assert.match(res.stdout, /icon\.emoji/);
+});

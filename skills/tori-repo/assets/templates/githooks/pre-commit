@@ -36,14 +36,15 @@ if [ -n "$STACK" ]; then
   # shortcut: script files (.ts .js .mjs) are scanned only with a root design-contract.md, nested contracts are not found
   UI='tsx|jsx|svelte|vue|astro|html|css|scss|pcss'
   [ -f design-contract.md ] && UI="$UI|ts|js|mjs"
-  ui_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E "\\.($UI)$" || true)
-  if [ -n "$ui_files" ]; then
-    echo "$ui_files" | xargs node "$STACK/skills/tori-review/scripts/scan.mjs" --since HEAD --fail-on hl
-  fi
-  md_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.md$' | grep -v -E '^(developer-docs|design/[^/]+)/archive/' || true)
-  if [ -n "$md_files" ]; then
-    echo "$md_files" | xargs node "$STACK/skills/tori-agents-writing/scripts/unslop.mjs"
-  fi
+  # NUL-separated so staged names with spaces stay whole
+  PC="${TMPDIR:-/tmp}/pc.$$"
+  git diff --cached -z --name-only --diff-filter=ACM | grep -z -E "\\.($UI)$" > "$PC.ui" || true
+  git diff --cached -z --name-only --diff-filter=ACM | grep -z -E '\.md$' | grep -z -v -E '^(developer-docs|design/[^/]+)/archive/' > "$PC.md" || true
+  rc=0
+  if [ -s "$PC.ui" ]; then xargs -0 node "$STACK/skills/tori-review/scripts/scan.mjs" --since HEAD --fail-on hl < "$PC.ui" || rc=1; fi
+  if [ -s "$PC.md" ]; then xargs -0 node "$STACK/skills/tori-agents-writing/scripts/unslop.mjs" < "$PC.md" || rc=1; fi
+  rm -f "$PC.ui" "$PC.md"
+  [ "$rc" = 0 ] || exit 1
 fi
 
 if [ -n "$(git diff --cached --name-only --diff-filter=M -- 'developer-docs/archive/*' 'design/*/archive/*')" ]; then
