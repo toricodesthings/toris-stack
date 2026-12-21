@@ -3,7 +3,7 @@
 A one-off speedup tied to a measurement. Sustained improvement against a metric goes to [`achieve.md`](./achieve.md).
 
 1. Take a baseline on the real surface and vet it with [`benchmark-checklist.md`](../references/benchmark-checklist.md).
-2. Ground each hypothesis in the measured bottleneck (`Explain the Number`).
+2. Ground each hypothesis in the measured bottleneck (`Explain the Number`). When the profile does not name one, run [`forensics.md`](./forensics.md) first.
 3. Try these in order, and stop once the target is met:
    1. Don't do it.
    2. Don't do it again.

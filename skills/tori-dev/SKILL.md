@@ -4,7 +4,7 @@ description: >-
   Manual only: use it only when the user asks for tori-dev by name.
   Engineering front door: locks the goal and done predicate, routes new work
   to plan then implement, bugs straight to fix, and every other job to one of
-  13 playbooks, with 24 indexed principles. Workers build in fresh contexts,
+  14 playbooks, with 24 indexed principles. Workers build in fresh contexts,
   and a fresh worker proves each non-trivial change, never the builder.
 argument-hint: "[goal, plan path, or playbook]"
 disable-model-invocation: true
@@ -39,6 +39,7 @@ When the request is too vague to state a predicate, suggest `you-get-me` to the 
 | [`fix`](./playbooks/fix.md) | A bug, however large; it never gets a plan |
 | [`refine`](./playbooks/refine.md) | Structure changes and behavior stays the same |
 | [`perf`](./playbooks/perf.md) | A one-off speedup tied to a measurement |
+| [`forensics`](./playbooks/forensics.md) | A failure or slowdown the source cannot explain; diagnose it from a live process or captured artifact |
 | [`prototype`](./playbooks/prototype.md) | A non-UI fork to settle by running throwaway variants |
 | [`harness`](./playbooks/harness.md) | Create or maintain the project's `verify-<app>` harness |
 | [`proof`](./playbooks/proof.md) | The fresh-context verdict on one change |
@@ -50,7 +51,7 @@ When the request is too vague to state a predicate, suggest `you-get-me` to the 
 - New work goes to `plan`, then to `implement` once the user approves the plan.
 - A bug goes to `fix`, never to `plan`.
 - No row fits and the work adds behavior: `plan`.
-- Common chains: `resume` then the playbook it names; `investigate` then `fix` then `proof`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
+- Common chains: `resume` then the playbook it names; `investigate` then `fix` then `proof`; `forensics` then `fix` or `perf`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
 
 Sibling skills are manual-only, so read them by path:
 

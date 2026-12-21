@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `tori-dev` adds `forensics`: diagnose a failure from a live process or a captured profile, trace or log.
+
 - Bash hook no longer blocks read-only commands that mention `post-commit` alongside a `-n` flag such as `sed -n`.
 - Add `code` (adversarial diff review) and `qa` (live app verification) playbooks to `tori-review`.
 - Move `interrogate` and `blast-radius` into `tori-review`; `tori-dev` `proof` requires live `qa` sign-off.
