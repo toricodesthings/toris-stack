@@ -292,22 +292,23 @@ function handlePostToolUse(payload, portable, dataDir) {
     );
   }
 
+  checkDocLinks(paths, root, portable);
+}
+
+function checkDocLinks(paths, root, portable) {
   const devDocsDir = join(root, "developer-docs") + sep;
   const docs = paths.filter(
     (p) => /^(AGENTS|CLAUDE)\.md$/.test(basename(p)) || p.startsWith(devDocsDir),
   );
-  if (docs.length && isToriRepo(root)) {
-    const target = docs.every((p) => p.startsWith(devDocsDir))
-      ? join(root, "developer-docs")
-      : root;
-    const links = runCmd(
-      "python3",
-      ["-I", LINKS_PY, target, "--skip", "archive", "--skip", "templates"],
-      root,
-    );
-    if (links.status !== 0)
-      emitContext("broken documentation links", links.stdout + links.stderr, portable);
-  }
+  if (!docs.length || !isToriRepo(root)) return;
+  const target = docs.every((p) => p.startsWith(devDocsDir)) ? join(root, "developer-docs") : root;
+  const links = runCmd(
+    "python3",
+    ["-I", LINKS_PY, target, "--skip", "archive", "--skip", "templates"],
+    root,
+  );
+  if (links.status !== 0)
+    emitContext("broken documentation links", links.stdout + links.stderr, portable);
 }
 
 function checkChangedRepo(dirty, root, base) {
