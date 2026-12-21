@@ -63,14 +63,19 @@ function repoRootOf(file) {
   }
 }
 
-export function checkHarness(markdown, folderName, uiRepo = false) {
-  const fm = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-  if (!fm) return ["missing frontmatter"];
+function frontmatterIssues(fm, folderName) {
   const out = [];
-  const name = frontmatterField(fm[1], "name"), description = frontmatterField(fm[1], "description");
+  const name = frontmatterField(fm, "name"), description = frontmatterField(fm, "description");
   if (name !== folderName) out.push(`name "${name}" must equal its folder "${folderName}"`);
   if (!name.startsWith("verify-")) out.push(`name "${name}" must start with verify-`);
   if (description.length < 1 || description.length > 400) out.push(`description is ${description.length} chars: 1 to 400`);
+  return out;
+}
+
+export function checkHarness(markdown, folderName, uiRepo = false) {
+  const fm = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!fm) return ["missing frontmatter"];
+  const out = frontmatterIssues(fm[1], folderName);
   const found = sections(markdown.slice(fm[0].length)).filter((s) => SECTIONS.includes(s.name));
   if (found.map((s) => s.name).join() !== SECTIONS.join()) out.push(`H2 sections must be ${SECTIONS.join(", ")}, in that order`);
   if (PLACEHOLDER.test(markdown)) out.push("placeholder token left in (TODO, TBD, <command>, <app>)");
