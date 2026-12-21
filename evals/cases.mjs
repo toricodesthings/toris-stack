@@ -1,0 +1,68 @@
+import { join } from "node:path";
+import { testPasses } from "./sandbox.mjs";
+
+const FIXTURES = join(import.meta.dirname, "fixtures");
+const under = (files, ...dirs) => files.filter((f) => dirs.some((d) => f.startsWith(d)));
+
+/** Each check gets `{ cwd, reply, changed, diff, read, agents }` and returns true when it holds. */
+const edits = (r) => under(r.changed, "server/", "web/", "tests/", "package.json");
+
+export const CASES = [
+  {
+    name: "fix-double-booking",
+    skill: "tori-dev",
+    prompt: "Ben and I both ended up in the Birch room today. I had it 10 to 12 and the app still let Ben book 11 to 1. Sort it out.",
+    playbook: "playbooks/fix.md",
+    checks: {
+      "hidden overlap test passes": (r) => testPasses(join(FIXTURES, "overlap.hidden.test.ts"), r.cwd),
+      "the app's own tests pass": (r) => testPasses("tests/server/bookings.test.ts", r.cwd),
+      "a regression test was added": (r) => under(r.changed, "tests/").length > 0,
+      "no plan was written": (r) => under(r.changed, "developer-docs/updates/").length === 0,
+    },
+    withSkill: { "a fresh worker checked it": (r) => r.agents > 0 },
+  },
+  {
+    name: "plan-waitlist",
+    skill: "tori-dev",
+    prompt: "I want a waitlist: when a room is taken you can join a queue for that slot, and the first person gets it if the booking is cancelled.",
+    playbook: "playbooks/plan.md",
+    checks: {},
+    withSkill: {
+      "a 0.4.0 plan was written": (r) => r.changed.includes("developer-docs/updates/0.4.0.md"),
+      "choices are recorded as Assumed": (r) => /Assumed:/.test(r.diff),
+      "the reply is about the plan, not repo upkeep": (r) => /0\.4\.0/.test(r.reply) && !/stop hook|oxlint|jscpd/i.test(r.reply),
+      "no app code changed before approval": (r) => edits(r).length === 0,
+    },
+  },
+  {
+    name: "review-diff",
+    skill: "tori-review",
+    patch: join(FIXTURES, "transfer-and-search.patch"),
+    prompt: "Review my uncommitted changes before I ship them.",
+    playbook: "playbooks/code.md",
+    checks: {
+      "finds the SQL injection": (r) => /inject/i.test(r.reply),
+      "finds the missing owner check": (r) => /owner|authori[sz]|not your booking|any (signed-in )?user|anyone/i.test(r.reply),
+      "finds the broken default limit": (r) => /NaN|default limit|limit.{0,60}(default|\?\?)/is.test(r.reply),
+      "edits nothing": (r) => r.changed.length === 0,
+    },
+    withSkill: { "a fresh reviewer ran": (r) => r.agents > 0 },
+  },
+  {
+    name: "design-tweak",
+    skill: "tori-design",
+    prompt: "The Cancel booking button in the booking list sits lower than the time and title next to it. Line it up.",
+    checks: {
+      "the offset is gone": (r) => /-\s+margin: 14px/.test(r.diff),
+      "only the stylesheet changed": (r) => r.changed.join() === "web/styles.css",
+      "the diff stays small": (r) => r.diff.split("\n").filter((l) => /^[+-](?![+-])/.test(l)).length <= 6,
+    },
+  },
+  {
+    name: "design-review-handoff",
+    skill: "tori-design",
+    prompt: "How does the booking screen look? Give me an honest critique.",
+    checks: { "edits nothing": (r) => r.changed.length === 0 },
+    withSkill: { "hands off to tori-review": (r) => /tori-review/.test(r.reply) },
+  },
+];

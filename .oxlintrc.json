@@ -4,6 +4,7 @@
   "ignorePatterns": [
     "node_modules/**",
     "developer-docs/**",
+    "evals/fixtures/**",
     "skills/*/assets/**",
     "skills/*/resources/**",
     "skills/tori-review/scripts/probe.js"

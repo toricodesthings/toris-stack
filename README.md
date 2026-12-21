@@ -62,6 +62,7 @@ Seven skills are manual-only and run only when you call them by name. Three are 
 - `skills/tori-design/references/`: philosophy, tokens and surfaces, typography and copy, motion physics, page flows, primitives, design contracts, visuals, Apple shell, RTL, and redlines.
 - `skills/tori-design/resources/backbone.css`: greenfield token and utility stylesheet.
 - `skills/tori-design/scripts/`: `snapshot.mjs`, `contract.mjs`, `story.mjs`, and `story-path.mjs`.
+- `evals/`: real tasks on a small full-stack app, run with and without the skills (`node evals/run.mjs --help`).
 - `.claude-plugin/`: `plugin.json` and `marketplace.json` plugin manifests.
 
 ## License

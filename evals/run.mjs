@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+// Runs each case in a fresh sandboxed copy of the fixture app and grades what the agent left behind.
+import { spawn, spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { CASES } from "./cases.mjs";
+import { agentSandbox, sandboxWorks } from "./sandbox.mjs";
+
+const USAGE = `node evals/run.mjs [--models haiku,sonnet,opus] [--case name] [--baseline] [--jobs 4] [--budget 5]
+Uses your own Claude plan or API key. CLAUDE_BIN names the claude binary when it is not on PATH.
+Needs bwrap (Linux), which keeps each run off the rest of your disk.`;
+let opts;
+try {
+  opts = parseArgs({
+    options: {
+      models: { type: "string", default: "haiku,sonnet,opus" },
+      case: { type: "string" },
+      baseline: { type: "boolean", default: false },
+      jobs: { type: "string", default: "4" },
+      budget: { type: "string", default: "5" },
+      help: { type: "boolean", default: false },
+    },
+  }).values;
+} catch (error) {
+  console.error(`${error.message}\n${USAGE}`);
+  process.exit(1);
+}
+if (opts.help) {
+  console.log(USAGE);
+  process.exit(0);
+}
+const cases = CASES.filter((c) => !opts.case || c.name === opts.case);
+if (!cases.length || !(Number(opts.jobs) >= 1)) {
+  console.error(`Unknown case or bad --jobs\n${USAGE}`);
+  process.exit(1);
+}
+
+if (!sandboxWorks()) {
+  console.error(`bwrap does not work here\n${USAGE}`);
+  process.exit(1);
+}
+
+const ROOT = join(import.meta.dirname, "..");
+const OUT = mkdtempSync(join(tmpdir(), "tori-evals-"));
+const TIMEOUT_MS = 25 * 60_000;
+function git(cwd, ...args) {
+  const run = spawnSync("git", ["-c", "user.name=eval", "-c", "user.email=eval@localhost", ...args], { cwd, encoding: "utf8" });
+  if (run.status !== 0) throw new Error(`git ${args.join(" ")}: ${run.stderr}`);
+  return run.stdout;
+}
+
+function workspace(test, id) {
+  const cwd = join(OUT, id, "roomly");
+  cpSync(join(ROOT, "evals/fixtures/roomly"), cwd, { recursive: true });
+  git(cwd, "init", "-q", "-b", "main");
+  git(cwd, "config", "user.name", "eval");
+  git(cwd, "config", "user.email", "eval@localhost");
+  git(cwd, "add", "-A");
+  git(cwd, "commit", "-qm", "chore: roomly 0.3.0");
+  git(cwd, "tag", "base");
+  if (test.patch) git(cwd, "apply", test.patch);
+  return cwd;
+}
+
+/** Grades from its own git folder, which the agent cannot write, so no config it left behind ever runs. */
+function grader(cwd, id) {
+  const repo = [`--git-dir=${join(OUT, "grading", id)}`, `--work-tree=${cwd}`];
+  git(cwd, ...repo, "init", "-q");
+  return {
+    snapshot() {
+      git(cwd, ...repo, "add", "-A");
+      return git(cwd, ...repo, "write-tree").trim();
+    },
+    diff: (...args) => git(cwd, ...repo, "diff", ...args),
+  };
+}
+
+function claude(cwd, model, prompt, withSkill) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^CLAUDE(CODE|_CODE_|_PID|_EFFORT|_AGENT)/.test(k)));
+  const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence"];
+  args.push("--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Read,Write,Edit,Agent,Skill");
+  args.push("--max-budget-usd", opts.budget);
+  if (withSkill) args.push("--plugin-dir", ROOT, "--add-dir", ROOT);
+  return new Promise((done) => {
+    const child = spawn("bwrap", [...agentSandbox(join(cwd, "..")), process.env.CLAUDE_BIN ?? "claude", ...args], { cwd, env, stdio: ["ignore", "pipe", "pipe"], timeout: TIMEOUT_MS });
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (err += d));
+    child.on("error", (e) => done({ out, err: String(e) }));
+    child.on("close", () => done({ out, err }));
+  });
+}
+
+function parseTrace(out) {
+  const events = out.split("\n").flatMap((line) => {
+    try {
+      return [JSON.parse(line)];
+    } catch {
+      return [];
+    }
+  });
+  const uses = events.filter((e) => e.type === "assistant").flatMap((e) => e.message.content.filter((c) => c.type === "tool_use"));
+  const inputs = (...names) => uses.filter((u) => names.includes(u.name)).map((u) => u.input);
+  const unfinished = { is_error: true, result: "", total_cost_usd: 0, duration_ms: 0, permission_denials: [] };
+  const end = { ...unfinished, ...events.findLast((e) => e.type === "result") };
+  return {
+    ok: end.subtype === "success" && !end.is_error,
+    reply: end.result,
+    cost: end.total_cost_usd,
+    seconds: Math.round(end.duration_ms / 1000),
+    denied: end.permission_denials.length,
+    agents: inputs("Agent", "Task").length,
+    read: JSON.stringify(inputs("Read", "Bash", "Agent", "Task")),
+  };
+}
+
+async function runCase({ test, model, arm }) {
+  const id = `${test.name}.${model}.${arm}`;
+  const cwd = workspace(test, id);
+  const grade = grader(cwd, id);
+  const before = grade.snapshot();
+  const withSkill = arm === "skill";
+  const { out, err } = await claude(cwd, model, withSkill ? `/toris-stack:${test.skill} ${test.prompt}` : test.prompt, withSkill);
+  writeFileSync(join(OUT, id, "trace.jsonl"), out);
+  const after = grade.snapshot();
+  const run = {
+    ...parseTrace(out),
+    cwd,
+    changed: grade.diff("--name-only", before, after).split("\n").filter(Boolean),
+    diff: grade.diff(before, after),
+  };
+  writeFileSync(join(OUT, id, "reply.md"), run.reply || err);
+  const checks = { ...test.checks, ...(withSkill && test.withSkill) };
+  if (withSkill && test.playbook) checks["opened the right playbook"] = (r) => r.read.includes(test.playbook);
+  const failed = Object.entries(checks).filter(([, holds]) => !holds(run)).map(([name]) => name);
+  if (!run.ok) failed.unshift("the run finished");
+  const total = Object.keys(checks).length + 1;
+  const row = { id, passed: total - failed.length, total, failed, cost: run.cost, seconds: run.seconds, denied: run.denied, agents: run.agents, changed: run.changed };
+  console.log(`${failed.length ? "FAIL" : "ok  "} ${id}  ${row.passed}/${total}  $${run.cost.toFixed(2)}  ${run.seconds}s${failed.length ? `  missed: ${failed.join("; ")}` : ""}`);
+  return row;
+}
+
+const arms = opts.baseline ? ["skill", "plain"] : ["skill"];
+const queue = arms.flatMap((arm) => opts.models.split(",").flatMap((model) => cases.map((test) => ({ test, model, arm }))));
+const rows = [];
+console.log(`${queue.length} runs, output in ${OUT}`);
+await Promise.all(
+  Array.from({ length: Number(opts.jobs) }, async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) rows.push(await runCase(job));
+  }),
+);
+writeFileSync(join(OUT, "results.json"), JSON.stringify(rows, null, 2));
+const missed = rows.filter((r) => r.failed.length).length;
+console.log(`${rows.length - missed}/${rows.length} runs met every check · $${rows.reduce((sum, r) => sum + r.cost, 0).toFixed(2)}`);
+process.exit(missed ? 2 : 0);
