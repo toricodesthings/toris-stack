@@ -13,7 +13,7 @@ A wireframe runs the real frontend. Build the kit on the stack the app runs.
 - **Minimum seams:** swap only modules that require a live backend (network, auth, persistence) for deterministic fixtures. Avoid aliasing or forking any UI module.
 - **Roles, not prescribed filenames:** every kit implements the roles in §2 using whatever file layout and naming conventions the app's stack already uses.
 - **Option = `index.html` + `option.css`:** each option folder under `drafts/<feature>/NN-<name>/` copies `assets/kit/option.html` and adds an `option.css` holding only the delta over the app's real stylesheet. `option.css` declares zero tokens, colours, text sizes, radii, durations, or z-values (`tori-design` §0).
-- **Never drifts:** a failing test in the repo's test suite enforces the three drift checks in §5.
+- **Never drifts:** a failing test in the repo's test suite enforces the four drift checks in §5.
 - **Catalogue completeness:** a new primitive, shared component, or icon is not done until it is rendered on the kit's component catalogue.
 - **Zero external dependencies:** no CDN links, external font services, or third-party scripts (same rule as `tori-design`).
 - **Optional gallery:** a root `index.html` gallery listing active sets is optional; when present, it enforces one active set per feature and records archive reasons.
@@ -62,11 +62,12 @@ When a repository has an older static wireframe folder with copied CSS or duplic
 
 ## 5. Drift Test Specification
 
-Write one automated test in the repository's own test runner covering all three checks below. Skip the test cleanly when `developer-docs/` is absent (for example in a trimmed distribution checkout).
+Write one automated test in the repository's own test runner covering all four checks below. Skip the test cleanly when `developer-docs/` is absent (for example in a trimmed distribution checkout).
 
 1. **Catalogue completeness:** read every exported primitive, shared component, and icon from the app's UI source tree and assert each export appears in the kit's component catalogue. Fail with the missing symbol names.
 2. **Zero custom properties in `kit.css`:** scan `developer-docs/design/wireframes/app-kit/kit.css` and fail if it contains any CSS custom property declaration (`--<name>:`). `kit.css` may consume `var(--...)` from the app's stylesheet, never define new ones.
 3. **Zero inline icon paths in kit code:** scan every source file inside `app-kit/` and fail if any file contains an inline `<path` element. Icons must be imported from the app's real icon module.
+4. **Zero shared values in `option.css`:** scan every `drafts/*/*/option.css` and fail if it declares a `border-radius`, a `transition` or `animation` duration literal, or a numeric `z-index`. The `tori-repo` scan's `wireframe-kit` check does this too.
 
 ---
 

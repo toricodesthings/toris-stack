@@ -9,3 +9,6 @@ export const HYPE_RE = new RegExp(`\\b(${HYPE_WORDS.join("|")})\\b`, "i");
 export const GENERIC_VERBS = ["Submit", "OK", "Manage", "Click here"];
 // Social-proof claims that need the user's own numbers (rule copy.unverified-claim).
 export const CLAIM_RE = /Trusted by \d|\d[\d,]*\+ (?:teams|users|customers|companies)|★{3,}/;
+
+// Empty words the Five-Line Direction bans (philosophy-and-laws.md 1B), checked in option names and captions.
+export const DIRECTION_WORDS = ["clean", "modern", "sleek", "minimal", "premium", "cutting-edge", "seamless"];

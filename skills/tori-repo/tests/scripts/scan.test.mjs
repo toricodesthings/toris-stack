@@ -431,13 +431,15 @@ test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
   }
 });
 
+const OPTION_HTML = (name, caption) => `<link rel="stylesheet" href="/developer-docs/design/wireframes/app-kit/kit.css" />\n<script type="module">import { mount } from "/developer-docs/design/wireframes/app-kit/mount"; mount({ name: "${name}", caption: "${caption}" });</script>\n`;
+
 test("wireframe-kit: clean fixture passes; (a) stray file, (b) missing app-kit, (c) option not loading kit, (d) missing kit test fail", () => {
   const clean = repo({
     "developer-docs/design/wireframes/app-kit/kit.css": ".wf-caption { position: fixed; }\n",
-    "developer-docs/design/wireframes/drafts/home/01-calm/index.html": '<link rel="stylesheet" href="/developer-docs/design/wireframes/app-kit/kit.css" />\n',
+    "developer-docs/design/wireframes/drafts/home/01-calm/index.html": OPTION_HTML("01 Calm", "This option bets that one quiet sheet reads fastest."),
     "tests/kit.test.mjs": 'const p = "developer-docs/design/wireframes/app-kit/kit.css";\n',
   });
-  assert.deepEqual(scan(clean).findings.filter((f) => f.id === "wireframe-kit"), []);
+  assert.deepEqual(scan(clean).findings.filter((f) => f.id === "wireframe-kit" && f.level === "error" && /01-calm/.test(f.where)), []);
 
   // (a) design work outside design/<subject>/{drafts,final,archive}/
   const strayRoot = repo({ "developer-docs/design/mock.html": "<html />\n" });
@@ -524,4 +526,23 @@ test("templates and all 9 skills carry no caps or effort words", () => {
     const issues = legacyIssues(readFileSync(f, "utf8")).filter((m) => !/references\//.test(f) || !/file tree/.test(m));
     assert.deepEqual(issues, [], f);
   }
+});
+
+test("wireframe-kit options: count, NN, name, caption, empty words and option.css values", () => {
+  const BET = "This option bets that rows beat cards.";
+  const draft = (n, name, caption, extra = {}) => ({
+    [`developer-docs/design/wireframes/drafts/home/${n}/index.html`]: OPTION_HTML(name, caption),
+    ...extra,
+  });
+  const set = (...parts) => repo({ "developer-docs/design/wireframes/app-kit/kit.css": "", "tests/kit.test.mjs": "app-kit", ...Object.assign({}, ...parts) });
+  const errors = (r) => scan(r).findings.filter((f) => f.id === "wireframe-kit" && f.level === "error").map((f) => f.msg);
+  const three = [draft("01-a", "01 Rows", BET), draft("02-b", "02 Card", BET), draft("03-c", "03 Rail", BET)];
+  assert.deepEqual(errors(set(...three)), []);
+  assert.ok(errors(set(...three.slice(0, 2))).some((m) => /2 options/.test(m)));
+  assert.ok(errors(set(draft("01-a", "Rows", BET))).some((m) => /must start with NN/.test(m)));
+  assert.ok(errors(set(draft("01-a", "01 Rows", "A card layout."))).some((m) => /This option bets that/.test(m)));
+  assert.ok(errors(set(draft("01-a", "01 Rows", "This option bets that a clean page wins."))).some((m) => /"clean"/.test(m)));
+  assert.ok(errors(set(...three.slice(0, 2), draft("01-z", "03 Rail", BET))).some((m) => /NN 01 is already used/.test(m)));
+  assert.ok(errors(set(draft("01-a", "01 Rows", BET, { "developer-docs/design/wireframes/drafts/home/01-a/option.css": ".a { border-radius: 12px; }\n" }))).some((m) => /option\.css declares/.test(m)));
+  assert.deepEqual(errors(set(draft("01-a", "01 Rows", BET, { "developer-docs/design/wireframes/drafts/home/01-a/option.css": ".a { margin: 8px; }\n" }))), []);
 });

@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DIRECTION_WORDS } from "../../tori-design/scripts/lexicon.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = readFileSync(join(HERE, "../assets/templates/AGENTS.root.md"), "utf8");
@@ -188,6 +189,29 @@ export function checkSkillDir(dir, name, knownSkills = []) {
   return out;
 }
 
+const OPTION_CSS_SHARED = /border-radius\s*:|(?:transition|animation)[\w-]*\s*:[^;]*\b\d*\.?\d+m?s\b|z-index\s*:\s*-?\d/;
+const DIRECTION_RE = new RegExp(`\\b(${DIRECTION_WORDS.join("|")})\\b`, "i");
+
+// One feature's drafts: 3 options (1 once a candidate is promoted), each a well-formed mount() with a unique NN.
+function checkOptionSet(feat, options, wellFormed, usedNumbers, has, read, add) {
+  if (![1, 3].includes(options.length)) add("error", "wireframe-kit", feat, `${options.length} options: exactly 3, or 1 once a candidate is promoted`);
+  for (const opt of wellFormed) {
+    const optRel = `${feat}/${opt}`;
+    const nn = opt.match(/^(\d{2})-/)?.[1];
+    if (nn && usedNumbers.get(nn) && usedNumbers.get(nn) !== opt) add("error", "wireframe-kit", optRel, `NN ${nn} is already used by ${usedNumbers.get(nn)}`);
+    if (nn) usedNumbers.set(nn, opt);
+    const call = read(`${optRel}/index.html`).match(/mount\(\s*\{([\s\S]*?)\}\s*\)/)?.[1];
+    if (call === undefined) { add("error", "wireframe-kit", optRel, "index.html must call mount({ name, caption })"); continue; }
+    const field = (key) => call.match(new RegExp(`${key}\\s*:\\s*(["'\`])(.*?)\\1`))?.[2] ?? "";
+    const [name, caption] = [field("name"), field("caption")];
+    if (!/^\d{2} \S/.test(name)) add("error", "wireframe-kit", optRel, `name "${name}" must start with NN and a space, like "01 Grouped rows"`);
+    if (!caption.startsWith("This option bets that")) add("error", "wireframe-kit", optRel, 'caption must start with "This option bets that"');
+    const banned = `${name} ${caption}`.match(DIRECTION_RE)?.[1];
+    if (banned) add("error", "wireframe-kit", optRel, `"${banned}" is an empty Five-Line Direction word: say what the option bets on`);
+    if (has(`${optRel}/option.css`) && OPTION_CSS_SHARED.test(read(`${optRel}/option.css`))) add("error", "wireframe-kit", `${optRel}/option.css`, "option.css declares a radius, duration or z-index: those live in the app's tokens");
+  }
+}
+
 function checkWireframeKit(root, has, read, files, add) {
   if (!has("developer-docs/design")) return;
   const designRoot = join(root, "developer-docs/design");
@@ -215,12 +239,18 @@ function checkWireframeKit(root, has, read, files, add) {
   if (existsSync(draftsDir)) {
     for (const feat of readdirSync(draftsDir, { withFileTypes: true })) {
       if (!feat.isDirectory()) continue;
-      for (const opt of readdirSync(join(draftsDir, feat.name), { withFileTypes: true })) {
-        if (!opt.isDirectory()) continue;
-        const optRel = `developer-docs/design/wireframes/drafts/${feat.name}/${opt.name}`;
-        const htmlRel = `${optRel}/index.html`;
-        if (!has(htmlRel) || !read(htmlRel).includes("app-kit/")) add("error", "wireframe-kit", optRel, "option folder must contain index.html loading from app-kit/");
+      const featRel = `developer-docs/design/wireframes/drafts/${feat.name}`;
+      const options = readdirSync(join(draftsDir, feat.name), { withFileTypes: true }).filter((o) => o.isDirectory()).map((o) => o.name);
+      const usedNumbers = new Map();
+      const archived = join(root, `developer-docs/design/wireframes/archive/${feat.name}`);
+      if (existsSync(archived)) for (const a of readdirSync(archived)) { const n = a.match(/^(\d{2})-/)?.[1]; if (n) usedNumbers.set(n, a); }
+      const wellFormed = [];
+      for (const opt of options) {
+        const htmlRel = `${featRel}/${opt}/index.html`;
+        if (!has(htmlRel) || !read(htmlRel).includes("app-kit/")) add("error", "wireframe-kit", `${featRel}/${opt}`, "option folder must contain index.html loading from app-kit/");
+        else wellFormed.push(opt);
       }
+      checkOptionSet(featRel, options, wellFormed, usedNumbers, has, read, add);
     }
   }
   const testFiles = files.filter((f) => !f.startsWith("developer-docs/") && (TEST_FILE.test(f) || /(^|\/)tests\//.test(f)));
