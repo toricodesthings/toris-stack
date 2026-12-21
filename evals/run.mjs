@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { CASES } from "./cases.mjs";
-import { agentSandbox, sandboxWorks } from "./sandbox.mjs";
+import { agentCommand, sandboxWorks } from "./sandbox.mjs";
 
 const USAGE = `node evals/run.mjs [--models haiku,sonnet,opus] [--case name] [--baseline] [--jobs 4] [--budget 5]
 Uses your own Claude plan or API key. CLAUDE_BIN names the claude binary when it is not on PATH.
@@ -38,7 +38,7 @@ if (!cases.length || !(Number(opts.jobs) >= 1)) {
 }
 
 if (!sandboxWorks()) {
-  console.error(`bwrap does not work here\n${USAGE}`);
+  console.error(`claude was not found, or bwrap does not work here\n${USAGE}`);
   process.exit(1);
 }
 
@@ -78,13 +78,13 @@ function grader(cwd, id) {
 }
 
 function claude(cwd, model, prompt, withSkill) {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^CLAUDE(CODE|_CODE_|_PID|_EFFORT|_AGENT)/.test(k)));
   const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence"];
   args.push("--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Read,Write,Edit,Agent,Skill");
   args.push("--max-budget-usd", opts.budget);
   if (withSkill) args.push("--plugin-dir", ROOT, "--add-dir", ROOT);
+  const command = agentCommand(cwd, args);
   return new Promise((done) => {
-    const child = spawn("bwrap", [...agentSandbox(join(cwd, "..")), process.env.CLAUDE_BIN ?? "claude", ...args], { cwd, env, stdio: ["ignore", "pipe", "pipe"], timeout: TIMEOUT_MS });
+    const child = spawn("bwrap", command.args, { cwd, env: command.env, stdio: ["ignore", "pipe", "pipe"], timeout: TIMEOUT_MS });
     let out = "";
     let err = "";
     child.stdout.on("data", (d) => (out += d));

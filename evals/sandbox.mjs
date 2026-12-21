@@ -1,25 +1,35 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
-const CONFIG = join(homedir(), ".claude");
-const BASE = "--ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --unshare-pid --die-with-parent".split(" ");
-const bind = (flag, paths) => paths.filter(existsSync).flatMap((path) => [flag, path, path]);
-const hide = (names) => names.map((name) => join(homedir(), name)).filter(existsSync).flatMap((path) => ["--tmpfs", path]);
+const HOME = homedir();
+const CREDENTIALS = join(HOME, ".claude/.credentials.json");
+const which = (name) => spawnSync("sh", ["-c", 'command -v "$1"', "sh", name], { encoding: "utf8" }).stdout.trim();
+const real = (path) => (path && existsSync(path) ? realpathSync(path) : "");
+export const CLAUDE = real(process.env.CLAUDE_BIN ?? which("claude"));
 
-/** An agent run writes only to its own folder, `/tmp` and Claude's session state, never to your settings. */
-export function agentSandbox(home) {
-  const locked = ["settings.json", "CLAUDE.md", "skills", "plugins", "projects"].map((name) => join(CONFIG, name));
-  return [...BASE, ...hide([".ssh"]), ...bind("--bind", [home, CONFIG]), ...bind("--ro-bind", [ROOT, ...locked])];
+const readable = (paths) => paths.filter((path) => path && existsSync(path)).flatMap((path) => ["--ro-bind", path, path]);
+// Home, /run, /mnt and /tmp start empty, so no run sees your files, tokens or host sockets.
+const BASE = [
+  ..."--ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /mnt --unshare-pid --die-with-parent".split(" "),
+  "--tmpfs",
+  HOME,
+  ...readable([ROOT, dirname(dirname(real(process.execPath))), process.env.PNPM_HOME, real("/etc/resolv.conf")]),
+];
+const envOf = (names) => Object.fromEntries(names.filter((name) => process.env[name]).map((name) => [name, process.env[name]]));
+
+/** Only the app copy is writable. Claude's login is readable, because the run needs it to call the model. */
+export function agentCommand(cwd, args) {
+  const env = envOf(["PATH", "HOME", "LANG", "ANTHROPIC_API_KEY"]);
+  return { args: [...BASE, ...readable([CLAUDE, CREDENTIALS]), "--bind", cwd, cwd, CLAUDE, ...args], env };
 }
 
-/** Runs a test over code the agent wrote: no network, no credentials, nothing writable but the app copy. */
+/** Runs a test over code the agent wrote, with no network and no login. */
 export function testPasses(test, cwd) {
-  const args = [...BASE, "--unshare-net", ...hide([".ssh", ".claude"]), ...bind("--bind", [cwd]), ...bind("--ro-bind", [ROOT])];
-  const env = { PATH: process.env.PATH, EVAL_APP: cwd };
-  return spawnSync("bwrap", [...args, "node", "--test", test], { cwd, env, timeout: 60_000 }).status === 0;
+  const args = [...BASE, "--unshare-net", "--bind", cwd, cwd, process.execPath, "--test", test];
+  return spawnSync("bwrap", args, { cwd, env: { ...envOf(["PATH", "HOME"]), EVAL_APP: cwd }, timeout: 60_000 }).status === 0;
 }
 
-export const sandboxWorks = () => spawnSync("bwrap", [...BASE, "true"]).status === 0;
+export const sandboxWorks = () => Boolean(CLAUDE) && spawnSync("bwrap", [...BASE, "true"]).status === 0;
