@@ -258,3 +258,12 @@ test("--matrix runs four contexts and applies the contract's theme-attribute", (
   assert.deepEqual(runs.map((r) => r.findings.some((f) => f.id === "copy.hype-word")), [false, true, false, true]);
   assert.match(res.stdout, /matrix: /);
 });
+
+test("color.base-chroma flags a jarring ground; layout.alignment-lines flags a lone edge just off a shared line", () => {
+  const page = (ground, off) => `<style>body { margin: 0; background: ${ground}; color: #101828; } p { margin: 16px 0; padding: 0 40px; } .off { padding-inline-start: ${off}px; }</style>
+    <p>One on the forty line</p><p>Two on the forty line</p><p class="off">Edge beside the line</p>`;
+  const bad = measureIds(page("oklch(0.6 0.15 250)", 46), { args: ["--no-discover"] }).ids;
+  assert.ok(bad.has("color.base-chroma") && bad.has("layout.alignment-lines"), [...bad].join(", "));
+  const good = measureIds(page("oklch(0.6 0.02 250)", 40), { args: ["--no-discover"] }).ids;
+  assert.ok(!good.has("color.base-chroma") && !good.has("layout.alignment-lines"), [...good].join(", "));
+});

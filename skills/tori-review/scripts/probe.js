@@ -583,6 +583,12 @@
     const d = b[0].x - a.at(-1).x;
     if (d <= T("space.near-miss-edge", "near")) add(9, 2, "near-miss-edge", b[0].el, `starts at ${+b[0].x.toFixed(1)}px, ${+d.toFixed(1)}px from the line at ${+a.at(-1).x.toFixed(1)}px (${sel(a.at(-1).el)})`);
   }
+  // A start edge used by one element that sits just off a line two or more elements share: snap it onto that line.
+  const nearLine = T("layout.alignment-lines", "near");
+  for (const lone of alignLines.filter((l) => l.length === 1)) {
+    const shared = alignLines.filter((l) => l.length >= 2).map((l) => ({ l, d: Math.abs(l[0].x - lone[0].x) })).filter(({ d }) => d <= nearLine).sort((p, q) => p.d - q.d)[0];
+    if (shared) add(6, null, "alignment-lines", lone[0].el, `starts at ${+lone[0].x.toFixed(1)}px, ${+shared.d.toFixed(1)}px from the line at ${+shared.l[0].x.toFixed(1)}px that ${shared.l.length} elements share`);
+  }
   // A label that wraps or spills out of its box; cards made clickable (paragraphs, long text) are not labels.
   for (const el of interactive) {
     if (!el.matches("button,[role=button],[role=tab],.btn") || el.querySelector("p,h1,h2,h3,h4,h5,h6,ul,ol") || el.innerText.trim().length > 60) continue;
@@ -690,6 +696,9 @@
     if (textEls.has(el) || el.tagName.toLowerCase() === "svg") addHue(rgba(s.color), a * 0.25, el, el.tagName.toLowerCase() === "svg" ? "icon" : "text");
     if (bg[3] > 0.999 && a > varea * 0.25 && ((bg[0] === 255 && bg[1] === 255 && bg[2] === 255) || Math.max(bg[0], bg[1], bg[2]) <= 11)) add(2, 5, "stark-slab", el, `rgb(${bg.slice(0, 3).join(" ")}) over ${Math.round((a / varea) * 100)}% of the view`);
   }
+  const baseGround = bgOf(document.body);
+  const baseC = baseGround ? oklch(baseGround)[1] : 0;
+  if (baseC > T("color.base-chroma", "max")) add(4, null, "base-chroma", document.body, `base ground oklch C ${baseC.toFixed(3)} is above ${T("color.base-chroma", "max")}`);
   const fams = Object.values(families).sort((a, b) => b.area - a.area).map((f) => ({ ...f, share: +((f.area / varea) * 100).toFixed(2) }));
   if (!fams.length) add(4, 6, "no-accent", null, `no colour on screen reaches accent chroma (oklch C >= ${T("color.no-accent", "chroma")})`);
   else if (fams[1] && fams[1].area >= fams[0].area * T("color.competing-accents", "ratio")) add(4, 6, "competing-accents", null, `${fams[0].hue} ${fams[0].share}% vs ${fams[1].hue} ${fams[1].share}% of the view: is one the primary and the other a supporting hue with a named job?`);

@@ -23,7 +23,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `color.no-accent` | 4 | 6 | measure | `chroma=0.07` | Some colour on screen reaches accent chroma (`oklch` C ≥ 0.07). | tokens §1G |
 | `color.competing-accents` | 4 | 6 | measure | `ratio=0.5` | One primary accent: two hues of near-equal weight compete. | tokens §1G |
 | `color.accent-not-scarce` | 4 | | measure | `share=15` | The accent covers a few percent of the view, not a wash. | tokens §1G |
-| `color.base-chroma` | 4 | | judgment | `max=0.07` | Base ground chroma ≤ 0.07, tinted but never jarring; every element above the base is more vivid than it. | tokens §1A |
+| `color.base-chroma` | 4 | | measure | `max=0.07` | Base ground chroma ≤ 0.07, tinted but never jarring; every element above the base is more vivid than it. | tokens §1A |
 | `color.world` | 4 | | judgment |  | Every hue traces to the world base, the one accent, or live content. | tokens §1D |
 | `token.undeclared` | 3 | | scan |  | With a contract: a `--token:` is declared only in the contract's token files (runtime vars `--radix-*`, `--vt*`, `--app*` excepted), and every token the contract lists is declared there. | design-contract |
 | `token.undefined` | 3 | | scan |  | `var(--x)` with no fallback names a token declared nowhere: not in the scanned source, the contract's token files, or a script that sets it. | design-contract |
@@ -36,7 +36,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `flow.focus-jumps-back` | 5 | | measure |  | Tab order never jumps up the page. | flows §2 |
 | `layout.box-in-box` | 6 | | measure |  | No container whose only job is to hold one same-looking container. | tokens §5 |
 | `layout.one-purpose` | 6 | 8 | judgment |  | One screen, one purpose, nameable in a sentence. | philosophy §1D |
-| `layout.alignment-lines` | 6 | | judgment |  | Fewest alignment lines: every start edge reuses a line another element already sits on; groups separate by spacing, never by a new line, so the whole reads symmetrical. | tokens §5 |
+| `layout.alignment-lines` | 6 | | measure | `near=8` | Fewest alignment lines: every start edge reuses a line another element already sits on; groups separate by spacing, never by a new line, so the whole reads symmetrical. | tokens §5 |
 | `copy.hype-word` | 7 | | scan+measure |  | No hype words (`seamless`, `supercharge`, `unlock`, `AI-powered`). | type §5 |
 | `copy.chatty-greeting` | 7 | | scan+measure |  | No `Welcome back`, `Hi there`. | type §5 |
 | `copy.exclamation` | 7 | | scan+measure |  | No `!` in UI strings. | type §5 |

@@ -64,7 +64,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Fails:** the eye lands on decoration or a secondary control first; the primary action needs hunting.
 
 ### 6. Layout, Gestalt, Separation of Concerns & Progressive Disclosure
-*Sources: tokens §5 (Gestalt table, 9 Fewest Alignment Lines); philosophy §5; flows §1–2; primitives §1D* · **measure:** `layout.box-in-box`, the `alignment lines` count · **judgment:** `layout.alignment-lines`
+*Sources: tokens §5 (Gestalt table, 9 Fewest Alignment Lines); philosophy §5; flows §1–2; primitives §1D* · **measure:** `layout.box-in-box`, `layout.alignment-lines`, the `alignment lines` count
 
 - **Cover-labels test:** with text blurred, groups still read correctly.
 - Proximity, similarity and region agree; resolve conflicts by spacing, then styling, then a region. Never by an explanatory label.
