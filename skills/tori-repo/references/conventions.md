@@ -112,7 +112,7 @@ updates/X.Y.Z.md            (type: user's, else derived; links final/; no open q
         ↓ user approves
 build                       (one agent, every step, one commit per concern, status: in progress)
         ↓
-build review                (Playwright for UI + ## Check; second agent in fresh window if builder lacks tools)
+build review                (tori-review qa + design for UI + ## Check; second agent in fresh window if builder lacks tools)
         ↓
 push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 ```

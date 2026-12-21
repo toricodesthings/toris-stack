@@ -22,7 +22,7 @@ Skip: `../archive/` unless the plan continues one; other plans in this folder.
 
 1. Starts only after the user approves the plan. Set `status: in progress`.
 2. One agent builds every step in order, start to finish, ticking each box as it lands and committing each concern on its own (root `AGENTS.md` **Commits**). Each step leaves the gates passing. Rename in one commit. Use expand–contract (add new → migrate callers → drop old) only when a deployed database, another repo or stored data still reads the old shape, and delete the old shape in the same plan step. A step it cannot finish stops the build, with the reason under `## Notes`. Every other open choice is made without asking and recorded as `Assumed: …` under `## Notes`; refinements come after the build.
-3. **Build review.** A user-visible change is checked in a real browser (Playwright, `tori-review` design playbook); every change runs the plan's `## Check` and compares the diff with every step. The builder never reviews its own work: a second agent in a fresh context window always does. Findings go under `### YYYY-MM-DD — Build review` and are fixed, each in its own commit.
+3. **Build review.** A user-visible change is checked in a real browser (Playwright via `tori-review` `qa` for live behavior, plus its `design` playbook for visual changes); every change runs the plan's `## Check` and compares the diff with every step. The builder never reviews its own work: a second agent in a fresh context window always does. Findings go under `### YYYY-MM-DD — Build review` and are fixed, each in its own commit.
 4. **Ship.** Push. Then `status: shipped YYYY-MM-DD`, and move the file to `../archive/X.Y.Z/X.Y.Z.md`.
 
 ## Check
