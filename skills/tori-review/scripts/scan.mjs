@@ -169,6 +169,13 @@ const linearRamp = (args) => {
   const colours = stops.filter((a) => !/^(-?[\d.]+(px|%|r?em)?|calc\(.*\))$/.test(a)).map((a) => a.replace(/([\s_]+-?[\d.]+(px|%|r?em)?)+$/, ""));
   return new Set(colours).size > 1 && stops.length < T("surface.linear-ramp", "stops");
 };
+// Widest hue spread, in degrees, among the oklch() stops with real chroma; 0 when fewer than two.
+const hueSpread = (args) => {
+  const hues = args.flatMap((a) => [...a.matchAll(/oklch\(\s*[\d.%]+\s+([\d.]+)\s+([\d.]+)/g)]).filter((m) => +m[1] > 0.02).map((m) => +m[2] % 360).sort((x, y) => x - y);
+  if (hues.length < 2) return 0;
+  const gaps = hues.map((h, i) => (i ? h - hues[i - 1] : hues[0] + 360 - hues.at(-1)));
+  return 360 - Math.max(...gaps);
+};
 const insideFontFace = (lines, i) => {
   for (let j = i; j >= Math.max(0, i - 12); j--) if (lines[j].includes("{")) return /@font-face/.test(lines[j]);
   return false;
@@ -258,7 +265,9 @@ for (const file of files) {
   for (const m of text.matchAll(/(?<![\w-])(?:linear|radial|conic)-gradient\(/g)) {
     const i = (text.slice(0, m.index).match(/\n/g) ?? []).length;
     if (lines[i].length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(lines[i])) continue;
-    if (linearRamp(callArgs(text, m.index + m[0].length))) findings.push({ dim: 14, hl: null, check: "linear-ramp", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
+    const args = callArgs(text, m.index + m[0].length);
+    if (linearRamp(args)) findings.push({ dim: 14, hl: null, check: "linear-ramp", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
+    if (hueSpread(args) > T("color.hue-gradient", "hue")) findings.push({ dim: 2, hl: null, check: "hue-gradient", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
   }
 }
 for (const f of contract?.tokenFiles ?? []) if (existsSync(f)) for (const [, name] of readFileSync(f, "utf8").matchAll(TOKEN_DECL)) declaredAnywhere.add(name);

@@ -238,3 +238,9 @@ test("copy.title-case, copy.generic-verb and copy.unverified-claim: one positive
   const good = scan('<h1>Start your free trial</h1><button>Save changes</button><p>Built for solo makers</p><h2>Using the API</h2>');
   assert.doesNotMatch(good, /copy\.(title-case|generic-verb|unverified-claim)/);
 });
+
+test("color.hue-gradient flags an oklch blue to purple gradient and passes a one-hue ramp", () => {
+  const scan = (css) => run(app(CONTRACT(), { "src/other.css": css }));
+  assert.match(scan(".a { background: linear-gradient(oklch(0.6 0.15 250), oklch(0.5 0.15 310)); }\n"), /color\.hue-gradient/);
+  assert.doesNotMatch(scan(".a { background: linear-gradient(oklch(0.6 0.15 250), oklch(0.5 0.15 262)); }\n"), /color\.hue-gradient/);
+});

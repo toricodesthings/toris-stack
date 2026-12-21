@@ -20,6 +20,7 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 | `color.not-in-contract` | 4 | | scan |  | With a contract: a colour literal outside the token files is only a listed `foreign.*` colour; anything else is a breach (replaces the two raw-colour rows). | design-contract |
 | `color.mix-srgb` | 4 | | scan |  | `color-mix()` mixes `in oklab`, never `in srgb`. | tokens §1 |
 | `color.raw-colour-outside-token` | 4 | | scan |  | No colour literal in a stylesheet outside a `--token:` declaration. | tokens §1 |
+| `color.hue-gradient` | 2 | | scan | `hue=30` | A surface gradient stays in one hue family: its `oklch` stops differ by at most `hue` degrees. | tokens §1E |
 | `color.no-accent` | 4 | 6 | measure | `chroma=0.07` | Some colour on screen reaches accent chroma (`oklch` C ≥ 0.07). | tokens §1G |
 | `color.competing-accents` | 4 | 6 | measure | `ratio=0.5` | One primary accent: two hues of near-equal weight compete. | tokens §1G |
 | `color.one-primary` | 4 | 6 | measure | `max=1 pills=0` | One `.lit` / `.accent-fill` per view, and no pill badge above the hero `<h1>`. | primitives §1, flows §3 |
