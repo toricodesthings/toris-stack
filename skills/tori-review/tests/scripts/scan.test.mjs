@@ -230,3 +230,11 @@ test("surface.no-reduced-transparency flags blur with no reduced-transparency bl
   assert.match(scan(blur), /surface\.no-reduced-transparency/);
   assert.doesNotMatch(scan(`${blur}@media (prefers-reduced-transparency: reduce) { .glass { backdrop-filter: none; } }\n`), /surface\.no-reduced-transparency/);
 });
+
+test("copy.title-case, copy.generic-verb and copy.unverified-claim: one positive and one negative each", () => {
+  const scan = (jsx) => run(app(CONTRACT(), { "src/other.css": "", "src/C.tsx": `export const C = () => <>${jsx}</>;\n` }));
+  const bad = scan('<h1>Start Your Free Trial Today</h1><button>Submit</button><p>Trusted by 10,000 teams</p><p>500+ customers</p>');
+  for (const id of ["copy.title-case", "copy.generic-verb", "copy.unverified-claim"]) assert.match(bad, new RegExp(id.replace(".", "\\.")));
+  const good = scan('<h1>Start your free trial</h1><button>Save changes</button><p>Built for solo makers</p><h2>Using the API</h2>');
+  assert.doesNotMatch(good, /copy\.(title-case|generic-verb|unverified-claim)/);
+});

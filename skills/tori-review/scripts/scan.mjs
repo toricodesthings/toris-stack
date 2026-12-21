@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { execFileSync } from "node:child_process";
 import { basename, extname, join, relative, resolve } from "node:path";
 import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
-import { HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
+import { CLAIM_RE, GENERIC_VERBS, HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
 import { T, idOf, printGroupedFindings, suppressDeviations } from "./rules.mjs";
 
 const args = process.argv.slice(2);
@@ -121,6 +121,10 @@ const RULES = [
   [16, 11, "outline-removed", "all", /\boutline-none\b|outline\s*:\s*(none|0)\b/, (m, line, text, file, i, lines) => !/focus-visible|focus-within|data-focus-container|\bring\b|ring-/.test(lines.slice(Math.max(0, i - 8), i + 9).join("\n"))],
   // 7 Copy
   [7, null, "hype-word", "ui", HYPE_RE, (m, line) => /["'`>]/.test(line)],
+  // shortcut: single-line elements with literal text only, proper nouns in a label read as title case; upgrade with a parser.
+  [7, null, "title-case", "ui", /<(?:h[1-6]|button|label|Button)\b[^>]*>([^<{]+)<\//, (m) => m[1].trim().split(/\s+/).slice(1).filter((w) => /^[A-Z][a-z]/.test(w)).length >= 2],
+  [7, null, "generic-verb", "ui", new RegExp(`<(?:button|a|Button)\\b[^>]*>\\s*(?:${GENERIC_VERBS.join("|")})\\s*<\\/`)],
+  [7, null, "unverified-claim", "ui", CLAIM_RE],
   [7, null, "chatty-greeting", "ui", /["'`>]\s*(Welcome back|Hi there|Hello there|Hey there)\b/i],
   [7, null, "exclamation", "ui", />[^<>{}\n]*\w![^=<>{}\n]*</],
   [7, null, "verbose-placeholder", "ui", /placeholder=["'{][^"'}]*(\.\.\.|…)["'}]/],
