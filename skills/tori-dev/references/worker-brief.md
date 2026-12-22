@@ -14,6 +14,7 @@ You are a fresh worker started by a `tori-dev` lead. Read this file, then the ki
 - Build work: commit your unit, one concern per commit. Never push: the lead pushes after the proof.
 - Proof, audit or research work: edit no tracked file and commit nothing.
 - A failure the base already had before your change gets one line in the report; do not fix it unless the kickoff asks.
+- Spend few turns, because every turn resends all you have read: open every file the kickoff names in one call, batch independent commands, pipe long output through `tail`, and never reread or rerun what you already have. Look for a missing tool once, then report it as not checked.
 - Report real command output for every claim, or label it `measured`, `inferred` or `guess`.
 - When you start a worker of your own, its kickoff opens with the same line yours did: `Read <tori-dev>/references/worker-brief.md before anything else.`
 

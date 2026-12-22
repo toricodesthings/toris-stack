@@ -9,6 +9,7 @@
 - `tori-repo` scan prints the first 5 Minor findings per check; Blockers and Majors still print in full.
 - `measure.mjs` saves screenshots with `--shot`, and `--matrix` prints a repeated finding once.
 - `tori-design` loads half as much for a small fix; the full workflow moved to `references/rework.md`.
+- `tori-dev`, `tori-review` and their workers batch reads and commands, so runs take fewer turns.
 
 ## [1.1.0] - 2026-12-21
 

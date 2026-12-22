@@ -21,6 +21,7 @@ Cross-harness Agent Skills bundle and deterministic verification scripts for Tor
 - Every checkable rule ships with a script check and a real exit code; prose holds only judgment.
 - Skills stay cross-harness (bare skill names, no slash/dollar prefixes, 3-switch manual-only parity).
 - Never allow tests to pass by silently skipping missing tools in CI.
+- A new workflow is one `skills/tori-dev/playbooks/<name>.md` ending in a `**Reply:**` line, and a new review type is one `skills/tori-review/playbooks/<domain>.md`, each with one row in its `SKILL.md` §2; never a new top-level skill.
 
 ## Gotchas
 
