@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `tori-review` hands each proven bug to `tori-dev` `fix` with the command that shows it.
 - `tori-review` `code` checks a diff against its approved plan for missing, extra or wrong steps.
 - Shared root rules add **Outside facts**: check the docs for the installed version before coding on it.
 - `tori-dev` adds a `research` playbook: installed source and official docs first, every claim linked.
