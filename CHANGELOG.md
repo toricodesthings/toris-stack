@@ -2,12 +2,17 @@
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+
 - `/tori-dev plan and build …` builds without a second yes; a plain feature request still stops at the plan.
 - New designs stop twice: you pick one of three, then OK the version polished with the best of the others.
 - `tori-design` rework and polish no longer wait for you to confirm a direction.
 - `tori-repo` shows its move map and goes on, never overwrites, and skips files with uncommitted work.
 - `tori-review` fixes what it finds when you ask it to, with no second question.
 - Agents decide the small things, list them as `Assumed`, and stop only for what cannot be undone.
+
+## [1.2.0] - 2026-12-22
+
 - `tori-dev` `fix` starts from one command that fails on your exact bug, then shrinks it before tracing code.
 - `tori-review` hands each proven bug to `tori-dev` `fix` with the command that shows it.
 - `tori-review` `code` checks a diff against its approved plan for missing, extra or wrong steps.
