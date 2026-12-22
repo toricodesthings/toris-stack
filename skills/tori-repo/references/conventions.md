@@ -14,7 +14,7 @@ The twelve conventions from `SKILL.md`, one section each. `assets/templates/` ho
 7. `tests/` mirrors the source
 8. Skills live at the repo root
 9. Deterministic first
-10. Change by proposal
+10. Change by map
 11. Build once, inherit everywhere
 12. One job per function
 
