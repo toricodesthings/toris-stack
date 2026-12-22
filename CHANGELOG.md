@@ -4,6 +4,7 @@
 
 - Stop hook blocks only on repo problems in files the session changed, and scans files in new folders.
 - `tori-dev` and `tori-review` start their fresh workers even where agents are told not to spawn unasked.
+- `tori-dev` `fix`, `refine`, `perf` and `achieve` always end with the proof verdict.
 - Every script and the hook now run through a symlink; before, some printed nothing and passed.
 - `tori-review` design reviews no longer bounce back to `tori-review`, and reviewers only report fixes.
 - `tori-review` has a path for agents without subagents: run the review here, or in a fresh session.
