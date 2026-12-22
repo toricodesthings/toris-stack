@@ -15,8 +15,11 @@ const STOP = new RegExp(
     String.raw`\bwait(s|ing)? (for|on|until)\b[^.|]*\b(user|human|approval|answer|go-ahead|OK)\b`,
     String.raw`\b(get|needs?|for|after|upon|without) (explicit |the )?(user('s)? )?approval\b`,
     String.raw`\bplan approval\b`,
+    String.raw`\buser's (sign-off|go-ahead|permission|consent)\b`,
+    String.raw`\b(let|until|so) the user (can )?(approves?|chooses?|replies|answers|picks?|decides?)\b`,
+    String.raw`\b(request|seek|await) (approval|confirmation|permission)\b`,
   ].join("|"),
-  "i",
+  "gi",
 );
 
 const RULES = {
@@ -48,19 +51,22 @@ const ALLOWED = [
   ["tori-design/references/wireframe-workflow.md", "ask the user to pick", "product"],
 ];
 
+const allowedFor = ({ file, line, hit, index }) =>
+  ALLOWED.find(([path, text]) => {
+    const at = path === file ? line.indexOf(text) : -1;
+    return at >= 0 && index < at + text.length && at < index + hit.length;
+  });
+
 test("skills wait for the user only where the Autonomy rule allows it", () => {
-  const used = new Set();
-  const unlisted = [];
   const skills = join(ROOT, "skills");
-  for (const file of globSync("**/*.md", { cwd: skills })) {
-    for (const [i, line] of readFileSync(join(skills, file), "utf8").split("\n").entries()) {
-      if (!STOP.test(line)) continue;
-      const entries = ALLOWED.filter(([path, text]) => path === file && line.includes(text));
-      for (const entry of entries) used.add(entry);
-      if (!entries.length) unlisted.push(`${file}:${i + 1} ${line.trim().slice(0, 160)}`);
-    }
-  }
+  const stops = globSync("**/*.md", { cwd: skills }).flatMap((file) =>
+    readFileSync(join(skills, file), "utf8")
+      .split("\n")
+      .flatMap((line, i) => [...line.matchAll(STOP)].map((m) => ({ file, line, at: i + 1, hit: m[0], index: m.index }))),
+  );
+  const unlisted = stops.filter((stop) => !allowedFor(stop)).map((stop) => `${stop.file}:${stop.at} "${stop.hit}"`);
   assert.deepEqual(unlisted, [], "decide and record it as Assumed, or list the stop with its rule");
+  const used = new Set(stops.map(allowedFor));
   assert.deepEqual(ALLOWED.filter((entry) => !used.has(entry)), [], "allowlist entries that match nothing");
   for (const [, text, rule] of ALLOWED) assert.ok(rule in RULES, `${text}: unknown rule ${rule}`);
 });
