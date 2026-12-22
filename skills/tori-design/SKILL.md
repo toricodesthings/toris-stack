@@ -3,9 +3,9 @@ name: tori-design
 description: >-
   Manual only: use it only when the user asks for tori-design by name.
   UI/UX front door and binding design system for Tori web and hybrid
-  frontends: invent nothing, use the app's own tokens and primitives. Runs
-  reviews through tori-review, edits fixes and polish directly, and runs 3
-  wireframe options only for brand-new UI or feel decisions. Brings
+  frontends: invent nothing, use the app's own tokens and primitives. Edits
+  fixes and polish directly, starts tori-review for reviews, and builds 3
+  wireframe options only for brand-new UI or feel decisions. Has
   tokens, type, glass, springs, a11y floor and redlines.
 argument-hint: "[wireframe, screen, component, or UI polish]"
 disable-model-invocation: true
