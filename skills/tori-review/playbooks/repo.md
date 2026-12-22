@@ -57,7 +57,7 @@ End with a plan, never edits.
 1. **Group** findings into commit-per-concern steps: Blockers, moves (with referrers), Majors, Minors.
 2. **Moves and renames** follow `tori-repo` `SKILL.md` §5 (referrers, migration map, dirty files).
 3. **Write the update plan** per `developer-docs/updates/AGENTS.md` (`developer-docs/updates/X.Y.Z.md`, next patch, `status: planned`). If `developer-docs/` is absent, put the plan in the reply with creating it as step one.
-4. **Close** with the verdict, the top 3 levers and the plan path, so the user can approve the plan.
+4. **Close** with the verdict, the top 3 levers and the plan path.
 
 ---
 

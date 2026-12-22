@@ -22,7 +22,7 @@ You route the review; you never score it. The context that built the code carrie
 
 - **Given** (path, component, route, URL, PR number, branch, repo path, or a name like "the settings sheet"): review that.
 - **Empty:** review what is being built now. Take it from this conversation first, then from the current diff.
-- **Unclear:** review the likeliest target and name it, with the other candidates, in the report's first line. A review changes nothing, so a wrong guess costs one rerun.
+- **Unclear:** review the likeliest target and name it, with the other candidates, in the report's first line. A wrong guess costs one rerun. When the request also asks for fixes and two targets are equally likely, only review.
 
 `git diff --stat` plus the untracked file names is enough to route. Leave the diff itself and the source to the reviewer.
 
@@ -84,4 +84,4 @@ Edit zero tracked files. A plan or an architecture report goes under the git-ign
 
 **After an `architecture` report:** recommend one candidate. Take it when the request already said to act; otherwise end with it as the offer. Settle its shape with `../you-get-me/references/interview.md` when installed, which asks nothing when the shape is clear, then hand it to `tori-dev` `refine`. Add a candidate the user turns down for a lasting reason to `## Rejected` in `developer-docs/architecture.md`.
 
-When the request asked for fixes, apply them now. Otherwise close with one offer that covers every finding, and one yes applies them all. Either way the review is over and this session does the fixing: UI fixes in the `tori-design` [`rework.md`](../tori-design/references/rework.md) §3 pass order, a `repo` plan per `tori-repo` §5, and everything else through `tori-dev` (`fix` or `refine`). Hand `fix` each finding's `Command` and `Observed` output, so it starts from a failure that is already proven, and delete the review's repro scripts once their fixes are proven.
+When the request asked for fixes, apply them now. Otherwise close with one offer that covers every finding, and one yes applies them all. Either way the review is over and this session does the fixing: UI fixes in the `tori-design` [`rework.md`](../tori-design/references/rework.md) §3 pass order, a `repo` plan per `tori-repo` §5, and everything else through `tori-dev` (`fix` or `refine`). When the target is uncommitted work, leave the fixes uncommitted beside it and push nothing, so the user's unfinished edits never land in a commit. Hand `fix` each finding's `Command` and `Observed` output, so it starts from a failure that is already proven, and delete the review's repro scripts once their fixes are proven.
