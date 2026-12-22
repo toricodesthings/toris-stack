@@ -6,7 +6,7 @@ Review a diff, branch, PR or module for correctness, boundaries and regressions.
 
 ## 1. Scope, Intent & Diff Type
 
-Resolve the named diff, branch (merge base through the working tree, untracked source included), PR or module. Restate the intent from the user's message, the commits and the PR description. Classify the diff type per [`code-checklist.md`](../references/code-checklist.md).
+Resolve the named diff, branch (merge base through the working tree, untracked source included), PR or module. Restate the intent from the user's message, the commits and the PR description. When an approved plan covers the change, compare the diff with each of its steps: a missing, extra or wrong step is a finding that quotes the plan line, and the diff is its proof. Classify the diff type per [`code-checklist.md`](../references/code-checklist.md).
 
 ## 2. Gates First
 
