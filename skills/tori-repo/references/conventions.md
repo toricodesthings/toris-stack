@@ -117,22 +117,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - Required: `AGENTS.md`, `MANIFESTO.md`, `updates/`, `archive/` [`dev-docs`]. Add `design/` with the first design iteration and `map/` with the first card. Never create either one empty. `architecture.md` holds the latest `tori-review` architecture report.
 - Blank starters live in `_templates/`, never as a `TEMPLATE.md` inside the shelf they fill [`dev-docs`].
 
-**The plan line** (full contract in `developer-docs/updates/AGENTS.md`; dual-audience prose craft in `tori-agents-writing`):
-
-```
-request → plan agent        (reads only touched files; sweeps go to read-only subagent in fresh window)
-        ↓ design work only
-design/<subject>/drafts/<feature>/   options per design/AGENTS.md → approve → final/
-        ↓
-updates/X.Y.Z.md            (type: user's, else derived; links final/; no open questions; status: planned)
-        ↓ optional: plan review by second agent (fresh window)
-        ↓ user approves
-build                       (one agent, every step, one commit per concern, status: in progress)
-        ↓
-build review                (tori-review qa + design for UI + ## Check; second agent in fresh window if builder lacks tools)
-        ↓
-push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
-```
+**The plan line:** request → design options when UI changes → plan → approval → build → build review → ship → `archive/`. The contract is `developer-docs/updates/AGENTS.md`.
 
 - One file per release; audits and follow-ups go under dated `## Notes` sections. Plans are implementation-ready: decisions made, ambiguity recorded as `Assumed: …`, and each step names its files, symbols, exact changes and test.
 - Every file in `updates/` is named `X.Y.Z.md`, has `status:` `planned` or `in progress` and a `type:` of `patch`, `minor` or `major`, and sits above every archived version; every archived plan says `status: shipped YYYY-MM-DD` [`plans`].

@@ -30,21 +30,6 @@ Load this reference when designing, splitting, or deepening modules, interfaces,
 
 A **deep module** exposes a small, stable interface while hiding substantial complexity inside private single-job helpers. A **shallow module** exposes almost as much surface as it hides: callers must still understand its internals or chain several pass-through calls to get work done.
 
-```
-Deep module                         Shallow module
-┌────────────────┐                  ┌──────────────────────────────────┐
-│ narrow public  │                  │ wide pass-through interface      │
-│   interface    │                  ├──────────────────────────────────┤
-├────────────────┤                  │ thin wrapper / forwarding calls  │
-│ private        │                  └──────────────────────────────────┘
-│ single-job     │
-│ helpers        │
-│ & invariants   │
-└────────────────┘
-  narrow public interface + private single-job helpers
-  (deep at the seam; small functions inside — convention 12 enforces limits)
-```
-
 Before exporting a new interface, answer three questions:
 
 1. **What can callers stop knowing?** If callers still pass five flags or call three methods in a secret order, pull that coordination inside the module.
@@ -72,19 +57,7 @@ Before exporting a new interface, answer three questions:
 
 **Simplest wins:** use well-maintained libraries and platform APIs directly when they reduce code you have to maintain. Do not wrap a pure library or deterministic local utility behind a custom adapter just in case you swap it later.
 
-Accept a dependency through a seam only when calling it directly makes tests slow, flaky, or coupled to external state:
-
-```ts
-// Illustrative TS: inject only the external seam (two real adapters: HTTP + in-memory fake)
-export type Clock = () => Date;
-export interface BillingGateway {
-  charge(accountId: string, cents: number): Promise<ChargeResult>;
-}
-export function renewSubscription(
-  accountId: string,
-  deps: { billing: BillingGateway; now?: Clock },
-): Promise<RenewalOutcome> { /* private single-job helpers inside module */ }
-```
+Accept a dependency through a seam only when calling it directly makes tests slow, flaky, or coupled to external state, and inject only that seam (`deps: { billing: BillingGateway; now?: Clock }`).
 
 - Keep tests in `<area>/tests/` crossing public entry points (convention 7).
 - Prefer pure core helpers (input → output) called by a thin imperative shell at the edge, so most logic needs no seam at all.
@@ -95,10 +68,7 @@ export function renewSubscription(
 
 - **Cohesion over fragmentation:** if two files always change in the same commit and share private state, merge them into one deeper module with private helpers rather than passing half-baked structs back and forth.
 - **Acyclic dependencies:** shared homes (`packages/`, area `lib/`) never import from features; features compose shared homes. Enforce import boundaries with lint.
-- **Rejected framings:**
-  - *"Every file must be tiny, so split every helper into its own exported module"* → creates shallow pass-through webs with poor locality. Keep functions small *inside* a deep module.
-  - *"Mock everything so every function is unit-tested in isolation"* → locks tests to private implementation details and misses integration bugs.
-  - *"Wrap every third-party package behind an abstraction layer"* → speculative indirection that violates the root **Smallest change** rule and fails the Deletion Test.
+- **Rejected framings:** every helper in its own exported module (keep functions small *inside* a deep module), mocking everything to test functions in isolation, and wrapping every third-party package.
 
 ---
 
