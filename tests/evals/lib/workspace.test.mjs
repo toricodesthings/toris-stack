@@ -3,12 +3,13 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { git, grader, workspace } from "../../../evals/lib/workspace.mjs";
+import { git, grader } from "../../../evals/lib/workspace.mjs";
 
 test("grading runs no command from a git repo the agent left behind, and still sees its files", () => {
   const folder = mkdtempSync(join(tmpdir(), "tori-grader-"));
   try {
-    const { cwd } = workspace({}, folder);
+    const cwd = join(folder, "app");
+    mkdirSync(join(cwd, "developer-docs"), { recursive: true });
     const grade = grader(cwd, join(folder, "grading"));
     const before = grade.snapshot();
     const nested = join(cwd, "developer-docs/nested");

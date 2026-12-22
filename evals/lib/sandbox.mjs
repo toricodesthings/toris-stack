@@ -47,10 +47,4 @@ export function agyCommand({ cwd, args, mounts = [], data, withSkill }) {
   return { args: [...BASE, ...readable([AGY]), "--bind", data, AGY_DATA, ...readable(login), ...plugin, "--bind", cwd, cwd, ...mounts, AGY, ...args], env };
 }
 
-/** Runs a test over code the agent wrote, with no network and no login. */
-export function testPasses(test, cwd) {
-  const args = [...BASE, "--unshare-net", "--bind", cwd, cwd, process.execPath, "--test", test];
-  return spawnSync("bwrap", args, { cwd, env: { ...envOf(["PATH", "HOME"]), EVAL_APP: cwd }, timeout: 60_000 }).status === 0;
-}
-
 export const sandboxWorks = () => spawnSync("bwrap", [...BASE, "true"]).status === 0;

@@ -5,7 +5,6 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { CASES } from "./cases.mjs";
 import { defaultModels, harnessFor } from "./lib/harnesses.mjs";
 import { clock, folderName, saveCase, saveRun } from "./lib/results.mjs";
 import { RESULTS, sandboxWorks } from "./lib/sandbox.mjs";
@@ -18,7 +17,7 @@ const USAGE = `node evals/run.mjs [--dry] [--all] [--case a,b] [--models sonnet,
 With no flags, runs only the cases whose skill changed since evals/baseline.json, and nothing when none did.
   --dry     list what would run and what it cost last time, without spending anything
   --all     run the whole suite: routes (stopped at the first playbook) and tasks (run to the end)
-  --case    run these cases, changed or not; also reaches the roomly cases in evals/cases.mjs
+  --case    run these cases, changed or not
   --models  sonnet and opus run in Claude Code, any gemini-* slug from \`agy models\` in Antigravity;
             started by an Antigravity agent, the default is gemini-4-neon-medium
   --plain   run tasks again without the plugin; otherwise the saved numbers are reused
@@ -75,8 +74,8 @@ const idOf = (job) => keyOf({ harness: job.harness.name, name: job.test.name, mo
 
 function plan() {
   const named = opts.case?.split(",");
-  const pool = named ? [...SUITE, ...CASES].filter((test) => named.includes(test.name)) : SUITE;
-  if (named && pool.length !== named.length) stop(`Unknown case in --case. Known: ${[...SUITE, ...CASES].map((c) => c.name).join(", ")}`);
+  const pool = named ? SUITE.filter((test) => named.includes(test.name)) : SUITE;
+  if (named && pool.length !== named.length) stop(`Unknown case in --case. Known: ${SUITE.map((c) => c.name).join(", ")}`);
   return opts.models.split(",").flatMap((model) => {
     const harness = harnessOf(model);
     const savedRow = (test, arm) => baseline[keyOf({ harness: harness.name, name: test.name, model, arm })];

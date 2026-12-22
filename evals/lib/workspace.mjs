@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { REPOS } from "../suite.mjs";
 
@@ -15,7 +15,6 @@ function run(command, args, cwd) {
 export const git = (cwd, ...args) => run("git", ["-c", "user.name=eval", "-c", "user.email=eval@localhost", ...args], cwd);
 
 export function missingRepo(test) {
-  if (!test.repo) return "";
   const found = spawnSync("git", ["cat-file", "-e", `${REPOS[test.repo]}^{commit}`], { cwd: join(HOME, test.repo) });
   return found.status === 0 ? "" : `${join(HOME, test.repo)} has no commit ${REPOS[test.repo]}`;
 }
@@ -45,25 +44,21 @@ function linkPackages(source, cwd) {
 
 /** A new folder holding the app, its planted bug committed and its change under review left uncommitted. */
 export function workspace(test, folder) {
-  const cwd = join(folder, (test.repo ?? "roomly").toLowerCase());
+  const cwd = join(folder, test.repo.toLowerCase());
   mkdirSync(cwd, { recursive: true });
-  if (test.repo) {
-    const tar = join(folder, "source.tar");
-    git(join(HOME, test.repo), "archive", "-o", tar, REPOS[test.repo]);
-    run("tar", ["-xf", tar, "-C", cwd]);
-    rmSync(tar);
-  } else cpSync(join(ROOT, "evals/fixtures/roomly"), cwd, { recursive: true });
+  const tar = join(folder, "source.tar");
+  git(join(HOME, test.repo), "archive", "-o", tar, REPOS[test.repo]);
+  run("tar", ["-xf", tar, "-C", cwd]);
+  rmSync(tar);
   git(cwd, "init", "-q", "-b", "main");
   git(cwd, "config", "user.name", "eval");
   git(cwd, "config", "user.email", "eval@localhost");
-  if (test.seed) git(cwd, "apply", test.seed);
   edit(cwd, test.seedEdits);
   git(cwd, "add", "-A");
   git(cwd, "commit", "-qm", "chore: starting point");
   git(cwd, "tag", "base");
-  if (test.patch) git(cwd, "apply", test.patch);
   edit(cwd, test.patchEdits);
-  return { cwd, mounts: test.repo && !test.expect ? linkPackages(join(HOME, test.repo), cwd) : [] };
+  return { cwd, mounts: !test.expect ? linkPackages(join(HOME, test.repo), cwd) : [] };
 }
 
 /** Grades from its own git folder, which the agent cannot write, so no config it left behind ever runs. */
