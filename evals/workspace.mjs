@@ -73,6 +73,8 @@ export function grader(cwd, gitDir) {
   writeFileSync(join(gitDir, "info/exclude"), "node_modules\n");
   return {
     snapshot() {
+      // Git runs commands named in a nested repo's config, and the agent could have written one.
+      run("find", [cwd, "-mindepth", "2", "-name", ".git", "-prune", "-exec", "rm", "-rf", "{}", "+"]);
       git(cwd, ...repo, "add", "-A");
       // The real repos ignore developer-docs/, where an unwanted plan would land.
       if (existsSync(join(cwd, "developer-docs"))) git(cwd, ...repo, "add", "-Af", "developer-docs");
