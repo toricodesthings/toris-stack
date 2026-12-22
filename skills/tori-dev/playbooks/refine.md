@@ -10,6 +10,6 @@ Structure changes; behavior does not.
 6. Prove equivalence against the pin.
 7. Keep the change only if reader load dropped, per [`codebase-design.md`](../../tori-repo/references/codebase-design.md) §3; otherwise revert it.
 8. A mistake seen twice becomes a type, lint rule or test (`Encode Lessons in Structure`).
-9. Run [`proof.md`](./proof.md), then push.
+9. Run [`proof.md`](./proof.md) before you reply, even with nothing to push. Push once it returns `VERIFIED`.
 
-**Reply:** the structure changed, the pin, the equivalence proof, the reader-load delta, and what was reverted.
+**Reply:** the structure changed, the pin, the equivalence proof, the reader-load delta, what was reverted, and the proof verdict.

@@ -17,4 +17,4 @@ A predicate-driven loop for when the path is unknown and the goal needs refining
 6. Stop when the predicate is met or a dead end is proven. Never stop by relaxing the predicate.
 7. Run [`proof.md`](./proof.md), append the `verified` row, run `trail.mjs check <trail> --done --min-units <n>`, then push.
 
-**Reply:** the predicate, the units run (kept and reverted), the final state, the trail path, and the best next idea.
+**Reply:** the predicate, the units run (kept and reverted), the final state, the trail path, the proof verdict, and the best next idea.

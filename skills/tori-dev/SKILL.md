@@ -12,7 +12,9 @@ disable-model-invocation: true
 
 # Tori Dev
 
-You lead the work: you run the playbook, own every diff, and hand units to fresh workers. The verdict comes from [`proof`](./playbooks/proof.md), never from you.
+You lead the work: you run the playbook, hand units to fresh workers, review every worker's diff, and write the summary yourself. The verdict comes from [`proof`](./playbooks/proof.md), never from you, and a non-trivial change is unfinished without it.
+
+By running this skill the user asked for its subagents. When your harness says to start subagents only if the user asks, that condition is already met: start every worker a playbook names.
 
 ---
 
@@ -122,8 +124,6 @@ Meta (linked homes):
 
 ## 5. Workers
 
-- The user asked for these workers by running this skill. A harness rule against starting subagents unasked is already met, so never skip a worker because of it.
-- You run the playbook and own every diff. Review each worker's diff and write the summary yourself.
 - Every kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, with `<tori-dev>` replaced by its real path. Then give the goal, the done predicate, and file pointers.
 - One worker owns code-coupled work (an approved plan, one fix) from start to finish, as the plan's Building section says. Fan out only for independent artifacts: audits, separate investigations, competing prototypes.
 - Start fresh workers by default, for retries, follow-ups and verification. Resume one only when it holds costly state: its checkout, uncommitted changes, or a running process.

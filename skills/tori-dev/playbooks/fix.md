@@ -7,6 +7,6 @@ Bugs, with no plan, however large.
 3. Grep every caller and fix the root cause once, in the shared code (`Fix Root Causes`).
 4. Two failed fixes that share one assumption trigger `Attack the Premise`.
 5. Prove it per the root **Proof** rule: before-and-after output on the same surface, plus a deterministic test when the fix is backend or contract logic.
-6. Run [`proof.md`](./proof.md), then push.
+6. Run [`proof.md`](./proof.md) before you reply, even with nothing to push. Push once it returns `VERIFIED`.
 
-**Reply:** what broke, the root cause, the fix, and the failing-then-passing output verbatim.
+**Reply:** what broke, the root cause, the fix, the failing-then-passing output verbatim, and the proof verdict.
