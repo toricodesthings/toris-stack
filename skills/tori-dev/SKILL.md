@@ -27,7 +27,7 @@ From what the user wrote with the request (Claude Code passes it here: `$ARGUMEN
 - **Smallest change:** the least that meets the predicate.
 - **Reach list:** the callers, tests, fixtures, config, exports and user data the change touches.
 
-When the request is too vague to state a predicate, suggest `you-get-me` to the user. Carry the goal and predicate into every worker kickoff and the final reply.
+When the request is vague, write the likeliest goal as `Assumed: …` and go on. Suggest `you-get-me` only when nothing points at a goal. Carry the goal and predicate into every worker kickoff and the final reply.
 
 ---
 
@@ -51,9 +51,9 @@ When the request is too vague to state a predicate, suggest `you-get-me` to the 
 | [`pause`](./playbooks/pause.md) | The user asks to stop cleanly so the work can resume later |
 | [`resume`](./playbooks/resume.md) | Picking up work a prior agent or session left |
 
-- New work goes to `plan`, then to `implement` once the user approves the plan. A bug goes to `fix`, never to `plan`.
+- New work goes to `plan`, then to `implement` once the user approves the plan. A request to plan and build is that approval. A bug goes to `fix`, never to `plan`.
 - Your first call reads the matched playbook, even for a one-line change, plus [`proof`](./playbooks/proof.md) when you will edit code, and searches for the code the request points at. Open another playbook only when a step sends you there.
-- No row fits: use a matching `.agents/playbooks/<name>.md` in the repo. Still none and the work adds behavior: `plan`. Otherwise write a one-off playbook (steps plus a `**Reply:**` line) into the task list and run it once the user approves it. A one-off the repo runs twice is saved there as `.agents/playbooks/<name>.md`.
+- No row fits: use a matching `.agents/playbooks/<name>.md` in the repo. Still none and the work adds behavior: `plan`. Otherwise write a one-off playbook (steps plus a `**Reply:**` line) into the task list, run it, and show its steps in the reply. A one-off the repo runs twice is saved there as `.agents/playbooks/<name>.md`.
 - Common chains: `resume` then the playbook it names; `investigate` then `fix` then `proof`; `forensics` then `fix` or `perf`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
 
 Sibling skills sit beside this folder. `<tori-dev>` means this skill's absolute folder path, and `<tori-design>`, `<tori-review>`, `<tori-repo>` and `<tori-agents-writing>` mean theirs; replace each one before running a command or briefing a worker. Most siblings are manual-only, so read them by path, never through a skill tool, and only when the change is theirs:
@@ -74,7 +74,7 @@ A playbook names the principles it needs; the notes below say when the others ap
 - [`core.md`](./principles/core.md): **Laziness Protocol** (any change), **Foundational Thinking** (new data shapes), **Redesign from First Principles** (a new requirement), **Attack the Premise** (two failed fixes share one assumption), **Subtract Before You Add** (evolving a system), **Outcome-Oriented Execution** (migrations, rewrites), **Exhaust the Design Space** (a one-way decision with no precedent), **Build the Lever** (repeated work worth a script).
 - [`architecture.md`](./principles/architecture.md): **Model the Domain** (branching that grows), **Type System Discipline** (typed code), **Boundary Discipline** (validation, errors), **Make Operations Idempotent** (state changes), **Migrate Callers Then Delete Legacy APIs** (a new API), **Separate Before Serializing Shared State** (concurrent actors).
 - [`verification.md`](./principles/verification.md): **Prove It Works** (before done), **Fix Root Causes** (any bug), **Sequence Verifiable Units** (multi-step work), **Explain the Number** (any measurement; [`benchmark-checklist.md`](./references/benchmark-checklist.md)).
-- [`delegation.md`](./principles/delegation.md): **Guard the Context Window** (large payloads), **Never Block on the Human** (after approval).
+- [`delegation.md`](./principles/delegation.md): **Guard the Context Window** (large payloads), **Never Block on the Human** (every run).
 - [`codebase-design.md`](../tori-repo/references/codebase-design.md) §3: **Minimize Reader Load** (any structure choice), **Test Behavior, Not Implementation** (writing a test).
 - [`rework.md`](../tori-design/references/rework.md) §2: **Experience First** (user-facing work beats build convenience).
 - [`conventions.md`](../tori-repo/references/conventions.md) §9: **Encode Lessons in Structure** (a mistake seen twice becomes a type, lint rule or test).
@@ -83,11 +83,12 @@ A playbook names the principles it needs; the notes below say when the others ap
 
 ## 4. Autonomy
 
-- After plan approval, or once a bug is reproduced, never ask. Decide, record `Assumed: …`, and keep going.
+- The root **Autonomy** rule applies from the first step: decide, record `Assumed: …`, and keep going. When a stop is due, first finish all the work that does not depend on it, then ask once with a recommended answer.
+- A push that triggers a deploy is a deploy. The repo's `AGENTS.md` or CI files say whether it does.
 - Stop only for the irreversible list in [`references/worker-brief.md`](./references/worker-brief.md) and anything the repo's `.claude/settings.json` denies. Workers read that file; open it yourself only before a step that deploys, deletes, force-pushes or messages someone.
 - "No" is an acceptable answer when the request rests on a wrong premise.
 - Never hand the human a check you could run.
-- Commit each concern as it lands. Push once `proof` returns `VERIFIED`, or at an approved plan's Ship step. No pull requests.
+- Commit each concern as it lands. Push once `proof` returns `VERIFIED`, or at an approved plan's Ship step, unless that push deploys. No pull requests.
 - Use git worktrees only in `achieve`.
 - **Spend few turns.** Every turn resends the whole context. Batch independent reads and commands into one call, run a gate once per change and pipe it through `tail`, and never reread what is already in your context.
 

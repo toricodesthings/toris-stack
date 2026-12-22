@@ -2,7 +2,7 @@
 
 A predicate-driven loop for when the path is unknown and the goal needs refining again and again.
 
-1. Frame a falsifiable predicate and a minimum number of units, so an early lucky win cannot end the run. When the goal is unclear, suggest `you-get-me` to the user.
+1. Frame a falsifiable predicate and a minimum number of units, so an early lucky win cannot end the run. When the goal is unclear, write the likeliest one as `Assumed: …` and go on; suggest `you-get-me` only when nothing points at a goal.
 2. Build the measurement harness first. Prove it tells a bad case from a good one, vet any number with [`benchmark-checklist.md`](../references/benchmark-checklist.md), then freeze it (median of N runs).
 3. Start the trail: `node <tori-dev>/scripts/trail.mjs init developer-docs/trails/<YYYY-MM-DD>-<slug>.tsv`. It refuses a path git would track.
 4. For each unit:

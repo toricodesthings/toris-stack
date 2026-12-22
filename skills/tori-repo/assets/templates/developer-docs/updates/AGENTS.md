@@ -20,11 +20,11 @@ Skip: `../archive/` unless the plan continues one; other plans in this folder.
 
 ## Building
 
-1. Starts only after the user approves the plan. Set `status: in progress`.
+1. Starts once the user approves the plan; a request to plan and build is that approval. Set `status: in progress`.
 2. One agent builds every step in order, start to finish, ticking each box as it lands and committing each concern on its own (root `AGENTS.md` **Commits**).
    - Each step leaves the gates passing.
    - Rename in one commit. Use expand–contract (add new → migrate callers → drop old) only when a deployed database, another repo or stored data still reads the old shape, and delete the old shape in the same plan step.
-   - A step it cannot finish stops the build, with the reason under `## Notes`.
+   - A step it cannot finish holds back only the steps that depend on it. Record the reason under `## Notes`, build the rest, and report it.
    - Every other open choice is made without asking and recorded as `Assumed: …` under `## Notes`; refinements come after the build.
 3. **Build review.** The builder never reviews its own work: a second agent in a fresh context window always does.
    - A user-visible change is checked in a real browser (Playwright via `tori-review` `qa` for live behavior, plus its `design` playbook for visual changes).

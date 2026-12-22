@@ -14,7 +14,7 @@ The lead's context is finite for the whole session; every token in it should ear
 
 ## Never Block on the Human
 
-After the plan is approved, or once a bug is reproduced, the run decides and keeps going. Where it must stop is in `tori-dev` §4 Autonomy.
+From the first step, the run decides and keeps going. Where it must stop is in `tori-dev` §4 Autonomy.
 
 - Make each open choice, record it as `Assumed: …` under the plan's `## Notes` (or in the reply for a fix), and say why.
 - Proceed, then present: do the work and show the result instead of asking whether to do it.

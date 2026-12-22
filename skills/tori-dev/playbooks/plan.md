@@ -13,6 +13,6 @@ New work only. A bug never gets a plan: it goes to [`fix.md`](./fix.md).
    - its proof per the root **Proof** rule;
    - its throughput: blocking first steps, independent workstreams, and shared state per `Separate Before Serializing Shared State`. A dimension that does not apply says `n/a: <reason>`.
 5. Record every ambiguous choice as `Assumed: …` under `## Decisions`, so the plan holds no open questions.
-6. Hand back and stop. Plan approval is the only gate; building starts with [`implement.md`](./implement.md) once the user approves.
+6. When the request already said to build it, go on with [`implement.md`](./implement.md). Otherwise hand back and stop: plan approval is the only gate, and one yes covers the whole build.
 
 **Reply:** the plan path, its steps in one line each, and what stays unproven until the build.
