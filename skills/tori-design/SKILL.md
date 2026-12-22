@@ -56,7 +56,7 @@ Before any UI change in an existing app, in this order:
 Open only the row the change touches; never work token curves, physics or script rules from memory. For a change to a few elements, print just the sections it touches, all in one command (`§5` and `§6` here); a whole-screen job reads the file whole:
 
 ```sh
-awk '/^## /{p=/^## [56]\./}p' <tori-design>/references/tokens-surfaces-and-materials.md
+awk '/^## /{p=/^## [56]\./}p' "<tori-design>/references/tokens-surfaces-and-materials.md"
 ```
 
 | Path | Read when |
