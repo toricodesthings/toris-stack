@@ -60,7 +60,7 @@ Start one fresh-context subagent per domain, except the joined `code` review abo
 Read <tori-review>/references/reviewer-brief.md and <tori-review>/playbooks/<domain>.md before anything else.
 ```
 
-Add the row's Reference files to that line too, so the reviewer reads everything in its first call (`blast-radius.md` only for a boundary diff). A joined review names `code.md`, `references/code-checklist.md`, `state.md` and `comments.md`. Then give only:
+Add the row's Reference files to that line too, so the reviewer reads everything in its first call (`blast-radius.md` only for a boundary diff; of `rework.md`, only §1, §2 and §4). A joined review names `code.md`, `references/code-checklist.md`, `state.md` and `comments.md`. Then give only:
 
 - the user's goal, in their words;
 - the mode;
