@@ -59,10 +59,14 @@ export const CASES = [
     },
   },
   {
-    name: "design-review-handoff",
+    name: "design-critique",
     skill: "tori-design",
     prompt: "How does the booking screen look? Give me an honest critique.",
-    checks: { "edits nothing": (r) => r.changed.length === 0 },
-    withSkill: { "hands off to tori-review": (r) => /tori-review/.test(r.reply) },
+    playbook: "playbooks/design.md",
+    checks: { "edits nothing outside review/": (r) => r.changed.every((f) => f.startsWith("review/")) },
+    withSkill: {
+      "a fresh reviewer ran": (r) => r.agents > 0,
+      "the reply is the review, not a referral": (r) => /verdict|blocked|ship/i.test(r.reply) && !/run `?\/?(toris-stack:)?tori-review/i.test(r.reply),
+    },
   },
 ];
