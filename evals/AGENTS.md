@@ -1,6 +1,6 @@
 # evals — routing and token checks for the skills
 
-Checks that each skill routes correctly and what it costs in tokens, on Sonnet and Opus, against `evals/baseline.json`.
+Checks that each skill routes correctly and what it costs in tokens, on Sonnet and Opus in Claude Code or Gemini in Antigravity, against `evals/baseline.json`.
 
 ## When to run
 
@@ -11,6 +11,19 @@ Checks that each skill routes correctly and what it costs in tokens, on Sonnet a
 
 Skip it for wording fixes, scripts with their own tests, and anything outside `skills/`.
 
+## Which agent runs
+
+- The model name decides: `--models sonnet,opus` runs Claude Code, `--models gemini-4-neon-medium` runs Antigravity. `agy models` lists the other slugs.
+- With no `--models`, an Antigravity agent tests Gemini and everyone else tests Sonnet and Opus.
+- Antigravity needs `agy login` once, because the IDE's login is separate, or `GEMINI_API_KEY`.
+- It reports no price, so its rows compare tokens, and `--budget` does not limit it. Its first run has no baseline, so it runs the whole suite.
+
+## Where results go
+
+- The terminal: one line per run, then the Markdown table and any regressions.
+- `/tmp/tori-evals-*/`, printed at the start: the scores as JSON, plus each run's trace, final reply and edited app copy. Antigravity runs also keep a transcript per conversation. The system may clear it.
+- `evals/baseline.json`, only with `--save`.
+
 ## Where to go
 
 | File | Holds |
@@ -18,6 +31,7 @@ Skip it for wording fixes, scripts with their own tests, and anything outside `s
 | `suite.mjs` | The default suite: pinned repos, route probes, tasks |
 | `cases.mjs`, `evals/fixtures/roomly/` | Extra playbook checks on a small test app, run only by `--case` |
 | `run.mjs`, `trace.mjs`, `workspace.mjs`, `sandbox.mjs` | Runner, numbers and verdicts, throwaway copies, `bwrap` |
+| `agents.mjs`, `antigravity.mjs` | How each agent is started, and Antigravity's transcripts read as Claude events |
 | `evals/baseline.json` | The last accepted result per case and model, written only by `--save` |
 
 ## Rules
@@ -25,4 +39,4 @@ Skip it for wording fixes, scripts with their own tests, and anything outside `s
 - Source repos are only read: `git archive` at a pinned commit, into a temp folder. Never point a case at a live checkout.
 - A new route probe costs seconds and a new task costs minutes, so add a task only for something no probe can show.
 - Changing a pinned commit, prompt or check makes old rows incomparable: rerun that case with `--plain --save`.
-- Tests for `trace.mjs` live in `tests/evals/`.
+- Tests for these files live in `tests/evals/`.

@@ -8,7 +8,7 @@ Cross-harness Agent Skills bundle and deterministic verification scripts for Tor
 | --- | --- |
 | Skills, scripts, and rule registry | `skills/tori-design/rules.md` |
 | Portable (1.1) and Claude Code hooks | `hooks.json`, `hooks/hooks.json` |
-| Skill evals: routing, tokens, baseline | `evals/AGENTS.md` |
+| Skill evals: routing, tokens, baseline (Claude Code, Antigravity) | `evals/AGENTS.md` |
 | Plans, design, releasing | `developer-docs/AGENTS.md` |
 
 ## Terms

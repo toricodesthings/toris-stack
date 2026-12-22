@@ -5,10 +5,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { agentFor, defaultModels } from "./agents.mjs";
 import { CASES } from "./cases.mjs";
-import { CLAUDE, agentCommand, sandboxWorks } from "./sandbox.mjs";
+import { sandboxWorks } from "./sandbox.mjs";
 import { ROUTES, TASKS } from "./suite.mjs";
-import { destinations, hasRouted, keyOf, parseTrace, readEvents, regressions, report, routeFailures } from "./trace.mjs";
+import { destinations, hasRouted, keyOf, parseTrace, regressions, report, routeFailures } from "./trace.mjs";
 import { git, grader, missingRepo, workspace } from "./workspace.mjs";
 
 const USAGE = `node evals/run.mjs [--dry] [--all] [--case a,b] [--models sonnet,opus] [--plain] [--save] [--jobs 3] [--budget 4]
@@ -17,11 +18,13 @@ With no flags, runs only the cases whose skill changed since evals/baseline.json
   --dry     list what would run and what it cost last time, without spending anything
   --all     run the whole suite: routes (stopped at the first playbook) and tasks (run to the end)
   --case    run these cases, changed or not; also reaches the roomly cases in evals/cases.mjs
+  --models  sonnet and opus run in Claude Code, any gemini-* slug from \`agy models\` in Antigravity;
+            started by an Antigravity agent, the default is gemini-4-neon-medium
   --plain   run tasks again without the plugin; otherwise the saved numbers are reused
   --save    write the results to evals/baseline.json; needs committed skills
 Exit: 0 no regression, 1 usage error or stopped early, 2 a new failure or token use past the limit.
-Runs spend your own Claude plan or API key. Needs bwrap (Linux) and the repos in evals/suite.mjs beside this one
-(or under TORI_EVAL_REPOS). They are only read, at a pinned commit. CLAUDE_BIN names the claude binary when it is not found.`;
+Runs spend your own Claude or Google plan, or API key; --budget (dollars per run) only limits Claude. Needs bwrap (Linux) and the repos in evals/suite.mjs beside this one
+(or under TORI_EVAL_REPOS). They are only read, at a pinned commit. CLAUDE_BIN and AGY_BIN name a binary that is not found.`;
 
 const ROOT = join(import.meta.dirname, "..");
 const BASELINE = join(ROOT, "evals/baseline.json");
@@ -36,7 +39,7 @@ function stop(message) {
 
 function readOptions() {
   const flag = { type: "boolean", default: false };
-  const options = { dry: flag, all: flag, plain: flag, save: flag, help: flag, case: { type: "string" }, models: { type: "string", default: "sonnet,opus" }, jobs: { type: "string", default: "3" }, budget: { type: "string", default: "4" } };
+  const options = { dry: flag, all: flag, plain: flag, save: flag, help: flag, case: { type: "string" }, models: { type: "string", default: defaultModels(process.env) }, jobs: { type: "string", default: "3" }, budget: { type: "string", default: "4" } };
   try {
     return parseArgs({ options }).values;
   } catch (error) {
@@ -83,22 +86,20 @@ if (opts.dry) {
   console.log(`${queue.length} runs, about ${Math.round(last.reduce((sum, row) => sum + (row?.context ?? 0), 0) / 1000)}k context tokens last time`);
   process.exit(0);
 }
-if (!sandboxWorks()) stop(`claude was not found, or bwrap does not work here\n${USAGE}`);
+if (!sandboxWorks()) stop(`bwrap does not work here\n${USAGE}`);
+const agents = [...new Set(queue.map((job) => agentFor(job.model)))];
+const problem = agents.map((agent) => agent.problem()).find(Boolean);
+if (problem) stop(problem);
 const missing = queue.map((job) => missingRepo(job.test)).find(Boolean);
 if (missing) stop(missing);
 if (opts.save && git(ROOT, "status", "--porcelain", "--", "skills", "hooks").trim()) stop("--save needs skills/ and hooks/ committed, so the baseline names what it measured");
 
 const OUT = mkdtempSync(join(tmpdir(), "tori-evals-"));
 const COMMIT = git(ROOT, "rev-parse", "HEAD").trim();
-const VERSION = spawnSync(CLAUDE, ["--version"], { encoding: "utf8" }).stdout.trim();
+const VERSIONS = Object.fromEntries(agents.map((agent) => [agent.name, agent.version()]));
 const LIVE = new Set();
 
-function claude({ cwd, mounts, model, prompt, withSkill, onOutput }) {
-  const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--exclude-dynamic-system-prompt-sections"];
-  args.push("--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Read,Write,Edit,Agent,Skill");
-  args.push("--max-budget-usd", opts.budget);
-  if (withSkill) args.push("--plugin-dir", ROOT, "--add-dir", ROOT);
-  const command = agentCommand(cwd, args, mounts);
+function launch(command, cwd, onOutput) {
   return new Promise((done) => {
     const child = spawn("bwrap", command.args, { cwd, env: command.env, stdio: ["ignore", "pipe", "pipe"], timeout: TIMEOUT_MS });
     LIVE.add(child);
@@ -118,12 +119,12 @@ function claude({ cwd, mounts, model, prompt, withSkill, onOutput }) {
 }
 
 /** Ends a route run soon after the router chooses; the pause catches playbooks opened in the same turn. */
-function stopWhenRouted(test) {
+function stopWhenRouted(test, eventsOf) {
   let timer;
   return (out, child) => {
     if (timer) return;
-    const events = readEvents(out);
-    const calls = parseTrace(out).calls;
+    const events = eventsOf(out);
+    const calls = parseTrace(events).calls;
     if (hasRouted(test, destinations(events)) || calls >= MAX_ROUTE_CALLS) timer = setTimeout(() => child.kill("SIGKILL"), test.expect[0]?.startsWith("agent:") ? 6000 : 1500);
   };
 }
@@ -136,13 +137,13 @@ function score(test, run, withSkill) {
   return { failed, total: Object.keys(checks).length + 1 };
 }
 
-function promptFor(test, withSkill) {
+function promptFor(test, withSkill, prefix) {
   const typed = withSkill && test.skill !== "typescript-best-practices";
-  return typed ? `/toris-stack:${test.skill} ${test.prompt}` : test.prompt;
+  return typed ? `${prefix}${test.skill} ${test.prompt}` : test.prompt;
 }
 
-function gradeRoute(test, out) {
-  const route = destinations(readEvents(out));
+function gradeRoute(test, events) {
+  const route = destinations(events);
   const failed = routeFailures(test, route);
   return { route, passed: failed.length ? 0 : 1, total: 1, failed };
 }
@@ -165,14 +166,19 @@ async function runCase({ test, model, arm }) {
   const grade = test.expect ? null : grader(cwd, join(OUT, "grading", id));
   const before = grade?.snapshot();
   const started = Date.now();
-  const { out, err } = await claude({ cwd, mounts, model, prompt: promptFor(test, withSkill), withSkill, onOutput: test.expect && stopWhenRouted(test) });
-  const trace = parseTrace(out);
+  const agent = agentFor(model);
+  const data = join(OUT, id, "agent-data");
+  const eventsOf = (text) => agent.events(text, data);
+  const command = agent.command({ cwd, mounts, model, prompt: promptFor(test, withSkill, agent.prefix), withSkill, data, budget: opts.budget });
+  const { out, err } = await launch(command, cwd, test.expect && stopWhenRouted(test, eventsOf));
+  const events = eventsOf(out);
+  const trace = parseTrace(events);
   writeFileSync(join(OUT, id, "trace.jsonl"), out);
   writeFileSync(join(OUT, id, "reply.md"), trace.reply || err);
   if (neverRan(trace)) throw new Error(`${id} did not run: ${trace.reply || err || "no output"}`);
   const { cost, context, output, calls, errors, agents, denied } = trace;
-  const row = { name: test.name, model, arm, commit: COMMIT, claude: VERSION, seconds: Math.round((Date.now() - started) / 1000), context, output, cost, calls, errors, agents, denied };
-  return { ...row, ...(grade ? gradeTask({ test, trace, cwd, grade, before, withSkill }) : gradeRoute(test, out)) };
+  const row = { name: test.name, model, arm, commit: COMMIT, [agent.name]: VERSIONS[agent.name], seconds: Math.round((Date.now() - started) / 1000), context, output, cost, calls, errors, agents, denied };
+  return { ...row, ...(grade ? gradeTask({ test, trace, cwd, grade, before, withSkill }) : gradeRoute(test, events)) };
 }
 
 const rows = [];

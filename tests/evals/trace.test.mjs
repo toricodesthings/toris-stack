@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { destinations, hasRouted, parseTrace, regressions, report, routeFailures } from "../../evals/trace.mjs";
+import { destinations, hasRouted, parseTrace, readEvents, regressions, report, routeFailures } from "../../evals/trace.mjs";
 
 const use = (id, name, input, parent = null) => ({ type: "assistant", parent_tool_use_id: parent, message: { id, usage: { input_tokens: 1, cache_read_input_tokens: 9 }, content: [{ type: "tool_use", name, input }] } });
 const review = { expect: ["agent:code"], forbid: ["agent:design"] };
@@ -21,7 +21,7 @@ test("a review has routed only once a subagent holds the playbook", () => {
 
 test("a stopped run counts each message's tokens once", () => {
   const out = [use("a", "Bash", {}), use("a", "Read", {}), use("b", "Read", {})].map((e) => JSON.stringify(e)).join("\n");
-  const trace = parseTrace(`${out}\n{"type":"assis`);
+  const trace = parseTrace(readEvents(`${out}\n{"type":"assis`));
   assert.equal(trace.context, 20);
   assert.equal(trace.calls, 3);
   assert.equal(trace.ok, false);
@@ -29,7 +29,7 @@ test("a stopped run counts each message's tokens once", () => {
 
 test("a usage limit is not scored as a failure of the skill", () => {
   const limit = { type: "result", subtype: "success", is_error: true, total_cost_usd: 1, result: "You've hit your 5-hour limit" };
-  assert.equal(parseTrace(JSON.stringify(limit)).limited, true);
+  assert.equal(parseTrace([limit]).limited, true);
 });
 
 const row = (name, context, failed = []) => ({ name, model: "opus", arm: "skill", context: context * 1000, cost: context / 1000, failed, passed: 1, total: 1 });
@@ -43,4 +43,11 @@ test("only new failures and a summed token rise past the limit are regressions",
 
 test("the report compares with the saved run without the plugin", () => {
   assert.match(report([row("x", 200)], saved), /\| x \| opus \| 1\/1 \| 200k \$0\.20 \| 50k \$0\.05 \| 4\.00x \| 2\.00x \|/);
+});
+
+test("a run with no price compares tokens instead", () => {
+  const free = { ...row("x", 200), model: "gemini-4", cost: 0 };
+  const plain = { ...free, arm: "plain", context: 100_000 };
+  assert.match(report([free, plain], {}), /\| 200k \| 100k \| 2\.00x tokens \| - \|/);
+  assert.deepEqual(regressions([free], { "gemini-4.skill.x": free }), []);
 });

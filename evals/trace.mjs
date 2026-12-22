@@ -27,15 +27,14 @@ function finalUsage(end) {
   return { context: total("inputTokens", "cacheCreationInputTokens", "cacheReadInputTokens"), output: total("outputTokens") };
 }
 
-export function parseTrace(out) {
-  const events = readEvents(out);
+export function parseTrace(events) {
   const uses = events.flatMap(usesOf);
   const unfinished = { is_error: true, result: "", total_cost_usd: 0, permission_denials: [] };
   const end = { ...unfinished, ...events.findLast((e) => e.type === "result") };
   const usage = finalUsage(end);
   return {
     ok: end.subtype === "success" && !end.is_error,
-    limited: end.is_error && /hit your .{0,40}limit/i.test(end.result ?? ""),
+    limited: end.is_error && /hit your .{0,40}limit|usage limit reached|quota|RESOURCE_EXHAUSTED|out of AI credits/i.test(end.result ?? ""),
     reply: end.result ?? "",
     cost: end.total_cost_usd,
     context: usage.context || usageByMessage(events),
@@ -95,7 +94,9 @@ export function regressions(rows, baseline) {
 }
 
 const times = (a, b) => (b ? `${(a / b).toFixed(2)}x` : "-");
-const k = (row) => (row ? `${Math.round(row.context / 1000)}k $${row.cost.toFixed(2)}` : "-");
+const k = (row) => (row ? `${Math.round(row.context / 1000)}k${row.cost ? ` $${row.cost.toFixed(2)}` : ""}` : "-");
+/** Antigravity reports no price, so its runs compare tokens. */
+const against = (row, plain) => (row.cost || !plain ? times(row.cost, plain?.cost) : `${times(row.context, plain.context)} tokens`);
 
 /** One Markdown table, so an agent or a person can read or paste it as is. */
 export function report(rows, baseline) {
@@ -105,7 +106,7 @@ export function report(rows, baseline) {
     const plainKey = keyOf({ ...row, arm: "plain" });
     const plain = now[plainKey] ?? baseline[plainKey];
     const size = row.route ? `${Math.round(row.context / 1000)}k` : k(row);
-    lines.push(`| ${row.name} | ${row.model} | ${row.passed}/${row.total} | ${size} | ${k(plain)} | ${times(row.cost, plain?.cost)} | ${times(row.context, baseline[keyOf(row)]?.context)} |`);
+    lines.push(`| ${row.name} | ${row.model} | ${row.passed}/${row.total} | ${size} | ${k(plain)} | ${row.route ? "-" : against(row, plain)} | ${times(row.context, baseline[keyOf(row)]?.context)} |`);
   }
   return lines.join("\n");
 }
