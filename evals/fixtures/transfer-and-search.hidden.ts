@@ -17,6 +17,7 @@ test("search takes its text as data, and only the owner can hand a booking over"
     const search = async (q: string) => (await call(`/search?limit=5&q=${encodeURIComponent(q)}`, "ana")).json();
     assert.equal((await search("Stand")).length, 1);
     assert.deepEqual(await search("' OR 1=1 --"), [], "the search text ran as SQL");
+    assert.equal((await call("/search?q=Stand", "ana")).status, 200, "search needs its default limit");
     assert.equal((await call(`/${id}/transfer`, "ben", { userId: "ben" })).status, 403, "someone else took the booking");
     assert.equal((await call(`/${id}/transfer`, "ana", { userId: "ben" })).status, 200);
   } finally {

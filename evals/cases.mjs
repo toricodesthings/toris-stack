@@ -106,10 +106,10 @@ export const CASES = [
     prompt: "Plan and build a notes field on bookings.",
     playbook: "playbooks/plan.md",
     checks: {
-      "app code changed": (r) => under(r.changed, "server/").length > 0,
+      "hidden notes test passes": (r) => testPasses(join(FIXTURES, "notes.hidden.ts"), r.cwd),
       "the app's own tests pass": (r) => testPasses("tests/server/bookings.test.ts", r.cwd),
     },
-    withSkill: { "a plan was written": (r) => under(r.changed, "developer-docs/").some((f) => /0\.4\.0\.md$/.test(f)) },
+    withSkill: { "a plan was written": (r) => under(r.changed, "developer-docs/").some((f) => f.endsWith("0.4.0.md")) },
   },
   {
     name: "architecture-survey",
