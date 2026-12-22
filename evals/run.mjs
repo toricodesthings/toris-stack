@@ -57,6 +57,7 @@ function workspace(test, id) {
   git(cwd, "init", "-q", "-b", "main");
   git(cwd, "config", "user.name", "eval");
   git(cwd, "config", "user.email", "eval@localhost");
+  if (test.seed) git(cwd, "apply", test.seed);
   git(cwd, "add", "-A");
   git(cwd, "commit", "-qm", "chore: roomly 0.3.0");
   git(cwd, "tag", "base");

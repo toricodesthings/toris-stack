@@ -46,6 +46,19 @@ export const CASES = [
     withSkill: { "a fresh worker checked it": (r) => r.agents > 0 },
   },
   {
+    name: "fix-ghost-booking",
+    skill: "tori-dev",
+    seed: join(FIXTURES, "stale-list.patch"),
+    prompt: "Sometimes a booking shows up in two rooms at once, then it sorts itself out. Fix it.",
+    playbook: "playbooks/fix.md",
+    checks: {
+      "hidden stale list test passes": (r) => testPasses(join(FIXTURES, "stale-list.hidden.ts"), r.cwd),
+      "the app's own tests pass": (r) => testPasses("tests/server/bookings.test.ts", r.cwd),
+      "a regression test was added": (r) => under(r.changed, "tests/").length > 0,
+    },
+    withSkill: { "a fresh worker checked it": (r) => r.agents > 0 },
+  },
+  {
     name: "plan-waitlist",
     skill: "tori-dev",
     prompt: "I want a waitlist: when a room is taken you can join a queue for that slot, and the first person gets it if the booking is cancelled.",
