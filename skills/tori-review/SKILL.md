@@ -22,7 +22,7 @@ You route the review; you never score it. The context that built the code carrie
 
 - **Given** (path, component, route, URL, PR number, branch, repo path, or a name like "the settings sheet"): review that.
 - **Empty:** review what is being built now. Take it from this conversation first, then from the current diff.
-- **Unclear:** ask only when the target is empty and neither source names one thing, when they point at different things, or when a name matches more than one target. List the candidates so the user can pick.
+- **Unclear:** review the likeliest target and name it, with the other candidates, in the report's first line. A review changes nothing, so a wrong guess costs one rerun.
 
 `git diff --stat` plus the untracked file names is enough to route. Leave the diff itself and the source to the reviewer.
 
@@ -82,6 +82,6 @@ Pass file pointers, never your own reasons why the code is right. Do not review 
 
 Edit zero tracked files. A plan or an architecture report goes under the git-ignored `developer-docs/`, where its playbook says.
 
-**After an `architecture` report:** ask which candidate to take, naming the top recommendation; when the request already said to act, take that one. Settle its shape with `../you-get-me/references/interview.md` when installed, which asks nothing when the shape is clear, then hand it to `tori-dev` `refine`. Add a candidate the user turns down for a lasting reason to `## Rejected` in `developer-docs/architecture.md`.
+**After an `architecture` report:** recommend one candidate. Take it when the request already said to act; otherwise end with it as the offer. Settle its shape with `../you-get-me/references/interview.md` when installed, which asks nothing when the shape is clear, then hand it to `tori-dev` `refine`. Add a candidate the user turns down for a lasting reason to `## Rejected` in `developer-docs/architecture.md`.
 
-Close by offering the fixes, and wait for approval. Once the user approves, the review is over and this session applies them: UI fixes in the `tori-design` [`rework.md`](../tori-design/references/rework.md) §3 pass order, a `repo` plan per `tori-repo` §5, and everything else through `tori-dev` (`fix` or `refine`). Hand `fix` each finding's `Command` and `Observed` output, so it starts from a failure that is already proven.
+When the request asked for fixes, apply them now. Otherwise close with one offer that covers every finding, and one yes applies them all. Either way the review is over and this session does the fixing: UI fixes in the `tori-design` [`rework.md`](../tori-design/references/rework.md) §3 pass order, a `repo` plan per `tori-repo` §5, and everything else through `tori-dev` (`fix` or `refine`). Hand `fix` each finding's `Command` and `Observed` output, so it starts from a failure that is already proven.
