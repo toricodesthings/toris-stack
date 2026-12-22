@@ -13,6 +13,6 @@ A one-off speedup tied to a measurement. Sustained improvement against a metric 
    6. Do it concurrently.
    7. Do it cheaper.
 4. Re-measure on the same surface. Revert anything inside the noise.
-5. Run [`proof.md`](./proof.md) before you reply, even with nothing to push. Push once it returns `VERIFIED`.
+5. Run [`proof.md`](./proof.md) before you reply, even with nothing to push. Push per `SKILL.md` §4 once it returns `VERIFIED`.
 
 **Reply:** the baseline, the after number, the delta, the path of the measurement artifact, and the proof verdict.

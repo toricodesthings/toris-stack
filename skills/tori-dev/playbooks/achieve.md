@@ -15,6 +15,6 @@ A predicate-driven loop for when the path is unknown and the goal needs refining
    - Side-blockers (flaky tests, broken scripts) are fixed in their own commits.
 5. After two failed units that share one assumption, run `Attack the Premise`. A plateau is not a stop: change the approach.
 6. Stop when the predicate is met or a dead end is proven. Never stop by relaxing the predicate.
-7. Run [`proof.md`](./proof.md), append the `verified` row, run `trail.mjs check <trail> --done --min-units <n>`, then push.
+7. Run [`proof.md`](./proof.md), append the `verified` row, run `trail.mjs check <trail> --done --min-units <n>`, then push per `SKILL.md` §4.
 
 **Reply:** the predicate, the units run (kept and reverted), the final state, the trail path, the proof verdict, and the best next idea.

@@ -85,7 +85,7 @@ A playbook names the principles it needs; the notes below say when the others ap
 
 - The root **Autonomy** rule applies from the first step: decide, record `Assumed: …`, and keep going. When a stop is due, first finish all the work that does not depend on it, then ask once with a recommended answer.
 - A push that triggers a deploy is a deploy. The repo's `AGENTS.md` or CI files say whether it does.
-- Stop only for the irreversible list in [`references/worker-brief.md`](./references/worker-brief.md) and anything the repo's `.claude/settings.json` denies. Workers read that file; open it yourself only before a step that deploys, deletes, force-pushes or messages someone.
+- Stop for the irreversible list in [`references/worker-brief.md`](./references/worker-brief.md) and anything the repo's `.claude/settings.json` denies. Workers read that file; open it yourself only before a step that deploys, deletes, force-pushes or messages someone.
 - "No" is an acceptable answer when the request rests on a wrong premise.
 - Never hand the human a check you could run.
 - Commit each concern as it lands. Push once `proof` returns `VERIFIED`, or at an approved plan's Ship step, unless that push deploys. No pull requests.

@@ -30,7 +30,7 @@ Skip: `../archive/` unless the plan continues one; other plans in this folder.
    - A user-visible change is checked in a real browser (Playwright via `tori-review` `qa` for live behavior, plus its `design` playbook for visual changes).
    - Every change runs the plan's `## Check` and compares the diff with every step.
    - Findings go under `### YYYY-MM-DD — Build review` and are fixed, each in its own commit.
-4. **Ship.** Push. Then `status: shipped YYYY-MM-DD`, and move the file to `../archive/X.Y.Z/X.Y.Z.md`.
+4. **Ship.** Push; when that push deploys, ask first. Then `status: shipped YYYY-MM-DD`, and move the file to `../archive/X.Y.Z/X.Y.Z.md`.
 
 ## Check
 

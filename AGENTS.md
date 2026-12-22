@@ -33,7 +33,7 @@ Cross-harness Agent Skills bundle and deterministic verification scripts for Tor
 - Install tools: `pnpm install` (plus `pnpm exec playwright install chromium` for browser tests).
 - Gates: `pnpm lint`, `pnpm test`, `pnpm check:repo`, `pnpm check:backbone` (or `pnpm check` for all).
 - Evals: `node evals/run.mjs --case <name> --models haiku` after changing a router or playbook; paid, local only, never in CI.
-- Version file: `.claude-plugin/plugin.json` (release via git commit + push, no tag script yet).
+- Version file: `.claude-plugin/plugin.json` (a release is a version bump plus push, only when the user asks; no tag script yet).
 
 ## Working rules
 

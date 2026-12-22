@@ -22,8 +22,8 @@ You are a fresh worker started by a `tori-dev` lead. Read this file, then the ki
 
 Stop and report instead of acting when the next step would:
 
-- deploy anything, including a push that triggers a deploy;
-- spend money;
+- deploy or publish anything, including a push that triggers a deploy;
+- spend money, or loosen a permission or safety rule;
 - delete data outside the files of this change;
 - force-push to a shared branch;
 - send a message to anyone outside this run;

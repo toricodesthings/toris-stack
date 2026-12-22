@@ -192,7 +192,7 @@ push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 - Moving tests updates their relative imports and any `include` globs in test configs (`vitest.config.*`). Then the test run proves the move.
 - Making a `CONTEXT.md` the folder's `AGENTS.md`: merge its contract into the existing `AGENTS.md` if there is one, add the `CLAUDE.md` pointer, and update every path that named it.
 - An old `_tools/` folder under `developer-docs/` or `map/` moves to `archive/` once nothing else references it.
-- Never move or edit a file that has uncommitted work. Align the rest, and list the files you left alone.
+- Never move or edit a file that has uncommitted work. A clean file that such a file refers to stays put too, or the reference breaks. Align the rest, and list the files you left alone.
 
 ## 11. Build once, inherit everywhere
 
