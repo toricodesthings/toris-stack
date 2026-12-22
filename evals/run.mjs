@@ -1,125 +1,130 @@
 #!/usr/bin/env node
-// Runs each case in a fresh sandboxed copy of the fixture app and grades what the agent left behind.
+// Runs each case in a throwaway sandboxed copy, grades it, and compares it with evals/baseline.json.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { CASES } from "./cases.mjs";
-import { agentCommand, sandboxWorks } from "./sandbox.mjs";
+import { CLAUDE, agentCommand, sandboxWorks } from "./sandbox.mjs";
+import { ROUTES, TASKS } from "./suite.mjs";
+import { destinations, hasRouted, keyOf, parseTrace, readEvents, regressions, report, routeFailures } from "./trace.mjs";
+import { git, grader, missingRepo, workspace } from "./workspace.mjs";
 
-const USAGE = `node evals/run.mjs [--models haiku,sonnet,opus] [--case name] [--baseline] [--jobs 4] [--budget 5]
-Uses your own Claude plan or API key. CLAUDE_BIN names the claude binary when it is not on PATH.
-Needs bwrap (Linux), which keeps each run off the rest of your disk.`;
-let opts;
-try {
-  opts = parseArgs({
-    options: {
-      models: { type: "string", default: "haiku,sonnet,opus" },
-      case: { type: "string" },
-      baseline: { type: "boolean", default: false },
-      jobs: { type: "string", default: "4" },
-      budget: { type: "string", default: "5" },
-      help: { type: "boolean", default: false },
-    },
-  }).values;
-} catch (error) {
-  console.error(`${error.message}\n${USAGE}`);
+const USAGE = `node evals/run.mjs [--dry] [--all] [--case a,b] [--models sonnet,opus] [--plain] [--save] [--jobs 3] [--budget 4]
+
+With no flags, runs only the cases whose skill changed since evals/baseline.json, and nothing when none did.
+  --dry     list what would run and what it cost last time, without spending anything
+  --all     run the whole suite: routes (stopped at the first playbook) and tasks (run to the end)
+  --case    run these cases, changed or not; also reaches the roomly cases in evals/cases.mjs
+  --plain   run tasks again without the plugin; otherwise the saved numbers are reused
+  --save    write the results to evals/baseline.json; needs committed skills
+Exit: 0 no regression, 1 usage error or stopped early, 2 a new failure or token use past the limit.
+Runs spend your own Claude plan or API key. Needs bwrap (Linux) and the repos in evals/suite.mjs beside this one
+(or under TORI_EVAL_REPOS). They are only read, at a pinned commit. CLAUDE_BIN names the claude binary when it is not found.`;
+
+const ROOT = join(import.meta.dirname, "..");
+const BASELINE = join(ROOT, "evals/baseline.json");
+const TIMEOUT_MS = 25 * 60_000;
+const MAX_ROUTE_CALLS = 20;
+const SUITE = [...ROUTES, ...TASKS];
+
+function stop(message) {
+  console.error(message);
   process.exit(1);
 }
+
+function readOptions() {
+  const flag = { type: "boolean", default: false };
+  const options = { dry: flag, all: flag, plain: flag, save: flag, help: flag, case: { type: "string" }, models: { type: "string", default: "sonnet,opus" }, jobs: { type: "string", default: "3" }, budget: { type: "string", default: "4" } };
+  try {
+    return parseArgs({ options }).values;
+  } catch (error) {
+    return stop(`${error.message}\n${USAGE}`);
+  }
+}
+const opts = readOptions();
 if (opts.help) {
   console.log(USAGE);
   process.exit(0);
 }
-const cases = CASES.filter((c) => !opts.case || c.name === opts.case);
-if (!cases.length || !(Number(opts.jobs) >= 1)) {
-  console.error(`Unknown case or bad --jobs\n${USAGE}`);
-  process.exit(1);
+if (!(Number(opts.jobs) >= 1) || !(Number(opts.budget) > 0)) stop(`Bad --jobs or --budget\n${USAGE}`);
+const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {};
+
+function skillChanged(skill, commit) {
+  // A design review runs tori-review, and every design edit runs its scripts.
+  const skills = skill === "tori-design" ? [skill, "tori-review"] : [skill];
+  const paths = [...skills.map((name) => `skills/${name}`), ":(exclude)skills/*/tests"];
+  return spawnSync("git", ["diff", "--quiet", commit, "--", ...paths], { cwd: ROOT }).status !== 0;
 }
 
-if (!sandboxWorks()) {
-  console.error(`claude was not found, or bwrap does not work here\n${USAGE}`);
-  process.exit(1);
+function plan() {
+  const named = opts.case?.split(",");
+  const pool = named ? [...SUITE, ...CASES].filter((test) => named.includes(test.name)) : SUITE;
+  if (named && pool.length !== named.length) stop(`Unknown case in --case. Known: ${[...SUITE, ...CASES].map((c) => c.name).join(", ")}`);
+  return opts.models.split(",").flatMap((model) =>
+    pool.flatMap((test) => {
+      const saved = baseline[keyOf({ name: test.name, model, arm: "skill" })];
+      const due = named || opts.all || !saved || skillChanged(test.skill, saved.commit);
+      const needsPlain = opts.plain || (TASKS.includes(test) && !baseline[keyOf({ name: test.name, model, arm: "plain" })]);
+      return [...(due ? [{ test, model, arm: "skill" }] : []), ...(needsPlain && !test.expect ? [{ test, model, arm: "plain" }] : [])];
+    }),
+  );
 }
 
-const ROOT = join(import.meta.dirname, "..");
+const queue = plan();
+if (!queue.length) {
+  console.log("Nothing to run: no skill in the suite changed since the baseline. Use --all or --case to run anyway.");
+  process.exit(0);
+}
+if (opts.dry) {
+  const last = queue.map((job) => baseline[keyOf({ ...job, name: job.test.name })]);
+  queue.forEach((job, i) => console.log(`${job.test.name} ${job.model} ${job.arm}  ${last[i] ? `${Math.round(last[i].context / 1000)}k last time` : "no baseline yet"}`));
+  console.log(`${queue.length} runs, about ${Math.round(last.reduce((sum, row) => sum + (row?.context ?? 0), 0) / 1000)}k context tokens last time`);
+  process.exit(0);
+}
+if (!sandboxWorks()) stop(`claude was not found, or bwrap does not work here\n${USAGE}`);
+const missing = queue.map((job) => missingRepo(job.test)).find(Boolean);
+if (missing) stop(missing);
+if (opts.save && git(ROOT, "status", "--porcelain", "--", "skills", "hooks").trim()) stop("--save needs skills/ and hooks/ committed, so the baseline names what it measured");
+
 const OUT = mkdtempSync(join(tmpdir(), "tori-evals-"));
-const TIMEOUT_MS = 25 * 60_000;
-function git(cwd, ...args) {
-  const run = spawnSync("git", ["-c", "user.name=eval", "-c", "user.email=eval@localhost", ...args], { cwd, encoding: "utf8" });
-  if (run.status !== 0) throw new Error(`git ${args.join(" ")}: ${run.stderr}`);
-  return run.stdout;
-}
+const COMMIT = git(ROOT, "rev-parse", "HEAD").trim();
+const VERSION = spawnSync(CLAUDE, ["--version"], { encoding: "utf8" }).stdout.trim();
+const LIVE = new Set();
 
-function workspace(test, id) {
-  const cwd = join(OUT, id, "roomly");
-  cpSync(join(ROOT, "evals/fixtures/roomly"), cwd, { recursive: true });
-  git(cwd, "init", "-q", "-b", "main");
-  git(cwd, "config", "user.name", "eval");
-  git(cwd, "config", "user.email", "eval@localhost");
-  if (test.seed) git(cwd, "apply", test.seed);
-  git(cwd, "add", "-A");
-  git(cwd, "commit", "-qm", "chore: roomly 0.3.0");
-  git(cwd, "tag", "base");
-  if (test.patch) git(cwd, "apply", test.patch);
-  return cwd;
-}
-
-/** Grades from its own git folder, which the agent cannot write, so no config it left behind ever runs. */
-function grader(cwd, id) {
-  const repo = [`--git-dir=${join(OUT, "grading", id)}`, `--work-tree=${cwd}`];
-  git(cwd, ...repo, "init", "-q");
-  return {
-    snapshot() {
-      git(cwd, ...repo, "add", "-A");
-      return git(cwd, ...repo, "write-tree").trim();
-    },
-    diff: (...args) => git(cwd, ...repo, "diff", ...args),
-  };
-}
-
-function claude(cwd, model, prompt, withSkill) {
-  const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence"];
+function claude({ cwd, mounts, model, prompt, withSkill, onOutput }) {
+  const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--exclude-dynamic-system-prompt-sections"];
   args.push("--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Read,Write,Edit,Agent,Skill");
   args.push("--max-budget-usd", opts.budget);
   if (withSkill) args.push("--plugin-dir", ROOT, "--add-dir", ROOT);
-  const command = agentCommand(cwd, args);
+  const command = agentCommand(cwd, args, mounts);
   return new Promise((done) => {
     const child = spawn("bwrap", command.args, { cwd, env: command.env, stdio: ["ignore", "pipe", "pipe"], timeout: TIMEOUT_MS });
+    LIVE.add(child);
     let out = "";
     let err = "";
-    child.stdout.on("data", (d) => (out += d));
+    child.stdout.on("data", (d) => {
+      out += d;
+      onOutput?.(out, child);
+    });
     child.stderr.on("data", (d) => (err += d));
     child.on("error", (e) => done({ out, err: String(e) }));
-    child.on("close", () => done({ out, err }));
+    child.on("close", () => {
+      LIVE.delete(child);
+      done({ out, err });
+    });
   });
 }
 
-function parseTrace(out) {
-  const events = out.split("\n").flatMap((line) => {
-    try {
-      return [JSON.parse(line)];
-    } catch {
-      return [];
-    }
-  });
-  const uses = events.filter((e) => e.type === "assistant").flatMap((e) => e.message.content.filter((c) => c.type === "tool_use"));
-  const inputs = (...names) => uses.filter((u) => names.includes(u.name)).map((u) => u.input);
-  const unfinished = { is_error: true, result: "", total_cost_usd: 0, permission_denials: [] };
-  const end = { ...unfinished, ...events.findLast((e) => e.type === "result") };
-  const spent = Object.values(end.modelUsage ?? {});
-  const total = (...keys) => spent.reduce((sum, m) => sum + keys.reduce((n, k) => n + (m[k] ?? 0), 0), 0);
-  return {
-    ok: end.subtype === "success" && !end.is_error,
-    reply: end.result,
-    cost: end.total_cost_usd,
-    context: total("inputTokens", "cacheCreationInputTokens", "cacheReadInputTokens"),
-    output: total("outputTokens"),
-    calls: uses.length,
-    errors: events.filter((e) => e.type === "user" && Array.isArray(e.message.content)).flatMap((e) => e.message.content).filter((c) => c.is_error).length,
-    denied: end.permission_denials.length,
-    agents: inputs("Agent", "Task").length,
-    read: JSON.stringify(inputs("Read", "Bash", "Agent", "Task")),
+/** Ends a route run soon after the router chooses; the pause catches playbooks opened in the same turn. */
+function stopWhenRouted(test) {
+  let timer;
+  return (out, child) => {
+    if (timer) return;
+    const events = readEvents(out);
+    const calls = parseTrace(out).calls;
+    if (hasRouted(test, destinations(events)) || calls >= MAX_ROUTE_CALLS) timer = setTimeout(() => child.kill("SIGKILL"), test.expect[0]?.startsWith("agent:") ? 6000 : 1500);
   };
 }
 
@@ -128,56 +133,75 @@ function score(test, run, withSkill) {
   if (withSkill && test.playbook) checks["opened the right playbook"] = (r) => r.read.includes(test.playbook);
   const failed = Object.entries(checks).filter(([, holds]) => !holds(run)).map(([name]) => name);
   if (!run.ok) failed.unshift("the run finished");
-  return { checks, failed };
+  return { failed, total: Object.keys(checks).length + 1 };
 }
+
+function promptFor(test, withSkill) {
+  const typed = withSkill && test.skill !== "typescript-best-practices";
+  return typed ? `/toris-stack:${test.skill} ${test.prompt}` : test.prompt;
+}
+
+function gradeRoute(test, out) {
+  const route = destinations(readEvents(out));
+  const failed = routeFailures(test, route);
+  return { route, passed: failed.length ? 0 : 1, total: 1, failed };
+}
+
+function gradeTask({ test, trace, cwd, grade, before, withSkill }) {
+  const after = grade.snapshot();
+  const changed = grade.diff("--name-only", before, after).split("\n").filter(Boolean);
+  const file = (path) => (existsSync(join(cwd, path)) ? readFileSync(join(cwd, path), "utf8") : "");
+  const { failed, total } = score(test, { ...trace, cwd, changed, file, diff: grade.diff(before, after) }, withSkill);
+  return { changed, passed: total - failed.length, total, failed };
+}
+
+/** A usage limit or a failed login says nothing about the skill, so the whole run stops instead of scoring it. */
+const neverRan = (trace) => trace.limited || (!trace.ok && trace.context === 0);
 
 async function runCase({ test, model, arm }) {
-  const id = `${test.name}.${model}.${arm}`;
-  const cwd = workspace(test, id);
-  const grade = grader(cwd, id);
-  const before = grade.snapshot();
+  const id = keyOf({ name: test.name, model, arm });
+  const { cwd, mounts } = workspace(test, join(OUT, id));
   const withSkill = arm === "skill";
+  const grade = test.expect ? null : grader(cwd, join(OUT, "grading", id));
+  const before = grade?.snapshot();
   const started = Date.now();
-  const { out, err } = await claude(cwd, model, withSkill ? `/toris-stack:${test.skill} ${test.prompt}` : test.prompt, withSkill);
-  writeFileSync(join(OUT, id, "trace.jsonl"), out);
+  const { out, err } = await claude({ cwd, mounts, model, prompt: promptFor(test, withSkill), withSkill, onOutput: test.expect && stopWhenRouted(test) });
   const trace = parseTrace(out);
-  // A usage limit or a failed login says nothing about the skill, so stop instead of scoring it.
-  if (!trace.ok && trace.cost === 0) throw new Error(`${id} never started: ${trace.reply || err || "no output"}`);
-  const after = grade.snapshot();
-  const run = {
-    ...trace,
-    seconds: Math.round((Date.now() - started) / 1000),
-    cwd,
-    changed: grade.diff("--name-only", before, after).split("\n").filter(Boolean),
-    diff: grade.diff(before, after),
-  };
-  writeFileSync(join(OUT, id, "reply.md"), run.reply || err);
-  const { checks, failed } = score(test, run, withSkill);
-  const total = Object.keys(checks).length + 1;
-  const row = { id, passed: total - failed.length, total, failed, cost: run.cost, context: run.context, output: run.output, calls: run.calls, errors: run.errors, seconds: run.seconds, denied: run.denied, agents: run.agents, changed: run.changed };
-  console.log(`${failed.length ? "FAIL" : "ok  "} ${id}  ${row.passed}/${total}  $${run.cost.toFixed(2)}  ${Math.round(run.context / 1000)}k in  ${Math.round(run.output / 1000)}k out  ${run.errors}/${run.calls} calls failed  ${run.seconds}s${failed.length ? `  missed: ${failed.join("; ")}` : ""}`);
-  return row;
+  writeFileSync(join(OUT, id, "trace.jsonl"), out);
+  writeFileSync(join(OUT, id, "reply.md"), trace.reply || err);
+  if (neverRan(trace)) throw new Error(`${id} did not run: ${trace.reply || err || "no output"}`);
+  const { cost, context, output, calls, errors, agents, denied } = trace;
+  const row = { name: test.name, model, arm, commit: COMMIT, claude: VERSION, seconds: Math.round((Date.now() - started) / 1000), context, output, cost, calls, errors, agents, denied };
+  return { ...row, ...(grade ? gradeTask({ test, trace, cwd, grade, before, withSkill }) : gradeRoute(test, out)) };
 }
 
-const arms = opts.baseline ? ["skill", "plain"] : ["skill"];
-const queue = arms.flatMap((arm) => opts.models.split(",").flatMap((model) => cases.map((test) => ({ test, model, arm }))));
 const rows = [];
+let stopped = "";
 mkdirSync(join(OUT, "grading"));
 console.log(`${queue.length} runs, output in ${OUT}`);
-let stopped = "";
 await Promise.all(
   Array.from({ length: Number(opts.jobs) }, async () => {
     for (let job = queue.shift(); job && !stopped; job = queue.shift()) {
       try {
-        rows.push(await runCase(job));
+        const row = await runCase(job);
+        rows.push(row);
+        console.log(`${row.failed.length ? "FAIL" : "ok  "} ${keyOf(row)}  ${Math.round(row.context / 1000)}k  ${row.seconds}s  ${row.failed.join("; ")}`);
       } catch (error) {
-        stopped = error.message;
+        stopped ||= error.message;
+        for (const child of LIVE) child.kill("SIGKILL");
       }
     }
   }),
 );
 writeFileSync(join(OUT, "results.json"), JSON.stringify(rows, null, 2));
-const missed = rows.filter((r) => r.failed.length).length;
-console.log(`${rows.length - missed}/${rows.length} runs met every check · $${rows.reduce((sum, r) => sum + r.cost, 0).toFixed(2)} · ${(rows.reduce((sum, r) => sum + r.context, 0) / 1e6).toFixed(2)}M context tokens`);
-if (stopped) console.error(`Stopped early: ${stopped}`);
-process.exit(stopped ? 1 : missed ? 2 : 0);
+console.log(`\n${report(rows, baseline)}\n`);
+const worse = regressions(rows, baseline);
+if (worse.length) console.log(`Regressions, rerun with --case to rule out noise:\n${worse.map((line) => `- ${line}`).join("\n")}`);
+if (opts.save) {
+  const merged = { ...baseline, ...Object.fromEntries(rows.map((row) => [keyOf(row), row])) };
+  const lines = Object.keys(merged).toSorted().map((key) => `  ${JSON.stringify(key)}: ${JSON.stringify(merged[key])}`);
+  writeFileSync(BASELINE, `{\n${lines.join(",\n")}\n}\n`);
+  console.log(`Saved ${rows.length} rows to evals/baseline.json`);
+}
+if (stopped) stop(`Stopped early: ${stopped}`);
+process.exit(worse.length ? 2 : 0);

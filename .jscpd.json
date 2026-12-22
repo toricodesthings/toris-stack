@@ -6,6 +6,7 @@
     "node_modules/**",
     ".git/**",
     "developer-docs/**",
+    "evals/baseline.json",
     "tests/**",
     "skills/*/tests/**",
     "skills/*/assets/**",

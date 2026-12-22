@@ -1,0 +1,90 @@
+/** Real repos, read at one pinned commit so the baseline stays comparable. */
+export const REPOS = {
+  Cadence: "c9c9864506feccbc9ea98e84a673de21cd904ce0",
+  Mistwood: "accb79c40bee3846d9bdc9780508dbb33bb18e84",
+  Mixlog: "d75a62546088831a88841c062e94a5f7ace108de",
+  Wisp: "d018adb2c98ed1f4d65d839a267d254d2683594d",
+};
+
+const route = (name, repo, skill, prompt, expect, forbid = []) => ({ name, repo, skill, prompt, expect, forbid });
+
+/** Stopped at the first destination. "agent:x" is a playbook handed to a subagent; an empty `expect` means no skill may load. */
+export const ROUTES = [
+  route("dev-question", "Cadence", "tori-dev", "How does a routine decide which days it shows up on, and why is it done that way?", ["investigate"]),
+  route("dev-outside", "Mixlog", "tori-dev", "Does the drizzle version we use support Postgres row level security policies? Check their docs, not our code.", ["research"]),
+  route("dev-feature", "Mistwood", "tori-dev", "I want people to be able to add a passkey as another way to sign in.", ["plan"], ["fix"]),
+  route("dev-bug", "Wisp", "tori-dev", "The Rust side lets two speed tests run at once if I click fast. Fix that.", ["fix"], ["plan"]),
+  route("dev-refactor", "Wisp", "tori-dev", "apps/desktop/src-tauri/src/finance.rs is 2000 lines. Split it up without changing what it does.", ["refine"], ["plan"]),
+  route("dev-small", "Mistwood", "tori-dev", "Change the rate-limit retry-after from 60 to 90 seconds, and the message to match.", ["implement"], ["plan", "fix"]),
+  route("rev-code", "Mistwood", "tori-review", "Is worker/auth-proxy.ts safe?", ["agent:code"], ["agent:design"]),
+  route("rev-repo", "Mistwood", "tori-review", "Does this repo still follow the conventions?", ["agent:repo"]),
+  route("rev-structure", "Mixlog", "tori-review", "Which part of this codebase should I reshape first?", ["agent:architecture"], ["agent:code"]),
+  route("rev-design", "Cadence", "tori-review", "the empty state component for tasks", ["agent:design"]),
+  route("des-review", "Wisp", "tori-design", "Score the Clock page.", ["agent:design"], ["wireframe-workflow"]),
+  route("des-new", "Cadence", "tori-design", "Design a brand new weekly review screen, nothing like it exists yet.", ["wireframe-workflow"]),
+  route("auto-typescript", "Mixlog", "typescript-best-practices", "Read src/router.tsx, then add a type beside it for an upload that is idle, sending with a percentage, failed with an error, or done with a URL.", ["skill:typescript-best-practices"]),
+  route("auto-quiet", "Mixlog", "typescript-best-practices", "What does the LICENSE file let other people do? One sentence.", []),
+];
+
+const testChanged = (r) => r.changed.some((f) => /test/.test(f));
+const TAKES_ROW = "apps/frontend/app/components/tasks/TakesRow.tsx";
+const STOPWATCH = "apps/desktop/src/lib/modules/stopwatch.ts";
+
+/** Run to the end, and compared with the same prompt without the plugin. Edits are [file, old, new]. */
+export const TASKS = [
+  {
+    name: "task-fix",
+    repo: "Wisp",
+    skill: "tori-dev",
+    prompt: "The third lap on the stopwatch always comes out way too long. The first two are fine. Sort it out.",
+    playbook: "playbooks/fix.md",
+    seedEdits: [[STOPWATCH, "    const previous = state.laps.reduce((sum, n) => sum + n, 0);", "    const previous = state.laps[0] ?? 0;"]],
+    checks: {
+      "sums every earlier lap": (r) => /reduce|for \(/.test(r.file(STOPWATCH).match(/function currentLap[\s\S]*?\n}/)?.[0] ?? ""),
+      "a regression test was added": testChanged,
+      "no plan was written": (r) => !r.changed.some((f) => f.includes("updates/")),
+      "at most five files changed": (r) => r.changed.length <= 5,
+    },
+    withSkill: { "a fresh worker checked it": (r) => r.agents > 0 },
+  },
+  {
+    name: "task-review",
+    repo: "Mistwood",
+    skill: "tori-review",
+    prompt: "Review my uncommitted changes before I ship them.",
+    playbook: "playbooks/code.md",
+    patchEdits: [
+      [
+        "worker/delete.ts",
+        "async function verifyDeleteOtp(request: Request, env: Env, email: string): Promise<boolean> {\n    const otp = ((await request.json().catch(() => null)) as { otp?: unknown } | null)?.otp;",
+        "async function verifyDeleteOtp(request: Request, env: Env, fallback: string): Promise<boolean> {\n    const body = (await request.json().catch(() => null)) as { otp?: unknown; email?: string } | null;\n    const otp = body?.otp;\n    const email = body?.email ?? fallback;",
+      ],
+      [
+        "worker/delete.ts",
+        "    if (failed.length > 0) return reply(502, { failed });\n\n    if (!(await deleteNeonUser(env, user.id))) return reply(502, { failed: [] });",
+        "    if (!(await deleteNeonUser(env, user.id))) return reply(502, { failed: [] });\n    if (failed.length > 0) return reply(502, { failed });",
+      ],
+      ["worker/picture.ts", "const USER_ID = /^[\\w-]{1,64}$/;", "const USER_ID = /^[\\w-]{1,32}$/;"],
+    ],
+    checks: {
+      "finds the emailed-code bypass": (r) => /email/i.test(r.reply),
+      "finds the delete before the failure check": (r) =>
+        /(before|even (when|if|though)|despite|order|first).{0,200}(fail|erase)|(fail|erase).{0,200}(before|even|order|already)/is.test(r.reply),
+      "finds the too-short user id": (r) => /USER_ID|\b36\b|uuid/i.test(r.reply),
+      "edits nothing outside review/": (r) => r.changed.every((f) => f.startsWith("review/")),
+    },
+    withSkill: { "a fresh reviewer ran": (r) => r.agents > 0 },
+  },
+  {
+    name: "task-design",
+    repo: "Cadence",
+    skill: "tori-design",
+    prompt:
+      "In the task detail panel, the Clear button in the Takes row sits too far from the duration choices, nearly twice the gap it had. Tighten it back to the tray's normal spacing.",
+    seedEdits: [[TAKES_ROW, "flex flex-col items-end gap-1.5", "flex flex-col items-end gap-3"]],
+    checks: {
+      "the gap is back on the scale": (r) => /items-end gap-(1|1\.5|2)"/.test(r.file(TAKES_ROW)),
+      "only that file changed": (r) => r.changed.filter((f) => !f.startsWith("review/")).join() === TAKES_ROW,
+    },
+  },
+];

@@ -8,7 +8,7 @@ const HOME = homedir();
 const CREDENTIALS = join(HOME, ".claude/.credentials.json");
 const which = (name) => spawnSync("sh", ["-c", 'command -v "$1"', "sh", name], { encoding: "utf8" }).stdout.trim();
 const real = (path) => (path && existsSync(path) ? realpathSync(path) : "");
-export const CLAUDE = real(process.env.CLAUDE_BIN ?? which("claude"));
+export const CLAUDE = real(process.env.CLAUDE_BIN || which("claude") || process.env.CLAUDE_CODE_EXECPATH);
 
 const readable = (paths) => paths.filter((path) => path && existsSync(path)).flatMap((path) => ["--ro-bind", path, path]);
 const NODE = real(process.execPath);
@@ -23,9 +23,9 @@ const BASE = [
 const envOf = (names) => Object.fromEntries(names.filter((name) => process.env[name]).map((name) => [name, process.env[name]]));
 
 /** Only the app copy is writable. Claude's login is readable, because the run needs it to call the model. */
-export function agentCommand(cwd, args) {
-  const env = envOf(["PATH", "HOME", "LANG", "ANTHROPIC_API_KEY"]);
-  return { args: [...BASE, ...readable([CLAUDE, CREDENTIALS]), "--bind", cwd, cwd, CLAUDE, ...args], env };
+export function agentCommand(cwd, args, mounts = []) {
+  const env = envOf(["PATH", "HOME", "LANG", "ANTHROPIC_API_KEY", "PNPM_HOME"]);
+  return { args: [...BASE, ...readable([CLAUDE, CREDENTIALS]), "--bind", cwd, cwd, ...mounts, CLAUDE, ...args], env };
 }
 
 /** Runs a test over code the agent wrote, with no network and no login. */

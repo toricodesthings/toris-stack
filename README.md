@@ -221,7 +221,7 @@ Some jobs take more than one command. These chains work well:
 
 - `skills/`: the eight skills, each with its own guides, scripts and tests.
 - `hooks/`: the safety hooks.
-- `evals/`: real tasks on a small app, to test the skills (`node evals/run.mjs --help`).
+- `evals/`: real tasks that check routing and token use against a saved baseline (`node evals/run.mjs --help`).
 - `CHANGELOG.md`: what changed in each version.
 
 To work on the stack itself, run `pnpm install`, then `pnpm check` to run every test and lint rule.

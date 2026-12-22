@@ -8,7 +8,7 @@ Cross-harness Agent Skills bundle and deterministic verification scripts for Tor
 | --- | --- |
 | Skills, scripts, and rule registry | `skills/tori-design/rules.md` |
 | Portable (1.1) and Claude Code hooks | `hooks.json`, `hooks/hooks.json` |
-| Skill evals: cases, runner, `evals/fixtures/roomly/` test app | `evals/cases.mjs` |
+| Skill evals: routing, tokens, baseline | `evals/AGENTS.md` |
 | Plans, design, releasing | `developer-docs/AGENTS.md` |
 
 ## Terms
@@ -32,7 +32,7 @@ Cross-harness Agent Skills bundle and deterministic verification scripts for Tor
 
 - Install tools: `pnpm install` (plus `pnpm exec playwright install chromium` for browser tests).
 - Gates: `pnpm lint`, `pnpm test`, `pnpm check:repo`, `pnpm check:backbone` (or `pnpm check` for all).
-- Evals: `node evals/run.mjs --case <name> --models haiku` after changing a router or playbook; paid, local only, never in CI.
+- Evals: `node evals/run.mjs` after a major change to a router or playbook; paid, local only, never in CI. `--dry` is free.
 - Version file: `.claude-plugin/plugin.json` (a release is a version bump plus push, only when the user asks; no tag script yet).
 
 ## Working rules
