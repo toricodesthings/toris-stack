@@ -4,7 +4,7 @@ description: >-
   Manual only: use it only when the user asks for tori-dev by name.
   Engineering front door: locks the goal and done predicate, routes new work
   to plan then implement, bugs straight to fix, and every other job to one of
-  14 playbooks, with 24 indexed principles. Workers build in fresh contexts,
+  15 playbooks, with 24 indexed principles. Workers build in fresh contexts,
   and a fresh worker proves each non-trivial change, never the builder.
 argument-hint: "[goal, plan path, or playbook]"
 disable-model-invocation: true
@@ -35,7 +35,8 @@ When the request is too vague to state a predicate, suggest `you-get-me` to the 
 
 | Playbook | Route when |
 | --- | --- |
-| [`investigate`](./playbooks/investigate.md) | A question about how code works or why it is shaped that way; read-only |
+| [`investigate`](./playbooks/investigate.md) | A question the repo can answer: how code works or why it is shaped that way; read-only |
+| [`research`](./playbooks/research.md) | A question only outside sources can answer: library or platform behavior, a known bug, a new or beta release |
 | [`plan`](./playbooks/plan.md) | New work: a feature, a capability, anything that adds behavior |
 | [`implement`](./playbooks/implement.md) | An approved plan, or a small change whose shape is already known |
 | [`fix`](./playbooks/fix.md) | A bug, however large; it never gets a plan |
@@ -108,4 +109,4 @@ Follow the matched playbook's `**Reply:**` line. Every claim carries real output
 
 ---
 
-*Principles, playbooks and references are adapted from Lauren Tan's `pstack` (`cursor/plugins`, MIT; see [`PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)). The Laziness Protocol adapts the `ponytail` skill (MIT; see [`PONYTAIL-LICENSE`](./PONYTAIL-LICENSE)).*
+*Principles, playbooks and references are adapted from Lauren Tan's `pstack` (`cursor/plugins`, MIT; see [`PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)). The `research` playbook adapts Matt Pocock's `research` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../tori-agents-writing/POCOCK-LICENSE)). The Laziness Protocol adapts the `ponytail` skill (MIT; see [`PONYTAIL-LICENSE`](./PONYTAIL-LICENSE)).*

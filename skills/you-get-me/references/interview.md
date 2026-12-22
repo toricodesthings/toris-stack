@@ -5,7 +5,7 @@ Settle what only the user can settle, in as few questions as possible. Zero is t
 1. Sort every unknown:
    - **Fact:** the code, git history, tools or docs can answer it. Look it up and cite it.
    - **Standard:** sound practice already answers it (basic CRUD, database design, validation, naming), or it is quick to change later. Pick the usual answer, even when the user does not know it, and record it as `Assumed` with a short reason.
-   - **Researchable:** you are unsure, but outside docs or established best practice can answer it. Follow the `research` playbook of `tori-dev` when it is installed, else check the docs yourself, pick what the sources support, and record it as `Assumed` with the link.
+   - **Researchable:** you are unsure, but outside docs or established best practice can answer it. Follow [`research.md`](../../tori-dev/playbooks/research.md) (when `tori-dev` is not installed, check the docs yourself), pick what the sources support, and record it as `Assumed` with the link.
    - **Runnable:** only trying it can answer it (feel, speed, behavior). Mark it for a prototype.
    - **Decision:** ask only when all three hold: no source above can answer it because only the user knows it, the answer changes what gets built, and a wrong guess is costly to undo.
 2. With no decision left, ask nothing and go on.

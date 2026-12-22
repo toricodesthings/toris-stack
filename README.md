@@ -161,6 +161,7 @@ Words inside the app, such as button labels and empty states, belong to `/tori-d
 | --- | --- |
 | "How does this work?" | `/tori-dev how does login work here?` |
 | "Why on earth is it like this?" | `/tori-dev why do we cache users twice?` |
+| "Is this a known bug? Does the new beta fix it?" | `/tori-dev research why Vite drops our worker on reload` |
 | Stop for today | `/tori-dev pause` |
 | Carry on tomorrow | `/tori-dev resume` |
 | The last answer was too technical | `/too-tired-for-ts` |
@@ -206,7 +207,7 @@ Some jobs take more than one command. These chains work well:
 
 | Skill | Its job |
 | --- | --- |
-| [`tori-dev`](skills/tori-dev/SKILL.md) | Engineering front door with 14 playbooks, from quick fixes to long-running goals |
+| [`tori-dev`](skills/tori-dev/SKILL.md) | Engineering front door with 15 playbooks, from quick fixes to long-running goals |
 | [`tori-design`](skills/tori-design/SKILL.md) | Design system: painterly light, glass, springy motion, and a ban on AI slop |
 | [`tori-review`](skills/tori-review/SKILL.md) | Six kinds of review: code, live app, design, repo, comments and state |
 | [`tori-repo`](skills/tori-repo/SKILL.md) | Twelve conventions that keep every repo laid out the same way |

@@ -26,7 +26,7 @@ test("SKILL.md reads manual-only siblings by path, and nothing names tori-design
 
 test("Playbook Directory rows match playbooks/*.md one to one, and each playbook ends in a Reply line", () => {
   const rows = [...section(2).matchAll(/^\| \[`([a-z-]+)`\]\(\.\/(playbooks\/[^)]+)\)/gm)];
-  assert.equal(rows.length, 14);
+  assert.equal(rows.length, 15);
   assert.deepEqual(rows.map((r) => r[2]).sort(), mdIn("playbooks").sort());
   for (const [, name, path] of rows) {
     assert.equal(path, `playbooks/${name}.md`);

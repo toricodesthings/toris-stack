@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `tori-dev` adds a `research` playbook: installed source and official docs first, every claim linked.
 - `tori-review` adds an `architecture` review: finds the code most worth reshaping and ranks it with evidence.
 - `you-get-me` asks only what you alone can settle; it researches or picks a sound default for the rest.
 - `tori-design` runs the design review itself when you ask for one, instead of sending you to `tori-review`.

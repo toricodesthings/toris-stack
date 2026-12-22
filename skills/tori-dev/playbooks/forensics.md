@@ -12,6 +12,6 @@ Diagnose a failure or slowdown that reading the source cannot explain. The deliv
    - Captured: open the artifact with the tools the runtime or repo already ships, and read the hot frames, retained paths or log lines around the failure before inferring anything.
 5. Strike each refuted hypothesis and name what killed it. Two killed hypotheses that share one assumption trigger `Attack the Premise`.
 6. Remove every probe, and confirm `git status` shows no leftover edit.
-7. Hand the cause on: a bug to [`fix.md`](./fix.md), a bottleneck to [`perf.md`](./perf.md).
+7. When the trail ends inside a dependency or platform, run [`research.md`](./research.md) for a known issue. Then hand the cause on: a bug to [`fix.md`](./fix.md), a bottleneck to [`perf.md`](./perf.md).
 
 **Reply:** the symptom, each hypothesis with the evidence that confirmed or killed it (labeled per [`proof.md`](./proof.md)), the cause cited by `file:line` and artifact path, and the playbook that takes it next.
