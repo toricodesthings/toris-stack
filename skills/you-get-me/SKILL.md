@@ -20,7 +20,7 @@ Turn the user's draft, one line or many pages, into one clear prompt you both ag
 - Choose the passes from the draft, unless the user names one (`"just clarify"`, `"reframe first"`):
   - **Clarify (always):** run Section 2.
   - **Reframe (when concepts are murky):** read [`references/reframe.md`](./references/reframe.md) when the draft describes a symptom or rough idea without naming the real domain problem, or when the user asks to reframe. Skip silently when the draft already names the right concepts.
-  - **Interview (rare):** read [`references/interview.md`](./references/interview.md) when a gap might be the user's alone to settle and costly to undo. Skip it for trivial, quick or standard work, such as basic CRUD or database design: pick the sound default and mark it `Assumed`.
+  - **Interview (rare):** never ask the user a question before reading [`references/interview.md`](./references/interview.md). Open it when a gap might be the user's alone to settle and costly to undo. Skip it for trivial, quick or standard work, such as basic CRUD or database design: pick the sound default and mark it `Assumed`.
   - **Sharpen (default for non-trivial tasks):** run Section 3. Skip only for trivial one-line requests or when the user asks to `"just clarify"`.
 
 ## 2. Clarify in Plain Words
@@ -65,7 +65,7 @@ Hand back the prompt and stop: edit no files. The user runs it, or passes it to 
 
 | Path | Read when |
 | --- | --- |
-| `references/interview.md` | a gap might be the user's alone to settle and costly to undo |
+| `references/interview.md` | before asking the user anything; a gap might be theirs alone to settle and costly to undo |
 | `references/reframe.md` | the draft describes a symptom or rough idea without naming the domain problem, or the user asks to reframe |
 
 ---
