@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { testPasses } from "./sandbox.mjs";
+import { testPasses } from "./lib/sandbox.mjs";
 
 const FIXTURES = join(import.meta.dirname, "fixtures");
 const under = (files, ...dirs) => files.filter((f) => dirs.some((d) => f.startsWith(d)));

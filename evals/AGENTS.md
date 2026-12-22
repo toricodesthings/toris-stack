@@ -11,18 +11,29 @@ Checks that each skill routes correctly and what it costs in tokens, on Sonnet a
 
 Skip it for wording fixes, scripts with their own tests, and anything outside `skills/`.
 
-## Which agent runs
+## Which harness runs
 
-- The model name decides: `--models sonnet,opus` runs Claude Code, `--models gemini-4-neon-medium` runs Antigravity. `agy models` lists the other slugs.
+- The model name decides: `--models sonnet,opus` runs Claude Code, `--models gemini-4-neon-medium` runs Antigravity. `agy models` lists the other slugs. Codex and others need an entry in `harnesses.mjs` first.
 - With no `--models`, an Antigravity agent tests Gemini and everyone else tests Sonnet and Opus.
 - Antigravity needs `agy login` once, because the IDE's login is separate, or `GEMINI_API_KEY`.
 - It reports no price, so its rows compare tokens, and `--budget` does not limit it. Its first run has no baseline, so it runs the whole suite.
 
 ## Where results go
 
-- The terminal: one line per run, then the Markdown table and any regressions.
-- `/tmp/tori-evals-*/`, printed at the start: the scores as JSON, plus each run's trace, final reply and edited app copy. Antigravity runs also keep a transcript per conversation. The system may clear it.
-- `evals/baseline.json`, only with `--save`.
+Each run gets one folder per harness under `evals/results/`, which git ignores and no tested agent can see. Names start with the date, so they sort:
+
+```text
+evals/results/
+  README.md                              history: date, harness, models, verdict
+  2026-12-22_14-05-33_claude-code/
+    summary.md                           read this first
+    results.json                         the same numbers as data
+    cases/sonnet.task-fix.skill/         trace.jsonl, reply.md, any transcripts
+```
+
+- Delete a folder to forget that run; the history is rebuilt from the folders on the next one.
+- `evals/baseline.json` changes only with `--save`. Each row holds its date, harness and harness version.
+- The edited app copies stay in the system's temp folder, printed at the start.
 
 ## Where to go
 
@@ -30,13 +41,13 @@ Skip it for wording fixes, scripts with their own tests, and anything outside `s
 | --- | --- |
 | `suite.mjs` | The default suite: pinned repos, route probes, tasks |
 | `cases.mjs`, `evals/fixtures/roomly/` | Extra playbook checks on a small test app, run only by `--case` |
-| `run.mjs`, `trace.mjs`, `workspace.mjs`, `sandbox.mjs` | Runner, numbers and verdicts, throwaway copies, `bwrap` |
-| `agents.mjs`, `antigravity.mjs` | How each agent is started, and Antigravity's transcripts read as Claude events |
-| `evals/baseline.json` | The last accepted result per case and model, written only by `--save` |
+| `run.mjs` | The only script to run |
+| `evals/lib/` | `harnesses.mjs` starts each agent, `trace.mjs` scores it, `results.mjs` writes the folders, `workspace.mjs` and `sandbox.mjs` keep it contained |
+| `evals/baseline.json` | The last accepted result per case, harness and model, written only by `--save` |
 
 ## Rules
 
 - Source repos are only read: `git archive` at a pinned commit, into a temp folder. Never point a case at a live checkout.
 - A new route probe costs seconds and a new task costs minutes, so add a task only for something no probe can show.
 - Changing a pinned commit, prompt or check makes old rows incomparable: rerun that case with `--plain --save`.
-- Tests for these files live in `tests/evals/`.
+- Tests for these files live in `tests/evals/lib/`.

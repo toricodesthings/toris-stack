@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { REPOS } from "./suite.mjs";
+import { REPOS } from "../suite.mjs";
 
-const ROOT = join(import.meta.dirname, "..");
+const ROOT = join(import.meta.dirname, "../..");
 const HOME = process.env.TORI_EVAL_REPOS ?? join(ROOT, "..");
 
 function run(command, args, cwd) {

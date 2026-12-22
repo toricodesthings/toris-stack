@@ -7,6 +7,7 @@
     ".git/**",
     "developer-docs/**",
     "evals/baseline.json",
+    "evals/results/**",
     "tests/**",
     "skills/*/tests/**",
     "skills/*/assets/**",

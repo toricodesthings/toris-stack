@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { destinations, hasRouted, parseTrace, readEvents, regressions, report, routeFailures } from "../../evals/trace.mjs";
+import { destinations, hasRouted, parseTrace, readEvents, regressions, report, routeFailures } from "../../../evals/lib/trace.mjs";
 
 const use = (id, name, input, parent = null) => ({ type: "assistant", parent_tool_use_id: parent, message: { id, usage: { input_tokens: 1, cache_read_input_tokens: 9 }, content: [{ type: "tool_use", name, input }] } });
 const review = { expect: ["agent:code"], forbid: ["agent:design"] };
@@ -32,22 +32,22 @@ test("a usage limit is not scored as a failure of the skill", () => {
   assert.equal(parseTrace([limit]).limited, true);
 });
 
-const row = (name, context, failed = []) => ({ name, model: "opus", arm: "skill", context: context * 1000, cost: context / 1000, failed, passed: 1, total: 1 });
-const saved = { "opus.skill.x": row("x", 100, ["old"]), "opus.skill.y": row("y", 100), "opus.plain.x": { ...row("x", 50), arm: "plain" } };
+const row = (name, context, failed = []) => ({ date: "2026-12-22", harness: "claude-code", name, model: "opus", arm: "skill", context: context * 1000, cost: context / 1000, failed, passed: 1, total: 1 });
+const saved = { "claude-code.opus.skill.x": row("x", 100, ["old"]), "claude-code.opus.skill.y": row("y", 100), "claude-code.opus.plain.x": { ...row("x", 50), arm: "plain" } };
 
 test("only new failures and a summed token rise past the limit are regressions", () => {
   assert.deepEqual(regressions([row("x", 150, ["old"]), row("y", 100)], saved), []);
-  assert.deepEqual(regressions([row("x", 100, ["new"])], saved), ["opus.skill.x: new"]);
+  assert.deepEqual(regressions([row("x", 100, ["new"])], saved), ["claude-code.opus.skill.x: new"]);
   assert.equal(regressions([row("x", 200), row("y", 100)], saved).length, 2);
 });
 
 test("the report compares with the saved run without the plugin", () => {
-  assert.match(report([row("x", 200)], saved), /\| x \| opus \| 1\/1 \| 200k \$0\.20 \| 50k \$0\.05 \| 4\.00x \| 2\.00x \|/);
+  assert.match(report([row("x", 200)], saved), /\| x \| opus \| 1\/1 \| 200k \$0\.20 \| 50k \$0\.05 \| 4\.00x \| 2\.00x \| 2026-12-22 \|/);
 });
 
 test("a run with no price compares tokens instead", () => {
   const free = { ...row("x", 200), model: "gemini-4", cost: 0 };
   const plain = { ...free, arm: "plain", context: 100_000 };
   assert.match(report([free, plain], {}), /\| 200k \| 100k \| 2\.00x tokens \| - \|/);
-  assert.deepEqual(regressions([free], { "gemini-4.skill.x": free }), []);
+  assert.deepEqual(regressions([free], { "claude-code.gemini-4.skill.x": free }), []);
 });

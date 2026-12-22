@@ -3,6 +3,7 @@ node_modules/
 __pycache__/
 *.pyc
 /developer-docs/
+/evals/results/
 
 
 #Ignore vscode AI rules

@@ -1,12 +1,16 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, mkdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
-const ROOT = join(import.meta.dirname, "..");
+const ROOT = join(import.meta.dirname, "../..");
+/** Dated run folders. Hidden from every run, so no agent reads an earlier answer. */
+export const RESULTS = join(ROOT, "evals/results");
+mkdirSync(RESULTS, { recursive: true });
 const HOME = homedir();
 const CREDENTIALS = join(HOME, ".claude/.credentials.json");
 const GEMINI = join(HOME, ".gemini");
+const PLUGIN = join(GEMINI, "config/plugins/toris-stack");
 const AGY_DATA = join(GEMINI, "antigravity-cli");
 const which = (name) => spawnSync("sh", ["-c", 'command -v "$1"', "sh", name], { encoding: "utf8" }).stdout.trim();
 const real = (path) => (path && existsSync(path) ? realpathSync(path) : "");
@@ -22,6 +26,8 @@ const BASE = [
   "--tmpfs",
   HOME,
   ...readable([ROOT, dirname(NODE), NPM, process.env.PNPM_HOME, real("/etc/resolv.conf")]),
+  "--tmpfs",
+  RESULTS,
 ];
 const envOf = (names) => Object.fromEntries(names.filter((name) => process.env[name]).map((name) => [name, process.env[name]]));
 
@@ -37,7 +43,7 @@ export const agyLogin = () => ["antigravity-oauth-token", "antigravity-oauth-tok
 export function agyCommand({ cwd, args, mounts = [], data, withSkill }) {
   const login = agyLogin();
   const env = envOf(["PATH", "HOME", "LANG", "PNPM_HOME", ...(login.length ? [] : ["GEMINI_API_KEY"])]);
-  const plugin = withSkill ? ["--ro-bind", ROOT, join(GEMINI, "config/plugins/toris-stack")] : [];
+  const plugin = withSkill ? ["--ro-bind", ROOT, PLUGIN, "--tmpfs", join(PLUGIN, "evals/results")] : [];
   return { args: [...BASE, ...readable([AGY]), "--bind", data, AGY_DATA, ...readable(login), ...plugin, "--bind", cwd, cwd, ...mounts, AGY, ...args], env };
 }
 

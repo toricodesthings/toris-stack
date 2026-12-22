@@ -5,12 +5,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { agentFor, defaultModels } from "./agents.mjs";
 import { CASES } from "./cases.mjs";
-import { sandboxWorks } from "./sandbox.mjs";
+import { defaultModels, harnessFor } from "./lib/harnesses.mjs";
+import { clock, folderName, saveCase, saveRun } from "./lib/results.mjs";
+import { RESULTS, sandboxWorks } from "./lib/sandbox.mjs";
+import { destinations, hasRouted, keyOf, parseTrace, regressions, report, routeFailures } from "./lib/trace.mjs";
+import { git, grader, missingRepo, workspace } from "./lib/workspace.mjs";
 import { ROUTES, TASKS } from "./suite.mjs";
-import { destinations, hasRouted, keyOf, parseTrace, regressions, report, routeFailures } from "./trace.mjs";
-import { git, grader, missingRepo, workspace } from "./workspace.mjs";
 
 const USAGE = `node evals/run.mjs [--dry] [--all] [--case a,b] [--models sonnet,opus] [--plain] [--save] [--jobs 3] [--budget 4]
 
@@ -22,6 +23,7 @@ With no flags, runs only the cases whose skill changed since evals/baseline.json
             started by an Antigravity agent, the default is gemini-4-neon-medium
   --plain   run tasks again without the plugin; otherwise the saved numbers are reused
   --save    write the results to evals/baseline.json; needs committed skills
+Results go to evals/results/<date>_<time>_<harness>/, listed in evals/results/README.md.
 Exit: 0 no regression, 1 usage error or stopped early, 2 a new failure or token use past the limit.
 Runs spend your own Claude or Google plan, or API key; --budget (dollars per run) only limits Claude. Needs bwrap (Linux) and the repos in evals/suite.mjs beside this one
 (or under TORI_EVAL_REPOS). They are only read, at a pinned commit. CLAUDE_BIN and AGY_BIN name a binary that is not found.`;
@@ -61,18 +63,30 @@ function skillChanged(skill, commit) {
   return spawnSync("git", ["diff", "--quiet", commit, "--", ...paths], { cwd: ROOT }).status !== 0;
 }
 
+function harnessOf(model) {
+  try {
+    return harnessFor(model);
+  } catch (error) {
+    return stop(error.message);
+  }
+}
+
+const idOf = (job) => keyOf({ harness: job.harness.name, name: job.test.name, model: job.model, arm: job.arm });
+
 function plan() {
   const named = opts.case?.split(",");
   const pool = named ? [...SUITE, ...CASES].filter((test) => named.includes(test.name)) : SUITE;
   if (named && pool.length !== named.length) stop(`Unknown case in --case. Known: ${[...SUITE, ...CASES].map((c) => c.name).join(", ")}`);
-  return opts.models.split(",").flatMap((model) =>
-    pool.flatMap((test) => {
-      const saved = baseline[keyOf({ name: test.name, model, arm: "skill" })];
+  return opts.models.split(",").flatMap((model) => {
+    const harness = harnessOf(model);
+    const savedRow = (test, arm) => baseline[keyOf({ harness: harness.name, name: test.name, model, arm })];
+    return pool.flatMap((test) => {
+      const saved = savedRow(test, "skill");
       const due = named || opts.all || !saved || skillChanged(test.skill, saved.commit);
-      const needsPlain = opts.plain || (TASKS.includes(test) && !baseline[keyOf({ name: test.name, model, arm: "plain" })]);
-      return [...(due ? [{ test, model, arm: "skill" }] : []), ...(needsPlain && !test.expect ? [{ test, model, arm: "plain" }] : [])];
-    }),
-  );
+      const needsPlain = opts.plain || (TASKS.includes(test) && !savedRow(test, "plain"));
+      return [...(due ? [{ harness, test, model, arm: "skill" }] : []), ...(needsPlain && !test.expect ? [{ harness, test, model, arm: "plain" }] : [])];
+    });
+  });
 }
 
 const queue = plan();
@@ -81,14 +95,14 @@ if (!queue.length) {
   process.exit(0);
 }
 if (opts.dry) {
-  const last = queue.map((job) => baseline[keyOf({ ...job, name: job.test.name })]);
-  queue.forEach((job, i) => console.log(`${job.test.name} ${job.model} ${job.arm}  ${last[i] ? `${Math.round(last[i].context / 1000)}k last time` : "no baseline yet"}`));
+  const last = queue.map((job) => baseline[idOf(job)]);
+  queue.forEach((job, i) => console.log(`${job.harness.label}  ${job.model}  ${job.test.name} ${job.arm}  ${last[i] ? `${Math.round(last[i].context / 1000)}k on ${last[i].date}` : "no baseline yet"}`));
   console.log(`${queue.length} runs, about ${Math.round(last.reduce((sum, row) => sum + (row?.context ?? 0), 0) / 1000)}k context tokens last time`);
   process.exit(0);
 }
 if (!sandboxWorks()) stop(`bwrap does not work here\n${USAGE}`);
-const agents = [...new Set(queue.map((job) => agentFor(job.model)))];
-const problem = agents.map((agent) => agent.problem()).find(Boolean);
+const harnesses = [...new Set(queue.map((job) => job.harness))];
+const problem = harnesses.map((harness) => harness.problem()).find(Boolean);
 if (problem) stop(problem);
 const missing = queue.map((job) => missingRepo(job.test)).find(Boolean);
 if (missing) stop(missing);
@@ -96,7 +110,9 @@ if (opts.save && git(ROOT, "status", "--porcelain", "--", "skills", "hooks").tri
 
 const OUT = mkdtempSync(join(tmpdir(), "tori-evals-"));
 const COMMIT = git(ROOT, "rev-parse", "HEAD").trim();
-const VERSIONS = Object.fromEntries(agents.map((agent) => [agent.name, agent.version()]));
+const VERSIONS = Object.fromEntries(harnesses.map((harness) => [harness.name, harness.version()]));
+const NOW = clock(new Date());
+const folderOf = (harness) => join(RESULTS, folderName(NOW, harness.name));
 const LIVE = new Set();
 
 function launch(command, cwd, onOutput) {
@@ -159,32 +175,32 @@ function gradeTask({ test, trace, cwd, grade, before, withSkill }) {
 /** A usage limit or a failed login says nothing about the skill, so the whole run stops instead of scoring it. */
 const neverRan = (trace) => trace.limited || (!trace.ok && trace.context === 0);
 
-async function runCase({ test, model, arm }) {
-  const id = keyOf({ name: test.name, model, arm });
+async function runCase(job) {
+  const { harness, test, model, arm } = job;
+  const id = idOf(job);
   const { cwd, mounts } = workspace(test, join(OUT, id));
   const withSkill = arm === "skill";
   const grade = test.expect ? null : grader(cwd, join(OUT, "grading", id));
   const before = grade?.snapshot();
   const started = Date.now();
-  const agent = agentFor(model);
   const data = join(OUT, id, "agent-data");
-  const eventsOf = (text) => agent.events(text, data);
-  const command = agent.command({ cwd, mounts, model, prompt: promptFor(test, withSkill, agent.prefix), withSkill, data, budget: opts.budget });
+  const eventsOf = (text) => harness.events(text, data);
+  const command = harness.command({ cwd, mounts, model, prompt: promptFor(test, withSkill, harness.prefix), withSkill, data, budget: opts.budget });
   const { out, err } = await launch(command, cwd, test.expect && stopWhenRouted(test, eventsOf));
   const events = eventsOf(out);
   const trace = parseTrace(events);
-  writeFileSync(join(OUT, id, "trace.jsonl"), out);
-  writeFileSync(join(OUT, id, "reply.md"), trace.reply || err);
+  saveCase(join(folderOf(harness), "cases", `${model}.${test.name}.${arm}`), { out, reply: trace.reply || err, transcripts: harness.transcripts(data) });
   if (neverRan(trace)) throw new Error(`${id} did not run: ${trace.reply || err || "no output"}`);
   const { cost, context, output, calls, errors, agents, denied } = trace;
-  const row = { name: test.name, model, arm, commit: COMMIT, [agent.name]: VERSIONS[agent.name], seconds: Math.round((Date.now() - started) / 1000), context, output, cost, calls, errors, agents, denied };
+  const row = { date: NOW.date, harness: harness.name, version: VERSIONS[harness.name], model, name: test.name, arm, commit: COMMIT, seconds: Math.round((Date.now() - started) / 1000), context, output, cost, calls, errors, agents, denied };
   return { ...row, ...(grade ? gradeTask({ test, trace, cwd, grade, before, withSkill }) : gradeRoute(test, events)) };
 }
 
 const rows = [];
 let stopped = "";
 mkdirSync(join(OUT, "grading"));
-console.log(`${queue.length} runs, output in ${OUT}`);
+const JOBS = Map.groupBy(queue, (job) => job.harness);
+console.log(`${queue.length} runs on ${harnesses.map((harness) => harness.label).join(" and ")}, app copies in ${OUT}`);
 await Promise.all(
   Array.from({ length: Number(opts.jobs) }, async () => {
     for (let job = queue.shift(); job && !stopped; job = queue.shift()) {
@@ -199,9 +215,13 @@ await Promise.all(
     }
   }),
 );
-writeFileSync(join(OUT, "results.json"), JSON.stringify(rows, null, 2));
-console.log(`\n${report(rows, baseline)}\n`);
 const worse = regressions(rows, baseline);
+for (const [harness, jobs] of JOBS) {
+  const own = rows.filter((row) => row.harness === harness.name);
+  const run = { folder: folderName(NOW, harness.name), ...NOW, harness: harness.name, label: harness.label, version: VERSIONS[harness.name], commit: COMMIT, models: [...new Set(jobs.map((job) => job.model))], stopped, worse: regressions(own, baseline), rows: own };
+  saveRun(RESULTS, run, baseline);
+  console.log(`\n${harness.label} ${run.version}, ${run.date} ${run.time}\n\n${report(own, baseline)}\n\nSaved in evals/results/${run.folder}/\n`);
+}
 if (worse.length) console.log(`Regressions, rerun with --case to rule out noise:\n${worse.map((line) => `- ${line}`).join("\n")}`);
 if (opts.save) {
   const merged = { ...baseline, ...Object.fromEntries(rows.map((row) => [keyOf(row), row])) };

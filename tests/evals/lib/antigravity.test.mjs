@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { agentFor, defaultModels } from "../../evals/agents.mjs";
-import { toClaudeEvents } from "../../evals/antigravity.mjs";
-import { destinations, parseTrace } from "../../evals/trace.mjs";
+import { defaultModels, harnessFor } from "../../../evals/lib/harnesses.mjs";
+import { toClaudeEvents } from "../../../evals/lib/antigravity.mjs";
+import { destinations, parseTrace } from "../../../evals/lib/trace.mjs";
 
 const lines = (...rows) => rows.map((r) => JSON.stringify(r)).join("\n");
 const init = { event: "init", conversation_id: "root", init: {} };
@@ -38,9 +38,10 @@ test("failed tools and a used-up quota are reported, not scored", () => {
   assert.equal(parseTrace(toClaudeEvents(lines(result("ERROR", { error: "authentication failed" })), {})).reply, "authentication failed");
 });
 
-test("the model picks the agent, and Antigravity tests itself by default", () => {
-  assert.equal(agentFor("gemini-4-neon-medium").name, "agy");
-  assert.equal(agentFor("opus").name, "claude");
-  assert.equal(agentFor(defaultModels({ ANTIGRAVITY_AGENT: "1" })).name, "agy");
+test("the model picks the harness, and Antigravity tests itself by default", () => {
+  assert.equal(harnessFor("gemini-4-neon-medium").name, "antigravity");
+  assert.equal(harnessFor("opus").name, "claude-code");
+  assert.equal(harnessFor(defaultModels({ ANTIGRAVITY_AGENT: "1" })).name, "antigravity");
+  assert.throws(() => harnessFor("gpt-6"), /No harness runs "gpt-6"/);
   assert.equal(defaultModels({}), "sonnet,opus");
 });
