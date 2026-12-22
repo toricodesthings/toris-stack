@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-22
+
 - Skills are shorter: the TypeScript rules load 30% less text, and every house rule stays.
 - `tori-review` `repo` now catches missing folder contracts, broken doc links and stale code maps.
 - A repo that explains why it breaks a rule no longer passes `tori-review`; the exception is reported.
