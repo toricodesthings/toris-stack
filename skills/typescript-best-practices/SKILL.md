@@ -12,25 +12,17 @@ paths:
 
 # TypeScript best practices
 
-These rules hold in any TypeScript framework. When the repo's own lint or `AGENTS.md` disagrees, the repo wins. The reasons behind them are `Type System Discipline` and `Model the Domain` in [`architecture.md`](../tori-dev/principles/architecture.md).
+These are the house choices, in any TypeScript framework. When the repo's own lint or `AGENTS.md` disagrees, the repo wins.
 
-| Rule | Summary |
-| --- | --- |
-| Discriminated unions | Model variants with a `kind` literal discriminant so impossible states cannot be represented. No optional-field bags. |
-| Explicit state transitions | A multi-phase lifecycle is one state union plus a pure `transition(state, event): State`. Scattered `isLoading` / `hasError` flags and unguarded async writes are an implicit state machine. |
-| Branded types | Brand primitives with `& { readonly __brand: "X" }` so they cannot be mixed up. A brand comes from a verifying type guard (`input is AgentId`), never from `as`. |
-| Constructive modeling | Build the shape so the illegal value cannot be constructed: `[T, ...T[]]` for non-empty, `[T, T][]` for even length, `start` plus `duration` for a range. |
-| Simplest total type | Keep `T[]` while every operation on it stays total. Strengthen to `NonEmpty<T>` only where the loose type forces `!`, a cast, or a "should never happen" throw. |
-| `unknown` over `any` | External data is `unknown`. Lint: `typescript/no-explicit-any`. |
-| Schemas before guards | Before hand-writing a property-by-property guard, use the repo's runtime schema library and infer the type from it (`z.infer`). |
-| No `as` casts | Every `as` is a runtime crash waiting. Cast only after validation. Lint: `typescript/consistent-type-assertions`. |
-| Narrowing hierarchy | Discriminant switch > `in` operator > `typeof`/`instanceof` > user-defined type guard > `as`. |
-| Type guards | A guard verifies its claim; a lying guard hides the bug behind a safe name. Name them `isX` or `hasX`. |
-| Exhaustiveness | Inline `const _exhaustive: never = x;` in default arms so a new variant fails compilation. Lint: `typescript/switch-exhaustiveness-check`. |
-| `satisfies` over `as` | Validates the value without widening literal types. |
-| Boundary validation | Parse where data crosses in, into a named domain type, then trust types inside. |
-| Schema-derived types | Reach for `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` before declaring a new interface. |
-| Object args | Pass objects, not positional args, so argument order is self-documenting. Skip on hot paths (per-frame render, tokenizers, parsers). |
-| Structured telemetry | Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code. Lint: `eslint/no-console`. |
+- **State:** model variants as a union with a `kind` literal, never an optional-field bag or coupled booleans. A multi-phase lifecycle is one state union plus a pure `transition(state, event): State`, and a reply to an older request never overwrites newer state.
+- **Exhaustiveness:** put `const _exhaustive: never = x;` inline in the default arm. Lint: `typescript/switch-exhaustiveness-check`.
+- **Brands:** `string & { readonly __brand: "X" }` for primitives that must not be mixed up. The brand comes from a verifying guard (`input is AgentId`), never from `as`.
+- **Strength:** build the shape so the illegal value cannot be written (`[T, ...T[]]`, `[T, T][]`, `start` plus `durationMs`). Keep `T[]` while every operation on it is total; strengthen only where the loose type forces `!`, a cast or a "should never happen" throw.
+- **Boundaries:** external data is `unknown` until the repo's own schema library parses it, once, where it enters. Infer the type from the schema (`z.infer`), and add no schema dependency for one guard. Lint: `typescript/no-explicit-any`.
+- **Casts:** no `as` before validation; use `satisfies` to check a literal. Lint: `typescript/consistent-type-assertions`.
+- **Guards:** narrow by discriminant first. A guard named `isX` or `hasX` checks everything it claims.
+- **Derived types:** derive from the schema, the generated types or an existing signature before declaring an interface.
+- **Arguments:** pass one object, not positional arguments, except on hot paths (per-frame render, tokenizers, parsers).
+- **Logs:** a structured logger, never `console.log` in shipped code, with enough context to debug from an id. Lint: `eslint/no-console`.
 
-Examples for every rule: [`references/patterns.md`](./references/patterns.md).
+The exact shapes to copy: [`references/patterns.md`](./references/patterns.md).
