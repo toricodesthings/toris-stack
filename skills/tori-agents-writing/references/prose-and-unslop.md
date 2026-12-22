@@ -4,33 +4,23 @@ Read this when writing or reviewing a `README.md`, guide, RFC, PR description or
 
 ---
 
-## 1. Diátaxis Mode Contracts
+## 1. Diátaxis Modes
 
-Pick one mode per standalone doc and hold its boundaries:
-
-- **Tutorial (learning):** guide a beginner to a working result. Give every step a visible output to verify. Keep explanations to one clause plus a link to an Explanation doc.
-- **How-to (task):** name the doc after the goal (`Configure TLS for webhooks`). Assume baseline competence. Write action steps only; allow branch forks where setups diverge.
-- **Reference (information):** stay dry, exact, and complete. Mirror the API, CLI, or config structure. Keep tutorials and rationale in separate docs.
-- **Explanation (understanding):** cover one bounded topic. Record decisions, constraints, trade-offs, and rejected alternatives. This is the only mode for opinion and comparison.
-
-**Composite docs (`README.md`, dual-audience plans):** separate modes strictly by section (hook, quickstart how-to, layout reference; or explanation layer above executable steps). Keep explanation out of steps and agent rules.
+Pick one mode per standalone doc (tutorial, how-to, reference or explanation). In a composite doc (`README.md`, a dual-audience plan), keep each mode in its own section, and keep explanation out of steps and agent rules.
 
 ---
 
 ## 2. Human Prose & Global English Checklist
 
-- **Reader and tense:** address the reader as `you` in present tense (`Run the build`, `The server returns 200`). Write direct steps and state the point immediately; vary consecutive sentence openings. The banned filler words, openings, link text and Latin shorthand live in the Unslop Editing Pass table below, which `unslop.mjs` checks.
-- **Headings and lists:** use sentence-case headings; `unslop.mjs` checks one H1 and no skipped levels. Use numbered lists for sequences and bullets for sets, each introduced by a complete sentence ending in a colon with parallel items.
-- **Inline formatting:** put code, symbols, paths, and commands in `code font`, and UI labels in **bold**. Use serial commas (`a, b, and c`).
-- **Global English clarity:** write `or` and `and` instead of slashes (`read/write`). Spell out arrows in running human prose. Keep `the`, `a` and `that` when dropping them forces a reread.
-- **Code snippets and generated facts:** match the repo's formatter in code blocks. When a human doc cites a count, table, or tree, verify it at commit time and name its regenerating command.
+- Address the reader as `you`, in present tense, with sentence-case headings and serial commas.
+- Write `or` and `and` instead of slashes, spell out arrows, and keep `the`, `a` and `that` when dropping them forces a reread.
+- Verify any count, table or tree at commit time and name the command that regenerates it.
 
 ---
 
 ## 3. PR Descriptions & Commit Messages
 
-- **Briefing:** write the PR body so a reviewer learns what changed, why, and how it was verified in under a minute.
-- **Link bulk artifacts:** link swarm logs, commit SHA lists, benchmark dumps, and metric tables instead of pasting them.
+A reviewer learns what changed, why and how it was verified in under a minute. Link logs, SHA lists and benchmark dumps instead of pasting them.
 
 ---
 

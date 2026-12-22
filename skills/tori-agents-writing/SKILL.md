@@ -47,23 +47,16 @@ Pick the reader before the first line.
 - Put related rules under one heading, so an agent finds every rule for a concern in one place.
 
 ### `README.md` and guides
-- Open with one or two sentences on what the project does and who it helps, then a quickstart.
-- Keep paragraphs to 2 or 3 lines. Use a list or table wherever choices branch.
-- Pair every copy-paste command with one line on what it does or what success looks like.
+- Keep paragraphs to 2 or 3 lines, and pair each copy-paste command with what success looks like.
 
 ### Plans and specs
-- **For the reviewer, on top:** a 2 to 3 sentence **Goal**, an **In / Out** scope, and **Decisions** that name the choice, why it won and what was rejected. Record open choices as `Assumed: <choice>`, so a ready plan has no open questions.
-- **For the builder, below:** ordered steps that each name the files, symbols, exact change and pass signal.
+The reviewer reads the top (goal, scope, decisions) and a cold builder reads the steps. The contract is the repo's `developer-docs/updates/AGENTS.md`.
 
 ---
 
 ## 2. Three Costs & Pointers
 
-Every doc spends three things:
-
-- **Context load:** the tokens read before work begins. An always-on file or skill description costs this on every turn.
-- **Cognitive load:** the rules and exceptions a reader juggles at once. A short file full of nested caveats is still heavy.
-- **Reader load:** the hops between a question and its answer. A cold reader should reach a rule and its exceptions in one hop and under 30 seconds.
+Every doc spends **context load** (tokens read before work begins, on every turn for an always-on file), **cognitive load** (rules and exceptions held at once) and **reader load** (hops from a question to its answer). A cold reader should reach a rule and its exceptions in one hop.
 
 A **pointer** is a routing table row, a skill `description`, or a link to a reference. When an agent misses a rule in a linked file, sharpen the pointer before you move the rule:
 
@@ -89,12 +82,10 @@ Keep **steps** (what to do, in order) apart from **reference** (tables, examples
 
 ## 4. Sentences
 
-- **One thought per sentence.** Check any instruction over about 20 words for a split.
 - **Condition first, common case first:** `When scan.mjs fails, fix the finding before committing`.
-- **Name the actor:** write `scan.mjs checks frontmatter`, not `frontmatter is checked`.
-- **Remove ambiguity:** put `only` and `not` beside the word they modify. Replace a vague `it` or `this` with the noun. Break up stacked nouns.
-- **One name per thing:** pick a term and repeat it exactly.
-- **Plain words:** `use`, not a grander synonym; `is` and `has`; a mechanism or number instead of hype. Keep real domain terms (`primitive`, `harness`, `surface`). The banned list lives in `prose-and-unslop.md`.
+- **Remove ambiguity:** put `only` and `not` beside the word they modify, name the actor, and replace a vague `it` or `this` with the noun.
+- **One name per thing:** pick a term and repeat it exactly. Keep real domain terms (`primitive`, `harness`, `surface`).
+- **Split** any instruction over about 20 words. The banned words live in `prose-and-unslop.md`.
 
 ---
 
@@ -110,7 +101,6 @@ Keep **steps** (what to do, in order) apart from **reference** (tables, examples
 
 - **Say what to do.** Naming only the banned pattern brings it to mind. Write *"one imperative rule per line"*, not *"don't write rambling rules"*.
 - **Pair a hard ban with its target:** *"Use `git revert` or a new commit; never amend or force-push."*
-- **Reuse one strong word** (*tight*, *seam*, *cold read*) instead of rotating synonyms.
 - **Use plain case.** All-caps `IMPORTANT`, `MUST` or `NEVER` makes current models apply a rule too widely, and it does not fix a rule they ignore.
 - **Enforce what must always hold** with a deny rule, hook, lint rule or CI check. Keep one plain sentence for it in the agent file, because other harnesses read that sentence.
 - **Match freedom to risk:** give the exact command where a wrong step breaks something, and only the goal where several approaches work.
