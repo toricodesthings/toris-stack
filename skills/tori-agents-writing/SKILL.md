@@ -56,7 +56,7 @@ The reviewer reads the top (goal, scope, decisions) and a cold builder reads the
 
 ## 2. Three Costs & Pointers
 
-Every doc spends **context load** (tokens read before work begins, on every turn for an always-on file), **cognitive load** (rules and exceptions held at once) and **reader load** (hops from a question to its answer). A cold reader should reach a rule and its exceptions in one hop.
+Every doc spends **context load** (tokens read before work begins, on every turn for an always-on file), **cognitive load** (rules and exceptions held at once) and **reader load** (hops from a question to its answer). A cold reader should reach a rule and its exceptions in one hop and under 30 seconds.
 
 A **pointer** is a routing table row, a skill `description`, or a link to a reference. When an agent misses a rule in a linked file, sharpen the pointer before you move the rule:
 
