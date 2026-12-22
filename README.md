@@ -11,7 +11,7 @@ It works in Claude Code, Codex, Gemini CLI and Antigravity, with any framework. 
 | You want to... | Type |
 | --- | --- |
 | Build, fix, speed up or understand code | `/tori-dev` |
-| Make or polish a screen | `/tori-design` |
+| Design a new feature or polish a screen | `/tori-design` |
 | Get an honest second opinion | `/tori-review` |
 | Set up or tidy a repo | `/tori-repo` |
 | Write docs people will read | `/tori-agents-writing` |
@@ -96,13 +96,13 @@ New features get a written plan first. Nothing is built until you say yes.
 
 | Situation | Say this |
 | --- | --- |
-| A brand-new screen or flow | `/tori-design a settings screen for notifications` |
+| A fresh design for the feature you're building | `/tori-design a settings screen for notifications` |
 | You want to see options | `/tori-design show me options for the empty inbox` |
 | Polish a screen you already have | `/tori-design tighten the spacing on the pricing page` |
 | Start a new app's look from zero | `/tori-design set up the design system for this new app` |
 | Write down your app's design rules | `/tori-design create a design contract for this app` |
 
-New screens get three working options to choose from. Fixes and polish go straight to the edit.
+New screens get three working options to choose from. Fixes and polish go straight to the edit. Ask it for a critique and it runs the full design review for you.
 
 ### Review: design, code and everything else
 
@@ -180,7 +180,7 @@ Some jobs take more than one command. These chains work well:
 
 | These two | The difference |
 | --- | --- |
-| `/tori-design` or `/tori-review` | Design changes the screen. Review only judges it. |
+| `/tori-design` or `/tori-review` | Design is for a fresh look on what you're building. Review judges what exists. Ask either one for a design review and you get the same review. |
 | `/tori-repo` or `/tori-review this repo` | Repo makes the changes. Review tells you what is wrong. |
 | `/tori-repo` or `/tori-agents-writing` | Repo decides where a doc lives. Writing decides how it reads. |
 | `/you-get-me` or `/tori-dev` | The first hands you a better prompt and stops. The second does the work. |
