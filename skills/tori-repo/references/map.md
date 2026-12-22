@@ -19,13 +19,13 @@ Copy `assets/templates/developer-docs/map/` and `scripts/{index,links,stale}.py`
 
 ## Building it (checked slices)
 
-Stop after each slice. A person, or a cold walk, reads the result before the next slice starts.
+Check each slice with a cold walk before the next one starts.
 
-0. **Inventory.** List the tree, infer the nouns and verbs, mark each one's universe, and propose clusters (grouped by how an editor would ask, not by folder layout). Get approval.
+0. **Inventory.** List the tree, infer the nouns and verbs, mark each one's universe, and propose clusters (grouped by how an editor would ask, not by folder layout). Choose the clusters yourself: the map is private and can be redone.
 1. **Catalog.** Write `AGENTS.md`, the schema and a stub (`status: draft`, frontmatter only) for every noun, so links resolve from the start. Run `python3 -I <tori-repo>/scripts/index.py developer-docs/map/objects/<cluster>`. Add a "Where to go" row in the repo root's `AGENTS.md`.
 2. **Nouns.** One card per type following `map/AGENTS.md`. If a comment and the code disagree, the code wins and the card says so.
 3. **Verbs.** Only movements that run: Input → Movement → Output, with numbered steps, each one cited.
-4. **Effects.** `effects/index.md` is a catalog of the form "changing X → open these cards". It never copies a waterfall from a card. Then walk it backwards: ask the user what points *into* the tree from outside (configs, sibling repos, scheduled jobs), and record each one on the card it lands on.
+4. **Effects.** `effects/index.md` is a catalog of the form "changing X → open these cards". It never copies a waterfall from a card. Then walk it backwards: search configs, CI, scheduled jobs and sibling repos for what points *into* the tree from outside, record each one on the card it lands on, and mark the rest unknown.
 5. **Re-verify.** Re-check the load-bearing claims, Hits and Does not hit above all. A wrong waterfall costs more than a missing card.
 
 Run `stale.py` at every release (part of the ship checklist) and before trusting a card for an edit.

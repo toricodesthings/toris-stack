@@ -184,7 +184,7 @@ push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 - Gates that must pass before a change is done: `typecheck`, `lint` (including format check and `jscpd`), `test`, and per stack `lint:rust` and any repo checks (`check:time`). Name them in the root's "Commands and gates".
 - Agent review covers what scripts can't: wrong placement, wrong depth, prose posing as rules, missing gotchas.
 
-## 10. Change by proposal
+## 10. Change by map
 
 `SKILL.md` §5 is the protocol. For repo alignment, also:
 
@@ -192,7 +192,7 @@ push → archive/X.Y.Z/X.Y.Z.md            (status: shipped YYYY-MM-DD; frozen)
 - Moving tests updates their relative imports and any `include` globs in test configs (`vitest.config.*`). Then the test run proves the move.
 - Making a `CONTEXT.md` the folder's `AGENTS.md`: merge its contract into the existing `AGENTS.md` if there is one, add the `CLAUDE.md` pointer, and update every path that named it.
 - An old `_tools/` folder under `developer-docs/` or `map/` moves to `archive/` once nothing else references it.
-- Never align a repo that has uncommitted work in the files you would move. Ask the user to commit or stash first.
+- Never move or edit a file that has uncommitted work. Align the rest, and list the files you left alone.
 
 ## 11. Build once, inherit everywhere
 

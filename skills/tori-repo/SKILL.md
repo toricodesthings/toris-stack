@@ -51,7 +51,7 @@ Full detail lives in `references/conventions.md` under the matching number.
 7. **`tests/` mirrors the source.** Area `tests/` mirrors source paths; helpers in `support/`, data in `fixtures/`, never beside source.
 8. **Skills live at the repo root.** `.agents/skills/` with `.claude/skills/` symlinks; plugin skills git-ignored with no Claude entry.
 9. **Deterministic first.** Linter, formatter, `jscpd` ≤ 0.7%, repo lint plugin, wired CI/hooks, and deny rules for what can't be undone; strongest rung wins.
-10. **Change by proposal.** Inventory, find referrers, get approval on the migration map, then migrate and verify (`SKILL.md` §5).
+10. **Change by map.** Inventory, find referrers, show the migration map, then migrate and verify (`SKILL.md` §5).
 11. **Build once, inherit everywhere.** One primitive per shared look or behaviour; deep modules at the seam (`references/codebase-design.md`).
 12. **One job per function.** Small functions inside deep modules (`references/codebase-design.md`); lint enforces complexity, depth, and params.
 
@@ -63,9 +63,9 @@ The first matching row wins.
 
 | Mode | When | Does |
 | --- | --- | --- |
-| **Align** | the request asks to change, fix, move or align a repo | Start from the plan of a `tori-review` repo review. With none, run `scan.mjs` and work through `../tori-review/references/repo-checklist.md`. Then follow `SKILL.md` §5: changes land only after approval, and the scan runs again. |
-| **Set up** | a new repo | Explore existing files and configs first; confirm before overwriting anything present. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `developer-docs/`), fill placeholders, scan. |
-| **Add** | a new area, skill or `developer-docs/` folder | Explore existing files first and confirm before overwriting. Place by `SKILL.md` §4, copy its template, update the parent's "Where to go", scan. |
+| **Align** | the request asks to change, fix, move or align a repo | Start from the plan of a `tori-review` repo review. With none, run `scan.mjs` and work through `../tori-review/references/repo-checklist.md`. Then follow `SKILL.md` §5: the map comes first, each concern lands in its own commit, and the scan runs again. |
+| **Set up** | a new repo | Explore existing files and configs first. Never overwrite: add what is missing, keep what exists, and list the differences in the reply. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `developer-docs/`), fill placeholders, scan. |
+| **Add** | a new area, skill or `developer-docs/` folder | Explore existing files first and never overwrite one: list the differences instead. Place by `SKILL.md` §4, copy its template, update the parent's "Where to go", scan. |
 | **Follow** | otherwise (loaded mid-task) | Apply the conventions above to the change in hand: place files, tests and rules where they belong, compose primitives, keep functions to one goal, keep the gates green. No report. Moving or renaming existing files still goes through `SKILL.md` §5. |
 
 Follow loads only the `references/conventions.md` sections the change touches:
@@ -123,8 +123,8 @@ Each level routes down and adds only what holds at that level. How nested files 
 ## 5. Changing a Repo (Align, Add)
 
 1. **Inventory:** list every agent file (including `.claude/settings*.json` and other tools' instruction files), doc and test folder; classify as truth (`AGENTS.md`), pointer, human (`README.md`), private doc, or dead (propose `archive/`, never delete).
-2. **Find referrers first:** check links, backticked paths, symlinks, scripts, CI, `.claude/settings*`, lint configs, and sibling `../<repo>/` paths; ask the user about outside consumers.
-3. **Propose:** present a migration map (`Old → New | Role | Referrers | Risk`) and name dirty files; wait for approval.
+2. **Find referrers first:** check links, backticked paths, symlinks, scripts, CI, `.claude/settings*`, lint configs, and sibling `../<repo>/` paths. Report outside consumers you could not check.
+3. **Map:** show a migration map (`Old → New | Role | Referrers | Risk`) and go on. Leave files with uncommitted work alone and list them. Stop only where the root **Autonomy** rule says to, and never delete an untracked file that has no copy.
 4. **Migrate:** check case-folded collisions first (macOS/Windows); use `git mv` for tracked files (copy → verify → remove for untracked); update all referrers and test imports in the same change. Add deny rules last, in one edit, because they apply as soon as the file is saved.
 5. **Verify:** re-run `scan.mjs`, repo gates (typecheck, lint, test), and walk test.
 6. **Reply:** moves applied, referrers updated, scan counts before → after, gate results, anything unmoved and why, and unconfirmed outside referrers.

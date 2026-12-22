@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `tori-repo` shows its move map and goes on, never overwrites, and skips files with uncommitted work.
 - `tori-review` fixes what it finds when you ask it to, with no second question.
 - Agents decide the small things, list them as `Assumed`, and stop only for what cannot be undone.
 - `tori-dev` `fix` starts from one command that fails on your exact bug, then shrinks it before tracing code.
