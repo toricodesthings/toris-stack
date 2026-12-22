@@ -3,7 +3,8 @@ Copyright 2026 toricodesthings
 
 This product includes software developed by toricodesthings (https://github.com/toricodesthings).
 
-skills/tori-repo adapts parts of ICM Architect (Interpretable Context Methodology),
+skills/tori-repo, skills/tori-design/references/wireframe-workflow.md and
+skills/tori-review/playbooks/repo.md adapt parts of ICM Architect (Interpretable Context Methodology),
 Copyright (c) 2026 Jake Van Clief, MIT License; see skills/tori-repo/ICM-LICENSE.
 
 skills/tori-agents-writing, skills/tori-repo/references/codebase-design.md,
@@ -15,12 +16,13 @@ Copyright (c) 2026 Matt Pocock, MIT License; see skills/tori-agents-writing/POCO
 and skills/tori-repo/POCOCK-LICENSE.
 
 skills/tori-agents-writing, skills/tori-repo/references/codebase-design.md,
-skills/you-get-me, skills/tori-review/playbooks/comments.md, skills/tori-dev, and
-skills/typescript-best-practices adapt
+skills/you-get-me, skills/tori-review/playbooks/comments.md, skills/tori-dev,
+skills/typescript-best-practices, and skills/tori-review/references/code-checklist.md adapt
 technical-writing, unslop, principle-minimize-reader-load, in-your-own-words, sharpen,
 reframe, no-comments, comment-sicko, poteto-mode, worker.md, principle-*, blast-radius,
 benchmark-checklist, create-verification-skill, maintain-verification-skill,
 autonomous-run, hillclimb, prototype, multi-phase-plan, show-me-your-work, and
+interrogate and
 typescript-best-practices
 from cursor/plugins (pstack),
 Copyright (c) 2026 Lauren Tan, MIT License; see skills/tori-agents-writing/PSTACK-LICENSE
