@@ -34,7 +34,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `color.base-chroma` | 4 | | measure | `max=0.07` | Base ground chroma ≤ 0.07, tinted but never jarring; every element above the base is more vivid than it. | tokens §1A |
 | `color.world` | 4 | | judgment |  | Every hue traces to the world base, the one accent, or live content. | tokens §1D |
 | `token.undeclared` | 3 | | scan |  | With a contract: a `--token:` is declared only in the contract's token files (runtime vars `--radix-*`, `--vt*`, `--app*` excepted), and every token the contract lists is declared there. | design-contract |
-| `token.undefined` | 3 | | scan |  | `var(--x)` with no fallback names a token declared nowhere: not in the scanned source, the contract's token files, or a script that sets it. | design-contract |
+| `token.undefined` | 3 | | scan |  | `var(--x)` with no fallback names a token declared nowhere: not in the app around the scanned files, the contract's token files, or a script that sets it. | design-contract |
 | `contract.invalid` | 3 | | scan+measure |  | `design-contract.md` parses cleanly: known sections, Tori roles, registry deviation IDs with a reason, foreign colours with a reason, existing files, a ladder of five at most, a well-formed `theme-attribute`. | design-contract |
 | `primitive.headless-outside-primitives` | 3 | | scan |  | A headless-base import (`@radix-ui/react-*`) sits only in the primitives folder. | primitives §0 |
 | `primitive.raw-control` | 3 | | scan |  | A raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>` in a component sits only in the primitives folder. | primitives §0 |

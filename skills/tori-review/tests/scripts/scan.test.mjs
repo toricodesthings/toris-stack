@@ -255,3 +255,16 @@ test("semantic-DOM rules read past => in a handler; a chart's stroke-width is no
   const chart = scan({ "src/I.tsx": 'import { Check } from "lucide-react";\nexport const I = () => <Check strokeWidth={1.75} />;\n', "src/chart.css": ".line { stroke-width: 2; }\n" });
   assert.doesNotMatch(chart, /icon\.stroke-off-range/);
 });
+
+test("a narrow scan reads tokens and motion support from the whole app, and reports only what it was given", () => {
+  const dir = app(CONTRACT(), {
+    "package.json": "{}\n",
+    "src/base.css": ":root { --lamp: 1; }\n@media (prefers-reduced-motion: reduce) {\n  a { color: #123456; }\n}\n",
+    "src/ui/card.css": ".c {\n  opacity: var(--lamp);\n  width: var(--ghost);\n  transition: opacity 200ms;\n}\n",
+  });
+  execFileSync("rm", [join(dir, "design-contract.md")]);
+  const out = execFileSync("node", [SCAN, "src/ui"], { cwd: dir, encoding: "utf8" });
+  assert.match(out, /· 1 files ·/);
+  assert.match(out, /--ghost is declared nowhere/);
+  assert.doesNotMatch(out, /--lamp is declared|no-reduced-motion|base\.css/);
+});

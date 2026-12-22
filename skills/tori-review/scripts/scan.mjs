@@ -36,14 +36,26 @@ const STYLE = new Set([".css", ".scss", ".pcss"]);
 const SKIP = /(^|\/)(node_modules|dist|build|\.git|\.next|\.svelte-kit|\.output|coverage|out|target|gen|vendor)(\/|$)|\.min\.|\.d\.ts$|\.(test|spec)\.|routeTree\.gen/;
 
 const files = [];
-const walk = (p) => {
+const walk = (p, files) => {
   if (SKIP.test(p)) return;
   const st = statSync(p, { throwIfNoEntry: false });
   if (!st) return;
-  if (st.isDirectory()) for (const name of readdirSync(p)) walk(join(p, name));
+  if (st.isDirectory()) for (const name of readdirSync(p)) walk(join(p, name), files);
   else if (UI.has(extname(p)) || STYLE.has(extname(p))) files.push(p);
 };
-roots.forEach(walk);
+roots.forEach((r) => walk(r, files));
+
+// The rest of the app around a narrow scan: read for what it declares, never reported on.
+function appAround(root) {
+  for (let dir = resolve(root); ; dir = resolve(dir, "..")) {
+    if (existsSync(join(dir, "package.json"))) {
+      const around = [];
+      for (const name of readdirSync(dir)) walk(join(dir, name), around);
+      return around;
+    }
+    if (existsSync(join(dir, ".git")) || resolve(dir, "..") === dir) return [];
+  }
+}
 
 // [dim, hard line, check, where it applies ("ui" | "style" | "all"), regex, optional filter(match, line, text)]
 const PALETTE = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
@@ -213,26 +225,31 @@ const sizeValues = (text) => new Set([
   ...[...text.matchAll(/\btext-\[(\d[\w.]*|length:[^\]]+)\]/g)].map((m) => m[1]),
 ]);
 const repo = { css: 0, motion: 0, reduced: false, blur: false, reducedTransparency: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), strokeNums: new Set(), sizes: new Map() };
+function readDeclarations(text) {
+  if (/prefers-reduced-motion|data-motion|data-calm|useReducedMotion|MotionConfig/.test(text)) repo.reduced = true;
+  if (/prefers-reduced-transparency|data-transparency|useReducedTransparency/.test(text)) repo.reducedTransparency = true;
+  if (/corner-shape/.test(text)) repo.cornerShape = true;
+  if (/\.lucide\b[^{]*\{[^}]*stroke-width/.test(text)) repo.globalStroke = true; // one stroke set app-wide counts as explicit
+  for (const [, name] of text.matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
+  // Set from markup or script: setProperty("--x"), style={{ "--x": … }}, style:--x=, style="--x: …", `--x:${…}`
+  for (const m of text.matchAll(/["'`](--[\w-]+)["'`]|style:(--[\w-]+)|["'`;]\s*(--[\w-]+)\s*:/g)) declaredAnywhere.add(m[1] ?? m[2] ?? m[3]);
+}
+const scanned = new Set(files.map((f) => resolve(f)));
+for (const file of new Set(roots.flatMap(appAround))) if (!scanned.has(file)) readDeclarations(readFileSync(file, "utf8"));
 for (const file of files) {
   const text = readFileSync(file, "utf8");
+  readDeclarations(text);
   const lines = text.split("\n");
   const kinds = new Set([STYLE.has(extname(file)) ? "style" : "ui"]);
   if (/<style[\s>]/.test(text)) kinds.add("style"); // .html, .svelte, .vue carry CSS too
   const where = relative(process.cwd(), file);
-  if (/prefers-reduced-motion|data-motion|data-calm|useReducedMotion|MotionConfig/.test(text)) repo.reduced = true;
   if (/(?<![\w-])backdrop-filter\s*:\s*(?!none)|\bbackdrop-blur\b/.test(text)) repo.blur = true;
-  if (/prefers-reduced-transparency|data-transparency|useReducedTransparency/.test(text)) repo.reducedTransparency = true;
-  if (/corner-shape/.test(text)) repo.cornerShape = true;
-  if (/\.lucide\b[^{]*\{[^}]*stroke-width/.test(text)) repo.globalStroke = true; // one stroke set app-wide counts as explicit
   if (/border-radius|\brounded(-|\b)/.test(text)) repo.radius = true;
   if (/transition|animation|animate|motion/.test(text)) repo.motion++;
   for (const m of text.matchAll(/from\s+["'](lucide(-react|-svelte|-vue-next|-solid|-preact|-static)?|@lucide\/[\w-]+)["']/g)) repo.lucide.add(m[1]);
   for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)/g)) repo.strokes.set(m[1], (repo.strokes.get(m[1]) || 0) + 1);
   for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)|\.lucide\b[^{}]*\{[^}]*?stroke-width\s*:\s*([\d.]+)/g)) repo.strokeNums.add(m[1] ?? m[2]);
   const tokenHome = !contract || tokenFiles.has(resolve(file));
-  for (const [, name] of text.matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
-  // Set from markup or script: setProperty("--x"), style={{ "--x": … }}, style:--x=, style="--x: …", `--x:${…}`
-  for (const m of text.matchAll(/["'`](--[\w-]+)["'`]|style:(--[\w-]+)|["'`;]\s*(--[\w-]+)\s*:/g)) declaredAnywhere.add(m[1] ?? m[2] ?? m[3]);
   if (!tokenFiles.has(resolve(file))) {
     const sizes = sizeValues(text);
     if (sizes.size > T("type.size-count", "max")) findings.push({ dim: 13, hl: null, check: "size-count", where, detail: `${sizes.size} text sizes: ${[...sizes].join(", ")}` });
