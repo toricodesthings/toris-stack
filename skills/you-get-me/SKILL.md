@@ -58,12 +58,3 @@ When the interview has questions, ask them first and present the prompt after th
 ## 5. Hand Back
 
 Hand back the prompt and stop: edit no files. The user runs it, or passes it to `tori-dev`, which proves the result.
-
----
-
-## Files
-
-| Path | Read when |
-| --- | --- |
-| `references/interview.md` | before asking the user anything; a gap might be theirs alone to settle and costly to undo |
-| `references/reframe.md` | the draft describes a symptom or rough idea without naming the domain problem, or the user asks to reframe |

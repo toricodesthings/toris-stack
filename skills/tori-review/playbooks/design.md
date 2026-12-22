@@ -71,24 +71,10 @@ Nothing renders → review the code with `scan.mjs` only, and mark every visual 
 
 Walk them in order: it is the order a person experiences a screen. Score each dimension **0–10**; every point lost maps to a finding. Exact checks, thresholds and source rules are in [`references/design-rubric.md`](../references/design-rubric.md).
 
-| Lens | # | Dimension | Tori asks |
-| --- | --- | --- | --- |
-| **I. Feel** *(first 3 seconds)* | 1 | **Wonder & story** | Am I taken somewhere: a world, a chapter, light, something I'd show a friend? One focal moment, one signature, a spark that makes it its own? |
-| | 2 | **Never sterile** | Would it still fit if I swapped the product name? Any SaaS cage, lightless grey, corporate blue, default font or AI-slop tell? |
-| | 3 | **Harmony** | Does every element belong to the same world? Is anything pasted in from another app? |
-| | 4 | **Color & accent** | Does every hue trace to the world, the accent or live content? Is there one striking primary accent, the same across the app, with supporting hues only where they have a job? |
-| **II. Read** *(first 10 seconds)* | 5 | **Scan path** | Does my eye run top to bottom, start to end, in priority order? One focal point, primary action found without hunting? |
-| | 6 | **Layout & disclosure** | Can I tell what belongs together with the labels covered? One concern per region? The fewest alignment lines? Layer 1 obvious, Layer 2 one step away, Layer 3 never the only path? |
-| | 7 | **Element economy & copy** | Does every element earn its place? Any fact said twice, decoration with no job, hype or vague words? |
-| | 8 | **Effort** | How many actions, decisions, fields and things to remember for the main tasks? Would a depleted user feel relief? |
-| **III. Measure** *(the OCD pass)* | 9 | **Spacing & symmetry** | Equal roles at equal gaps and sizes, to the half pixel? Symmetric where it should be; asymmetric only by a rule I can name? |
-| | 10 | **Geometry** | Every nested radius concentric? Squircles on desktop, round accepted on phone, capsules round? |
-| | 11 | **Size & legibility** | Anything I'd squint at? Is each size right for its role and context? |
-| | 12 | **Icons** | Lucide only, one size and stroke, icon with label by default, zero emoji? |
-| | 13 | **Typography** | Outfit + Sora roles, weights, `tabular-nums`, sentence case, tracking? |
-| | 14 | **Surfaces & light** | Surface ladder, catchlights, glass discipline, lit vs flat, named layers? |
-| **IV. Live** *(touch it)* | 15 | **Motion** | Does everything that appears, leaves, changes or responds move, and move once, at its owner? |
-| | 16 | **States, shell & access** | Empty, loading, error, stale; desktop and phone recomposition; zero-CLS skeletons; RTL; contrast, focus, names, `44px`, keyboard path? |
+1. **Feel**, the first 3 seconds: dimensions 1 to 4.
+2. **Read**, the first 10 seconds: 5 to 8.
+3. **Measure**, the OCD pass: 9 to 14.
+4. **Live**, touch it: 15 and 16.
 
 A dimension the target has nothing for is **n/a**, never 10. In-progress mode marks unbuilt parts **Pending**.
 

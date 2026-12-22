@@ -65,11 +65,3 @@ The user decides twice, and nothing in between waits. Folder paths, stage moves,
 2. **Merge:** build one design on the pick's structure and add the best parts of the other two, plus any the user named. A part joins only when it fits the pick's direction and the design contract. With none worth taking, polish the pick as it is. Move all the source options to `archive/` once the merge exists.
 3. **Polish:** treat it as a fresh design, never a collage. Run the [`rework.md`](./rework.md) §3 passes, check symmetry, hierarchy and the one-purpose rule (`philosophy-and-laws.md` §1D), then every gate.
 4. **The user gives the final OK** or says what to change. Make the changes and show the result again. The OK moves the design to `final/` and starts the build, or the plan when the feature has no approved one yet.
-
----
-
-## 4. Habits That Hold
-
-- **Explore three real bets:** give every option its own structure or experience, never small tweaks of one layout.
-- **Keep every option shippable:** pass every `tori-design` gate on all three before showing them, so the user judges direction and never broken craft.
-- **Two stops, no more:** the pick and the final OK belong to the user. Decide everything between them yourself, and keep the design in `drafts/` until the OK.

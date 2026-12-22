@@ -34,17 +34,9 @@ A wireframe runs the real frontend. Build the kit on the stack the app runs.
 
 ---
 
-## 3. Worked Example: Mistwood Kit Roles
+## 3. Reference Implementation
 
-Reference location: `../Mistwood/developer-docs/design/wireframes/app-kit/`. Mistwood's kit maps each role onto the app's own toolchain with zero duplicated UI code:
-
-1. **Dev-server config:** sets the server root to the repository root and intercepts module resolution for a single backend module (the auth client), redirecting it to the local fixtures module. Every other import resolves to real `src/` files.
-2. **Fixtures:** exports static user, session, and error payloads so signed-in, signed-out, and failure states render offline.
-3. **Screen map & driver:** maps `?page=` values to real views and toggles query flags (`?fail=` for error banners, `?still` to freeze transitions for clean screenshots, `?bare` to hide the caption, `?open=` for drawers/menus).
-4. **Mount entry:** imports the real root stylesheet, paints the real background scene composition, renders the real view tree, and injects the option's `.wf-caption` block.
-5. **`kit.css`:** styles `.wf-caption`, catalogue grids, and `[data-still]` using only existing CSS variables from the real stylesheet.
-6. **`option.html`:** copied into each `drafts/<feature>/NN-<name>/index.html` with two paths pointing at `app-kit/kit.css` and the mount entry.
-7. **Component catalogue:** imports every primitive, shared component, and icon from `src/` and displays them in a single sheet.
+`../Mistwood/developer-docs/design/wireframes/app-kit/` fills every role in §2 on the app's own toolchain. Its dev-server config redirects one module, the auth client, to fixtures; every other import resolves to the real `src/`.
 
 ---
 
