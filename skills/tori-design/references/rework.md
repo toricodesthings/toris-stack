@@ -5,7 +5,7 @@ How to rework or build a screen: triage, laws, the ordered passes, and the eyes-
 ## Contents
 
 1. Before Designing or Reworking a Screen
-2. Core Rule, Seven Laws & Framework Mapping
+2. Core Rule & Seven Laws
 3. Ordered Execution & Redline Workflow
 4. Judgment Checklist (Eyes Only)
 
@@ -19,7 +19,7 @@ How to rework or build a screen: triage, laws, the ordered passes, and the eyes-
 
 ---
 
-## 2. Core Rule, Seven Laws & Framework Mapping
+## 2. Core Rule & Seven Laws
 
 **Core rule:** reduce cognitive load before adding capability. Every feature must lower decisions, noise and friction.
 
@@ -35,14 +35,7 @@ How to rework or build a screen: triage, laws, the ordered passes, and the eyes-
 | 6 | **Calm Before Power** | Priority order: **clarity → calm → confidence → speed → power**. |
 | 7 | **Mind's Shape, Not Schema's** | Group and name by what the user means, never by database tables or API providers. |
 
-The rules are CSS values and roles, so they hold in every framework. Only the wiring differs:
-
-| Tori concept | Svelte 5 / SvelteKit | React / Next | Vue 3 / Nuxt | Vanilla / Astro / WC |
-| --- | --- | --- | --- | --- |
-| **Shell / media state** | `$derived` + `MediaQuery` | `useSyncExternalStore` | `ref` composable | `EventTarget` + `data-shell` on `<html>` |
-| **Gesture / scrub actions** | Attachments `{@attach}` / `use:*` | Pointer ref hook + spring | Custom directive | Pointer controller writing `el.style.translate` |
-
-In every framework, tokens come from the app's token file, and an inline `<head>` script sets `data-theme`, `data-palette`, `data-density` and `data-calm` or `data-motion` before first paint. For a framework not listed, use its equivalent of the vanilla column.
+In every framework, tokens come from the app's token file, and an inline `<head>` script sets `data-theme`, `data-palette`, `data-density` and `data-calm` or `data-motion` before first paint.
 
 ---
 

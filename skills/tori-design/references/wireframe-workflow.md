@@ -18,7 +18,7 @@ Load in this exact order before writing a line of wireframe code:
 
 1. **tori-design** [`SKILL.md`](../SKILL.md), [`rework.md`](./rework.md) and the repo's `design-contract.md` (format: [`design-contract.md`](./design-contract.md)). If the repo has no `design-contract.md`, note it is missing and read the app's token file and primitives folder directly.
 2. **Repo doctrine:** `developer-docs/MANIFESTO.md` and `developer-docs/design/AGENTS.md`. Stop and name the rule if the request conflicts with either.
-3. **Real frontend inventory:** the app's primitives folder, shared components, token stylesheet, scene/atmosphere entry, and the kit's component catalogue. See [`start-brief.md`](./start-brief.md) for the inventory checklist and reading list by task.
+3. **Real frontend inventory:** the app's primitives folder, shared components, token stylesheet, scene/atmosphere entry, and the kit's component catalogue. See [`start-brief.md`](./start-brief.md) for the inventory checklist, caption format and render matrix.
 4. **Protocol and kit rules (on demand):**
    - Option rules, divergence axes, and what follows the user's pick: [`option-protocol.md`](./option-protocol.md).
    - Kit contract, roles, and drift test spec (when creating, updating, or migrating a kit): [`kit-architecture.md`](./kit-architecture.md).
@@ -43,14 +43,6 @@ Follow these steps in order; never skip a step:
 
 ---
 
-## Outputs
-
-- Three numbered option folders under `drafts/<feature>/NN-<name>/`, each containing `index.html` (loading from `app-kit/`) and delta-only `option.css`.
-- One `"bets that ___"` caption and one Five-Line Direction per option.
-- Rendered captures for desktop (`1440px`) and phone (`390px`), light and dark, covering every feature state.
-
----
-
 ## Check
 
 Every option passes all gates before presentation. Each gate points to its home in `tori-design`; if an option cannot pass without breaking a rule, stop and name the rule.
@@ -62,15 +54,3 @@ Every option passes all gates before presentation. Each gate points to its home 
 - [ ] **Lint, checklist, and renders clean**: `node <tori-review>/scripts/scan.mjs <option files> --since HEAD` clean, `rework.md` §4 checklist ticked per option, and `1440` + `390` light/dark renders inspected. `node <tori-review>/scripts/measure.mjs --matrix --fail-on hl` exits 0.
 - [ ] **Declared deviations only**: zero undeclared deviations from `design-contract.md`.
 - [ ] **Divergence and kit integrity**: three options differ on named allowed axes (not tokens or primitives); repo kit drift test passes.
-
----
-
-## Hand-offs
-
-| Concern | Owner |
-| --- | --- |
-| Design rules, tokens, materials, motion, copy, a11y, redlines, `design-contract.md` | `tori-design` |
-| Start sequence, 3-option protocol, divergence, kit contract | `tori-design` `Wireframe` mode (this file) |
-| Scored review of built UI | `tori-review` design playbook, when the user asks for a review |
-| Stage folders, kit existence, and placement (`design/AGENTS.md`, `scan.mjs`) | `tori-repo` |
-| Audit of repo and kit structure | `tori-review` repo playbook (user-invoked) |

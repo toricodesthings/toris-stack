@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { SEVERITY } from "../../tori-repo/scripts/scan.mjs";
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), "..");
 const text = readFileSync(join(SKILL, "SKILL.md"), "utf8");
@@ -64,4 +65,15 @@ test("code.md names its checklist and report sections, blast-radius lives here, 
   assert.match(text, /`code` review on source files also covers `state` and `comments`/);
   assert.match(text, /Up to 400 changed lines, \*\*one\*\* reviewer runs all three/);
   for (const t of ["state.md", "comments.md"]) assert.ok(body.includes(t), `code.md must name ${t}`);
+});
+
+test("a repo review reaches every scan check: repo.md reads the conventions and checklist, and both name every id", () => {
+  const playbook = readFileSync(join(SKILL, "playbooks/repo.md"), "utf8");
+  for (const t of ["scripts/scan.mjs", "references/conventions.md", "references/repo-checklist.md", "Never sample"]) assert.ok(playbook.includes(t), `repo.md must name ${t}`);
+  const docs = ["references/repo-checklist.md", "../tori-repo/references/conventions.md"];
+  for (const doc of docs) {
+    const body = readFileSync(join(SKILL, doc), "utf8");
+    assert.deepEqual(Object.values(SEVERITY).flat().filter((id) => !body.includes(`\`${id}\``)), [], `${doc} misses a scan id`);
+  }
+  assert.match(readFileSync(join(SKILL, docs[1]), "utf8"), /^## ICM, as adapted here$/m);
 });

@@ -343,7 +343,7 @@ test("scan.mjs --fail-on error|major|warn and --strict enforce exit code 2", () 
     "README.md": "# Demo\n",
     "CHANGELOG.md": "# Changelog\n",
     "developer-docs/AGENTS.md": "# developer-docs — docs\n\nDocs.\n",
-    "developer-docs/updates/AGENTS.md": "# updates — plans\n\nPlans.\n",
+    "developer-docs/updates/AGENTS.md": "# updates — plans\n\n## Inputs\n\nSkip: a.\n\n## Process\n\nb\n\n## Outputs\n\nc\n\n## Check\n\nd\n",
     "developer-docs/design": null,
     "developer-docs/map": null,
     "apps/a/AGENTS.md": "# apps/a no em dash\n\nValid.\n",
@@ -609,4 +609,25 @@ test("the text report caps repeated Minor findings, and --json keeps them all", 
   assert.equal(cli().match(/^warn .*Minor\s+skill-files/gm).length, 5);
   assert.match(cli(), /\.\.\. 4 more Minor skill-files \(use --json for all\)/);
   assert.equal(JSON.parse(cli("--json"))[0].findings.filter((f) => f.id === "skill-files").length, 9);
+});
+
+test("contract, doc-links and map: the templates pass, and each planted break is one Major finding", () => {
+  const of = (files) => scan(repo(files)).findings.filter((f) => ["contract", "doc-links", "map"].includes(f.id));
+  const card = (stamp) => `---\nstatus: verified\nstamp: ${stamp}\ncites: [gone.ts]\n---\n# Card\n`;
+  assert.deepEqual(of(), []);
+  const inOrder = "# updates — plans\n\n## Inputs\n\n- `a`\n\n## Process\n\nb\n\n## Check\n\nc\n";
+  const [gap] = of({ "developer-docs/updates/AGENTS.md": inOrder });
+  assert.equal(gap.severity, "Major");
+  assert.match(gap.msg, /## Outputs, a `Skip:` line/);
+  assert.match(of({ "developer-docs/updates/0.1.0.md": "[x](nope.md)\n" })[0].msg, /updates\/0\.1\.0\.md: nope\.md/);
+  const map = of({ "developer-docs/map/objects/ui/card.md": card("bad") });
+  assert.deepEqual(map.map((f) => [f.id, f.severity, f.msg]), [["map", "Major", "stale: objects/ui/card.md"], ["map", "Major", "drift: developer-docs/map/objects/ui/_index.md"]]);
+});
+
+test("a doc check that cannot run is a finding, not a pass", () => {
+  const dir = repo(), path = process.env.PATH;
+  const bin = mkdtempSync(join(tmpdir(), "no-python-"));
+  process.env.PATH = bin;
+  try { assert.ok(scan(dir).findings.some((f) => f.id === "doc-links" && /did not run/.test(f.msg))); }
+  finally { process.env.PATH = path; }
 });

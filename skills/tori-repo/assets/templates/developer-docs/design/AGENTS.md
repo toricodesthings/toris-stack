@@ -13,7 +13,8 @@ Subjects are what gets designed: `wireframes/`, `mascot/`, `logo/`. Create a sub
 
 - Read `../MANIFESTO.md` and the repo's `design-contract.md` (if present).
 - Use `tori-design` for every UI rule, and its `Wireframe` mode for a new screen, flow, major component or feel decision.
-- Do not load `archive/` unless continuing a prior direction.
+
+Skip: `archive/` unless continuing a prior direction.
 
 ## Process
 

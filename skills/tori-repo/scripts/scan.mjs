@@ -2,7 +2,7 @@
 // usage: node scan.mjs [--json] [--strict | --fail-on error|major|warn] [repo ...]   (default: .)
 // Exit codes: 0 clean, 1 usage error, 2 findings matched --fail-on (default: error).
 // Evidence, not verdicts: confirm each flag in the file before it becomes a finding.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 // Severity of each finding id, shared by the report in tori-review/playbooks/repo.md (never copy this table).
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
-  Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives"],
+  Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives", "contract", "doc-links", "map"],
   Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files"],
 };
 // A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings are Major, wireframe-kit warnings are Minor;
@@ -428,6 +428,36 @@ const sections = (text) => {
 };
 const SHARED = [...sections(TEMPLATE)].filter(([, body]) => !body.includes("{"));
 
+// [contract] a workflow folder's AGENTS.md is its ICM contract; links.py resolves paths only under a real "## Inputs"
+const CONTRACT = ["Inputs", "Process", "Outputs", "Check"];
+function checkContracts(has, read, add) {
+  for (const dir of ["updates", "design", "map"].map((d) => `developer-docs/${d}`).filter(has)) {
+    const file = `${dir}/AGENTS.md`;
+    if (!has(file)) { add("warn", "contract", dir, "no AGENTS.md: a workflow folder states its contract in one"); continue; }
+    const mine = sections(stripFences(read(file)));
+    const missing = CONTRACT.filter((h) => !mine.get(h)).map((h) => `## ${h}`);
+    if (mine.get("Inputs") && !/^\W*Skip:/m.test(mine.get("Inputs"))) missing.push("a `Skip:` line under ## Inputs");
+    if (missing.length) add("warn", "contract", file, `missing or empty: ${missing.join(", ")} (copy the shape from the tori-repo template)`);
+  }
+}
+
+// [doc-links] [map] the Python checks run here, so no caller can forget one; a check that cannot run is a finding, never a pass
+function checkDocScripts(root, has, files, add) {
+  if (!has("developer-docs")) return;
+  const run = (id, script, args, lineRe) => {
+    const r = spawnSync("python3", ["-I", join(HERE, script), ...args], { cwd: root, encoding: "utf8" });
+    if (r.status === 0) return;
+    const hits = (r.stdout ?? "").split("\n").filter((l) => lineRe.test(l));
+    for (const l of hits) add("warn", id, "developer-docs", l);
+    if (!hits.length) add("warn", id, "developer-docs", `${script} did not run: ${r.error?.message ?? (r.stderr ?? "").trim().split("\n").pop()}`);
+  };
+  run("doc-links", "links.py", ["developer-docs", "--skip", "archive"], /^.+\.md: /);
+  if (!has("developer-docs/map")) return;
+  run("map", "stale.py", ["--check"], /^stale: /);
+  const shelves = new Set(files.filter((f) => /^developer-docs\/map\/(objects|processes)\/(.*\/)?[^_/][^/]*\.md$/.test(f)).map((f) => posix(dirname(f))));
+  if (shelves.size) run("map", "index.py", ["--check", ...shelves], /^drift: /);
+}
+
 export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   const root = resolve(rootArg);
   const findings = [];
@@ -694,6 +724,8 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   checkDeny(has, read, files, add);
   checkDirectives(root, has, read, files, ignoredSet, add);
   checkWireframeKit(root, has, read, files, add);
+  checkContracts(has, read, add);
+  checkDocScripts(root, has, files, add);
 
   // [skills]
   // Agent Skills standard: every agent scans only the direct children of .agents/skills/
@@ -731,7 +763,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
       else if (resolve(dirname(abs), readlinkSync(abs)) !== want && !pluginRoot(realpathSync(abs))) add("warn", "skills", p, `points elsewhere than ../../.agents/skills/${name}`);
     }
   }
-  const waterfall = agents.filter((a) => !a.startsWith("developer-docs/")).map(dirOf).sort();
+  const waterfall = agents.map(dirOf).sort();
   return { root, findings, waterfall, workspace };
 }
 

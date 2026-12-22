@@ -82,71 +82,13 @@ Render an image as a character grid (`6px–10px` cell) whose glyphs come from w
 - **Telemetry / Weather / Time:** `. · : | + ▪ °`
 - **Editorial / Writing:** lowercase letters from a signature domain word
 
-```js
-export function renderGlyphScene(canvas, image, { cell = 8, chars = ". ·:|+▪", font = "ui-monospace", fps = 8 } = {}) {
-  const ctx = canvas.getContext("2d");
-  const cols = Math.floor(canvas.width / cell);
-  const rows = Math.floor(canvas.height / cell);
+Build contract for the canvas loop:
 
-  // Sample pixel luminance ONCE on load — never call getImageData inside rAF!
-  const sample = Object.assign(document.createElement("canvas"), { width: cols, height: rows });
-  const sctx = sample.getContext("2d", { willReadFrequently: true });
-  sctx.drawImage(image, 0, 0, cols, rows);
-  const px = sctx.getImageData(0, 0, cols, rows).data;
-
-  const atlas = Object.assign(document.createElement("canvas"), { width: cell * chars.length, height: cell });
-  const actx = atlas.getContext("2d");
-  actx.font = `500 ${cell + 1}px ${font}`;
-  actx.textAlign = "center";
-  actx.textBaseline = "middle";
-  actx.fillStyle = "#fff";
-  [...chars].forEach((ch, i) => actx.fillText(ch, i * cell + cell / 2, cell / 2));
-
-  const cells = [];
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const i = (y * cols + x) * 4;
-      const light = (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
-      cells.push({ x, y, light, color: `rgb(${px[i]} ${px[i + 1]} ${px[i + 2]})`, seed: Math.random() });
-    }
-  }
-
-  const stamp = Object.assign(document.createElement("canvas"), { width: cell, height: cell });
-  const tctx = stamp.getContext("2d");
-
-  const draw = (step) => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const c of cells) {
-      if (c.light < 0.06) continue;
-      const shimmer = Math.sin(c.seed * 999 + step) > 0.92 ? 1 : 0;
-      const idx = Math.min(chars.length - 1, Math.floor(c.light * chars.length) + shimmer);
-      tctx.globalCompositeOperation = "copy";
-      tctx.drawImage(atlas, idx * cell, 0, cell, cell, 0, 0, cell, cell);
-      tctx.globalCompositeOperation = "source-in";
-      tctx.fillStyle = c.color;
-      tctx.fillRect(0, 0, cell, cell);
-      ctx.drawImage(stamp, c.x * cell, c.y * cell);
-    }
-  };
-
-  let raf = 0, last = 0, step = 0, visible = true;
-  const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-  io.observe(canvas);
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  draw(0);
-  if (reduced) return () => io.disconnect();
-
-  const loop = (now) => {
-    raf = requestAnimationFrame(loop);
-    if (!visible || document.documentElement.hasAttribute("data-away") || now - last < 1000 / fps) return;
-    last = now;
-    draw(++step);
-  };
-  raf = requestAnimationFrame(loop);
-  return () => { cancelAnimationFrame(raf); io.disconnect(); };
-}
-```
-*(For large canvases, pre-bake tinted cell bitmaps once and redraw only the ~8% shimmering cells per step; cap canvas DPR at `2`.)*
+- Read pixels **once** on load; never call `getImageData` inside `requestAnimationFrame`.
+- Use `8px` cells and the ramp `. ·:|+▪`, darkest to lightest. Pre-render the glyphs to an atlas, tint each cell from its sampled colour, and skip cells under `0.06` luminance.
+- Shimmer about 8% of cells per step at `8fps`, and redraw only those on a large canvas. Cap canvas DPR at `2`.
+- Stop drawing when off screen (`IntersectionObserver`) or while `<html>` has `data-away`. Under reduced motion, draw one still frame.
+- Return a cleanup that cancels the frame and disconnects the observer.
 
 ### B. Halftone, Dither & Palette Duotone
 - **Halftone Dots:** Same single-pass luminance sample, drawing `arc` circles of radius `light * (cell / 2)` in `--ink-primary` or `--accent-primary` over `--ground-void`.

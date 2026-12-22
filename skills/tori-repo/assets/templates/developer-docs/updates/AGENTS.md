@@ -32,6 +32,10 @@ Skip: `../archive/` unless the plan continues one; other plans in this folder.
    - Findings go under `### YYYY-MM-DD — Build review` and are fixed, each in its own commit.
 4. **Ship.** Push; when that push deploys, ask first. Then `status: shipped YYYY-MM-DD`, and move the file to `../archive/X.Y.Z/X.Y.Z.md`.
 
+## Outputs
+
+- `X.Y.Z.md` here while in flight, then `../archive/X.Y.Z/X.Y.Z.md` once shipped.
+
 ## Check
 
 The plan's `## Check` passes, the build review has no open finding, every commit is pushed, and the plan sits in `../archive/`.

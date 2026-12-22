@@ -1,6 +1,6 @@
 # Start-of-Work Brief
 
-Read this at the start of a design session to complete the inventory, read the contract, structure each option's brief, and pick only the `tori-design` reference modules the task needs.
+Read this at the start of a design session to complete the inventory and structure each option's brief. `SKILL.md` §0 covers the contract, and its §1 table says which reference to open.
 
 ---
 
@@ -22,16 +22,7 @@ If an option needs a look or component absent from this inventory, add a variant
 
 ---
 
-## 2. Reading `design-contract.md`
-
-Format reference: [`design-contract.md`](./design-contract.md).
-
-1. **Contract present:** treat its token map, closed colour list, type ladder, and primitives list as closed bounds. Only the **declared deviations** section permits departing from `tori-design`.
-2. **Contract missing:** state plainly that `design-contract.md` is missing, inspect the token file and primitives folder directly, and stay strictly inside existing tokens and primitives.
-
----
-
-## 3. Per-Option Brief & Caption Format
+## 2. Per-Option Brief & Caption Format
 
 Write both artifacts for every option before building:
 
@@ -42,7 +33,7 @@ Write both artifacts for every option before building:
 
 ---
 
-## 4. Render Matrix
+## 3. Render Matrix
 
 Capture and visually inspect every option across this matrix before presenting to the user:
 
@@ -52,23 +43,3 @@ Capture and visually inspect every option across this matrix before presenting t
 | **Themes** | Light and dark (every theme the app supports) |
 | **Feature states** | Default/populated, empty, loading, error, and key interactive states (for example open drawer, expanded row, active selection) |
 | **Motion freeze** | Use the kit's still mode (`?still`) for steady-state comparison shots |
-
----
-
-## 5. Reading List by Task (`tori-design` References)
-
-Load only the `tori-design` modules relevant to the current design task instead of reading every reference file:
-
-| Task involves | Load from `tori-design` |
-| --- | --- |
-| Five-Line Direction, one-purpose rule, laws, calm ergonomics | [`philosophy-and-laws.md`](./philosophy-and-laws.md) |
-| Worlds, surface ladder, glass, `4px` spacing, Gestalt, radii, z-layers | [`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) |
-| Fonts, type scale, icons, microcopy, plausible preview data | [`typography-and-copy.md`](./typography-and-copy.md) |
-| Springs, pointer dualism, lifecycle pausing, reduced motion | [`motion-and-physics.md`](./motion-and-physics.md) |
-| Shell modes, mobile dock, sheets, companion islands | [`apple-shell-and-mobile.md`](./apple-shell-and-mobile.md) |
-| Page archetypes, width tiers, data views, skeletons | [`page-flows-and-archetypes.md`](./page-flows-and-archetypes.md) |
-| Focal moments, scene art, studio objects, visual treatments | [`visuals-effects-and-refs.md`](./visuals-effects-and-refs.md) |
-| Primitives, focus management, menus, dialogs, `44px` floor, lint | [`primitives-and-enforcement.md`](./primitives-and-enforcement.md) |
-| Right-to-left scripts or bidirectional text | [`rtl-and-bidi.md`](./rtl-and-bidi.md) |
-| Slop triage and redline checks | [`signs-and-redlines.md`](./signs-and-redlines.md) |
-| Exact rule IDs cited by `scan.mjs` | [`rules.md`](../rules.md) |

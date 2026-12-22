@@ -9,12 +9,7 @@ Most broken RTL interfaces are left-to-right layouts with translated strings dro
 ## 1. Document Direction & Logical CSS Architecture
 
 1. **Root Attributes Are Mandatory:** Set both `dir="rtl"` and the exact `lang` tag on `<html>` (for example, `<html lang="ar" dir="rtl">`, `lang="fa"`, `lang="ur"`, `lang="he"`). Omitting them breaks browser fallback font selection, line-end punctuation placement, and assistive tech reading order.
-2. **Logical Properties Everywhere:** Write layout geometry exclusively with CSS logical properties so the entire shell mirrors automatically without duplicate stylesheets:
-   - `margin-inline-start` / `margin-inline-end` (Tailwind `ms-*`, `me-*`)
-   - `padding-inline-start` / `padding-inline-end` (`ps-*`, `pe-*`)
-   - `inset-inline-start` / `inset-inline-end` (`start-*`, `end-*`)
-   - `text-align: start` / `end` (`text-start`, `text-end`)
-   - `border-start-start-radius`, `border-end-start-radius` (`rounded-s-*`, `rounded-e-*`)
+2. **Logical Properties Everywhere:** Write layout geometry exclusively with CSS logical properties (`margin-inline-*`, `inset-inline-*`, `text-align: start`, or Tailwind `ms-*`, `start-*`, `rounded-s-*`) so the entire shell mirrors automatically without duplicate stylesheets:
    - Physical `left`, `right`, `ml-*`, `mr-*`, or `text-left` inside shared UI components is a bug unless anchoring a physically invariant canvas coordinate.
 3. **Full Shell Mirroring:**
    - Primary navigation sidebar docks on the **right**; brand mark sits **top-right**; inspector/detail rail opens on the **left**.

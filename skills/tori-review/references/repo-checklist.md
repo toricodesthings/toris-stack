@@ -5,7 +5,7 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 ## 0. Find every unit
 
 1. Run `node <tori-repo>/scripts/scan.mjs <repo>`. Its first two lines list the **waterfall** and the **workspace**.
-2. Units follow `tori-repo/SKILL.md` §4: the root, every area, every sub-folder `AGENTS.md`, and `developer-docs/`.
+2. Units follow `tori-repo/SKILL.md` §4: the root, every area, every sub-folder `AGENTS.md`, `developer-docs/`, and each workflow folder in it (`updates/`, `design/`, `map/`).
 3. Check **every** unit; never sample. In a large monorepo, work area by area with one column per unit in the report.
 
 ## 1. Repo-wide (once per repo)
@@ -14,12 +14,18 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | --- | --- | --- |
 | 1 | No link between any `AGENTS.md` and any `README.md`, either way | scan `cross-link` |
 | 2 | No orphan `CLAUDE.md`/`GEMINI.md`, no `CONTEXT.md` | scan `orphan-pointer`, `context-md` |
+| 2 | Each workflow folder's `AGENTS.md` has Inputs (with `Skip:`), Process, Outputs and Check | scan `contract` |
+| 2 | Each contract is true: its inputs are what the work needs and no more, its steps are followed, and its Check is one a person or script can do | read |
 | 2 | No agent instructions in other tools' files (`.cursorrules`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.claude/rules/`, `CLAUDE.local.md`, a `GEMINI.md` with content); their live rules moved into the nearest `AGENTS.md` | scan `directives` + read each one |
 | 4 | Root `AGENTS.md` exists, has every template section, shared sections word for word, ≤ 900 words | scan `root`, `root-sections`, `shared`, `budget`, `pointer` |
 | 4 | Root has ≤ 5 principles | scan `principles` |
 | 4 | Root covers who, where to go, terms (with `_Avoid_` synonyms on ambiguous terms), gotchas passing the 3-part bar (no superseded traps), commands and gates; no area rule sits in it | read |
 | 6 | `developer-docs/` exists, is git-ignored, has `AGENTS.md`, `MANIFESTO.md`, `updates/`, `archive/`; starters only in `_templates/` | scan `dev-docs` |
 | 6 | No doc outside `developer-docs/`; committed files name its paths in backticks, never links | scan `stray-docs`, `dev-docs-link` |
+| 6 | Every link and Inputs path in `developer-docs/` resolves | scan `doc-links` |
+| 6 | **Code map** (when `map/` exists): no stale card, every `_index.md` current | scan `map` |
+| 6 | **Code map**: passes the walk test in `tori-repo/references/map.md` | read |
+| 6 | Each `[Unreleased]` bullet in `CHANGELOG.md` is ≤ 120 chars | scan `changelog` |
 | 6 | Plans are named `X.Y.Z.md` with valid `status:` and `type:`, in flight in `updates/`, shipped in `archive/X.Y.Z/` | scan `plans` |
 | 6 | One file per release, and each `status:` line is true | read |
 | 6 | **Wireframe kit** (when `developer-docs/design/` exists): `design/wireframes/` has `app-kit/`, every design option lives under `<subject>/{drafts,final,archive}/` and loads from `app-kit/`, and a kit test exists (structure only; kit contents and design judgment belong to the repo's kit test and `tori-review` (design playbook)) | scan `wireframe-kit` |

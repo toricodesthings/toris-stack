@@ -19,13 +19,22 @@ Never load all of `objects/`. Open the index, then the cards you need.
 - `ghost`: named but not wired. Never implement against it.
 - Card and code disagree: the code wins; fix the card.
 
-## Writing cards
+## Inputs
 
-Inputs: `_meta/schema.md`, `_templates/object.md`, `_templates/process.md`, the root `AGENTS.md`. Skip: all of `objects/`; plans in `../updates/` or `../archive/` (intent, not code).
+- Reference (every card): `_meta/schema.md`, `_templates/object.md`, `_templates/process.md`, `../../AGENTS.md`.
+- Working (this card): the source files it will cite.
+
+Skip: all of `objects/`; plans in `../updates/` or `../archive/` (intent, not code).
+
+## Process
 
 1. Copy a template and fill it from source only. Every claim gets `path:line`.
 2. **Hits** is first-order only. **Does not hit** names the obvious next noun that is the wrong one.
 3. After a batch: `python3 -I <tori-repo>/scripts/index.py developer-docs/map/objects/<cluster> developer-docs/map/processes`.
+
+## Outputs
+
+- One card per noun in `objects/<cluster>/` or per verb in `processes/`, and that folder's generated `_index.md`.
 
 ## Check
 

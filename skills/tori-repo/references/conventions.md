@@ -4,6 +4,7 @@ The twelve conventions from `SKILL.md`, one section each. `assets/templates/` ho
 
 ## Contents
 
+- ICM, as adapted here
 - The canonical tree
 1. AGENTS.md is the truth, for agents only
 2. Pointers, never copies
@@ -17,6 +18,24 @@ The twelve conventions from `SKILL.md`, one section each. `assets/templates/` ho
 10. Change by map
 11. Build once, inherit everywhere
 12. One job per function
+
+## ICM, as adapted here
+
+These conventions adapt ICM (Interpretable Context Methodology: folder structure decides what an agent loads). This table is the whole adaptation. Judge a repo by it, never by upstream ICM.
+
+| ICM invariant | Here | Convention |
+| --- | --- | --- |
+| One folder, one job, stated inside it | the `AGENTS.md` heading and opening paragraph | 3 |
+| Small entry file that only routes | root `AGENTS.md`; unlike ICM it also holds the shared working rules | 4 |
+| Numbers where order matters | plans by version, design options by `NN`; code folders are never numbered | 6 |
+| A contract per working folder | Inputs, Process, Outputs, Check inside `AGENTS.md`, never a `CONTEXT.md` | 2 |
+| Factory apart from product | `_templates/`, `_meta/` and `app-kit/` apart from plans, drafts and cards | 6 |
+| Every step ends at a check | `## Check`; verdicts go in the plan's `## Notes`, not a `check.md` | 2, 6 |
+| Load only what the step needs | the waterfall, `Skip:` lines, 8,000 tokens per file with its ancestors | 3 |
+| One home per fact, links resolve | pointers, never copies | 2, 5 |
+| Status on disk, indexes generated | `status:` lines, `_index.md` from `index.py` | 6 |
+| New work copies a template | `_templates/` | 6 |
+| A broken invariant is explained where it breaks | not adopted: a local exception is drift, and a rule changes here for every repo | 4 |
 
 ## The canonical tree
 
@@ -67,7 +86,7 @@ In a single-app repo (no `apps/`), the areas are the top-level source folders th
 
 - Every `AGENTS.md` has a `CLAUDE.md` beside it [`pointer`]. Its first line is `@AGENTS.md`. Any further line is another `@`-import that the `AGENTS.md` also names (the root's `@developer-docs/MANIFESTO.md`), so Claude gets it loaded for free while other agents still read it by name. Claude Code reads a bare `AGENTS.md` only when no `CLAUDE.md` exists, so the pointer is what keeps one file for every tool and lets the root import the manifesto.
 - A `CLAUDE.md` or `GEMINI.md` with no `AGENTS.md` beside it is an orphan [`orphan-pointer`]. Either the content moves into a new `AGENTS.md`, or the file goes.
-- No `CONTEXT.md` [`context-md`]. A folder's contract is its `AGENTS.md`: tools load `AGENTS.md` automatically and never load `CONTEXT.md`. A workflow folder (`updates/`, `design/`, `map/`) keeps ICM's contract shape inside its `AGENTS.md`: **Inputs** (exact paths: what to load, then `Skip:` and what to leave unloaded), **Process** (numbered), **Outputs**, **Check**.
+- No `CONTEXT.md` [`context-md`]. A folder's contract is its `AGENTS.md`: tools load `AGENTS.md` automatically and never load `CONTEXT.md`. A workflow folder (`updates/`, `design/`, `map/`) keeps ICM's contract shape inside its `AGENTS.md`: **Inputs** (exact paths: what to load, then `Skip:` and what to leave unloaded), **Process** (numbered), **Outputs**, **Check**, each a `##` heading [`contract`].
 
 ## 3. The waterfall
 
@@ -75,8 +94,8 @@ The placement rules are in `SKILL.md` §4 (The Waterfall).
 
 - Every workspace package (matched by `pnpm-workspace.yaml`, `package.json` `workspaces`, a Cargo `[workspace]` or `go.work`) has an `AGENTS.md` in its own folder or in its parent group folder [`area`]. If an area has nothing else to say, it still gets its heading and one paragraph: what it owns and what it never does.
 - Each file's first line is `# <path or name> — <its job>` [`heading`], so `grep -rm1 '^# ' --include=AGENTS.md .` lists the whole waterfall.
-- Each parent lists its children under "Where to go", one line each.
-- An area file opens with one paragraph: what the area owns, what it never does, and why that boundary exists. Leave out the stack and commands the agent reads from the manifest. Rules follow, grouped under headings by concern.
+- Each parent lists its children under "Where to go", one line each [`where-to-go`].
+- An area file opens with one paragraph: what the area owns, what it never does, and why that boundary exists [`area-intro`]. Leave out the stack and commands the agent reads from the manifest. Rules follow, grouped under headings by concern.
 - Budgets [`budget`]: root ≤ 900 words, area ≤ 1,200, sub-folder ≤ 500, every line ≤ 400 characters. A file inside `developer-docs/` counts as an area.
 - A cold agent reads a file and every `AGENTS.md` above it: their sum stays ≤ 8,000 tokens, counted as `ceil(chars / 4)` [`context-cost`].
 
@@ -101,7 +120,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 ## 5. Now, once
 
 - `AGENTS.md` describes the code as it is today. A change that makes a line wrong fixes that line in the same change. Edit, don't append.
-- History, plans, dates and "we used to" stay out of it. They belong in `CHANGELOG.md`, `developer-docs/updates/` and `developer-docs/archive/`.
+- History, plans, dates and "we used to" stay out of it. They belong in `CHANGELOG.md` (each `[Unreleased]` bullet ≤ 120 characters [`changelog`]), `developer-docs/updates/` and `developer-docs/archive/`.
 - Every backticked path in an `AGENTS.md` must exist [`stale-path`]. A stale path is the first sign of drift.
 - One fact, one home: put it in the nearest `AGENTS.md` to the code it describes. Anywhere else, refer to it by path.
 - Hold only what the agent can't learn from the code, each rule with its reason in a short clause. The keep and cut lists are in `tori-agents-writing` §7 (**Always-loaded agent files**); honor its one-hop reader load.
@@ -115,6 +134,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - Committed files name its paths in backticks only, never as Markdown links [`dev-docs-link`].
 - Docs never live anywhere else: no `docs/`, no `apps/*/docs/`, no `PLAN.md` beside code [`stray-docs`]. Under source folders, the only Markdown files are `AGENTS.md`, `CLAUDE.md`, `README.md`, and product data such as prompt files.
 - Required: `AGENTS.md`, `MANIFESTO.md`, `updates/`, `archive/` [`dev-docs`]. Add `design/` with the first design iteration and `map/` with the first card. Never create either one empty. `architecture.md` holds the latest `tori-review` architecture report.
+- Every link and Inputs path inside it resolves [`doc-links`]. In `map/`, no card is stale and every `_index.md` matches its cards [`map`]. `scan.mjs` runs `links.py`, `stale.py` and `index.py` for both.
 - Blank starters live in `_templates/`, never as a `TEMPLATE.md` inside the shelf they fill [`dev-docs`].
 
 **The plan line:** request → design options when UI changes → plan → approval → build → build review → ship → `archive/`. The contract is `developer-docs/updates/AGENTS.md`.

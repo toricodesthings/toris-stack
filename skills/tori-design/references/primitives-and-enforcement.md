@@ -1,6 +1,6 @@
 # UI Primitives, Accessibility Floor & Lint Enforcement
 
-**Specs here are CSS values and roles, in any framework.** Tailwind utilities, Svelte scoped CSS and plain CSS are different spellings of the same value; the mapping table at the end of §1 translates them, and a spec never depends on one spelling.
+**Specs here are CSS values and roles, in any framework.** Write them in whatever the app uses (Tailwind utilities, scoped CSS, plain CSS); the value never changes.
 
 Build every interactive control **once** as a shared primitive (`ui/primitives/`) and reuse it. Features choose **placement, size and content**; they never restyle a primitive's fill, border, focus ring or hover.
 
@@ -100,24 +100,6 @@ Sidebar, rail and settings link lists keep their `2px–4px` row gap, but the ga
 - **`::after`, not `::before`:** `.glass-edge` owns `::before` on the active row.
 - **No `overflow: hidden` on the row:** it clips the pseudo sticking out above it. Clip inner content instead (`truncate` on the label).
 - **Logical `inset-inline`:** the strip follows RTL mirroring for free.
-
-### J. Framework Mapping
-
-Specs above are written in CSS values. This table is the only place a spelling is chosen.
-
-| Spec value | Tailwind | Scoped or plain CSS |
-| --- | --- | --- |
-| `padding: 4px` / `16px` / `24px` | `p-1` / `p-4` / `p-6` | `padding: 4px` |
-| `border-radius: 8px` / `12px` / `16px` | `rounded-lg` / `rounded-xl` / `rounded-2xl` | the app's radius tier token |
-| `44px` square | `size-11` | `inline-size: 44px; block-size: 44px` |
-| `min-width: 200px` / `max-width: 32rem` | `min-w-[200px]` / `max-w-lg` | the same declaration |
-| `display: flex; align-items: center; gap: 8px` | `flex items-center gap-2` | the same declarations |
-| `pointer-events: none`, `white-space: nowrap` | `pointer-events-none`, `whitespace-nowrap` | the same declarations |
-| `inset-inline: 16px` | `inset-x-4` | `inset-inline: 16px` |
-| Headless base | Radix (React, Preact) | Bits UI or Melt (Svelte), Reka (Vue), Kobalte (Solid); native `<dialog>` and popover where enough |
-| Primitive | a component wrapping the headless part, skinned by the app's classes | a component in the contract's `primitives` folder |
-
-A Tailwind app uses the middle column and a plain-CSS or Svelte app the right one; neither changes the value. Never write a Tailwind utility into a rule above: add the value and, if it recurs, a row here.
 
 ---
 

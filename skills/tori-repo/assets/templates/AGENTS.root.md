@@ -24,7 +24,7 @@
 ## Commands and gates
 
 - {Dev command.}
-- {Gates: `typecheck`, `lint`, `test`, `scan.mjs --fail-on major`, `links.py developer-docs`, `stale.py --check`, `index.py --check`; UI: `scan.mjs --fail-on hl`, `measure.mjs --fail-on hl`.}
+- {Gates: `typecheck`, `lint`, `test`, `scan.mjs --fail-on major`; UI: `scan.mjs --fail-on hl`, `measure.mjs --fail-on hl`.}
 - {Version file and release command.}
 
 ## Working rules

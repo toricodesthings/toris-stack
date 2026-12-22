@@ -23,13 +23,6 @@ fi
 
 if [ -n "$STACK" ] && [ -f "$STACK/skills/tori-repo/scripts/scan.mjs" ]; then
   node "$STACK/skills/tori-repo/scripts/scan.mjs" --fail-on major .
-  if [ -d developer-docs ]; then
-    python3 -I "$STACK/skills/tori-repo/scripts/links.py" developer-docs --skip archive
-  fi
-  if [ -d developer-docs/map ]; then
-    python3 -I "$STACK/skills/tori-repo/scripts/stale.py" --check --map developer-docs/map --repo .
-    python3 -I "$STACK/skills/tori-repo/scripts/index.py" --check developer-docs/map/objects developer-docs/map/processes
-  fi
 fi
 
 if [ -n "$STACK" ]; then
