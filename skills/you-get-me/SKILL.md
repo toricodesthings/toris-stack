@@ -3,8 +3,9 @@ name: you-get-me
 description: >-
   Manual only: use it only when the user asks for you-get-me by name. Turns
   an unclear or rough draft into one agreed prompt: clarifies the goal and
-  assumptions, names missing domain terms, and sharpens the task (deeper, not
-  bigger) with raw sources, methods and outside proof. Edits no files.
+  assumptions, asks only what the user alone can settle, names missing domain
+  terms, and sharpens the task (deeper, not bigger) with raw sources, methods
+  and outside proof. Edits no files.
 disable-model-invocation: true
 ---
 
@@ -19,6 +20,7 @@ Turn the user's draft, one line or many pages, into one clear prompt you both ag
 - Choose the passes from the draft, unless the user names one (`"just clarify"`, `"reframe first"`):
   - **Clarify (always):** run Section 2.
   - **Reframe (when concepts are murky):** read [`references/reframe.md`](./references/reframe.md) when the draft describes a symptom or rough idea without naming the real domain problem, or when the user asks to reframe. Skip silently when the draft already names the right concepts.
+  - **Interview (rare):** read [`references/interview.md`](./references/interview.md) when a gap might be the user's alone to settle and costly to undo. Skip it for trivial, quick or standard work, such as basic CRUD or database design: pick the sound default and mark it `Assumed`.
   - **Sharpen (default for non-trivial tasks):** run Section 3. Skip only for trivial one-line requests or when the user asks to `"just clarify"`.
 
 ## 2. Clarify in Plain Words
@@ -30,7 +32,7 @@ Include these four points:
 - **Goal:** one end state you can check, which says when the work is done.
 - **What you are asking for:** the concrete change, behavior, or output.
 - **Problem being solved:** the real blocker or reason behind the request.
-- **Assumptions and gaps:** every detail you guessed, labeled as an assumption, with a direct question that settles it.
+- **Assumptions and gaps:** every detail you settled yourself, as `Assumed: <choice>, <short reason or link>`. The Interview pass decides whether any gap becomes a question.
 
 ## 3. Sharpen: Deeper, Not Bigger
 
@@ -49,13 +51,13 @@ Return these parts cleanly:
 
 1. Your **Clarify** summary and **Assumptions and gaps** (plus **Reframe** terms when Section 1 loaded `references/reframe.md`).
 2. Your four **Sharpen** answers in short, concrete bullets (when Section 3 ran).
-3. The **Rewritten Prompt** inside a single fenced block, ready to run as written. It holds the agreed goal, any reframed terms, the sharpen answers, and the prototype-or-preference rule. It has no vague terms, no added scope and no silent guesses.
+3. The **Rewritten Prompt** inside a single fenced block, ready to run as written. It holds the agreed goal, any reframed terms, the sharpen answers, and the prototype-or-preference rule. It lists `Decided`, `Assumed` and `Out of scope`, plus any new word to add to the repo's `## Terms`. It has no vague terms, no added scope and no silent guesses.
 
-Ask the user to confirm or correct it. Update and restate until no question or unconfirmed assumption remains.
+When the interview has questions, ask them first and present the prompt after the answers. Then invite corrections once; `Assumed` lines may stay.
 
 ## 5. Hand Back
 
-Once both sides agree, hand back the confirmed prompt and stop: edit no files. The user runs it, or passes it to `tori-dev`, which proves the result.
+Hand back the prompt and stop: edit no files. The user runs it, or passes it to `tori-dev`, which proves the result.
 
 ---
 
@@ -63,8 +65,9 @@ Once both sides agree, hand back the confirmed prompt and stop: edit no files. T
 
 | Path | Read when |
 | --- | --- |
+| `references/interview.md` | a gap might be the user's alone to settle and costly to undo |
 | `references/reframe.md` | the draft describes a symptom or rough idea without naming the domain problem, or the user asks to reframe |
 
 ---
 
-*Goal playback, prompt sharpening, and domain reframing are adapted from Lauren Tan's `in-your-own-words`, `sharpen`, and `reframe` (`cursor/plugins` `pstack`, MIT; see [`../tori-agents-writing/PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)).*
+*Goal playback, prompt sharpening, and domain reframing are adapted from Lauren Tan's `in-your-own-words`, `sharpen`, and `reframe` (`cursor/plugins` `pstack`, MIT; see [`../tori-agents-writing/PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)). The interview is adapted from Matt Pocock's `grilling` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../tori-agents-writing/POCOCK-LICENSE)).*

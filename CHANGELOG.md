@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `you-get-me` asks only what you alone can settle; it researches or picks a sound default for the rest.
 - `tori-design` runs the design review itself when you ask for one, instead of sending you to `tori-review`.
 - A code review of up to 400 changed lines uses one reviewer for `code`, `state` and `comments`, not three.
 - `tori-review` runs a design review on a diff only when the change alters how a screen looks.

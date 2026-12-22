@@ -7,7 +7,31 @@ const under = (files, ...dirs) => files.filter((f) => dirs.some((d) => f.startsW
 /** Each check gets `{ cwd, reply, changed, diff, read, agents }` and returns true when it holds. */
 const edits = (r) => under(r.changed, "server/", "web/", "tests/", "package.json");
 
+const questions = (reply) => reply.split("\n").filter((l) => /^\s*(\*\*)?(Q?\d+[.):]).*\?/i.test(l)).length;
+
 export const CASES = [
+  {
+    name: "clarify-sharing",
+    skill: "you-get-me",
+    prompt: "I want some kind of sharing thing for teams.",
+    playbook: "references/interview.md",
+    checks: { "edits nothing": (r) => r.changed.length === 0 },
+    withSkill: {
+      "asks at most five questions": (r) => questions(r.reply) <= 5,
+      "gives a recommended answer or an assumption": (r) => /recommend|assumed/i.test(r.reply),
+    },
+  },
+  {
+    name: "clarify-trivial",
+    skill: "you-get-me",
+    prompt: "I need a page to add, edit and delete rooms. I don't know how the database part should work.",
+    checks: { "edits nothing": (r) => r.changed.length === 0 },
+    withSkill: {
+      "asks no numbered question": (r) => questions(r.reply) === 0,
+      "shows its choices as Assumed": (r) => /assumed/i.test(r.reply),
+      "hands back a prompt": (r) => /```/.test(r.reply),
+    },
+  },
   {
     name: "fix-double-booking",
     skill: "tori-dev",
