@@ -109,4 +109,4 @@ Follow the matched playbook's `**Reply:**` line. Every claim carries real output
 
 ---
 
-*Principles, playbooks and references are adapted from Lauren Tan's `pstack` (`cursor/plugins`, MIT; see [`PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)). The `research` playbook adapts Matt Pocock's `research` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../tori-agents-writing/POCOCK-LICENSE)). The Laziness Protocol adapts the `ponytail` skill (MIT; see [`PONYTAIL-LICENSE`](./PONYTAIL-LICENSE)).*
+*Principles, playbooks and references are adapted from Lauren Tan's `pstack` (`cursor/plugins`, MIT; see [`PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)). The `research`, `fix` and `forensics` playbooks adapt Matt Pocock's `research` and `diagnosing-bugs` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../tori-agents-writing/POCOCK-LICENSE)). The Laziness Protocol adapts the `ponytail` skill (MIT; see [`PONYTAIL-LICENSE`](./PONYTAIL-LICENSE)).*

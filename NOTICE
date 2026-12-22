@@ -8,8 +8,9 @@ Copyright (c) 2026 Jake Van Clief, MIT License; see skills/tori-repo/ICM-LICENSE
 
 skills/tori-agents-writing, skills/tori-repo/references/codebase-design.md,
 skills/you-get-me/references/interview.md,
-skills/tori-review/playbooks/architecture.md, and skills/tori-dev/playbooks/research.md
-adapt writing-for-agents, codebase-design, grilling, improve-codebase-architecture and research from mattpocock/skills,
+skills/tori-review/playbooks/architecture.md, and the research, fix and forensics
+playbooks in skills/tori-dev adapt writing-for-agents, codebase-design, grilling,
+improve-codebase-architecture, research and diagnosing-bugs from mattpocock/skills,
 Copyright (c) 2026 Matt Pocock, MIT License; see skills/tori-agents-writing/POCOCK-LICENSE
 and skills/tori-repo/POCOCK-LICENSE.
 
