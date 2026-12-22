@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Shared root rules add **Outside facts**: check the docs for the installed version before coding on it.
 - `tori-dev` adds a `research` playbook: installed source and official docs first, every claim linked.
 - `tori-review` adds an `architecture` review: finds the code most worth reshaping and ranks it with evidence.
 - `you-get-me` asks only what you alone can settle; it researches or picks a sound default for the rest.
