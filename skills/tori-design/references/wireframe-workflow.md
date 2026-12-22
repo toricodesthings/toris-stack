@@ -39,7 +39,7 @@ Follow these steps in order; never skip a step:
 6. **Run Check below** on all three options. Fix any failing option before showing it; never present a rule-breaking option as a bolder direction.
 7. **First stop, the pick:** show the three options with their `"bets that ___"` captions, recommend one, and ask the user to pick. They may name parts to keep from the others.
 8. **Merge and polish without asking**, per [`option-protocol.md`](./option-protocol.md) §3, then run Check again on the result.
-9. **Second stop, the final OK:** show the polished design and say which parts came from the other options. The OK moves it to `final/` and starts the build. Never promote a draft without it.
+9. **Second stop, the final OK:** show the polished design and say which parts came from the other options. The OK moves it to `final/` and starts the build, or the plan when the feature has no approved one yet. Never promote a draft without it.
 
 ---
 
