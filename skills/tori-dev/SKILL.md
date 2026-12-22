@@ -54,7 +54,6 @@ When the request is vague, write the likeliest goal as `Assumed: …` and go on.
 - New work goes to `plan`, then to `implement` once the user approves the plan. A request to plan and build is that approval. A bug goes to `fix`, never to `plan`.
 - Your first call reads the matched playbook, even for a one-line change, plus [`proof`](./playbooks/proof.md) when you will edit code, and searches for the code the request points at. Open another playbook only when a step sends you there.
 - No row fits: use a matching `.agents/playbooks/<name>.md` in the repo. Still none and the work adds behavior: `plan`. Otherwise write a one-off playbook (steps plus a `**Reply:**` line) into the task list, run it, and show its steps in the reply. A one-off the repo runs twice is saved there as `.agents/playbooks/<name>.md`.
-- Common chains: `resume` then the playbook it names; `investigate` then `fix` then `proof`; `forensics` then `fix` or `perf`; `plan` then `implement` then `proof`; `perf` then `achieve` for sustained gains.
 
 Sibling skills sit beside this folder. `<tori-dev>` means this skill's absolute folder path, and `<tori-design>`, `<tori-review>`, `<tori-repo>` and `<tori-agents-writing>` mean theirs; replace each one before running a command or briefing a worker. Most siblings are manual-only, so read them by path, never through a skill tool, and only when the change is theirs:
 
@@ -86,7 +85,6 @@ A playbook names the principles it needs; the notes below say when the others ap
 - The root **Autonomy** rule applies from the first step: decide, record `Assumed: …`, and keep going. When a stop is due, first finish all the work that does not depend on it, then ask once with a recommended answer.
 - A push that triggers a deploy is a deploy. The repo's `AGENTS.md` or CI files say whether it does.
 - Stop for the irreversible list in [`references/worker-brief.md`](./references/worker-brief.md) and anything the repo's `.claude/settings.json` denies. Workers read that file; open it yourself only before a step that deploys, deletes, force-pushes or messages someone.
-- "No" is an acceptable answer when the request rests on a wrong premise.
 - Never hand the human a check you could run.
 - Commit each concern as it lands. Push once `proof` returns `VERIFIED`, or at an approved plan's Ship step, unless that push deploys. No pull requests.
 - Use git worktrees only in `achieve`.

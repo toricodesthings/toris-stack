@@ -7,10 +7,8 @@ How to shape data, types and boundaries. These extend the target repo's root `AG
 Encode the real domain in a data structure instead of scattering it across conditionals.
 
 - No implicit state machines: replace coupled booleans (`isLoading` plus `isError`), nullable payloads tied to a flag, and ad-hoc mutable phase variables with one explicit state and an explicit transition function or table, so illegal states and illegal transitions cannot happen.
-- A typed object instead of loose parameters or repeated shape assumptions.
 - A map, registry, lookup table or discriminated union instead of branches spread across files.
 - A module organized around one body of domain knowledge, not around steps like load, validate, save.
-- A queue, index, cache or tree where the access pattern calls for it.
 - Skip it when the current shape is already clear, local and unlikely to grow.
 - The sign you skipped it: a feature that grows an if/else chain by one more branch, or a second boolean that must stay in sync with the first.
 
@@ -19,12 +17,9 @@ Encode the real domain in a data structure instead of scattering it across condi
 Pairs with the root **Comments** rule: the contract and types are the comment.
 
 - Make illegal states unrepresentable: model variants as a sum type, not a bag of optional fields.
-- Build a type up from the values you want instead of carving them out with checks.
 - Brand primitives that mean different things (`UserId`, `OrderId`); validate once at creation.
 - External data is untyped until a parse function at the boundary turns it into the model.
-- Casts and assertion functions that bypass the compiler are latent crashes: prove the fact or treat the cast as a hazard.
 - Make matching exhaustive so a new variant fails compilation where a case is missing.
-- Derive types from the authoritative schema instead of hand-rolling a parallel one.
 - The test: if you can write a comment explaining when a combination of fields is valid, the type is too loose.
 - For TypeScript syntax and state-transition patterns, load `typescript-best-practices` (`references/patterns.md`).
 

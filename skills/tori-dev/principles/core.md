@@ -7,34 +7,25 @@ How to choose what to build and how much of it. These extend the target repo's r
 Extends the root **Smallest change** rule with what goes beyond it.
 
 - Ask first whether the change needs to exist at all. Skip features, options and flexibility nobody asked for, and name what you skipped in one line.
-- Prefer one line a reader gets at a glance. A one-liner that needs decoding is not short.
-- Be lazy about the solution, never about the change: finish the callers, tests and fixtures the change breaks.
 - Between options of equal size, take the one that is correct on edge cases.
 - Put a repeated decision behind one source of truth and pass the result down as a plain value.
 - Keep values in the form the platform already gives you; skip wrappers and type conversions nobody needs.
 - When a task asks you to thread a new signal through types, schemas or pipelines, look for a more direct path first.
-- The shortest diff wins only once you know everything it must touch.
-- The test: if a maintainer would find the code tiring to keep, it is the wrong solution.
 
 ## Foundational Thinking
 
 Structural decisions protect option value; code-level decisions protect simplicity.
 
 - Get the data shape right before writing logic: define the core types, trace every access path, and pick structures that fit the dominant path.
-- Make the structure DRY, not every line. Three similar statements beat a premature abstraction.
-- Before two actors share state, ask what happens if the other one changes it at the same time. If the answer is not "nothing", isolate it.
 - Scaffold first: anything that helps every later step (shared types, test setup, a check script) lands before the features.
 - Each step lands a coherent abstraction or deepens one that exists, instead of spreading special cases across callers.
-- Remove dead code before laying foundations.
 
 ## Redesign from First Principles
 
 When a new requirement arrives, design as if it had been there from the start instead of bolting it on.
 
-- Read every affected file and name the current design before changing it.
 - Ask what you would build from scratch with this requirement, then plan the path from here to there.
 - Carry the change through every reference: types, docs, examples, tests.
-- Think through the whole redesign, then deliver it in units per `Sequence Verifiable Units`.
 - Distinct from `Attack the Premise`, which questions a fact the current design assumes.
 
 ## Attack the Premise
@@ -53,10 +44,8 @@ When two fixes that share one premise have failed the same check, suspect the pr
 Extends the root **Smallest change** rule: remove complexity first, then build.
 
 - Sequence removal before construction, in its own commit when it stands alone.
-- Cut to the minimum before you polish.
 - Design for observed use, not speculative edge cases: no validators, parsers or guards beyond what the contract demands.
 - A reference with no new content gets deleted, not left as a stub.
-- Leave the design simpler behind the same or a smaller surface than you found it.
 
 ## Outcome-Oriented Execution
 
