@@ -37,7 +37,7 @@ Before designing a new product or overhauling a screen, write five short lines d
 
 ### C. Honest Triage (Decide How Much to Change)
 Inspect the rendered screen visually before planning edits, then classify honestly:
-- **Heavy Slop or Generic SaaS Template:** Pervasive tells across color, spacing, type, icons, and copy, or sterile `#fff`/`#09090b` admin boxes. Confirm the 5-line Direction with the user (unless told to proceed immediately), then execute the full ordered pass sequence in [`../SKILL.md`](../SKILL.md).
+- **Heavy Slop or Generic SaaS Template:** Pervasive tells across color, spacing, type, icons, and copy, or sterile `#fff`/`#09090b` admin boxes. Confirm the 5-line Direction with the user (unless told to proceed immediately), then execute the full ordered pass sequence in [`rework.md`](./rework.md) §3.
 - **Light Slop (Surgical Polish):** A screen with sound bones and established identity, marred by a handful of tells. Keep its layout, brand palette, and structure; fix only what the redline audit found and list larger moment/visual opportunities as optional suggestions in your report.
 - **Already Strong (No Slop):** Say so plainly. Offer at most two or three exact micro-refinements and apply them only if asked. **Never churn a strong screen just to make it look different.**
 

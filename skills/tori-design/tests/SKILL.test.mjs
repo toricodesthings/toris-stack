@@ -18,7 +18,7 @@ test("SKILL.md is a manual-only front door within budget", () => {
   assert.match(text, /^argument-hint: /m);
   assert.match(text, /\$ARGUMENTS/);
   const words = text.split(/\s+/).filter(Boolean).length;
-  assert.ok(words <= 2880, `SKILL.md is ${words} words`);
+  assert.ok(words <= 1400, `SKILL.md is ${words} words`);
 });
 
 test("Mode & Scope Gate comes first and excludes reviews, fixes and refinements before Wireframe", () => {
@@ -54,7 +54,7 @@ test("wireframe files exist, stay neutral and hygienic, and keep their binding t
   assert.doesNotMatch(css, /--[\w-]+\s*:/, "kit.css declares a custom property");
   assert.doesNotMatch(css, /<path/);
   const flow = read("references/wireframe-workflow.md");
-  for (const t of ["tori-design", "design-contract.md", "scan.mjs", "Five-Line Direction", "§5"]) assert.ok(flow.includes(t), `wireframe-workflow.md lost ${t}`);
+  for (const t of ["tori-design", "design-contract.md", "scan.mjs", "Five-Line Direction", "rework.md"]) assert.ok(flow.includes(t), `wireframe-workflow.md lost ${t}`);
   assert.match(flow.split("## Inputs")[1].split("\n## ")[0], /1\. \*\*tori-design\*\*/);
 });
 
