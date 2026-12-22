@@ -67,7 +67,3 @@ Hand back the prompt and stop: edit no files. The user runs it, or passes it to 
 | --- | --- |
 | `references/interview.md` | before asking the user anything; a gap might be theirs alone to settle and costly to undo |
 | `references/reframe.md` | the draft describes a symptom or rough idea without naming the domain problem, or the user asks to reframe |
-
----
-
-*Goal playback, prompt sharpening, and domain reframing are adapted from Lauren Tan's `in-your-own-words`, `sharpen`, and `reframe` (`cursor/plugins` `pstack`, MIT; see [`../tori-agents-writing/PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)). The interview is adapted from Matt Pocock's `grilling` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../tori-agents-writing/POCOCK-LICENSE)).*

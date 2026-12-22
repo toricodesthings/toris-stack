@@ -107,7 +107,3 @@ A playbook names the principles it needs; the notes below say when the others ap
 ## 6. Reply
 
 Follow the matched playbook's `**Reply:**` line. Every claim carries real output or an evidence label from [`proof`](./playbooks/proof.md), and each fact appears once.
-
----
-
-*Principles, playbooks and references are adapted from Lauren Tan's `pstack` (`cursor/plugins`, MIT; see [`PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)). The `research`, `fix` and `forensics` playbooks adapt Matt Pocock's `research` and `diagnosing-bugs` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../tori-agents-writing/POCOCK-LICENSE)). The Laziness Protocol adapts the `ponytail` skill (MIT; see [`PONYTAIL-LICENSE`](./PONYTAIL-LICENSE)).*

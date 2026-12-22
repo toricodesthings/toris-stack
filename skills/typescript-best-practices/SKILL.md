@@ -34,7 +34,3 @@ These rules hold in any TypeScript framework. When the repo's own lint or `AGENT
 | Structured telemetry | Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code. Lint: `eslint/no-console`. |
 
 Examples for every rule: [`references/patterns.md`](./references/patterns.md).
-
----
-
-*Adapted from Lauren Tan's `typescript-best-practices` (`cursor/plugins` `pstack`, MIT; see [`PSTACK-LICENSE`](../tori-agents-writing/PSTACK-LICENSE)).*

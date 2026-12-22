@@ -87,7 +87,3 @@ Run the scripts after every edit and paste their counts. Never judge by eye what
 Fix a failing gate and run it again. A script that cannot run (no `playwright`, no browser, no running app) is reported as not checked, never as passed.
 
 Present the change in one **`Before` | `After` | `Rule / Why`** table.
-
----
-
-*Anti-slop redline workflow, visual composition studies (`references/refs/`), and snapshot/story scripts (`scripts/`) adapted from [unslop](https://heydamir.design/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under CC BY 4.0.*

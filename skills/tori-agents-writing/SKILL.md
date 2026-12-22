@@ -138,7 +138,3 @@ These load on every task, so every line has to change what the agent does. Check
 | Each rule's reason, in one clause | Step-by-step procedures: a skill loads them only when the task needs them |
 | One plain sentence for each enforced hard rule | Fixes for an older model's mistake: delete the line and see if the mistake returns |
 | | Anything a linter, test, hook or deny rule enforces, beyond that one sentence |
-
----
-
-*Context pointers, information hierarchy, leading words, positive framing, and pruning discipline are adapted from Matt Pocock's `writing-for-agents` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](./POCOCK-LICENSE)). Diátaxis mode discipline, sentence clarity, unslop editing, and reader-load diagnostics are adapted from Lauren Tan's `technical-writing`, `unslop`, and `principle-minimize-reader-load` (`cursor/plugins` `pstack`, MIT; see [`PSTACK-LICENSE`](./PSTACK-LICENSE)).*

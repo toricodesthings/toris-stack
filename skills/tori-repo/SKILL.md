@@ -128,7 +128,3 @@ Each level routes down and adds only what holds at that level. How nested files 
 4. **Migrate:** check case-folded collisions first (macOS/Windows); use `git mv` for tracked files (copy → verify → remove for untracked); update all referrers and test imports in the same change. Add deny rules last, in one edit, because they apply as soon as the file is saved.
 5. **Verify:** re-run `scan.mjs`, repo gates (typecheck, lint, test), and walk test.
 6. **Reply:** moves applied, referrers updated, scan counts before → after, gate results, anything unmoved and why, and unconfirmed outside referrers.
-
----
-
-*Context hierarchy, walk test, budgets and the restructure protocol are adapted from the [ICM Architect](https://arxiv.org/abs/2603.16021) skill by Jake Van Clief, MIT (see `ICM-LICENSE`); `links.py` is used unchanged. Deep-module design in `references/codebase-design.md` is adapted from Matt Pocock's `codebase-design` (`mattpocock/skills`, MIT; see `POCOCK-LICENSE`), and code reader-load rules from Lauren Tan's `principle-minimize-reader-load` (`cursor/plugins` `pstack`, MIT; see `PSTACK-LICENSE`).*

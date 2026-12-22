@@ -74,7 +74,3 @@ Every option passes all gates before presentation. Each gate points to its home 
 | Scored review of built UI | `tori-review` design playbook, when the user asks for a review |
 | Stage folders, kit existence, and placement (`design/AGENTS.md`, `scan.mjs`) | `tori-repo` |
 | Audit of repo and kit structure | `tori-review` repo playbook (user-invoked) |
-
----
-
-*Inputs / Process / Outputs / Check contract shape adapted from the [ICM Architect](https://arxiv.org/abs/2603.16021) skill by Jake Van Clief, MIT (see [`../../tori-repo/ICM-LICENSE`](../../tori-repo/ICM-LICENSE)).*

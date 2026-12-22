@@ -146,7 +146,3 @@ Each of these is a **Blocker**. It caps its dimension at **4** and blocks a **Sh
 8. **Top 3:** the three changes that raise the score most, in order.
 9. **Guardrails** (in-progress mode only): 3–5 rules for what is being built next.
 10. **Not checked:** states, viewports, themes or interactions you couldn't render, and any script you couldn't run.
-
----
-
-*Gestalt scoring adapted from the `gestalt-ui` skill by wondelai, MIT. Element economy and redline discipline adapted from [unslop](https://heydamir.design/unslop) by Damir Sokolovsky, CC BY 4.0.*

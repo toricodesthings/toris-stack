@@ -116,7 +116,3 @@ When refactoring a shallow web of helpers, services, and wrappers into a deep mo
 ### Testing strategy: replace, don't layer
 
 When you deepen several shallow modules into one deeper module, **replace** their old brittle helper-level unit tests with behavioral tests against the new public entry point. Layering new integration tests on top of old mocked-internal tests doubles maintenance cost and freezes the old shallow shape in place.
-
----
-
-*Deep-module vocabulary, diagrams, Deletion Test, dependency categories, and replace-don't-layer deepening are adapted from Matt Pocock's `codebase-design` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../POCOCK-LICENSE)). Reader-load axes, state-scope hierarchy, single-boundary invariants, and the 30-second trace test are adapted from Lauren Tan's `principle-minimize-reader-load` (`cursor/plugins` `pstack`, MIT; see [`PSTACK-LICENSE`](../PSTACK-LICENSE)).*

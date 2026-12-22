@@ -25,5 +25,3 @@ A `boundary` diff also runs [`blast-radius.md`](./blast-radius.md); every risk n
 ## Adversarial brief
 
 > Break this change. Commit nothing and edit no tracked file; keep repro scripts under `review/`, uncommitted, so the fix can rerun them. Prove each finding with a run against the real code: a failing test, a repro script, or command output that shows the wrong behavior. For each finding, report a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run, including style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
-
-Adapted from `pstack` (`interrogate`, `blast-radius`; `../../tori-agents-writing/PSTACK-LICENSE`) and `gstack` (`/review` diff types and Pass 1 classes), both MIT.

@@ -15,7 +15,3 @@ Settle what only the user can settle, in as few questions as possible. Zero is t
 6. When the goal holds more than one project, spend the round on picking the first slice.
 
 The user's "just go" ends the interview at once, and whatever is open becomes `Assumed`. The handed-back prompt lists both kinds, so the user corrects them there instead of confirming twice.
-
----
-
-*Adapted from Matt Pocock's `grilling` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../../tori-agents-writing/POCOCK-LICENSE)).*

@@ -43,7 +43,3 @@ With no `developer-docs/`, put the report in the reply. Its parts, in order:
 6. **Rejected:** `Candidate | Reason | Date`, carried over from the last report (`architecture.md` only).
 
 Return the path, the verdict and the top recommendation.
-
----
-
-*Adapted from Matt Pocock's `improve-codebase-architecture` (`mattpocock/skills`, MIT; see [`POCOCK-LICENSE`](../../tori-agents-writing/POCOCK-LICENSE)).*

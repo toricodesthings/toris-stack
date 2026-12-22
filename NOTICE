@@ -28,3 +28,11 @@ and skills/tori-repo/PSTACK-LICENSE.
 
 skills/tori-dev/principles/core.md adapts the ponytail skill, Copyright (c) 2026 DietrichGebert,
 MIT License; see skills/tori-dev/PONYTAIL-LICENSE.
+
+skills/tori-design (redline workflow, composition studies in references/refs/, snapshot.mjs and
+story.mjs) and the element-economy rules in skills/tori-review/playbooks/design.md adapt unslop by
+Damir Sokolovsky (https://heydamir.design/unslop), licensed under CC BY 4.0. Gestalt scoring in the
+same playbook adapts the gestalt-ui skill by wondelai, MIT License.
+
+skills/tori-review/references/code-checklist.md adapts the diff types and Pass 1 classes of gstack
+(/review), MIT License.
