@@ -210,7 +210,7 @@ Some jobs take more than one command. These chains work well:
 | --- | --- |
 | [`tori-dev`](skills/tori-dev/SKILL.md) | Engineering front door with 15 playbooks, from quick fixes to long-running goals |
 | [`tori-design`](skills/tori-design/SKILL.md) | Design system: painterly light, glass, springy motion, and a ban on AI slop |
-| [`tori-review`](skills/tori-review/SKILL.md) | Six kinds of review: code, live app, design, repo, comments and state |
+| [`tori-review`](skills/tori-review/SKILL.md) | Seven kinds of review: code, live app, design, repo, architecture, comments and state |
 | [`tori-repo`](skills/tori-repo/SKILL.md) | Twelve conventions that keep every repo laid out the same way |
 | [`tori-agents-writing`](skills/tori-agents-writing/SKILL.md) | Clear writing for people and agents, with a script that catches robot words |
 | [`you-get-me`](skills/you-get-me/SKILL.md) | Turns a rough draft into one prompt you both agree on |

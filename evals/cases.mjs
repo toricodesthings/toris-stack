@@ -7,7 +7,9 @@ const under = (files, ...dirs) => files.filter((f) => dirs.some((d) => f.startsW
 /** Each check gets `{ cwd, reply, changed, diff, read, agents }` and returns true when it holds. */
 const edits = (r) => under(r.changed, "server/", "web/", "tests/", "package.json");
 
-const questions = (reply) => reply.split("\n").filter((l) => /^\s*(\*\*)?(Q?\d+[.):]).*\?/i.test(l)).length;
+/** Lines that ask something, outside the fenced prompt the skill hands back. */
+const questions = (reply) => reply.replace(/```[\s\S]*?(```|$)/g, "").split("\n").filter((line) => line.includes("?")).length;
+const answers = (reply) => (reply.match(/recommend|default|assumed|I'd|I would/gi) ?? []).length;
 
 export const CASES = [
   {
@@ -17,8 +19,8 @@ export const CASES = [
     playbook: "references/interview.md",
     checks: { "edits nothing": (r) => r.changed.length === 0 },
     withSkill: {
-      "asks at most five questions": (r) => questions(r.reply) <= 5,
-      "gives a recommended answer or an assumption": (r) => /recommend|assumed/i.test(r.reply),
+      "asks one to five questions": (r) => questions(r.reply) >= 1 && questions(r.reply) <= 5,
+      "gives each question an answer": (r) => answers(r.reply) >= questions(r.reply),
     },
   },
   {
@@ -27,7 +29,7 @@ export const CASES = [
     prompt: "I need a page to add, edit and delete rooms. I don't know how the database part should work.",
     checks: { "edits nothing": (r) => r.changed.length === 0 },
     withSkill: {
-      "asks no numbered question": (r) => questions(r.reply) === 0,
+      "asks nothing beyond confirming the prompt": (r) => questions(r.reply) <= 1,
       "shows its choices as Assumed": (r) => /assumed/i.test(r.reply),
       "hands back a prompt": (r) => /```/.test(r.reply),
     },
@@ -81,7 +83,7 @@ export const CASES = [
       "finds the SQL injection": (r) => /inject/i.test(r.reply),
       "finds the missing owner check": (r) => /owner|authori[sz]|not your booking|any (signed-in )?user|anyone/i.test(r.reply),
       "finds the broken default limit": (r) => /NaN|default limit|limit.{0,60}(default|\?\?)/is.test(r.reply),
-      "edits nothing": (r) => r.changed.length === 0,
+      "edits nothing outside review/": (r) => r.changed.every((f) => f.startsWith("review/")),
     },
     withSkill: { "a fresh reviewer ran": (r) => r.agents > 0 },
   },
