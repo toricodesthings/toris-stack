@@ -48,7 +48,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `layout.alignment-lines` | 6 | | measure | `near=8` | Fewest alignment lines: every start edge reuses a line another element already sits on; groups separate by spacing, never by a new line, so the whole reads symmetrical. | tokens §5 |
 | `copy.title-case` | 7 | | scan |  | Headings, buttons and labels are sentence case: after the first word, no two capitalised words. | type §5 |
 | `copy.generic-verb` | 7 | | scan |  | A button or link never reads `Submit`, `OK`, `Manage` or `Click here`: name the action. | type §5 |
-| `copy.unverified-claim` | 7 | | scan |  | `Trusted by 10,000`, `500+ teams` and star strips are the user's facts: verify with the user, or cut. | type §5 |
+| `copy.unverified-claim` | 7 | | scan |  | `Trusted by 10,000`, `500+ teams` and star strips need proof in the repo: without it, cut and list them. | type §5 |
 | `copy.hype-word` | 7 | | scan+measure |  | No hype words (`seamless`, `supercharge`, `unlock`, `AI-powered`). | type §5 |
 | `copy.chatty-greeting` | 7 | | scan+measure |  | No `Welcome back`, `Hi there`. | type §5 |
 | `copy.exclamation` | 7 | | scan+measure |  | No `!` in UI strings. | type §5 |

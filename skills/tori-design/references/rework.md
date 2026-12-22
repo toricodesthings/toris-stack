@@ -51,7 +51,7 @@ In every framework, tokens come from the app's token file, and an inline `<head>
 Work **in this order**, because each pass depends on the one before it. New or reworked UI gets every pass on the whole screen; a minor fix gets only the passes it touches. When you build fresh, plan all passes first, then write the code once. Keep verification renders to `≤ 3`.
 
 1. **Inspect:** open the live screen, or capture an external URL with `node <tori-design>/scripts/snapshot.mjs`. Log every tell from [`signs-and-redlines.md`](./signs-and-redlines.md).
-2. **Confirm the direction:** for *Light Slop* or *Already Strong*, confirm the Five-Line Direction with the user before major edits. In Wireframe mode the user's pick replaces this step; a minor fix skips it. Never rename the product or invent features or claims.
+2. **Set the direction:** write the Five-Line Direction, then do the work and show before and after. In Wireframe mode the user's pick replaces this step; a minor fix skips it. Never rename the product or invent features or claims.
 3. **Pass 1: Spacing & Alignment**
    - Snap to the `4px` grid. Give siblings equal heights and padding.
    - Make proximity, similarity and shared regions agree with what belongs together.

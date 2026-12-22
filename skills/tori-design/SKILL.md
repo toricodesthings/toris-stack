@@ -32,7 +32,7 @@ Read what the user wrote with the request (Claude Code passes it here: `$ARGUMEN
 | 1 | **Review** | UI review, audit, score, critique, "how does this look" | Read `../tori-review/SKILL.md` and follow it now with the `design` domain: a fresh reviewer judges, you report its verdict. Never send the user to another command. Edit zero files. **0 options.** |
 | 2 | **Minor fix / tweak / polish** | Spacing, colour step, copy line, icon swap, alignment, state bug, CSS fix, single-control edit, or "fix / polish / unslop / tighten" on existing UI | Edit directly: §0, the fix on the elements it touches, then §2. Polishing a whole screen also reads [`rework.md`](./references/rework.md) and takes only the passes it needs. **0 options.** |
 | 3 | **Refinement on existing UI** | Targeted rework of a shipped or approved screen or component (if the user asks for options or a feel decision, use row 4) | Read [`rework.md`](./references/rework.md), then edit directly. **0 options** by default; build **at most 1 prototype** only when the user explicitly asks for one. |
-| 4 | **Wireframe (New UI / Feel)** | Brand-new screen, flow or major component with no precedent, or an explicit request for wireframes, options or a feel decision | Run [`wireframe-workflow.md`](./references/wireframe-workflow.md): **3 options** on `app-kit/`, then wait for the user's approval before production code. |
+| 4 | **Wireframe (New UI / Feel)** | Brand-new screen, flow or major component with no precedent, or an explicit request for wireframes, options or a feel decision | Run [`wireframe-workflow.md`](./references/wireframe-workflow.md): **3 options** on `app-kit/`, the user picks one, you merge in the best of the others and polish it, then the user's final OK starts production code. Those are the only two stops. |
 | 5 | **Greenfield / Contract** | New app wiring `resources/backbone.css`, or creating or updating `design-contract.md` | Follow §0 and [`design-contract.md`](./references/design-contract.md); a new screen also reads [`rework.md`](./references/rework.md). **0 options.** |
 
 Default is direct edit (0 options). Never trigger 3 wireframe options for a review, bug fix, minor tweak, polish, unslop, or edit to existing UI.
@@ -45,7 +45,7 @@ Before any UI change in an existing app, in this order:
 
 1. Read the app's `design-contract.md` (format: [`design-contract.md`](./references/design-contract.md)). It names the token file, the closed colour list, the `--t-*` type ladder, the primitives, and the **declared deviations**: the only Tori rules the app may break. If there is no contract, say so and work from the token file and primitives folder.
 2. List the primitives folder and read the parts of the token file the change uses.
-3. **Never create a token, colour, text size, radius, duration, z-value or primitive that is not already there.** A look the app lacks is a new variant on an existing primitive, or a contract change the user approves. Never copy a value from another app; map Tori's *role* to this app's token.
+3. **Never create a token, colour, text size, radius, duration, z-value or primitive that is not already there.** A look the app lacks is a new variant on an existing primitive, or the nearest existing token now, with the contract change you propose listed in the reply. Never copy a value from another app; map Tori's *role* to this app's token.
 
 `backbone.css` is a **greenfield starter only**. Never wire it into an app that already has tokens, and never add a second set of token names beside the app's own.
 

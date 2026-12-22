@@ -56,7 +56,7 @@ When placing a generated or rendered object inside UI:
 ## 4. Image Generation Workflow & 7-Part Prompt Recipe
 
 When an image tool is available (for example, `image-generator` subagent or an image MCP server):
-1. **Confirm before spending:** Show the user the prompt, target dimensions/aspect ratio, and tool/model first whenever generation incurs cost or shapes the hero direction.
+1. **Confirm before spending:** Show the user the prompt, target dimensions/aspect ratio, and tool/model first whenever generation costs money. Free generation needs no question.
 2. **Build the prompt in this exact 7-part order:**
    - **Subject:** The concrete one-sentence physical subject.
    - **Setting:** Minimal, uncluttered environment from the World.

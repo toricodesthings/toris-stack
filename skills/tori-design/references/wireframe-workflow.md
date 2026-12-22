@@ -1,6 +1,6 @@
 # Wireframe Workflow
 
-`tori-design` `Wireframe` mode: the 7-step sequence for a brand-new screen, flow, major component or feel decision. `../SKILL.md` holds the design rules and the Mode & Scope Gate that sends work here.
+`tori-design` `Wireframe` mode: the 9-step sequence for a brand-new screen, flow, major component or feel decision. `../SKILL.md` holds the design rules and the Mode & Scope Gate that sends work here.
 
 ---
 
@@ -20,7 +20,7 @@ Load in this exact order before writing a line of wireframe code:
 2. **Repo doctrine:** `developer-docs/MANIFESTO.md` and `developer-docs/design/AGENTS.md`. Stop and name the rule if the request conflicts with either.
 3. **Real frontend inventory:** the app's primitives folder, shared components, token stylesheet, scene/atmosphere entry, and the kit's component catalogue. See [`start-brief.md`](./start-brief.md) for the inventory checklist and reading list by task.
 4. **Protocol and kit rules (on demand):**
-   - Option rules, divergence axes, and the three outcomes: [`option-protocol.md`](./option-protocol.md).
+   - Option rules, divergence axes, and what follows the user's pick: [`option-protocol.md`](./option-protocol.md).
    - Kit contract, roles, and drift test spec (when creating, updating, or migrating a kit): [`kit-architecture.md`](./kit-architecture.md).
 
 Do not copy CSS, tokens, or components from another repo or from `backbone.css` into an existing app.
@@ -31,15 +31,15 @@ Do not copy CSS, tokens, or components from another repo or from `backbone.css` 
 
 Follow these steps in order; never skip a step:
 
-1. **Inventory first** (`tori-design` §0): list real primitives, shared components, and tokens. If an option needs a look the app lacks, add a variant or primitive to the **real frontend** (and register it on the kit catalogue) or list a `design-contract.md` change for user approval. Never create option-local tokens, colours, text sizes, radii, durations, z-values, or shadow primitives.
+1. **Inventory first** (`tori-design` §0): list real primitives, shared components, and tokens. If an option needs a look the app lacks, add a variant or primitive to the **real frontend** (and register it on the kit catalogue) or use the nearest existing token and list the `design-contract.md` change you propose. Never create option-local tokens, colours, text sizes, radii, durations, z-values, or shadow primitives.
 2. **Name three divergence axes** (see [`option-protocol.md`](./option-protocol.md)): pick three genuinely different directions that obey every `tori-design` rule. Give each option one sentence: `"this option bets that ___"`.
 3. **Write the Five-Line Direction** (`tori-design` [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1B) and one-sentence screen purpose (§1D) once per option.
 4. **Build three options** under `developer-docs/design/<subject>/drafts/<feature>/NN-<name>/`, each loading from `app-kit/` with only a delta `option.css`. Apply the [`rework.md`](./rework.md) §3 ordered passes to every option's code.
 5. **Render every option** across desktop (`1440px`) and phone (`390px`), light and dark themes, and every state the feature has. Inspect the renders visually.
 6. **Run Check below** on all three options. Fix any failing option before showing it; never present a rule-breaking option as a bolder direction.
-7. **Present and wait for the user's decision:** show the three options with their `"bets that ___"` captions and ask the user to accept one, reject all, or name parts to merge. Follow [`option-protocol.md`](./option-protocol.md) §3 for what each answer triggers.
-
-Approval is the user's alone. Never promote a draft to `final/` without explicit approval.
+7. **First stop, the pick:** show the three options with their `"bets that ___"` captions, recommend one, and ask the user to pick. They may name parts to keep from the others.
+8. **Merge and polish without asking**, per [`option-protocol.md`](./option-protocol.md) §3, then run Check again on the result.
+9. **Second stop, the final OK:** show the polished design and say which parts came from the other options. The OK moves it to `final/` and starts the build. Never promote a draft without it.
 
 ---
 

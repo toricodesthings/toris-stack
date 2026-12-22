@@ -21,5 +21,5 @@ Tori's rules are shared; an app's names are its own. The contract is the one sma
 **Rules for writing one**
 - A fact lives here once; AGENTS.md and the manifesto point at the contract instead of restating it (`tori-repo` convention: a rule stated in two places is drift).
 - Never list a token that is not declared. `scan.mjs` reports contract tokens missing from the token file as `token.undeclared`.
-- A deviation needs the user's approval and a reason; an app that is unmigrated has no deviation, it has findings. Those go in the app's per-app baseline, not here.
+- Only the user adds a deviation, with a reason. Propose one in the reply and build within the contract meanwhile; an app that is unmigrated has no deviation, it has findings. Those go in the app's per-app baseline, not here.
 - The contract holds names, never thresholds. Thresholds live in [`../rules.md`](../rules.md).

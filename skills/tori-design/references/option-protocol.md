@@ -57,23 +57,14 @@ All three stay inside the contract; none invents a colour, size, or primitive; a
 
 ---
 
-## 3. The Three Outcomes After Review
+## 3. Pick, Merge, Polish, Final OK
 
-Once the user reviews the three options, exactly one of three outcomes follows. Folder paths, stage moves, and numbering mechanics live in the repo's `developer-docs/design/AGENTS.md` (see [`tori-repo`](../../tori-repo/assets/templates/developer-docs/design/AGENTS.md)).
+The user decides twice, and nothing in between waits. Folder paths, stage moves, and numbering mechanics live in the repo's `developer-docs/design/AGENTS.md` (see [`tori-repo`](../../tori-repo/assets/templates/developer-docs/design/AGENTS.md)).
 
-1. **None accepted:**
-   - The user supplies new requirements or guidance.
-   - Move all three options to the `archive/` stage and build **three new options** under the new guidance.
-   - Option numbers continue sequentially (`04`, `05`, `06`); never reuse archived numbers.
-2. **One accepted:**
-   - Keep the accepted option.
-   - Move the other two to `archive/` immediately so only the active candidate remains in `drafts/`.
-3. **Hybrid:**
-   - The user names the parts to keep, or asks for a full merge with creative freedom.
-   - Build **one merged prototype** combining the chosen qualities and move the three source options to `archive/`.
-   - Treat the merge as a fresh design, not a collage: re-verify symmetry, visual hierarchy, and the one-purpose rule (`philosophy-and-laws.md` §1D) before presenting it.
-
-**Approval belongs to the user alone.** Never move a draft to `final/` without explicit user approval.
+1. **The user picks one**, and may name parts to keep from the others. When they reject all three, move them to `archive/` and build **three new options** under the new guidance; numbers continue (`04`, `05`, `06`) and archived ones are never reused.
+2. **Merge:** build one design on the pick's structure and add the best parts of the other two, plus any the user named. A part joins only when it fits the pick's direction and the design contract. With none worth taking, polish the pick as it is. Move all the source options to `archive/` once the merge exists.
+3. **Polish:** treat it as a fresh design, never a collage. Run the [`rework.md`](./rework.md) §3 passes, check symmetry, hierarchy and the one-purpose rule (`philosophy-and-laws.md` §1D), then every gate.
+4. **The user gives the final OK** or says what to change. Make the changes and show the result again. The OK moves the design to `final/` and starts the build.
 
 ---
 
@@ -81,4 +72,4 @@ Once the user reviews the three options, exactly one of three outcomes follows. 
 
 - **Explore three real bets:** give every option its own structure or experience, never small tweaks of one layout.
 - **Keep every option shippable:** pass every `tori-design` gate on all three before showing them, so the user judges direction and never broken craft.
-- **Wait for explicit approval:** keep drafts in `drafts/` until the user says to promote to `final/`.
+- **Two stops, no more:** the pick and the final OK belong to the user. Decide everything between them yourself, and keep the design in `drafts/` until the OK.

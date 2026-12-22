@@ -20,7 +20,7 @@ Subjects are what gets designed: `wireframes/`, `mascot/`, `logo/`. Create a sub
 - **Stages:** `drafts/` (in review) → `final/` (approved) → `archive/` (lost or superseded). Move folders between stages; never delete one, never edit `archive/`.
 - **Numbers:** `NN` never repeats within a subject: the highest in `drafts/` + `archive/`, plus one.
 - **Paths:** a draft loads only its own files and `app-kit/`; nothing in `final/` reaches into `drafts/` or `archive/`.
-- **Approval:** only the user moves or approves a draft into `final/<feature>/`. The plan in `../updates/` links it by path.
+- **Approval:** the user decides twice: which option wins, then the final OK on the merged and polished design, which moves it into `final/<feature>/`. The plan in `../updates/` links it by path.
 - **Moves:** before moving or renaming a folder, check every path to it in `../updates/` and `../archive/`.
 
 ## Kit
@@ -31,7 +31,7 @@ Subjects are what gets designed: `wireframes/`, `mascot/`, `logo/`. Create a sub
 
 ## Outputs
 
-- Numbered option folders under `drafts/<feature>/NN-<name>/` (`index.html` loading from `app-kit/` + delta `option.css`), promoted to `final/<feature>/` upon user approval.
+- Numbered option folders under `drafts/<feature>/NN-<name>/` (`index.html` loading from `app-kit/` + delta `option.css`), merged into one after the pick and promoted to `final/<feature>/` on the final OK.
 
 ## Check
 

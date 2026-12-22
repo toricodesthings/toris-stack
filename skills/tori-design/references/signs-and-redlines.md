@@ -59,7 +59,7 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 | `✨` sparkles slapped onto buttons, headings, and badges to signal "AI" | Remove; use an icon only where it clarifies a concrete tool or action. |
 | Rainbow per-row icon colors or mismatched icon sizes/strokes | Uniform size (`16px–18px`) and one stroke; icons inherit `--ink-soft` / `--ink-muted` (use a small `6–8px` flat dot if categories require color coding). |
 | Labels ragged horizontally because icons lack a fixed column | Fixed-width icon box + uniform `8px–12px` gap so every label aligns on one vertical axis. |
-| Slop logo (emoji/sparkle inside a glossy gradient tile or glowing orb) | Clean `Outfit` wordmark paired at most with a crisp flat geometric glyph (unless user confirms existing brand asset). |
+| Slop logo (emoji/sparkle inside a glossy gradient tile or glowing orb) | Clean `Outfit` wordmark paired at most with a crisp flat geometric glyph (an existing mark the app uses everywhere stays and is flagged in the reply). |
 
 ---
 
@@ -92,7 +92,7 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 | Unanchored deltas (`+12%!!`, `3 less`) | Always state the comparison baseline (`+12% vs last month`, `3 fewer vs last week`). |
 | Verbose placeholders (`Search anything...`) & hype copy (*supercharge, seamless, unlock, magic, revolutionize, AI-powered*) | Terse labels (`Search`) and plain domain nouns stating what the product does and for whom. |
 | `PRO`, `New ✨`, `Beta 🚀` badge litter and glowing shortcut pills | Delete unnecessary badges (or use one quiet text tag); render shortcuts as crisp `<kbd>` keycaps and counts as muted `tabular-nums`. |
-| Unverified social proof (`Trusted by 10,000+ teams`, `10x faster`, sourceless 5-star/avatar strips) | Ask the user if verified; if real, state quietly and specifically, otherwise remove. |
+| Unverified social proof (`Trusted by 10,000+ teams`, `10x faster`, sourceless 5-star/avatar strips) | Look for proof in the repo. Proven: state it quietly and specifically. Unproven: remove it and list it in the reply. |
 | Fake placeholder data (`$123,456`, `[X]`, `Lorem ipsum`) or inconsistent numbers across linked views | Plausible, coherent domain numbers and names telling the exact same story across list, chart, and detail views. |
 
 ---

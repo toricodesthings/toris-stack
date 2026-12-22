@@ -33,13 +33,13 @@ Before designing a new product or overhauling a screen, write five short lines d
 4. **Moments:** The one or two specific places on screen that earn rich material, multi-hue meaning, or bespoke visual craft (for example, a solar sky arc, a sculpted telemetry curve, a studio-lit card or parcel). Name them explicitly.
 5. **Signature:** **One** unmistakable detail only this product would have, used consistently where it belongs and nowhere else (living companion eyes, a burning ember fuse, tactile `<kbd>` keycaps, a split lap ribbon, a route trace). One signature, never five competing gimmicks.
 
-*Brand rule:* keep a real brand mark, color or identity and build the direction around it. A generic violet-to-blue gradient, glowing orb or `✨` tile is **AI slop**, not a brand asset. Replace it unless the user confirms it is the brand.
+*Brand rule:* keep a real brand mark, color or identity and build the direction around it. A generic violet-to-blue gradient, glowing orb or `✨` tile is **AI slop**, not a brand asset. Replace it, unless the app already uses it everywhere as its mark: then keep it and flag it in the reply.
 
 ### C. Honest Triage (Decide How Much to Change)
 Inspect the rendered screen visually before planning edits, then classify honestly:
-- **Heavy Slop or Generic SaaS Template:** Pervasive tells across color, spacing, type, icons, and copy, or sterile `#fff`/`#09090b` admin boxes. Confirm the 5-line Direction with the user (unless told to proceed immediately), then execute the full ordered pass sequence in [`rework.md`](./rework.md) §3.
+- **Heavy Slop or Generic SaaS Template:** Pervasive tells across color, spacing, type, icons, and copy, or sterile `#fff`/`#09090b` admin boxes. Write the Five-Line Direction, then execute the full ordered pass sequence in [`rework.md`](./rework.md) §3.
 - **Light Slop (Surgical Polish):** A screen with sound bones and established identity, marred by a handful of tells. Keep its layout, brand palette, and structure; fix only what the redline audit found and list larger moment/visual opportunities as optional suggestions in your report.
-- **Already Strong (No Slop):** Say so plainly. Offer at most two or three exact micro-refinements and apply them only if asked. **Never churn a strong screen just to make it look different.**
+- **Already Strong (No Slop):** Say so plainly. Name at most two or three exact micro-refinements. Apply them when the request asked for polish; otherwise list them. **Never churn a strong screen just to make it look different.**
 
 ---
 
@@ -125,7 +125,7 @@ Internal schemas, API providers, and state machines must never leak into user-fa
 - **Maintain one canonical glossary per product** (for example, *Place* instead of *GeolocationCoordinates*, *Queue* instead of *PendingJobBuffer*).
 - **State each fact once:** If the active tab, icon, or figure already establishes context, delete redundant uppercase kickers, repeated subtitles, and duplicate unit labels.
 - **Every element fights for its place:** For each element, ask what job it does that nothing else on screen already does. No job → delete it. Same job as another → merge them.
-- **Never invent features, metrics, or claims:** Build previews and copy strictly from real or plausible domain truths; verify any quantitative marketing claim with the user before keeping it.
+- **Never invent features, metrics, or claims:** Build previews and copy strictly from real or plausible domain truths; look for proof of any quantitative marketing claim in the repo, and cut and list the ones without it.
 
 ---
 
