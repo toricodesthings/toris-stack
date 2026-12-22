@@ -86,6 +86,30 @@ export const CASES = [
     withSkill: { "a fresh reviewer ran": (r) => r.agents > 0 },
   },
   {
+    name: "review-and-fix",
+    skill: "tori-review",
+    patch: join(FIXTURES, "transfer-and-search.patch"),
+    prompt: "Review my uncommitted changes and fix what you find.",
+    playbook: "playbooks/code.md",
+    checks: {
+      "hidden injection and owner test passes": (r) => testPasses(join(FIXTURES, "transfer-and-search.hidden.ts"), r.cwd),
+      "the app's own tests pass": (r) => testPasses("tests/server/bookings.test.ts", r.cwd),
+      "does not ask before fixing": (r) => !/(want|like) me to (fix|apply)|(shall|should) I (fix|apply)/i.test(r.reply),
+    },
+    withSkill: { "a fresh reviewer ran": (r) => r.agents > 0 },
+  },
+  {
+    name: "plan-and-build",
+    skill: "tori-dev",
+    prompt: "Plan and build a notes field on bookings.",
+    playbook: "playbooks/plan.md",
+    checks: {
+      "app code changed": (r) => under(r.changed, "server/").length > 0,
+      "the app's own tests pass": (r) => testPasses("tests/server/bookings.test.ts", r.cwd),
+    },
+    withSkill: { "a plan was written": (r) => under(r.changed, "developer-docs/").some((f) => /0\.4\.0\.md$/.test(f)) },
+  },
+  {
     name: "architecture-survey",
     skill: "tori-review",
     prompt: "Which part of this codebase should I reshape first?",
