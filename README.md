@@ -102,7 +102,7 @@ New features get a written plan first. Nothing is built until you say yes.
 | Start a new app's look from zero | `/tori-design set up the design system for this new app` |
 | Write down your app's design rules | `/tori-design create a design contract for this app` |
 
-New screens get three working options to choose from. Fixes and polish go straight to the edit. Ask it for a critique and it runs the full design review for you.
+New screens get three working options. You pick one, it adds the best parts of the others and polishes the result, and you give the final OK. Fixes and polish go straight to the edit. Ask it for a critique and it runs the full design review for you.
 
 ### Review: design, code and everything else
 
@@ -118,7 +118,7 @@ New screens get three working options to choose from. Fixes and polish go straig
 | Untangle `isLoading && !hasError && isReady` | `/tori-review state in the upload module` |
 | You are halfway and want a sanity check | `/tori-review check where I'm at` |
 
-With no target, it reviews what you're working on now. Reviews never edit your files: you get a list of findings and an offer to fix them.
+With no target, it reviews what you're working on now. A review only reports, and ends with one offer to fix everything. Say "review and fix" and it skips the offer.
 
 ### Starting a repo
 
@@ -129,7 +129,7 @@ With no target, it reviews what you're working on now. Reviews never edit your f
 | Add a skill to the repo | `/tori-repo add a skill for running database migrations` |
 | Teach agents how to test your app | `/tori-dev create a verify harness for this app` |
 
-Setup adds the agent instructions, private docs folder, safety rules and check settings. It asks before overwriting anything.
+Setup adds the agent instructions, private docs folder, safety rules and check settings. It never overwrites a file you already have: it lists the differences instead.
 
 ### Aligning a messy repo
 
@@ -141,7 +141,7 @@ Setup adds the agent instructions, private docs folder, safety rules and check s
 | Clean up code without changing what it does | `/tori-dev refactor the billing module, same behavior` |
 | Agents keep making the same mistake | `/tori-dev correct: agents keep adding API calls inside components` |
 
-Aligning shows you every planned move first, and waits for your approval.
+Aligning shows you every planned move, then makes it, one commit per concern. Files with uncommitted work stay untouched.
 
 ### Writing things up
 
@@ -173,7 +173,7 @@ Questions are read-only, so asking one never changes your code.
 Some jobs take more than one command. These chains work well:
 
 - **Idea to shipped feature:** `/you-get-me` to sharpen the idea, `/tori-dev` to plan it, approve the plan, `/tori-dev` to build it, then `/tori-review`.
-- **New screen:** `/tori-design` for three options, pick one, let it build, then `/tori-review` the result.
+- **New screen:** `/tori-design` for three options, pick one, OK the polished version, let it build, then `/tori-review` the result.
 - **Brand-new app:** `/tori-repo set up this repo`, `/tori-design` for the look, then `/tori-dev` for the first feature.
 - **Inherited a mess:** `/tori-review this repo`, then `/tori-repo align this repo` with that report.
 - **Before a release:** `/tori-review my changes`, approve the fixes, then `/tori-review qa` on the running app.
@@ -198,6 +198,7 @@ Some jobs take more than one command. These chains work well:
   | Gemini CLI, or any other | Ask by name: `run tori-dev on this bug` |
 
   If another plugin uses the same name in Claude Code, type the long form: `/toris-stack:tori-dev`.
+- **They decide the small things.** Each choice is listed as `Assumed`. They stop only to deploy, publish, spend money, message someone, loosen a permission, lose work for good, or settle what your product should be.
 - **They wait to be called.** Seven of the eight run only when you name them.
 - **The builder doesn't grade its own work.** `tori-dev` and `tori-review` start fresh agents to check things. That takes longer and uses more of your plan, so a one-line tweak may not need them.
 - **`tori-dev` commits as it goes.** After a check passes it also pushes to your current branch, and it never opens a pull request. Say `don't push` if you would rather do that yourself.
@@ -220,7 +221,7 @@ Some jobs take more than one command. These chains work well:
 
 - `skills/`: the eight skills, each with its own guides, scripts and tests.
 - `hooks/`: the safety hooks.
-- `evals/`: five real tasks on a small app, to test the skills (`node evals/run.mjs --help`).
+- `evals/`: real tasks on a small app, to test the skills (`node evals/run.mjs --help`).
 - `CHANGELOG.md`: what changed in each version.
 
 To work on the stack itself, run `pnpm install`, then `pnpm check` to run every test and lint rule.

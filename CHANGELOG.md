@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `/tori-dev plan and build …` builds without a second yes; a plain feature request still stops at the plan.
 - New designs stop twice: you pick one of three, then OK the version polished with the best of the others.
 - `tori-design` rework and polish no longer wait for you to confirm a direction.
 - `tori-repo` shows its move map and goes on, never overwrites, and skips files with uncommitted work.
