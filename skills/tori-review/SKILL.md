@@ -36,11 +36,11 @@ You route the review; you never score it. The context that built the code carrie
 | --- | --- | --- | --- |
 | `code` | [`playbooks/code.md`](./playbooks/code.md) | [`references/code-checklist.md`](./references/code-checklist.md), [`references/blast-radius.md`](./references/blast-radius.md) | Code diff, branch, PR or module: correctness, boundaries, regressions, and run-proven adversarial review |
 | `qa` | [`playbooks/qa.md`](./playbooks/qa.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Live app behavior: end-to-end flows, runtime console and network health, or exploratory QA of a running UI, API, worker or CLI |
-| `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff that changes how a screen looks: new markup, layout, styles, visible copy or motion |
-| `repo` | [`playbooks/repo.md`](./playbooks/repo.md) | [`references/repo-checklist.md`](./references/repo-checklist.md) | Repo structure: `AGENTS.md` files, skills, docs, gates, conventions, or a whole-repo audit |
+| `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md), [`../tori-design/references/rework.md`](../tori-design/references/rework.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff that changes how a screen looks: new markup, layout, styles, visible copy or motion |
+| `repo` | [`playbooks/repo.md`](./playbooks/repo.md) | [`references/repo-checklist.md`](./references/repo-checklist.md), [`../tori-repo/SKILL.md`](../tori-repo/SKILL.md), [`../tori-repo/references/conventions.md`](../tori-repo/references/conventions.md) | Repo structure: `AGENTS.md` files, skills, docs, gates, conventions, or a whole-repo audit |
 | `comments` | [`playbooks/comments.md`](./playbooks/comments.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Code comments and lint or type suppressions in a diff or file set |
 | `state` | [`playbooks/state.md`](./playbooks/state.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Implicit state machines: coupled booleans, optional-field bags, phase flags, or non-exhaustive switches in a diff or module |
-| `architecture` | [`playbooks/architecture.md`](./playbooks/architecture.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | A question about structure: what to reshape, how to make an upcoming change easier, or why code is hard to work in |
+| `architecture` | [`playbooks/architecture.md`](./playbooks/architecture.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md), [`../tori-repo/references/codebase-design.md`](../tori-repo/references/codebase-design.md) | A question about structure: what to reshape, how to make an upcoming change easier, or why code is hard to work in |
 
 The user may name a domain outright. A target that matches several rows (a PR that restyles a screen and moves folders) runs every matching domain. A logic, prop or attribute edit inside a UI file is `code` alone: that reviewer runs the design scan on it. Every `repo` review also runs `comments` on the repo's source, as its own reviewer.
 
@@ -60,7 +60,7 @@ Start one fresh-context subagent per domain, except the joined `code` review abo
 Read <tori-review>/references/reviewer-brief.md and <tori-review>/playbooks/<domain>.md before anything else.
 ```
 
-A joined review names `code.md`, `references/code-checklist.md`, `state.md` and `comments.md` in that line. Then give only:
+Add the row's Reference files to that line too, so the reviewer reads everything in its first call (`blast-radius.md` only for a boundary diff). A joined review names `code.md`, `references/code-checklist.md`, `state.md` and `comments.md`. Then give only:
 
 - the user's goal, in their words;
 - the mode;

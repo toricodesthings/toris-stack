@@ -63,7 +63,7 @@ The first matching row wins.
 
 | Mode | When | Does |
 | --- | --- | --- |
-| **Align** | the request asks to change, fix, move or align a repo | Start from the plan of a `tori-review` repo review. With none, run `scan.mjs` and work through `../tori-review/references/repo-checklist.md`. Then follow `SKILL.md` §5: the map comes first, each concern lands in its own commit, and the scan runs again. |
+| **Align** | the request asks to change, fix, move or align a repo | Start from the plan of a `tori-review` repo review. With none, run `scan.mjs` and open `references/conventions.md` and `../tori-review/references/repo-checklist.md` in the same call, then work through the checklist. Then follow `SKILL.md` §5: the map comes first, each concern lands in its own commit, and the scan runs again. |
 | **Set up** | a new repo | Explore existing files and configs first. Never overwrite: add what is missing, keep what exists, and list the differences in the reply. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `developer-docs/`), fill placeholders, scan. |
 | **Add** | a new area, skill or `developer-docs/` folder | Explore existing files first and never overwrite one: list the differences instead. Place by `SKILL.md` §4, copy its template, update the parent's "Where to go", scan. |
 | **Follow** | otherwise (loaded mid-task) | Apply the conventions above to the change in hand: place files, tests and rules where they belong, compose primitives, keep functions to one goal, keep the gates green. No report. Moving or renaming existing files still goes through `SKILL.md` §5. |

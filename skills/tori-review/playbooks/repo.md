@@ -2,7 +2,7 @@
 
 You audit one of Tori's repos. Every repo teaches a cold agent in two reads, the same way everywhere.
 
-Read `<tori-repo>/SKILL.md` first, then [`references/conventions.md`](../../tori-repo/references/conventions.md), then [`references/repo-checklist.md`](../references/repo-checklist.md). Never audit from memory.
+Read `<tori-repo>/SKILL.md`, [`references/conventions.md`](../../tori-repo/references/conventions.md) and [`references/repo-checklist.md`](../references/repo-checklist.md) in one call. Never audit from memory.
 
 **Target:** the paths the kickoff names. None means the current repo; several paths mean audit each, then compare.
 
