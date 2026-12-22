@@ -17,6 +17,6 @@
       "Bash(gh pr merge*)",
       "Bash(gh api *merge*)"
     ],
-    "ask": ["Bash(git push*)", "Bash(git tag*)", "Bash(pnpm release*)"]
+    "ask": ["Bash(git tag*)", "Bash(pnpm release*)"]
   }
 }
