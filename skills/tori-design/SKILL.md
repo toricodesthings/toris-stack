@@ -3,8 +3,8 @@ name: tori-design
 description: >-
   Manual only: use it only when the user asks for tori-design by name.
   UI/UX front door and binding design system for Tori web and hybrid
-  frontends: invent nothing, use the app's own tokens and primitives. Routes
-  reviews to tori-review, edits fixes and polish directly, and runs 3
+  frontends: invent nothing, use the app's own tokens and primitives. Runs
+  reviews through tori-review, edits fixes and polish directly, and runs 3
   wireframe options only for brand-new UI or feel decisions. Brings
   tokens, type, glass, springs, a11y floor and redlines.
 argument-hint: "[wireframe, screen, component, or UI polish]"
@@ -29,7 +29,7 @@ Read what the user wrote with the request (Claude Code passes it here: `$ARGUMEN
 
 | # | Mode | Matches | Do |
 | --- | --- | --- | --- |
-| 1 | **Review (hand off)** | UI review, audit, score, critique, "how does this look" | Stop and recommend `tori-review` (design playbook); edit zero files. **0 options.** |
+| 1 | **Review** | UI review, audit, score, critique, "how does this look" | Read `../tori-review/SKILL.md` and follow it now with the `design` domain: a fresh reviewer judges, you report its verdict. Never send the user to another command. Edit zero files. **0 options.** |
 | 2 | **Minor fix / tweak / polish** | Spacing, colour step, copy line, icon swap, alignment, state bug, CSS fix, single-control edit, or "fix / polish / unslop / tighten" on existing UI | Edit directly: §0, then only the §4 passes the fix touches, on the elements it touches, then §5A. **0 options.** |
 | 3 | **Refinement on existing UI** | Targeted rework of a shipped or approved screen or component (if the user asks for options or a feel decision, use row 4) | Edit directly via §4. **0 options** by default; build **at most 1 prototype** only when the user explicitly asks for one. |
 | 4 | **Wireframe (New UI / Feel)** | Brand-new screen, flow or major component with no precedent, or an explicit request for wireframes, options or a feel decision | Run [`references/wireframe-workflow.md`](./references/wireframe-workflow.md): **3 options** on `app-kit/`, then wait for the user's approval before production code. |

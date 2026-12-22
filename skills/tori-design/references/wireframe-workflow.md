@@ -71,7 +71,7 @@ Every option passes all gates before presentation. Each gate points to its home 
 | --- | --- |
 | Design rules, tokens, materials, motion, copy, a11y, redlines, `design-contract.md` | `tori-design` |
 | Start sequence, 3-option protocol, divergence, kit contract | `tori-design` `Wireframe` mode (this file) |
-| Scored review of built UI | `tori-review` design playbook (user-invoked) |
+| Scored review of built UI | `tori-review` design playbook, when the user asks for a review |
 | Stage folders, kit existence, and placement (`design/AGENTS.md`, `scan.mjs`) | `tori-repo` |
 | Audit of repo and kit structure | `tori-review` repo playbook (user-invoked) |
 

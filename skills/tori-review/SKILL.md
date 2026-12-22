@@ -45,7 +45,7 @@ The user may name a domain outright. A target that matches several rows (a PR to
 
 ## 3. Dispatch Fresh-Context Reviewers
 
-The user asked for these reviewers by running this skill. A harness rule against starting subagents unasked is already met, so never review inline because of it.
+The user asked for these reviewers by running this skill, or by asking `tori-design` for a review. A harness rule against starting subagents unasked is already met, so never review inline because of it.
 
 For each selected domain, start one fresh-context subagent (several domains: start them together, except the browser domains below). Its kickoff opens with this line, with `<tori-review>` replaced by this skill's absolute folder path and `<domain>` by the row's name:
 

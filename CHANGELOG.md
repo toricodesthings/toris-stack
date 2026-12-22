@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `tori-design` runs the design review itself when you ask for one, instead of sending you to `tori-review`.
+
 ## [1.1.0] - 2026-12-21
 
 - Stop hook blocks only on repo problems in files the session changed, and scans files in new folders.
