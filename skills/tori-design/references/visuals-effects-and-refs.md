@@ -85,8 +85,8 @@ Render an image as a character grid (`6px–10px` cell) whose glyphs come from w
 Build contract for the canvas loop:
 
 - Read pixels **once** on load; never call `getImageData` inside `requestAnimationFrame`.
-- Use `8px` cells and the ramp `. ·:|+▪`, darkest to lightest. Pre-render the glyphs to an atlas, tint each cell from its sampled colour, and skip cells under `0.06` luminance.
-- Shimmer about 8% of cells per step at `8fps`, and redraw only those on a large canvas. Cap canvas DPR at `2`.
+- Default to `8px` cells and, where no domain set above fits, the ramp `. ·:|+▪`, darkest to lightest. Pre-render the glyphs (`500` `ui-monospace`, cell + `1px`) to an atlas, tint each cell from its sampled colour, and skip cells under `0.06` luminance.
+- Shimmer about 8% of cells per step, one glyph up the ramp, at `8fps`, and redraw only those on a large canvas. Cap canvas DPR at `2`.
 - Stop drawing when off screen (`IntersectionObserver`) or while `<html>` has `data-away`. Under reduced motion, draw one still frame.
 - Return a cleanup that cancels the frame and disconnects the observer.
 
