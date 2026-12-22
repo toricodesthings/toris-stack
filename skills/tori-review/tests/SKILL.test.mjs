@@ -49,10 +49,12 @@ test("SKILL.md serializes browser-MCP domains", () => {
   assert.match(text, /one after the other, never in parallel/);
 });
 
-test("code.md names its checklist and report sections, blast-radius lives here, and SKILL.md pairs code with state and comments", () => {
+test("code.md names its checklist and report sections, blast-radius lives here, and SKILL.md joins code with state and comments", () => {
   const body = readFileSync(join(SKILL, "playbooks/code.md"), "utf8");
   for (const t of ["code-checklist.md", "blast-radius.md", "Proven Defects", "Inferred Risks"]) assert.ok(body.includes(t), `code.md must name ${t}`);
   assert.doesNotMatch(body, NEUTRAL);
   for (const f of ["references/blast-radius.md", "references/code-checklist.md"]) assert.ok(existsSync(join(SKILL, f)), `${f} missing`);
-  assert.match(text, /`code` review on source files also runs `state` and `comments` in parallel/);
+  assert.match(text, /`code` review on source files also covers `state` and `comments`/);
+  assert.match(text, /Up to 400 changed lines, \*\*one\*\* reviewer runs all three/);
+  for (const t of ["state.md", "comments.md"]) assert.ok(body.includes(t), `code.md must name ${t}`);
 });

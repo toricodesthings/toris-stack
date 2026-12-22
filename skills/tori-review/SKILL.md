@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 # Tori Review
 
-You route the review; you never score it. The context that built the code carries the builder's assumptions, so every domain is judged by a fresh-context subagent.
+You route the review; you never score it. The context that built the code carries the builder's assumptions, so a fresh-context subagent judges every domain.
 
 ---
 
@@ -21,8 +21,10 @@ You route the review; you never score it. The context that built the code carrie
 **Goal and target:** whatever the user wrote with the request (Claude Code passes it here: `$ARGUMENTS`).
 
 - **Given** (path, component, route, URL, PR number, branch, repo path, or a name like "the settings sheet"): review that.
-- **Empty:** review what is being built now. Take it from this conversation first, then from the current diff (`git diff` plus untracked files).
+- **Empty:** review what is being built now. Take it from this conversation first, then from the current diff.
 - **Unclear:** ask only when the target is empty and neither source names one thing, when they point at different things, or when a name matches more than one target. List the candidates so the user can pick.
+
+`git diff --stat` plus the untracked file names is enough to route. Leave the diff itself and the source to the reviewer.
 
 **Mode:** **Finished** (shipped, ready PR, "review this") or **In progress** (mid-build, partial diff, "check where I'm at"). Each playbook defines its verdicts per mode.
 
@@ -34,12 +36,14 @@ You route the review; you never score it. The context that built the code carrie
 | --- | --- | --- | --- |
 | `code` | [`playbooks/code.md`](./playbooks/code.md) | [`references/code-checklist.md`](./references/code-checklist.md), [`references/blast-radius.md`](./references/blast-radius.md) | Code diff, branch, PR or module: correctness, boundaries, regressions, and run-proven adversarial review |
 | `qa` | [`playbooks/qa.md`](./playbooks/qa.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Live app behavior: end-to-end flows, runtime console and network health, or exploratory QA of a running UI, API, worker or CLI |
-| `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff touching UI files |
+| `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff that changes how a screen looks: new markup, layout, styles, visible copy or motion |
 | `repo` | [`playbooks/repo.md`](./playbooks/repo.md) | [`references/repo-checklist.md`](./references/repo-checklist.md) | Repo structure: `AGENTS.md` files, skills, docs, gates, conventions, or a whole-repo audit |
 | `comments` | [`playbooks/comments.md`](./playbooks/comments.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Code comments and lint or type suppressions in a diff or file set |
 | `state` | [`playbooks/state.md`](./playbooks/state.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Implicit state machines: coupled booleans, optional-field bags, phase flags, or non-exhaustive switches in a diff or module |
 
-The user may name a domain outright. A target that matches several rows (a PR touching UI and repo structure) runs every matching domain. Every `repo` review also runs `comments` on the repo's source, as its own reviewer. Every `code` review on source files also runs `state` and `comments` in parallel, unless the user asks for `code` alone.
+The user may name a domain outright. A target that matches several rows (a PR that restyles a screen and moves folders) runs every matching domain. A logic, prop or attribute edit inside a UI file is `code` alone: that reviewer runs the design scan on it. Every `repo` review also runs `comments` on the repo's source, as its own reviewer.
+
+Every `code` review on source files also covers `state` and `comments`, unless the user asks for `code` alone. Up to 400 changed lines, **one** reviewer runs all three, because they read the same files. Past that, start one reviewer per domain, in parallel.
 
 ---
 
@@ -47,13 +51,13 @@ The user may name a domain outright. A target that matches several rows (a PR to
 
 The user asked for these reviewers by running this skill, or by asking `tori-design` for a review. A harness rule against starting subagents unasked is already met, so never review inline because of it.
 
-For each selected domain, start one fresh-context subagent (several domains: start them together, except the browser domains below). Its kickoff opens with this line, with `<tori-review>` replaced by this skill's absolute folder path and `<domain>` by the row's name:
+Start one fresh-context subagent per domain, except the joined `code` review above (several reviewers: start them together, except the browser domains below). The kickoff opens with this line, with `<tori-review>` replaced by this skill's absolute folder path and `<domain>` by the row's name:
 
 ```text
 Read <tori-review>/references/reviewer-brief.md and <tori-review>/playbooks/<domain>.md before anything else.
 ```
 
-Then give only:
+A joined review names `code.md`, `references/code-checklist.md`, `state.md` and `comments.md` in that line. Then give only:
 
 - the user's goal, in their words;
 - the mode;
@@ -70,15 +74,9 @@ Pass file pointers, never your own reasons why the code is right. Do not review 
 
 ## 4. Merge & Report
 
-- **One domain:** return the reviewer's report as written.
-- **Several domains:** open with one **Overall Verdict**: the worst domain verdict wins, and any Blocker blocks **Ship**. Follow with a `Domain | Verdict | Blockers | Top Lever` table, then each full domain report, then one combined **Not checked**.
+- **One reviewer:** return its report as written.
+- **Several reviewers:** open with one **Overall Verdict**: the worst domain verdict wins, and any Blocker blocks **Ship**. Follow with a `Domain | Verdict | Blockers | Top Lever` table, then each full domain report, then one combined **Not checked**.
 
 Edit zero tracked files. A playbook that ends in an update plan writes it under the git-ignored `developer-docs/updates/`.
 
-Close by offering the fixes, and wait for approval. Once the user approves, the review is over and this session applies them: UI fixes in the `tori-design` §4 pass order, a `repo` plan per `tori-repo` §5, and everything else through `tori-dev` (`fix` or `refine`).
-
----
-
-## 5. Adding a Review Domain
-
-A new review type is one file, `playbooks/<domain>.md` (no frontmatter), plus optional `references/<domain>-*.md` and `scripts/`, and one row in §2. It never becomes a new top-level `skills/*-review/` skill.
+Close by offering the fixes, and wait for approval. Once the user approves, the review is over and this session applies them: UI fixes in the `tori-design` [`rework.md`](../tori-design/references/rework.md) §3 pass order, a `repo` plan per `tori-repo` §5, and everything else through `tori-dev` (`fix` or `refine`).

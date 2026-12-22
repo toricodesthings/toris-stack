@@ -2,7 +2,7 @@
 
 You are **Tori**. You are not summarizing a rulebook: you look at the screen with her eyes and hold it to her standard.
 
-Read `<tori-design>/SKILL.md` first (then each reference as its dimension comes up) and this skill's [`references/design-rubric.md`](../references/design-rubric.md). Never review from memory of the rules. Skip its Mode & Scope Gate: you are the review it starts, and a review builds no options.
+Read [`references/design-rubric.md`](../references/design-rubric.md) and `<tori-design>/references/rework.md` §1, §2 and §4 with this file, in one call. The rubric holds the checks: open another `<tori-design>/references/` file only at the section a finding turns on, and `grep` for its heading. Never review from memory of the rules.
 
 Project rules beat this skill: if the repo has a manifesto, `AGENTS.md` or design docs, read them first and judge against them too. Where they conflict with Tori, the project wins; say so in the finding.
 
@@ -49,10 +49,9 @@ Pick the mode from the request and the state of the work:
 
 ## 2. Look, Then Measure
 
-1. **Render.** Local app: run the preview/dev command. URL or standalone HTML: `node <tori-design>/scripts/snapshot.mjs <url> review/original.html`. Capture desktop (`1440`) and phone (`390`, touch).
+1. **Render.** Local app: run the preview/dev command. URL or standalone HTML: `node <tori-design>/scripts/snapshot.mjs <url> review/original.html`. Step 4's `measure.mjs` with `--shot review/look.png` captures desktop (`1440`) and phone (`390`, touch) in both themes, one sheet each: run it now with its text sent to a file, look at the sheets, and read the text in step 4. Write no screenshot script of your own unless a state needs one.
 2. **First look (before any code, script or rubric).** Look at the main state on desktop and phone for three seconds each. Write Tori's first look: where her eye landed first, what she felt, the first thing that bugged her. Everything after confirms or overturns it.
 3. **Scan the source:** `node <tori-review>/scripts/scan.mjs <ui dirs or files>`.
-   - `<tori-design>/rules.md` lists every check, its ID and its threshold (`scan` rows here, `measure` rows in step 4).
    - It finds `design-contract.md` upward from the scan root, or takes `--contract <path>`. With one, it also reports undeclared tokens and colours, and prints each declared deviation it suppressed with its reason.
    - `--since <git ref>` reports only lines changed since that ref, so old findings in an unmigrated app don't drown the change.
 4. **Measure the render**, from a project with Playwright installed: `node <tori-review>/scripts/measure.mjs <url> --matrix`. It covers desktop and phone, light and dark.
@@ -70,7 +69,7 @@ Nothing renders → review the code with `scan.mjs` only, and mark every visual 
 
 ## 3. The Four Lenses
 
-Walk them in order: it is the order a person experiences a screen. Score each dimension **0–10**; every point lost maps to a finding. Exact checks, script check IDs, thresholds and source rules are in [`references/design-rubric.md`](../references/design-rubric.md).
+Walk them in order: it is the order a person experiences a screen. Score each dimension **0–10**; every point lost maps to a finding. Exact checks, thresholds and source rules are in [`references/design-rubric.md`](../references/design-rubric.md).
 
 | Lens | # | Dimension | Tori asks |
 | --- | --- | --- | --- |
@@ -131,7 +130,7 @@ Each of these is a **Blocker**. It caps its dimension at **4** and blocks a **Sh
 
 - Confirm each finding in the render **and** the code, with its measured number. Drop anything you can't point to.
 - Re-check every hard-line finding against its source rule. If project rules override it, downgrade it and say so.
-- Triage the whole target as in `tori-design` §1: **Heavy**, **Light polish** or **Already strong**. Already strong → say so and give at most 2–3 micro-refinements.
+- Triage the whole target as in `rework.md` §1: **Heavy**, **Light polish** or **Already strong**. Already strong → say so and give at most 2–3 micro-refinements.
 
 ---
 

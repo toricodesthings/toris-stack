@@ -11,7 +11,7 @@ No implicit state machines. Every multi-phase lifecycle or mutually exclusive va
 Run the deterministic pre-scanner over the whole target:
 
 ```sh
-node <tori-review>/scripts/state-scan.mjs --json <target>
+node <tori-review>/scripts/state-scan.mjs <target>
 ```
 
 It flags four candidate rules: `boolean-cluster`, `optional-bag`, `non-exhaustive-switch` and `mutable-phase-assign`. Then read the surrounding diff or module for implicit state machines a script cannot see: setters that must run in a fixed order, a flag reset in one branch and forgotten in another, or an async callback that overwrites newer state. Judge every hit: never sample.

@@ -1,10 +1,10 @@
 # Tori Design Review Rubric
 
-What to check for each of the 16 dimensions, which script check covers it, where it fails and which rule it comes from.
+What to check for each of the 16 dimensions, where it fails and which rule it comes from.
 
-**Sources** live in [`../../tori-design/references/`](../../tori-design/references/), named by short key: `philosophy` · `signs` · `tokens` · `type` (typography-and-copy) · `motion` · `shell` (apple-shell-and-mobile) · `flows` (page-flows-and-archetypes) · `visuals` · `rtl` · `primitives` · `T-SKILL` (tori-design `SKILL.md`).
+**Sources** live in [`../../tori-design/references/`](../../tori-design/references/), named by short key: `philosophy` · `signs` · `tokens` · `type` (typography-and-copy) · `motion` · `shell` (apple-shell-and-mobile) · `flows` (page-flows-and-archetypes) · `visuals` · `rtl` · `primitives` · `rework`.
 
-**Scripts:** `scan` = `scripts/scan.mjs` (source), `measure` = `scripts/measure.mjs` (rendered page, via `scripts/probe.js`). Check IDs are the registry IDs in [`../../tori-design/rules.md`](../../tori-design/rules.md); the scripts print them. `HL n` = hard line *n* in `../playbooks/design.md` §4. A dimension marked *judgment* has no script: you are the instrument.
+**Scripts:** `scan` = `scripts/scan.mjs` (source), `measure` = `scripts/measure.mjs` (rendered page). Both print their findings grouped by these dimension numbers, so start each dimension from its group. To explain an ID, `grep` it in [`rules.md`](../../tori-design/rules.md). `HL n` = hard line *n* in `../playbooks/design.md` §4. A dimension marked *judgment* has no script: you are the instrument.
 
 ## Contents
 
@@ -18,7 +18,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 ## Lens I. Feel
 
 ### 1. Wonder & Story · *judgment*
-*Sources: philosophy §1A–B, §4; tokens §1C, §2; visuals §1–2; T-SKILL §1*
+*Sources: philosophy §1A–B, §4; tokens §1C, §2; visuals §1–2; rework §1*
 
 | Check | Fails when |
 | --- | --- |
@@ -33,7 +33,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 **Score anchor:** 9–10 Tori would show it to a friend · 5–6 pleasant, forgettable · ≤ 4 nothing to feel.
 
 ### 2. Never Sterile
-*Sources: signs §1–6; philosophy §4, §9; tokens §1E* · **scan:** `color.tailwind-palette`, `color.stark-white-black`, `color.gradient-text`, `color.neon-glow`, `type.default-font` · **measure:** `color.stark-slab`, `type.off-system-font`
+*Sources: signs §1–6; philosophy §4, §9; tokens §1E*
 
 - **Template swap test** (judgment): swap the product name for a competitor's. Still fits → HL 5.
 - **SaaS tells:** stark slabs, Tailwind default palette, corporate blue, unchosen `Inter`/`Arial`, equal widget grid, chatty greeting, admin-panel boxes.
@@ -41,7 +41,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Over-correction:** a screen unslopped into flat grey, flat white buttons, lifeless motion. This is sterile too.
 
 ### 3. Harmony · *mostly judgment*
-*Sources: philosophy §4; tokens §5 (similarity), §6; primitives §1; visuals §2* · **measure:** `type.off-system-font`, `icon.non-lucide-icon`, `icon.mixed-icon-sizes` · **scan:** `primitive.headless-outside-primitives`, `primitive.raw-control`, `primitive.restyle`, `token.undeclared`, `token.undefined`, `contract.invalid` (also measure)
+*Sources: philosophy §4; tokens §5 (similarity), §6; primitives §1; visuals §2*
 
 - One look per role: every button, input, menu and card comes from the shared primitive, never restyled ad hoc. Shared components (`Dialog`, `Navbar`) compose primitives too; a second implementation of a primitive is HL-grade drift.
 - One radius family, one shadow language, one font pair, one icon family, one visual language for imagery.
@@ -49,7 +49,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Odd-one-out scan:** blur the screenshot and find what pops for the wrong reason. Each hit is HL 9.
 
 ### 4. Color & Accent
-*Sources: tokens §1A, §1D, §1G; signs §1* · **measure:** `hues` stats, `color.no-accent`, `color.competing-accents`, `color.accent-not-scarce` · **scan:** `color.raw-colour`, `color.raw-colour-outside-token`, `color.not-in-contract`, `color.mix-srgb`
+*Sources: tokens §1A, §1D, §1G; signs §1*
 
 - Every hue traces to the **world base**, the **accent** or **live content**.
 - **One striking primary accent, app-wide:** the same token on every route, clearly above the ground in chroma and contrast. A timid pastel fails. *References: Cadence's lantern amber; Mixlog's Signal blue.*
@@ -62,7 +62,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 ## Lens II. Read
 
 ### 5. Scan Path
-*Sources: T-SKILL §2 law 1; tokens §5 (continuity); flows §2; rtl §1* · **measure:** `flow.visual-reorder`, `flow.focus-jumps-back`
+*Sources: rework §2 law 1; tokens §5 (continuity); flows §2; rtl §1*
 
 - Trace the eye on the screenshot and write it as `1 → 2 → 3`. It must match priority: context (top-start) → primary readout → primary action.
 - Sections ordered by priority top to bottom; within a row, icon → label → value from start to end; numbers aligned to the end.
@@ -71,7 +71,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Fails:** the eye lands on decoration or a secondary control first; the primary action needs hunting.
 
 ### 6. Layout, Gestalt, Separation of Concerns & Progressive Disclosure
-*Sources: tokens §5 (Gestalt table, 9 Fewest Alignment Lines); philosophy §5; flows §1–2; primitives §1D* · **measure:** `layout.box-in-box`, `layout.alignment-lines`, the `alignment lines` count
+*Sources: tokens §5 (Gestalt table, 9 Fewest Alignment Lines); philosophy §5; flows §1–2; primitives §1D*
 
 - **Cover-labels test:** with text blurred, groups still read correctly.
 - Proximity, similarity and region agree; resolve conflicts by spacing, then styling, then a region. Never by an explanatory label.
@@ -82,7 +82,7 @@ What to check for each of the 16 dimensions, which script check covers it, where
 - **Three layers:** Layer 1 unmistakable; Layer 2 one obvious step away with reset; Layer 3 (hotkeys, gestures, scrubbing) never the only path. At most one `⋮` per view header.
 
 ### 7. Element Economy & Copy
-*Sources: philosophy §7; type §5; signs §5; unslop* · **measure:** `copy.repeated-text`, `copy.exclamation`, `copy.trailing-period`, `copy.chatty-greeting`, `copy.unanchored-delta`, `copy.hype-word`, `copy.placeholder-data`, `copy.verbose-placeholder` · **scan:** same copy IDs
+*Sources: philosophy §7; type §5; signs §5; unslop*
 
 **The purpose trial (judgment), first.** Name the screen's purpose in one sentence. An important screen (landing, home, primary flow step, editor) with more than one purpose → split or cut (HL 8). A hub (settings, account) may hold several, each in its own calm group. A screen that reads as busy or overwhelming at a squint fails here, whatever its parts score.
 
@@ -95,7 +95,7 @@ Common defendants: eyebrows repeating the heading or tab, subtitles restating th
 Copy rules: sentence case; zero `!`; no trailing periods outside multi-sentence prose; plain domain nouns, no hype; specific verbs (`Move to Trash`, not `Submit`); deltas anchored to a baseline; plausible data telling one story across linked views; errors as `Couldn't <verb> <noun>` + retry.
 
 ### 8. Effort (Neurodivergent, Low-Energy Users) · *judgment*
-*Sources: philosophy §2, §3, §6, §9; T-SKILL §2 laws 1, 2, 6*
+*Sources: philosophy §2, §3, §6, §9; rework §2 laws 1, 2, 6*
 
 Walk the top 1–3 tasks in the browser and fill the report's effort table:
 
@@ -116,7 +116,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 ## Lens III. Measure
 
 ### 9. Spacing & Symmetry
-*Sources: tokens §5 (incl. 7 Symmetry); signs §4; shell §4A; primitives §1A* · **measure:** `space.unequal-gaps`, `space.unequal-sibling-size`, `space.uneven-inline-padding`, `space.uneven-block-padding`, `space.mark-stack-mismatch`, `space.uneven-row-controls`, `space.off-centre`, `space.near-miss-edge`, `space.off-4px-grid` · **scan:** `space.off-grid-px`, `space.half-step-spacing`, `space.button-formula`
+*Sources: tokens §5 (incl. 7 Symmetry); signs §4; shell §4A; primitives §1A*
 
 - `4px` grid on margins, paddings, gaps and fixed heights (`2px` steps only inside micro-controls or for optical centring).
 - **Equal role = equal size, padding and gap** within `0.5px`. Over that → HL 2.
@@ -130,7 +130,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - **Not defects:** optical nudges of play glyphs; push-apart gaps (`ml-auto`), which the probe ignores when over 3× the median gap.
 
 ### 10. Geometry
-*Sources: tokens §6; signs §4* · **measure:** `shape.not-concentric`, `shape.radius-under-4`, `shape.no-squircle` · **scan:** `shape.tiny-radius`, `shape.no-squircle`
+*Sources: tokens §6; signs §4*
 
 - **Concentric:** $R_{\text{inner}} = \max\big(R_{\text{outer}} - (\text{padding} + \text{border}),\ R_{\text{outer}} / 2\big)$, tolerance `1px`. Off → HL 3. A flag marked *(capsule)* is a pill in a card corner: judge whether the capsule is earned (chip, compact button) or should follow the card.
 - **Desktop:** rounded rectangles use `corner-shape: superellipse(1.3)` inside `@supports`.
@@ -138,7 +138,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - Capsules, orbs, dials, toggles: `9999px`, round. No radius below `4px`; no sharp corner beside rounded siblings.
 
 ### 11. Size & Legibility
-*Sources: type §2 (Comfort Is Contextual), §3, §4; primitives §2; flows §2* · **measure:** `size.text-below-floor`, `size.small-text`, `size.thin-weight`, `size.icon-squint`, text-size histogram · **scan:** `size.text-below-floor`, `size.thin-weight`, `size.icon-squint`
+*Sources: type §2 (Comfort Is Contextual), §3, §4; primitives §2; flows §2*
 
 **Comfort is circumstantial, not a number.** The calibration is Cadence at its default (unscaled) size: if it would read comfortably there, it passes. Judge each small size by its role, not its pixel count:
 
@@ -152,7 +152,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - Legibility is more than size: thin weights (nothing under `400`, least of all small text: `size.thin-weight`), `--ink-muted` over busy grounds, placeholder-grey text and text over imagery all count.
 
 ### 12. Icons
-*Sources: type §3; signs §3; primitives §1D, §1H* · **measure:** `icon.emoji`, `icon.non-lucide-icon`, `icon.icon-only-not-universal`, `icon.mixed-stroke-width`, `icon.stroke-off-range`, `icon.mixed-icon-sizes` · **scan:** `icon.emoji`, `icon.non-lucide-icon-library`, `icon.mixed-stroke-width`, `icon.stroke-off-range`, `icon.hand-rolled`, `icon.stroke-unset`
+*Sources: type §3; signs §3; primitives §1D, §1H*
 
 - **Lucide only**, through the framework's package. Bespoke SVG only for focal moments and the brand glyph (judge each `icon.non-lucide-icon` flag against that).
 - One size, one stroke width set explicitly (`1.5–1.8`), round caps and joins; ink roles; colour coding by a `6–8px` dot.
@@ -161,12 +161,12 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 - **Zero emoji** and zero `✨` in chrome → HL 1.
 
 ### 13. Typography
-*Sources: type §1–2; signs §2; rtl* · **measure:** `type.off-system-font`, `type.weight-over-650`, `type.negative-tracking-small`, `type.ui-italic`, `type.uppercase-control`, `type.cramped-control-label`, `type.too-many-sizes`, `type.crowded-sizes`, `type.uppercase-with-icon`, `type.no-tabular-nums`, `type.wrapped-control-label`, `type.unhung-quote`, `rtl.arabic-letter-spacing`, `rtl.mixed-digits` · **scan:** `type.off-system-font`, `type.default-font`, `type.ui-italic`, `type.heavy-weight`, `type.negative-tracking`, `type.uppercase`, `type.raw-size`, `type.size-count`
+*Sources: type §1–2; signs §2; rtl*
 
 `Outfit` for display, buttons and figures (`450–600`); a control label in `Outfit` is `≥ 14px`, `500–520`, `+0.005em` (`560–600` only `≥ 16px` on `.lit`), and is `Sora` below `14px`; `Sora` for UI and prose (`400–500`); **at most `5` text sizes in the view as it stands (open overlays included), none within `1.5px` of another, all from named `--t-*` tokens** (hard limit; a sixth size is always a finding); mono only for code and readouts; weights `400–650`; `tabular-nums` everywhere with one format per context; sentence case; `.micro` uppercase rare and icon-free; no negative tracking under `16px`; no UI italics; no gradient text; truncation paired with `min-width: 0`; button and tab labels on one line, never clipped; opening quote marks hung outside the text edge. RTL script overrides win.
 
 ### 14. Surfaces & Light
-*Sources: tokens §1A, §2–4, §7; signs §1* · **measure:** `surface.raw-z-index`, `surface.nested-blur`, `surface.backdrop-bounds`, `surface.linear-ramp`, `surface.untinted-shadow` · **scan:** `surface.raw-z-index`, `surface.backdrop-without-webkit`, `surface.backdrop-bounds`, `surface.linear-ramp`
+*Sources: tokens §1A, §2–4, §7; signs §1*
 
 Every container on one ladder rung; overhead catchlights; single-layer glass with no nested `backdrop-filter`; `.lit` / `.accent-fill` only on primary controls, passive metadata flat; hairline rims, no neon borders; every gradient eased, never a linear ramp; shadows in the hue of the ground they fall on; three ink roles; named `.layer-*` z-index; `[data-bg-image="on"]` boost over wallpapers. Lightless surfaces are judgment: check the screenshot.
 
@@ -175,7 +175,7 @@ Every container on one ladder rung; overhead catchlights; single-layer glass wit
 ## Lens IV. Live
 
 ### 15. Motion
-*Sources: motion §1 (incl. Coverage & One-Owner Rule), §2–6; primitives §1D–G; shell §3–4* · **measure:** `motion.no-motion`, `motion.stacked-motion`, `motion.change-without-motion`, `motion.transition-all`, `motion.ease-in`, `motion.slow-transition`, `motion.svg-animated`, `motion.ambient-loops`, `motion.layout-loop`, `motion.loop-under-reduced-motion`, `motion.travel-under-reduced-motion` · **scan:** `motion.transition-all`, `motion.ease-in-entry`, `motion.attention-loop`, `motion.hover-scale-jump`, `motion.scale-from-zero`, `motion.no-reduced-motion`
+*Sources: motion §1 (incl. Coverage & One-Owner Rule), §2–6; primitives §1D–G; shell §3–4*
 
 **Coverage: almost everything moves.** Every element that enters or leaves, changes state, value or selection, responds to hover, press or pointer focus, or expands, collapses or travels has a motion response. **Exempt:** `100+/day` keyboard actions (`0ms`), typing, static text, reduced-motion mode. A covered element with no motion → HL 7.
 
@@ -186,7 +186,7 @@ Every container on one ladder rung; overhead catchlights; single-layer glass wit
 `measure` sees only the triggers it discovers or you pass with `--click` and `--hover`; anything not exercised goes under **Not checked**.
 
 ### 16. States, Shell & Access
-*Sources: shell §1–5; flows §1, §3; primitives §1–2; philosophy §6; rtl* · **measure:** `access.contrast`, `access.small-target`, `access.unnamed-control`, `access.unnamed-icon-control`, `access.img-no-alt`, `access.dom-title`, `access.no-focus-indicator`, `access.weak-focus-ring`, `access.focus-obscured`, `access.keyboard-trap`, `access.horizontal-overflow`, `access.phone-input-under-16`, `access.focus-not-restored`, `layout.cls`, `layout.skeleton-shift`, `rtl.root-attrs`, `rtl.scale-x-mirror`, `rtl.dir-auto-table` · **scan:** `access.dom-title`, `access.img-no-alt`, `access.outline-removed`, `rtl.physical-css` (with `--rtl`), `rtl.scale-x-mirror`, `rtl.dir-auto-table`, `shell.missing-safe-area`, `shell.unstable-vh`
+*Sources: shell §1–5; flows §1, §3; primitives §1–2; philosophy §6; rtl*
 
 - **States (judgment):** empty (medallion, title, one line, optional action), loading (view-matched skeleton: `layout.skeleton-shift`; zero CLS: `layout.cls`), error (`Couldn't <verb> <noun>` + retry, input kept), stale and offline (honest, beside the data), success without needless toasts.
 - **Shell (judgment):** `ShellMode` recomposition (sidebar ↔ dock, split rail ↔ sheet, context menu ↔ swipe + `⋮`); phone header and sheet grammar; safe areas; `svh` viewport heights; real desktop proportions.

@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 - `tori-design` runs the design review itself when you ask for one, instead of sending you to `tori-review`.
+- A code review of up to 400 changed lines uses one reviewer for `code`, `state` and `comments`, not three.
+- `tori-review` runs a design review on a diff only when the change alters how a screen looks.
 - `tori-review` design scan of one folder reads tokens from the whole app, so they no longer show as undeclared.
 - `tori-repo` scan prints the first 5 Minor findings per check; Blockers and Majors still print in full.
 - `measure.mjs` saves screenshots with `--shot`, and `--matrix` prints a repeated finding once.

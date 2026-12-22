@@ -10,15 +10,15 @@ Resolve the named diff, branch (merge base through the working tree, untracked s
 
 ## 2. Gates First
 
-Run the gates the target repo's root `AGENTS.md` lists (typecheck, lint, test). A failing gate is a proven finding.
+Run the gates the target repo's root `AGENTS.md` lists (typecheck, lint, test). A failing gate is a proven finding. When the diff touches a UI file, also run `node <tori-review>/scripts/scan.mjs <changed UI files> --since <base>` and check that each changed control keeps its accessible name, focus and keyboard path.
 
 ## 3. Risk Pass & Adversarial Proof
 
-Walk each applicable Pass 1 class in [`code-checklist.md`](../references/code-checklist.md) and run its adversarial brief against every suspected defect. For a `boundary` diff, also run [`blast-radius.md`](../references/blast-radius.md). Rerun each repro command yourself and keep only failures that break the intent. Merge findings that share a root cause and drop style nits.
+Walk each applicable Pass 1 class in [`code-checklist.md`](../references/code-checklist.md) and run its adversarial brief against every suspected defect. For a `boundary` diff, also run [`blast-radius.md`](../references/blast-radius.md). Keep only failures that a command reproduced and that break the intent. Merge findings that share a root cause and drop style nits.
 
-## 4. Sibling Domains
+## 4. State & Comments
 
-`tori-review` runs `state` and `comments` beside `code` on source diffs. Leave their checks to them.
+When the kickoff also names [`state.md`](./state.md) and [`comments.md`](./comments.md), run them now on the changed files you already read, and judge only what the diff added or changed. Do not rerun a gate or reread a file for them. Otherwise another reviewer owns those checks.
 
 ## 5. Report
 
@@ -27,5 +27,6 @@ Walk each applicable Pass 1 class in [`code-checklist.md`](../references/code-ch
 3. **Proven Defects:** `Severity | Where | Command | Observed | Required`, labeled `measured`
 4. **Inferred Risks:** `Where | Risk | Certainty Rung`, labeled `inferred`; they block only when code plainly breaks a boundary invariant
 5. **Blast Radius** (boundary diffs)
-6. **Dropped / Cleared**
-7. **Not checked**
+6. **State** and **Comments**, when you ran them: one line each with the counts, then a findings table only if there are findings
+7. **Dropped / Cleared**
+8. **Not checked**
