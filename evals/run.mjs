@@ -104,17 +104,24 @@ function parseTrace(out) {
   });
   const uses = events.filter((e) => e.type === "assistant").flatMap((e) => e.message.content.filter((c) => c.type === "tool_use"));
   const inputs = (...names) => uses.filter((u) => names.includes(u.name)).map((u) => u.input);
-  const unfinished = { is_error: true, result: "", total_cost_usd: 0, duration_ms: 0, permission_denials: [] };
+  const unfinished = { is_error: true, result: "", total_cost_usd: 0, permission_denials: [] };
   const end = { ...unfinished, ...events.findLast((e) => e.type === "result") };
   return {
     ok: end.subtype === "success" && !end.is_error,
     reply: end.result,
     cost: end.total_cost_usd,
-    seconds: Math.round(end.duration_ms / 1000),
     denied: end.permission_denials.length,
     agents: inputs("Agent", "Task").length,
     read: JSON.stringify(inputs("Read", "Bash", "Agent", "Task")),
   };
+}
+
+function score(test, run, withSkill) {
+  const checks = { ...test.checks, ...(withSkill && test.withSkill) };
+  if (withSkill && test.playbook) checks["opened the right playbook"] = (r) => r.read.includes(test.playbook);
+  const failed = Object.entries(checks).filter(([, holds]) => !holds(run)).map(([name]) => name);
+  if (!run.ok) failed.unshift("the run finished");
+  return { checks, failed };
 }
 
 async function runCase({ test, model, arm }) {
@@ -123,20 +130,22 @@ async function runCase({ test, model, arm }) {
   const grade = grader(cwd, id);
   const before = grade.snapshot();
   const withSkill = arm === "skill";
+  const started = Date.now();
   const { out, err } = await claude(cwd, model, withSkill ? `/toris-stack:${test.skill} ${test.prompt}` : test.prompt, withSkill);
   writeFileSync(join(OUT, id, "trace.jsonl"), out);
+  const trace = parseTrace(out);
+  // A usage limit or a failed login says nothing about the skill, so stop instead of scoring it.
+  if (!trace.ok && trace.cost === 0) throw new Error(`${id} never started: ${trace.reply || err || "no output"}`);
   const after = grade.snapshot();
   const run = {
-    ...parseTrace(out),
+    ...trace,
+    seconds: Math.round((Date.now() - started) / 1000),
     cwd,
     changed: grade.diff("--name-only", before, after).split("\n").filter(Boolean),
     diff: grade.diff(before, after),
   };
   writeFileSync(join(OUT, id, "reply.md"), run.reply || err);
-  const checks = { ...test.checks, ...(withSkill && test.withSkill) };
-  if (withSkill && test.playbook) checks["opened the right playbook"] = (r) => r.read.includes(test.playbook);
-  const failed = Object.entries(checks).filter(([, holds]) => !holds(run)).map(([name]) => name);
-  if (!run.ok) failed.unshift("the run finished");
+  const { checks, failed } = score(test, run, withSkill);
   const total = Object.keys(checks).length + 1;
   const row = { id, passed: total - failed.length, total, failed, cost: run.cost, seconds: run.seconds, denied: run.denied, agents: run.agents, changed: run.changed };
   console.log(`${failed.length ? "FAIL" : "ok  "} ${id}  ${row.passed}/${total}  $${run.cost.toFixed(2)}  ${run.seconds}s${failed.length ? `  missed: ${failed.join("; ")}` : ""}`);
@@ -148,12 +157,20 @@ const queue = arms.flatMap((arm) => opts.models.split(",").flatMap((model) => ca
 const rows = [];
 mkdirSync(join(OUT, "grading"));
 console.log(`${queue.length} runs, output in ${OUT}`);
+let stopped = "";
 await Promise.all(
   Array.from({ length: Number(opts.jobs) }, async () => {
-    for (let job = queue.shift(); job; job = queue.shift()) rows.push(await runCase(job));
+    for (let job = queue.shift(); job && !stopped; job = queue.shift()) {
+      try {
+        rows.push(await runCase(job));
+      } catch (error) {
+        stopped = error.message;
+      }
+    }
   }),
 );
 writeFileSync(join(OUT, "results.json"), JSON.stringify(rows, null, 2));
 const missed = rows.filter((r) => r.failed.length).length;
 console.log(`${rows.length - missed}/${rows.length} runs met every check · $${rows.reduce((sum, r) => sum + r.cost, 0).toFixed(2)}`);
-process.exit(missed ? 2 : 0);
+if (stopped) console.error(`Stopped early: ${stopped}`);
+process.exit(stopped ? 1 : missed ? 2 : 0);

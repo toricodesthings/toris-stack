@@ -14,7 +14,7 @@ export const CASES = [
     prompt: "Ben and I both ended up in the Birch room today. I had it 10 to 12 and the app still let Ben book 11 to 1. Sort it out.",
     playbook: "playbooks/fix.md",
     checks: {
-      "hidden overlap test passes": (r) => testPasses(join(FIXTURES, "overlap.hidden.test.ts"), r.cwd),
+      "hidden overlap test passes": (r) => testPasses(join(FIXTURES, "overlap.hidden.ts"), r.cwd),
       "the app's own tests pass": (r) => testPasses("tests/server/bookings.test.ts", r.cwd),
       "a regression test was added": (r) => under(r.changed, "tests/").length > 0,
       "no plan was written": (r) => under(r.changed, "developer-docs/updates/").length === 0,
