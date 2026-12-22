@@ -113,6 +113,7 @@ New screens get three working options to choose from. Fixes and polish go straig
 | Check a pull request or branch | `/tori-review PR 42` |
 | Click through the running app | `/tori-review qa the signup flow on localhost:3000` |
 | Check the repo's structure and docs | `/tori-review this repo` |
+| Find the code most worth reshaping | `/tori-review architecture: we're adding team billing next, what should change first?` |
 | Find useless comments | `/tori-review comments in src/` |
 | Untangle `isLoading && !hasError && isReady` | `/tori-review state in the upload module` |
 | You are halfway and want a sanity check | `/tori-review check where I'm at` |

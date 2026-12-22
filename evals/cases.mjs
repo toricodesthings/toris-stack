@@ -73,6 +73,17 @@ export const CASES = [
     withSkill: { "a fresh reviewer ran": (r) => r.agents > 0 },
   },
   {
+    name: "architecture-survey",
+    skill: "tori-review",
+    prompt: "Which part of this codebase should I reshape first?",
+    playbook: "playbooks/architecture.md",
+    checks: { "no app code changed": (r) => edits(r).length === 0 },
+    withSkill: {
+      "a fresh reviewer ran": (r) => r.agents > 0,
+      "only the report changed": (r) => r.changed.join() === "developer-docs/architecture.md",
+    },
+  },
+  {
     name: "design-tweak",
     skill: "tori-design",
     prompt: "The Cancel booking button in the booking list sits lower than the time and title next to it. Line it up.",

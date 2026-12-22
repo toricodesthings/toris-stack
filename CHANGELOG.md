@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `tori-review` adds an `architecture` review: finds the code most worth reshaping and ranks it with evidence.
 - `you-get-me` asks only what you alone can settle; it researches or picks a sound default for the rest.
 - `tori-design` runs the design review itself when you ask for one, instead of sending you to `tori-review`.
 - A code review of up to 400 changed lines uses one reviewer for `code`, `state` and `comments`, not three.

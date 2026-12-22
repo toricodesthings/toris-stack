@@ -37,6 +37,13 @@ test("playbooks carry no frontmatter and keep their contract terms", () => {
   }
 });
 
+test("architecture.md names its vocabulary, report home and healthy verdict, and never decides Ship", () => {
+  const body = readFileSync(join(SKILL, "playbooks/architecture.md"), "utf8");
+  for (const t of ["codebase-design.md", "developer-docs/architecture.md", "`Healthy`", "## Rejected"]) assert.ok(body.includes(t), `architecture.md must name ${t}`);
+  assert.match(text, /`architecture` never changes the Overall Verdict/);
+  assert.match(text, /`architecture` runs only when the user asks about structure/);
+});
+
 const NEUTRAL = /\b(react|preact|vue|svelte|solid|next\.?js|nuxt|astro|vite|webpack|express|django|rails)\b/i;
 
 test("qa.md names its harness, drivers and scopes, and stays framework neutral", () => {

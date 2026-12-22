@@ -10,6 +10,7 @@ Git-ignored and local only. Every doc of the repo lives here and nowhere else. `
 | writing a plan | `updates/AGENTS.md` |
 | a design iteration (wireframes, mascot, logo) | `design/AGENTS.md` |
 | what a change hits | `map/AGENTS.md` (if present) |
+| what to reshape next, and what was turned down | `architecture.md` (if present) |
 | a blank starter | `_templates/` |
 
 ## Where things stand

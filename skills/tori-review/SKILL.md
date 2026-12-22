@@ -3,8 +3,8 @@ name: tori-review
 description: >-
   Manual only: use it only when the user asks for tori-review by name.
   One front door for every Tori review: matches the goal to the code (diff
-  risk), qa (live behavior), design (UI), repo (conventions), comments or
-  state (implicit state machines) playbook, runs each in a fresh-context
+  risk), qa (live behavior), design (UI), repo (conventions), architecture
+  (what to reshape), comments or state (implicit state machines) playbook, runs each in a fresh-context
   subagent that verifies every finding, then merges verdicts. Never edits.
 argument-hint: "[review goal, domain, or target]"
 disable-model-invocation: true
@@ -40,8 +40,11 @@ You route the review; you never score it. The context that built the code carrie
 | `repo` | [`playbooks/repo.md`](./playbooks/repo.md) | [`references/repo-checklist.md`](./references/repo-checklist.md) | Repo structure: `AGENTS.md` files, skills, docs, gates, conventions, or a whole-repo audit |
 | `comments` | [`playbooks/comments.md`](./playbooks/comments.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Code comments and lint or type suppressions in a diff or file set |
 | `state` | [`playbooks/state.md`](./playbooks/state.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Implicit state machines: coupled booleans, optional-field bags, phase flags, or non-exhaustive switches in a diff or module |
+| `architecture` | [`playbooks/architecture.md`](./playbooks/architecture.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | A question about structure: what to reshape, how to make an upcoming change easier, or why code is hard to work in |
 
 The user may name a domain outright. A target that matches several rows (a PR that restyles a screen and moves folders) runs every matching domain. A logic, prop or attribute edit inside a UI file is `code` alone: that reviewer runs the design scan on it. Every `repo` review also runs `comments` on the repo's source, as its own reviewer.
+
+`architecture` runs only when the user asks about structure, never because a diff matched it.
 
 Every `code` review on source files also covers `state` and `comments`, unless the user asks for `code` alone. Up to 400 changed lines, **one** reviewer runs all three, because they read the same files. Past that, start one reviewer per domain, in parallel.
 
@@ -75,8 +78,10 @@ Pass file pointers, never your own reasons why the code is right. Do not review 
 ## 4. Merge & Report
 
 - **One reviewer:** return its report as written.
-- **Several reviewers:** open with one **Overall Verdict**: the worst domain verdict wins, and any Blocker blocks **Ship**. Follow with a `Domain | Verdict | Blockers | Top Lever` table, then each full domain report, then one combined **Not checked**.
+- **Several reviewers:** open with one **Overall Verdict**: the worst domain verdict wins, and any Blocker blocks **Ship**. `architecture` never changes the Overall Verdict, because it ranks opinions. Follow with a `Domain | Verdict | Blockers | Top Lever` table, then each full domain report, then one combined **Not checked**.
 
-Edit zero tracked files. A playbook that ends in an update plan writes it under the git-ignored `developer-docs/updates/`.
+Edit zero tracked files. A plan or an architecture report goes under the git-ignored `developer-docs/`, where its playbook says.
+
+**After an `architecture` report:** ask which candidate to take, naming the top recommendation; when the request already said to act, take that one. Settle its shape with `../you-get-me/references/interview.md` when installed, which asks nothing when the shape is clear, then hand it to `tori-dev` `refine`. Add a candidate the user turns down for a lasting reason to `## Rejected` in `developer-docs/architecture.md`.
 
 Close by offering the fixes, and wait for approval. Once the user approves, the review is over and this session applies them: UI fixes in the `tori-design` [`rework.md`](../tori-design/references/rework.md) §3 pass order, a `repo` plan per `tori-repo` §5, and everything else through `tori-dev` (`fix` or `refine`).
