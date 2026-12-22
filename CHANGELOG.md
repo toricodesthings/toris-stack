@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 - `tori-design` runs the design review itself when you ask for one, instead of sending you to `tori-review`.
+- `tori-review` design scan of one folder reads tokens from the whole app, so they no longer show as undeclared.
+- `tori-repo` scan prints the first 5 Minor findings per check; Blockers and Majors still print in full.
 
 ## [1.1.0] - 2026-12-21
 
