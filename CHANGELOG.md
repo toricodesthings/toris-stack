@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
 - Stop hook blocks only on repo problems in files the session changed, and scans files in new folders.
 - `tori-dev` and `tori-review` start their fresh workers even where agents are told not to spawn unasked.
 - `tori-dev` `fix`, `refine`, `perf` and `achieve` always end with the proof verdict.
