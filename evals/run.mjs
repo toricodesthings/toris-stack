@@ -106,10 +106,16 @@ function parseTrace(out) {
   const inputs = (...names) => uses.filter((u) => names.includes(u.name)).map((u) => u.input);
   const unfinished = { is_error: true, result: "", total_cost_usd: 0, permission_denials: [] };
   const end = { ...unfinished, ...events.findLast((e) => e.type === "result") };
+  const spent = Object.values(end.modelUsage ?? {});
+  const total = (...keys) => spent.reduce((sum, m) => sum + keys.reduce((n, k) => n + (m[k] ?? 0), 0), 0);
   return {
     ok: end.subtype === "success" && !end.is_error,
     reply: end.result,
     cost: end.total_cost_usd,
+    context: total("inputTokens", "cacheCreationInputTokens", "cacheReadInputTokens"),
+    output: total("outputTokens"),
+    calls: uses.length,
+    errors: events.filter((e) => e.type === "user" && Array.isArray(e.message.content)).flatMap((e) => e.message.content).filter((c) => c.is_error).length,
     denied: end.permission_denials.length,
     agents: inputs("Agent", "Task").length,
     read: JSON.stringify(inputs("Read", "Bash", "Agent", "Task")),
@@ -147,8 +153,8 @@ async function runCase({ test, model, arm }) {
   writeFileSync(join(OUT, id, "reply.md"), run.reply || err);
   const { checks, failed } = score(test, run, withSkill);
   const total = Object.keys(checks).length + 1;
-  const row = { id, passed: total - failed.length, total, failed, cost: run.cost, seconds: run.seconds, denied: run.denied, agents: run.agents, changed: run.changed };
-  console.log(`${failed.length ? "FAIL" : "ok  "} ${id}  ${row.passed}/${total}  $${run.cost.toFixed(2)}  ${run.seconds}s${failed.length ? `  missed: ${failed.join("; ")}` : ""}`);
+  const row = { id, passed: total - failed.length, total, failed, cost: run.cost, context: run.context, output: run.output, calls: run.calls, errors: run.errors, seconds: run.seconds, denied: run.denied, agents: run.agents, changed: run.changed };
+  console.log(`${failed.length ? "FAIL" : "ok  "} ${id}  ${row.passed}/${total}  $${run.cost.toFixed(2)}  ${Math.round(run.context / 1000)}k in  ${Math.round(run.output / 1000)}k out  ${run.errors}/${run.calls} calls failed  ${run.seconds}s${failed.length ? `  missed: ${failed.join("; ")}` : ""}`);
   return row;
 }
 
@@ -171,6 +177,6 @@ await Promise.all(
 );
 writeFileSync(join(OUT, "results.json"), JSON.stringify(rows, null, 2));
 const missed = rows.filter((r) => r.failed.length).length;
-console.log(`${rows.length - missed}/${rows.length} runs met every check · $${rows.reduce((sum, r) => sum + r.cost, 0).toFixed(2)}`);
+console.log(`${rows.length - missed}/${rows.length} runs met every check · $${rows.reduce((sum, r) => sum + r.cost, 0).toFixed(2)} · ${(rows.reduce((sum, r) => sum + r.context, 0) / 1e6).toFixed(2)}M context tokens`);
 if (stopped) console.error(`Stopped early: ${stopped}`);
 process.exit(stopped ? 1 : missed ? 2 : 0);
