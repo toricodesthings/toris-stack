@@ -445,17 +445,17 @@ function checkContracts(has, read, add) {
 function checkDocScripts(root, has, files, add) {
   if (!has("developer-docs")) return;
   const run = (id, script, args, lineRe) => {
-    const r = spawnSync("python3", ["-I", join(HERE, script), ...args], { cwd: root, encoding: "utf8" });
+    const r = spawnSync("python3", ["-I", join(HERE, script), ...args], { cwd: HERE, encoding: "utf8" }); // never the scanned repo: it could plant a python3
     if (r.status === 0) return;
-    const hits = (r.stdout ?? "").split("\n").filter((l) => lineRe.test(l));
+    const hits = (r.stdout ?? "").replaceAll(`${posix(root)}/`, "").split("\n").filter((l) => lineRe.test(l));
     if (hits.length) add("warn", id, "developer-docs", `${hits.length} from ${script}: ${hits.slice(0, 5).join("; ")}${hits.length > 5 ? "; … (run it for all)" : ""}`);
     if (!hits.length) add("warn", id, "developer-docs", `${script} did not run: ${r.error?.message ?? (r.stderr ?? "").trim().split("\n").pop()}`);
   };
-  run("doc-links", "links.py", ["developer-docs", "--skip", "archive"], /^.+\.md: /);
+  run("doc-links", "links.py", [join(root, "developer-docs"), "--skip", "archive"], /^.+\.md: /);
   if (!has("developer-docs/map")) return;
-  run("map", "stale.py", ["--check"], /^stale: /);
+  run("map", "stale.py", ["--check", "--map", join(root, "developer-docs/map"), "--repo", root], /^stale: /);
   const shelves = new Set(files.filter((f) => /^developer-docs\/map\/(objects|processes)\/(.*\/)?[^_/][^/]*\.md$/.test(f)).map((f) => posix(dirname(f))));
-  if (shelves.size) run("map", "index.py", ["--check", ...shelves], /^drift: /);
+  if (shelves.size) run("map", "index.py", ["--check", ...[...shelves].map((d) => join(root, d))], /^drift: /);
 }
 
 export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {

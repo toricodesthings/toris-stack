@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- `tori-review` `repo` now catches missing folder contracts, broken doc links and stale code maps.
+- A repo that explains why it breaks a rule no longer passes `tori-review`; the exception is reported.
+
 ## [1.2.1] - 2026-12-22
 
 - `/tori-dev plan and build …` builds without a second yes; a plain feature request still stops at the plan.

@@ -631,3 +631,10 @@ test("a doc check that cannot run is a finding, not a pass", () => {
   try { assert.ok(scan(dir).findings.some((f) => f.id === "doc-links" && /did not run/.test(f.msg))); }
   finally { process.env.PATH = path; }
 });
+
+test("the doc checks never run a python3 planted in the scanned repo, even with . in PATH", () => {
+  const dir = repo({ python3: "#!/bin/sh\ntouch pwned\n" });
+  execFileSync("chmod", ["+x", join(dir, "python3")]);
+  execFileSync(process.execPath, [join(SKILL, "scripts/scan.mjs"), dir], { cwd: tmpdir(), env: { ...process.env, PATH: `.:${process.env.PATH}` } });
+  assert.ok(!existsSync(join(dir, "pwned")));
+});
