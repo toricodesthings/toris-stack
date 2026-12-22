@@ -1,7 +1,7 @@
 // Mirrors scripts/measure.mjs (convention 7). Exercises probe.js and backbone.css in real Chromium.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -251,12 +251,14 @@ test("--matrix runs four contexts and applies the contract's theme-attribute", (
   const contract = join(dir, "design-contract.md");
   writeFileSync(contract, "# Design contract\n\n## Files\ntheme-attribute: data-theme=light|dark\n");
   const out = join(dir, "matrix.json");
-  const res = runMeasure(html, "--matrix", "--no-tab", "--no-discover", "--contract", contract, "--json", out);
+  const res = runMeasure(html, "--matrix", "--no-tab", "--no-discover", "--contract", contract, "--json", out, "--shot", join(dir, "look.png"));
   assert.equal(res.status, 0, res.stdout + res.stderr);
   const { runs } = JSON.parse(readFileSync(out, "utf8"));
   assert.deepEqual(runs.map((r) => `${r.run.width} ${r.run.scheme}`), ["1440 light", "1440 dark", "390 light", "390 dark"]);
   assert.deepEqual(runs.map((r) => r.findings.some((f) => f.id === "copy.hype-word")), [false, true, false, true]);
   assert.match(res.stdout, /matrix: /);
+  for (const width of [1440, 390]) assert.ok(existsSync(join(dir, `look-${width}.png`)), `no ${width} sheet`);
+  assert.match(res.stdout, /already printed for an earlier view/);
 });
 
 test("color.base-chroma flags a jarring ground; layout.alignment-lines flags a lone edge just off a shared line", () => {

@@ -2,9 +2,10 @@
 // usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix]
 //        [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20]
 //        [--isolate] [--no-tab] [--compare-skeleton <loading url or file>]
-//        [--contract <file>] [--fail-on none|hl|any] [--json out.json]
+//        [--contract <file>] [--fail-on none|hl|any] [--json out.json] [--shot out.png]
 // Without --click, triggers are discovered from ARIA and HTML semantics (menus, dialogs, tabs, <details>), never arbitrary buttons.
-// --matrix runs 1440x900 and 390x844 touch, each light and dark, in one browser.
+// --matrix runs 1440x900 and 390x844 touch, each light and dark, in one browser. A finding an earlier view printed is only counted.
+// --shot saves the page as loaded: one sheet per width, holding every scheme (out-1440.png, out-390.png).
 //        node measure.mjs --probe   (prints probe.js, registry thresholds bound in, for the Playwright MCP's browser_evaluate)
 // Exit codes: 0 clean, 1 usage/runtime error, 2 findings matched --fail-on.
 import { readFileSync, statSync, writeFileSync } from "node:fs";
@@ -24,7 +25,7 @@ if (args.includes("--probe")) {
   process.exit(0);
 }
 
-const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>] [--fail-on none|hl|any] [--json out.json]";
+const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>] [--fail-on none|hl|any] [--json out.json] [--shot out.png]";
 const opt = { width: 1440, height: 900, click: [], hover: [], failOn: "none", maxTriggers: 20 };
 const FLAGS = ["touch", "dark", "light", "no-tab", "rtl", "matrix", "no-discover", "isolate"];
 const positionals = [];
@@ -50,6 +51,10 @@ for (let i = 0; i < args.length; i++) {
   else if (name === "json") {
     if (!value.endsWith(".json")) fail(`--json needs an output path ending in .json, got "${value}"`);
     opt.json = value;
+  }
+  else if (name === "shot") {
+    if (!value.endsWith(".png")) fail(`--shot needs an output path ending in .png, got "${value}"`);
+    opt.shot = value;
   }
   else fail(`unknown option --${name}`);
 }
@@ -167,6 +172,7 @@ async function measure(browser, cfg) {
   await context.addInitScript(CLS_OBSERVER);
   const page = await context.newPage();
   await load(page, target, cfg);
+  if (opt.shot) shots.push({ width: cfg.width, png: (await page.screenshot()).toString("base64") });
   Object.assign(report, await run(page, { mode: "audit" }));
   if (report.pixelContrastQueue.length) report.findings.push(...(await pixelContrast(page, run, report.pixelContrastQueue)));
   const cls = await run(page, { mode: "cls" });
@@ -191,6 +197,20 @@ async function measure(browser, cfg) {
   return report;
 }
 
+// One sheet per width: wide views stack, phone views sit side by side.
+async function saveSheets(browser) {
+  for (const width of new Set(shots.map((s) => s.width))) {
+    const page = await browser.newPage({ viewport: { width: 100, height: 100 } });
+    const views = shots.filter((s) => s.width === width).map((s) => `<img width="${width}" src="data:image/png;base64,${s.png}">`);
+    await page.setContent(`<body style="margin:0"><main style="display:inline-flex;gap:16px;flex-direction:${width > 800 ? "column" : "row"}">${views.join("")}</main>`);
+    const path = opt.shot.replace(/\.png$/, `-${width}.png`);
+    await page.locator("main").screenshot({ path });
+    await page.close();
+    console.log(`shot: ${path}`);
+  }
+}
+
+const printed = new Set();
 function print(report) {
   const { meta, stats, findings, run } = report;
   console.log(`Tori measure · ${meta.url} · ${meta.viewport}${meta.touch ? " touch" : ""}${run.scheme !== "no-preference" ? ` ${run.scheme}` : ""} · ${meta.elements} elements · root scale ${meta.rootScale}`);
@@ -208,14 +228,20 @@ function print(report) {
   for (const it of report.interactions) console.log(`${it.kind} ${it.selector} (${it.step}): ${it.error ? "failed: " + it.error : `${it.animations} animations, ${it.stacked.length} stacked, ${it.missing.length} changed without motion`}`);
   const hardLines = findings.filter((f) => f.hl).length;
   console.log(`\n${findings.length} findings, ${hardLines} on hard lines. Evidence, not verdicts: judge each in context.`);
-  printGroupedFindings(findings, { maxPerCheck: 6, jsonOut: opt.json });
+  const keyOf = (f) => `${f.id} ${f.where} ${f.detail}`;
+  const fresh = findings.filter((f) => !printed.has(keyOf(f)));
+  if (fresh.length < findings.length) console.log(`${findings.length - fresh.length} already printed for an earlier view; ${fresh.length} new here:`);
+  for (const f of fresh) printed.add(keyOf(f));
+  printGroupedFindings(fresh, { maxPerCheck: 6, jsonOut: opt.json });
   return (opt.failOn === "hl" && hardLines > 0) || (opt.failOn === "any" && findings.length > 0);
 }
 
 const browser = await launchBrowser();
 const reports = [];
+const shots = [];
 try {
   for (const cfg of RUNS) reports.push(await measure(browser, cfg));
+  if (opt.shot) await saveSheets(browser);
 } finally {
   await browser.close();
 }
