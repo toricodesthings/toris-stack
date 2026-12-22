@@ -448,7 +448,7 @@ function checkDocScripts(root, has, files, add) {
     const r = spawnSync("python3", ["-I", join(HERE, script), ...args], { cwd: root, encoding: "utf8" });
     if (r.status === 0) return;
     const hits = (r.stdout ?? "").split("\n").filter((l) => lineRe.test(l));
-    for (const l of hits) add("warn", id, "developer-docs", l);
+    if (hits.length) add("warn", id, "developer-docs", `${hits.length} from ${script}: ${hits.slice(0, 5).join("; ")}${hits.length > 5 ? "; … (run it for all)" : ""}`);
     if (!hits.length) add("warn", id, "developer-docs", `${script} did not run: ${r.error?.message ?? (r.stderr ?? "").trim().split("\n").pop()}`);
   };
   run("doc-links", "links.py", ["developer-docs", "--skip", "archive"], /^.+\.md: /);

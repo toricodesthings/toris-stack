@@ -1,16 +1,15 @@
-# UI Primitives, Accessibility Floor & Lint Enforcement
+# UI Primitives & Accessibility Floor
 
 **Specs here are CSS values and roles, in any framework.** Write them in whatever the app uses (Tailwind utilities, scoped CSS, plain CSS); the value never changes.
 
 Build every interactive control **once** as a shared primitive (`ui/primitives/`) and reuse it. Features choose **placement, size and content**; they never restyle a primitive's fill, border, focus ring or hover.
 
-**Inheritance chain (hard rule).** Headless base (Radix, Bits UI, Melt, Reka, Kobalte or the framework's equivalent) → primitive (`ui/primitives/Button`, `Dialog`) → shared component (`Navbar`, `SettingsDialog`, which compose `Button`) → feature. Only a primitive imports the headless base or renders a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>`. A missing look is a new prop or variant on the primitive, never a copy. Change the primitive once and every screen follows. A second implementation of a primitive is banned; lint enforces it (`tori/primitive-boundary`, §3) and `jscpd` (≤ 0.7%) catches the copies that slip past. Repo-side detail: `tori-repo` convention 11.
+**Inheritance chain (hard rule).** Headless base (Radix, Bits UI, Melt, Reka, Kobalte or the framework's equivalent) → primitive (`ui/primitives/Button`, `Dialog`) → shared component (`Navbar`, `SettingsDialog`, which compose `Button`) → feature. Only a primitive imports the headless base or renders a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>`. A missing look is a new prop or variant on the primitive, never a copy. Change the primitive once and every screen follows. A second implementation of a primitive is banned; lint enforces it (`tori/primitive-boundary`) and `jscpd` (≤ 0.7%) catches the copies that slip past. Repo-side detail: `tori-repo` convention 11.
 
 ## Contents
 
 1. Core Primitive Specifications
 2. Non-Negotiable Accessibility Floor
-3. The Shared `tori/*` Lint Plugin
 
 ---
 
@@ -109,30 +108,3 @@ Sidebar, rail and settings link lists keep their `2px–4px` row gap, but the ga
 2. **Semantic DOM & Contrast (`≥ 4.5:1`):** Real `<button type="button">` for actions, real `<a href>` for links, labelled inputs, `≥ 4.5:1` contrast on text and accent fills (adjusting `--primary-foreground` dark/light accordingly), and distinct table/list row states (header, active, selected, keyboard-focused).
 3. **Focus Restoration & Visible `:focus-visible`:** Restore focus (`{ preventScroll: true }`) to the trigger whenever a sheet, dialog, or menu closes. Never strip focus outlines without providing Tori's `:focus-visible` ring in the same scope.
 4. **A Focus Ring That Meets WCAG (2.4.7, 2.4.11, 2.4.13, 1.4.11):** every focusable control shows Tori's ring on keyboard focus: a solid `2px` `--accent-primary` outline at `2px` offset, at least `2px` thick and `3:1` against the ground it sits on (`access.weak-focus-ring`; a translucent accent fails on light grounds). A focused control is never entirely hidden behind a sticky header, dock or toast: give scroll containers `scroll-padding` the height of that chrome (`access.focus-obscured`).
-
----
-
-## 3. The Shared `tori/*` Lint Plugin
-
-One plugin, [`../lint/tori.mjs`](../lint/tori.mjs), for every app (Oxlint `jsPlugins`, ESLint-plugin format). It reads JSX, TSX, JS, TS and Svelte (`<script>`, markup and `<style>`), expands on the default linter rules rather than replacing them, and is application-agnostic: per-app inputs (token files, the primitives folder, font tokens, foreign colours, banned words) come from the app's [design contract](./design-contract.md), found upward from each linted file. `scan.mjs` and the plugin report the same rule IDs (`rules.md`).
-
-| Rule | Registry IDs | Flags |
-| --- | --- | --- |
-| `tori/surface-tokens` | `color.tailwind-palette`, `color.stark-white-black`, `color.raw-colour`, `color.not-in-contract` | Palette and `white`/`black` classes, bracket colours, colour literals in CSS and in any string (`.ts` included); the contract's `foreign.*` colours and its token files are exempt. |
-| `tori/focus-ring` | `access.outline-removed` | `outline-none` / `outline: none` with no `focus-visible` replacement in the same class list or rule. |
-| `tori/layers` | `surface.raw-z-index` | `z-index` outside `-1..10` that is not a `var()`. |
-| `tori/motion` | `motion.transition-all`, `motion.ease-in-entry` | `transition: all`, entering `ease-in`. |
-| `tori/fonts` | `type.off-system-font` | `font-family` that is not the contract's font tokens (or `--font-*`) or `inherit`. |
-| `tori/raw-size` | `type.raw-size` | `text-sm`, `text-[13px]`, `font-size: 13px`: every size comes from a `--t-*` token. |
-| `tori/no-dom-title` | `access.dom-title` | `title=` on intrinsic elements and the `Button` primitive. |
-| `tori/icon-label` | `access.unnamed-icon-control` | An icon-only `<button>` / `<Button>` without `aria-label`. |
-| `tori/no-arbitrary-grid` | `space.off-grid-px` | Bracket spacing and sizing off the 4px grid. |
-| `tori/primitive-boundary` | `primitive.raw-control`, `primitive.headless-outside-primitives` | Raw `<button>`/`<input>`/`<select>`/`<textarea>`/`<dialog>` and headless-base imports (Radix, Bits UI, Melt, Reka, Kobalte, Headless UI, Ark) outside the contract's primitives folder. |
-| `tori/no-ui-emoji` | `icon.emoji` | Pictographic emoji in UI text and label attributes. |
-| `tori/ui-vocabulary` | `copy.hype-word`, `copy.vocabulary` | Hype words, plus every word in the contract's `## Vocabulary`. |
-
-**Wire it:** `"jsPlugins": ["<path to>/tori-design/lint/tori.mjs"]` in `.oxlintrc.json`, and `"tori/<rule>": "error"` for each rule on UI source. Svelte files need `svelte/compiler` resolvable from the file or the working directory (the plugin fails loudly otherwise, never silently skipping).
-
-**Baseline for existing drift:** an unmigrated app does not turn every rule on as an error. List its legacy paths in an `overrides` block with the `tori/*` rules at `"warn"` (visible, non-blocking), then shrink that list as files are migrated; it never grows. A rule an app breaks on purpose is a contract deviation, not a baseline entry. Before any edit hook, pair this with `scan.mjs --since <ref>` so only changed lines report.
-
-App conventions that are not Tori rules (Wisp's `Segmented`/`Search` guards, banner comments, test placement) stay in that app's own plugin.

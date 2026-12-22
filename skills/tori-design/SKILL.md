@@ -53,21 +53,27 @@ Before any UI change in an existing app, in this order:
 
 ## 1. Files
 
-Open only the row the change touches; never work token curves, physics or script rules from memory.
+Open only the row the change touches; never work token curves, physics or script rules from memory. For a change to a few elements, print just the sections it touches, all in one command (`§5` and `§6` here); a whole-screen job reads the file whole:
+
+```sh
+awk '/^## /{p=/^## [56]\./}p' <tori-design>/references/tokens-surfaces-and-materials.md
+```
 
 | Path | Read when |
 | --- | --- |
 | [`rework.md`](./references/rework.md) | reworking, polishing or building a whole screen: triage, laws, ordered passes, checklist |
 | [`philosophy-and-laws.md`](./references/philosophy-and-laws.md) | writing the Five-Line Direction, triaging slop, or judging calm, focal moments and behavior |
-| [`signs-and-redlines.md`](./references/signs-and-redlines.md) | auditing a screen for slop tells, or recording a redline story video |
-| [`tokens-surfaces-and-materials.md`](./references/tokens-surfaces-and-materials.md) | choosing a world; color, surfaces, glass, spacing, radii, z-layers |
-| [`typography-and-copy.md`](./references/typography-and-copy.md) | type, icons, microcopy, preview data |
-| [`motion-and-physics.md`](./references/motion-and-physics.md) | motion, springs, press states, reduced motion |
-| [`apple-shell-and-mobile.md`](./references/apple-shell-and-mobile.md) | shells, islands, docks, sheets, safe areas, touch layouts |
-| [`page-flows-and-archetypes.md`](./references/page-flows-and-archetypes.md) | page layout, data views, wizards, skeletons |
+| [`signs-and-redlines.md`](./references/signs-and-redlines.md) | auditing a screen for slop tells |
+| [`tokens-surfaces-and-materials.md`](./references/tokens-surfaces-and-materials.md) | §1 worlds and color, §2 washes, §3 surfaces and hover, §4 glass, gradients and lit fills, §5 spacing and alignment, §6 radii, §7 z-layers |
+| [`typography-and-copy.md`](./references/typography-and-copy.md) | §1 fonts, §2 sizes and weight, §3 icons (their size and placement: tokens file §5), §4 density, §5 microcopy and preview data |
+| [`motion-and-physics.md`](./references/motion-and-physics.md) | §1 what may move, §2 curves and springs, §3 press, menus and hover, §4 reveals and page transitions, §5 performance, §6 reduced motion |
+| [`apple-shell-and-mobile.md`](./references/apple-shell-and-mobile.md) | §1 shell modes, §2 islands, §3 bottom dock, §4 sheets, §5 safe areas and viewport height |
+| [`page-flows-and-archetypes.md`](./references/page-flows-and-archetypes.md) | §1 width tiers, §2 page archetypes, §3 skeletons |
 | [`visuals-effects-and-refs.md`](./references/visuals-effects-and-refs.md) | focal moments, scenes, chart treatments, canvas effects ([`refs/`](./references/refs/)) |
 | [`rtl-and-bidi.md`](./references/rtl-and-bidi.md) | the app is localized to a right-to-left script; read it before Pass 1 |
-| [`primitives-and-enforcement.md`](./references/primitives-and-enforcement.md) | a primitive, dialog, menu, toast, or the a11y floor |
+| [`primitives-and-enforcement.md`](./references/primitives-and-enforcement.md) | §1 the button (padding, icon spacing, sizes), dialog, menu, toast or any other primitive, §2 the a11y floor |
+| [`lint-plugin.md`](./references/lint-plugin.md) | wiring the `tori/*` lint plugin into an app |
+| [`story-video.md`](./references/story-video.md) | recording a redline story video, or `snapshot.mjs` options |
 | [`rules.md`](./rules.md) | explaining a rule ID a script printed: `grep` the ID, never read it whole |
 | [`design-contract.md`](./references/design-contract.md) | creating or updating an app's contract ([example](./assets/design-contract.example.md)) |
 | [`resources/backbone.css`](./resources/backbone.css) | wiring a greenfield app only |

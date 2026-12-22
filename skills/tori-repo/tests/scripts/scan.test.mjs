@@ -621,7 +621,7 @@ test("contract, doc-links and map: the templates pass, and each planted break is
   assert.match(gap.msg, /## Outputs, a `Skip:` line/);
   assert.match(of({ "developer-docs/updates/0.1.0.md": "[x](nope.md)\n" })[0].msg, /updates\/0\.1\.0\.md: nope\.md/);
   const map = of({ "developer-docs/map/objects/ui/card.md": card("bad") });
-  assert.deepEqual(map.map((f) => [f.id, f.severity, f.msg]), [["map", "Major", "stale: objects/ui/card.md"], ["map", "Major", "drift: developer-docs/map/objects/ui/_index.md"]]);
+  assert.deepEqual(map.map((f) => [f.id, f.severity, f.msg]), [["map", "Major", "1 from stale.py: stale: objects/ui/card.md"], ["map", "Major", "1 from index.py: drift: developer-docs/map/objects/ui/_index.md"]]);
 });
 
 test("a doc check that cannot run is a finding, not a pass", () => {
