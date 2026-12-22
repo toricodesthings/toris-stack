@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Agents decide the small things, list them as `Assumed`, and stop only for what cannot be undone.
 - `tori-dev` `fix` starts from one command that fails on your exact bug, then shrinks it before tracing code.
 - `tori-review` hands each proven bug to `tori-dev` `fix` with the command that shows it.
 - `tori-review` `code` checks a diff against its approved plan for missing, extra or wrong steps.
