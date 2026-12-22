@@ -600,3 +600,13 @@ test("where-to-go and area-intro: a parent names each child folder; an area open
   assert.ok(!goodFound.some((f) => f.id === "where-to-go" && f.where === "apps/a/AGENTS.md"));
   assert.ok(!goodFound.some((f) => f.id === "area-intro"));
 });
+
+test("the text report caps repeated Minor findings, and --json keeps them all", () => {
+  const skill = "---\nname: demo\ndescription: Demo skill.\n---\n\n# Demo\n";
+  const refs = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`.agents/skills/demo/references/r${i}.md`, "# R\n"]));
+  const dir = repo({ ".agents/skills/demo/SKILL.md": skill, ...refs });
+  const cli = (...a) => spawnSync("node", [join(SKILL, "scripts/scan.mjs"), ...a, dir], { encoding: "utf8" }).stdout;
+  assert.equal(cli().match(/^warn .*Minor\s+skill-files/gm).length, 5);
+  assert.match(cli(), /\.\.\. 4 more Minor skill-files \(use --json for all\)/);
+  assert.equal(JSON.parse(cli("--json"))[0].findings.filter((f) => f.id === "skill-files").length, 9);
+});

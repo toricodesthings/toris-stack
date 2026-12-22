@@ -735,6 +735,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   return { root, findings, waterfall, workspace };
 }
 
+const MAX_MINOR = 5; // printed per check; Blockers and Majors always print in full
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), asJson = args.includes("--json"), ciMode = args.includes("--ci") || process.env.CI === "true";
   const failIdx = args.indexOf("--fail-on");
@@ -758,8 +759,13 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     console.log(`\n== ${basename(root)}  (${root})`);
     console.log(`waterfall (${waterfall.length} AGENTS.md): ${waterfall.join(", ") || "none"}`);
     console.log(`workspace (${workspace.length} packages): ${workspace.join(", ") || "none: single-app repo, areas are its stack folders"}`);
-    for (const f of findings.sort((a, b) => (a.level === b.level ? a.id.localeCompare(b.id) : a.level === "error" ? -1 : 1)))
+    const minor = new Map();
+    for (const f of findings.sort((a, b) => (a.level === b.level ? a.id.localeCompare(b.id) : a.level === "error" ? -1 : 1))) {
+      if (f.severity === "Minor") minor.set(f.id, (minor.get(f.id) ?? 0) + 1);
+      if (minor.get(f.id) > MAX_MINOR && f.severity === "Minor") continue;
       console.log(`${f.level === "error" ? "ERROR" : "warn "}  ${f.severity.padEnd(7)} ${f.id.padEnd(15)} ${f.where}: ${f.msg}`);
+    }
+    for (const [id, n] of minor) if (n > MAX_MINOR) console.log(`... ${n - MAX_MINOR} more Minor ${id} (use --json for all)`);
     console.log(`-- ${basename(root)}: ${e} error(s), ${findings.length - e} warning(s)`);
   }
   process.exit(failedCount ? 2 : 0);
