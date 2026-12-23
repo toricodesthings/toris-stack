@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
 ### Added
 
 - `measure.mjs` checks slow cold loads (`--slow`), late shifts, restarting overlays and layout animation.
