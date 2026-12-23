@@ -445,8 +445,10 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") sheet.dataset.state
   test("motion.layout-property: an in-flow margin animation is reported, a height reveal is not", async () => {
     const page = (prop, to) => `<style>#box { ${prop}: 0px; height: 20px; overflow: hidden; transition: ${prop} 200ms; } #box.on { ${prop}: ${to}; }</style><button id="b" type="button">Go</button><div id="box">Box</div><script>b.onclick = () => box.classList.toggle("on");</script>`;
     const reveal = `<style>#box { height: 0; overflow: hidden; transition: height 200ms; } #box.on { height: 80px; }</style><button id="b" type="button">Go</button><div id="box">Box</div><script>b.onclick = () => box.classList.toggle("on");</script>`;
-    const [margin, still, height] = await Promise.all([page("margin-left", "80px"), page("padding-inline-end", "0px"), reveal].map((html) => ids(html, ["--click", "#b"])));
+    const island = page("width", "300px").replace('<div id="box">', '<div id="box" class="island">');
+    const [margin, still, height, shell] = await Promise.all([page("margin-left", "80px"), page("padding-inline-end", "0px"), reveal, island].map((html) => ids(html, ["--click", "#b"])));
     assert.ok(margin.has("motion.layout-property"));
+    assert.ok(!shell.has("motion.layout-property"));
     assert.ok(!still.has("motion.layout-property"));
     assert.ok(!height.has("motion.layout-property"));
   });
