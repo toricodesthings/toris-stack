@@ -41,5 +41,5 @@ Capture and visually inspect every option across this matrix before presenting t
 | --- | --- |
 | **Viewport widths** | Desktop `1440px` and phone `390px` (add tablet or island shell when the app ships them) |
 | **Themes** | Light and dark (every theme the app supports) |
-| **Feature states** | Default/populated, empty, loading, error, and key interactive states (for example open drawer, expanded row, active selection) |
+| **Feature states** | Default/populated, empty, loading, error, and key interactive states (for example open drawer, expanded row, active selection), and the keyboard open on a phone for a screen with a field |
 | **Motion freeze** | Use the kit's still mode (`?still`) for steady-state comparison shots |

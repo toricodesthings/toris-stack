@@ -116,6 +116,10 @@ The gesture contract is [`motion-and-physics.md`](./motion-and-physics.md) §7. 
 - **Stable Viewport Heights (`shell.unstable-vh`):** size full-height layouts with `svh`, the viewport with the browser bars showing, so nothing hides under the phone's toolbars and nothing jumps when they slide away. Never `vh`, `lvh` or a `100vh` utility (`h-screen`); `dvh` only on a `position: fixed` overlay or sheet that must track the visible viewport (`min(92dvh, 50rem)`).
 - **Virtual Keyboard Adaptation:** Track `window.visualViewport` to pin open sheets cleanly above the software keyboard and collapse bottom safe-area padding (`padding-bottom: 0`) while an input is focused so no dead band sits above the keys.
 - **Phone Header Glass Orbs (`< 768px`):** Icon-only header controls wear `44×44px` circular frosted glass (`rounded-full`, `blur(12px) saturate(1.4)`, `1px` subtle rim, `scale: 1.08` touch swell).
+- **Fields name their keyboard:** `inputmode`, `enterkeyhint`, and `autocapitalize="none"` with `autocorrect="off"` on codes and usernames.
+- **`theme-color`:** one per color scheme, matching the top of the page, and updated when the app switches theme itself.
+- **Touch surfaces:** a sideways swipe surface sets `touch-action: pan-y`; use `scroll-snap` before writing a carousel. Controls take `user-select: none` and `-webkit-touch-callout: none`; text people may copy never does.
+- **Real phone only:** stuck hover, tap delay, the keyboard, safe areas and overscroll. List them under **Not checked** when no phone was used.
 
 ---
 
