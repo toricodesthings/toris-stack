@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-23
+
 - `tori-design` now covers Apple's gesture, glass and phone layout principles, so repos no longer need `apple-design`.
 - Sheets settle where the throw was heading, so one you flick back up stays open.
 - New phone guidance: where bars, search, sheet buttons and the create button go, and what a dock may hold.
