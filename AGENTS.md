@@ -30,7 +30,7 @@ Cross-harness Agent Skills bundle and deterministic verification scripts for Tor
 
 ## Commands and gates
 
-- Install tools: `pnpm install` (plus `pnpm exec playwright install chromium` for browser tests).
+- Install tools: `pnpm install`, which also fetches the Node version pinned in `devEngines` (plus `pnpm exec playwright install chromium` for browser tests).
 - Gates: `pnpm lint`, `pnpm test`, `pnpm check:repo`, `pnpm check:backbone` (or `pnpm check` for all).
 - Evals: `node evals/run.mjs` after a major change to a router or playbook; paid, local only, never in CI. `--dry` is free.
 - Version: root `package.json`. Release only when the user asks, with `pnpm release patch` (or `minor`, `major`, `1.4.0`; preview with `--dry-run`). It runs `pnpm check`, sets the version in all three manifests, dates the changelog, commits, tags and pushes. Never edit a version by hand.
