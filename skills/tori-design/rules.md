@@ -166,7 +166,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `layout.skeleton-shift` | 16 | | measure | `tol=1` | With `--compare-skeleton`, each matched region (`data-skeleton-for`, `data-slot`, landmarks) keeps its top and height within `tol` px from skeleton to loaded. | flows §3 |
 | `layout.control-moved` | 16 | | measure | `px=8` | While a page loads, no button, link or field moves more than `px`. | flows §3 |
 | `layout.late-shift` | 16 | | measure |  | After a click, nothing moves once the response to it is over. | flows §3 |
-| `layout.img-no-size` | 16 | | scan |  | Every `<img>` has `width` and `height`, or a size or aspect class. | flows §3 |
+| `layout.img-no-size` | 16 | | scan |  | An `<img>` with no class or style, in a file with no `<style>`, has `width` and `height`. | flows §3 |
 | `shell.missing-safe-area` | 16 | | scan |  | A `position: fixed` bar or dock at `bottom: 0` pads with `env(safe-area-inset-bottom)`. | shell §5 |
 | `access.zoom-disabled` | 16 | 11 | scan |  | The viewport never blocks pinch zoom (`user-scalable=no`, `maximum-scale=1`) (WCAG 1.4.4). | type §2 |
 | `shell.dock-overflow` | 16 | | measure | `max=5` | A phone dock holds at most `max` destinations. | shell §3 |

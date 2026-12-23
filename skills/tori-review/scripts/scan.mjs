@@ -77,7 +77,8 @@ const RULES = [
   [16, null, "click-on-div", "ui", /<(?:div|span)(?=[\s>])(?:=>|[^>])*?(?:\bonClick|\bon:click|@click)\b(?:=>|[^>])*>/, (m) => !/\brole=/.test(m[0])],
   [16, null, "anchor-no-href", "ui", /<a(?=[\s>])(?!(?:=>|[^>])*(?:\bhref\b|\{\.\.\.))(?:=>|[^>])*>/],
   [16, null, "button-no-type", "ui", /<button(?=[\s>])(?!(?:=>|[^>])*(?:\btype\b|\{\.\.\.))(?:=>|[^>])*>/, (m, line, text, file) => PRIMITIVES.test(file.split("\\").join("/"))],
-  [16, null, "img-no-size", "ui", /<img(?=[\s/>])(?:=>|[^>])*>/, (m) => !/\{\.\.\.|(?<![\w-])(?:max-|min-)?(?:size|h|w|aspect)-[\w[]|aspect-?[Rr]atio/.test(m[0]) && !(/\bwidth\b/.test(m[0]) && /\bheight\b/.test(m[0]))],
+  // A scan can't see CSS, so a class, a style or a <style> block is taken to size the image.
+  [16, null, "img-no-size", "ui", /<img(?=[\s/>])(?:=>|[^>])*>/, (m, line, text) => !/<style[\s>]/.test(text) && !/\{\.\.\.|\b(class|className|style)\s*[=:]/.test(m[0]) && !(/\bwidth\b/.test(m[0]) && /\bheight\b/.test(m[0]))],
   [15, null, "drag-variable", "ui", /setProperty\(\s*["'`]--(?:drag|swipe|offset)/],
   // 16 RTL
   [16, null, "physical-css", "all", /\b(margin|padding)-(left|right)\s*:|(?<![\w-])(left|right)\s*:\s*[^;{]|text-align\s*:\s*(left|right)\b|(?<![\w-])(ml|mr|pl|pr|left|right|rounded-l|rounded-r)-[\w[]|\btext-(left|right)\b/, (m, line, text) => rtlOn(text)],
