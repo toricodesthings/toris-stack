@@ -27,7 +27,7 @@ Order work as small units that each end in a check, and start the next only when
 
 - Each unit is a bracket: known-good state, one change, run the check, commit.
 - Commit in the order that tells the story: the subtraction before the reshape, the baseline before the change, the scaffold before the feature.
-- Each commit leaves the gates passing on its own.
+- Each commit passes the tests it touches; the full gates run once, after the last edit.
 
 ## Explain the Number
 

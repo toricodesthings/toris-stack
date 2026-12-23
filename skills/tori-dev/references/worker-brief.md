@@ -13,6 +13,7 @@ You are a fresh worker started by a `tori-dev` lead. Read this file, then the ki
 - Never ask a question. Make each reversible choice yourself, and say what you chose and why in your report.
 - Build work: commit your unit, one concern per commit. Never push: the lead pushes after the proof.
 - Proof, audit or research work: edit no tracked file and commit nothing.
+- Proof work has limits. Work in the checkout you were given: no second copy, worktree or install; `prove.mjs --base <commit>` swaps only the changed files back, in place. Run each command once, and no full suite, coverage or benchmark unless the done predicate names it. After 10 minutes start nothing new: report what you have, and list the rest as not checked.
 - A failure the base already had before your change gets one line in the report; do not fix it unless the kickoff asks.
 - Spend few turns, because every turn resends all you have read: open every file the kickoff names in one call, batch independent commands, pipe long output through `tail`, and never reread or rerun what you already have. Look for a missing tool once, then report it as not checked.
 - Report real command output for every claim, or label it `measured`, `inferred` or `guess`.

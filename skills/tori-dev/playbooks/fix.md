@@ -18,6 +18,7 @@ Bugs, with no plan, however large. You do the whole fix yourself. A script prove
    set -o pipefail; node <tori-dev>/scripts/prove.mjs --fix <each source file you changed> --expect "<text only this bug prints>" -- <red command> && <gates> 2>&1 | tail -15 && git add <files> && git commit -m "<confirmed cause>"
    ```
 
+   - The red command names the one test or file, never the whole suite, because the script runs it twice. It works in this checkout, with no copy and no install.
    - `pipefail` keeps `tail` from hiding a failed gate.
    - `prove.mjs` runs the command without your fix, where it must fail with that text, then with it, where it must pass. Exit `0` is the verdict `VERIFIED`; on `2`, fix what it names.
    - It cannot separate the fix from a test in the same file, or from a bug in uncommitted work. There, run the red command before the edit and again after it.

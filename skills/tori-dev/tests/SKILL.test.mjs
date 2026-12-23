@@ -52,6 +52,14 @@ test("a bug fix is proven by script, and only four triggers start a fresh worker
   assert.deepEqual([...triggers.matchAll(/^ {3}- \*\*(.+?):\*\*/gm)].map((m) => m[1]), ["Asked", "Came back", "Boundary", "Not provable"]);
 });
 
+test("a speedup is measured once, and proof work stays in one checkout with a time limit", () => {
+  assert.match(read("playbooks/perf.md"), /Nobody measures it again/);
+  assert.match(read("references/benchmark-checklist.md"), /^\| over 60 s \| 1 \|/m);
+  const brief = read("references/worker-brief.md");
+  assert.match(brief, /no second copy, worktree or install/);
+  assert.match(brief, /After 10 minutes start nothing new/);
+});
+
 test("support files carry no frontmatter and no legacy habits; files exist", () => {
   for (const rel of [...mdIn("playbooks"), ...mdIn("principles"), ...mdIn("references")]) {
     const body = read(rel);

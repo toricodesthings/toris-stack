@@ -7,6 +7,9 @@
 - `tori-dev` `fix` no longer starts a fresh agent for every bug: a script proves an ordinary fix.
 - New `prove.mjs` runs your check without the fix (must fail) and with it (must pass) before anything is committed.
 - A fresh agent still checks a fix that is risky, came back, cannot be scripted, or that you ask to have proven.
+- `tori-dev` speedups are measured once, with fewer runs for slow commands, and not repeated by a second agent.
+- Proof agents work in your checkout, never a fresh copy and install, and stop after 10 minutes.
+- `tori-dev` runs the full test suite once at the end, not after every step.
 - Risky fixes use one fresh agent, which also tries to break the fix, instead of two.
 
 ## [1.2.2] - 2026-12-22

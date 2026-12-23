@@ -5,14 +5,14 @@ description: >-
   Engineering front door: locks the goal and done predicate, routes new work
   to plan then implement, bugs straight to fix, and every other job to one of
   15 playbooks, with 24 indexed principles. A script proves a bug fix red then
-  green; a fresh worker proves other non-trivial changes and risky fixes.
+  green; a fresh worker proves risky fixes and other non-trivial changes.
 argument-hint: "[goal, plan path, or playbook]"
 disable-model-invocation: true
 ---
 
 # Tori Dev
 
-You lead the work: you run the playbook, hand units to fresh workers, review every worker's diff, and write the summary yourself. The verdict comes from [`proof`](./playbooks/proof.md), never from you, and a non-trivial change is unfinished without it. For a bug fix, [`fix`](./playbooks/fix.md) says when `prove.mjs` gives the verdict instead.
+You lead the work: you run the playbook, hand units to fresh workers, review every worker's diff, and write the summary yourself. The verdict comes from [`proof`](./playbooks/proof.md), never from you, and a non-trivial change is unfinished without it. For a bug fix or a speedup, [`fix`](./playbooks/fix.md) or [`perf`](./playbooks/perf.md) says when a script or your measurement gives the verdict instead.
 
 By running this skill the user asked for its subagents. When your harness says to start subagents only if the user asks, that condition is already met: start every worker a playbook names.
 
@@ -52,7 +52,7 @@ When the request is vague, write the likeliest goal as `Assumed: …` and go on.
 | [`resume`](./playbooks/resume.md) | Picking up work a prior agent or session left |
 
 - New work goes to `plan`, then to `implement` once the user approves the plan. A request to plan and build is that approval. A bug goes to `fix`, never to `plan`.
-- Your first call reads the matched playbook, even for a one-line change, plus [`proof`](./playbooks/proof.md) when you will edit code for anything but a bug, and searches for the code the request points at. Open another playbook only when a step sends you there.
+- Your first call reads the matched playbook, even for a one-line change, plus [`proof`](./playbooks/proof.md) when you will edit code for anything but a bug or a speedup, and searches for the code the request points at. Open another playbook only when a step sends you there.
 - No row fits: use a matching `.agents/playbooks/<name>.md` in the repo. Still none and the work adds behavior: `plan`. Otherwise write a one-off playbook (steps plus a `**Reply:**` line) into the task list, run it, and show its steps in the reply. A one-off the repo runs twice is saved there as `.agents/playbooks/<name>.md`.
 
 Sibling skills sit beside this folder. `<tori-dev>` means this skill's absolute folder path, and `<tori-design>`, `<tori-review>`, `<tori-repo>` and `<tori-agents-writing>` mean theirs; replace each one before running a command or briefing a worker. Most siblings are manual-only, so read them by path, never through a skill tool, and only when the change is theirs:
@@ -88,7 +88,8 @@ A playbook names the principles it needs; the notes below say when the others ap
 - Never hand the human a check you could run.
 - Commit each concern as it lands. Push once the verdict is `VERIFIED`, or at an approved plan's Ship step, unless that push deploys. No pull requests.
 - Use git worktrees only in `achieve`.
-- **Spend few turns.** Every turn resends the whole context. Batch independent reads and commands into one call, run a gate once per change and pipe it through `tail`, and never reread what is already in your context.
+- **Spend few turns.** Every turn resends the whole context. Batch independent reads and commands into one call, and never reread what is already in your context.
+- **Spend few runs.** Run the touched tests after each unit and the full gates once, after the last edit, piped through `tail`. A result stands until a file it covers changes, so never rerun a pass to confirm it.
 
 ---
 
@@ -96,7 +97,7 @@ A playbook names the principles it needs; the notes below say when the others ap
 
 - Every kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, with `<tori-dev>` replaced by its real path. Add every other file the worker needs to that line, so it opens them in one call. Then give the goal, the done predicate, file pointers, and the exact test and run commands that worked for you.
 - One worker owns code-coupled work (an approved plan, one fix) from start to finish, as the plan's Building section says. Fan out only for independent artifacts: audits, separate investigations, competing prototypes.
-- Do a bug fix or small change yourself. A small change's only worker is the proof; a fix has one only on a trigger in `fix` step 5.
+- Do a bug fix or small change yourself. A small change's only worker is the proof; a fix or speedup has one only on a trigger in its playbook.
 - Start fresh workers by default, for retries, follow-ups and verification. Resume one only when it holds costly state: its checkout, uncommitted changes, or a running process.
 - With no subagent tool, build it yourself; [`proof`](./playbooks/proof.md) says how the verdict works then.
 
