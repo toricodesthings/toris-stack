@@ -39,7 +39,7 @@ When the request is vague, write the likeliest goal as `Assumed: …` and go on.
 | [`research`](./playbooks/research.md) | A question only outside sources can answer: library or platform behavior, a known bug, a new or beta release |
 | [`plan`](./playbooks/plan.md) | New work: a feature, a capability, anything that adds behavior |
 | [`implement`](./playbooks/implement.md) | An approved plan, or a small change whose shape is already known |
-| [`fix`](./playbooks/fix.md) | A bug, however large; it never gets a plan |
+| [`fix`](./playbooks/fix.md) | A bug, however large, including content that jumps or a gesture that misbehaves; it never gets a plan |
 | [`refine`](./playbooks/refine.md) | Structure changes and behavior stays the same |
 | [`perf`](./playbooks/perf.md) | A one-off speedup tied to a measurement |
 | [`forensics`](./playbooks/forensics.md) | A failure or slowdown the source cannot explain; diagnose it from a live process or captured artifact |

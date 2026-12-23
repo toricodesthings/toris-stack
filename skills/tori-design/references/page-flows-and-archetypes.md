@@ -73,3 +73,19 @@ Never stretch prose or list rows edge-to-edge across ultrawide monitors; pick an
 
 1. **Switch routes on frame 1** with intent prefetching (`hover` / `pointerdown`); never block navigation on network fetches.
 2. **Never flash blank or `EmptyState` while loading.** Render a view-matched `Skeleton` inside the real shell header matching exact squircle radii, alcove/card heights, and column widths with a calm `2s` translucent shimmer so hydration produces **zero Cumulative Layout Shift (CLS)**.
+3. **Hold the space before the content arrives.** Never hide, fade or delay content to cover a jump. Movement the user just asked for is not a jump.
+
+| Arrives late | Hold its place with |
+| --- | --- |
+| Web font | A fallback `@font-face` with generated size overrides; preload the one font used first |
+| Image, video, embed | `width` and `height`, or `aspect-ratio`; size an avatar's wrapper, not its image |
+| A block that may not exist (banner, invites) | Decide on the server, or put it in an overlay or at the end; never insert it above content |
+| Filtered, sorted or paged rows | The old rows, until the new ones land |
+| Skeleton text | Boxes of the full `line-height`, as many rows as last time |
+| A label that changes (Save, Saving…) | Every label in one grid cell, the inactive ones `visibility: hidden` |
+| Bold on selection | A hidden bold copy that sets the width |
+| An error under a field | One line kept free for it |
+| A count that grows | `min-width` in `ch` for the largest likely value |
+| Session, theme or sidebar state | A cookie read on the server, or the inline `<head>` script |
+| A page that starts to scroll | `scrollbar-gutter: stable` on the element that scrolls |
+| New items above the reader | A "3 new" pill that inserts them on tap |
