@@ -22,6 +22,7 @@ You route the review; you never score it. The context that built the code carrie
 
 - **Given** (path, component, route, URL, PR number, branch, repo path, or a name like "the settings sheet"): review that.
 - **Empty:** review what is being built now. Take it from this conversation first, then from the current diff.
+- **Broad** ("all the design", "everything"): scripts cover all of it, eyes cover the most used. *All the design* is one `design` reviewer that scans every UI folder, measures every route, looks at up to six, and groups findings by cause, because one primitive can explain twenty. *Everything* runs `repo`, `design` when there is UI, and `code` on commits since the last tag. Routes nobody looked at go under **Not checked**.
 - **Unclear:** review the likeliest target and name it, with the other candidates, in the report's first line. A wrong guess costs one rerun. When the request also asks for fixes and two targets are equally likely, only review.
 
 `git diff --stat` plus the untracked file names is enough to route. Leave the diff itself and the source to the reviewer.

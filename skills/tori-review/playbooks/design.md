@@ -43,6 +43,8 @@ Pick the mode from the request and the state of the work:
 
 **Target:** the resolved target the kickoff names.
 
+**Focus:** a request about one concern scores only its dimensions and marks the rest `n/a`. Phone: 11 and 16, with shell §3 to §6. Loading: 16, with flows §3 and `--slow`. Spacing, type, color or copy: that dimension alone. Skip the effort table and cut list unless the focus is copy or effort.
+
 **States:** list every state the target has: first load and entrance, empty, loading, error, stale, offline, hover, focus, pressed, open and close of every overlay, reduced motion, light and dark, desktop and phone, touch, RTL if localized. A review that skips a state says so.
 
 ---
@@ -55,6 +57,7 @@ Pick the mode from the request and the state of the work:
    - It finds `design-contract.md` upward from the scan root, or takes `--contract <path>`. With one, it also reports undeclared tokens and colours, and prints each declared deviation it suppressed with its reason.
    - `--since <git ref>` reports only lines changed since that ref, so old findings in an unmigrated app don't drown the change.
 4. **Measure the render**, from a project with Playwright installed: `node <tori-review>/scripts/measure.mjs <url> --matrix`. It covers desktop and phone, light and dark.
+   - Add `--slow` for a page that loads data, fonts or images.
    - Add `--contract <path>` when the script can't find the contract, `--rtl` for a right-to-left app, and `--compare-skeleton <loading-url>` when the app has a loading route.
    - It discovers menu, dialog, popover, tab and `<details>` triggers from their semantics. Pass `--click <selector>` for a trigger that has none.
    - With no Playwright install but a Playwright MCP, run `node <tori-review>/scripts/measure.mjs --probe` and pass its output to the MCP's `browser_evaluate` as `() => (<output>)({ mode: "audit" })`. Wrap each click in `{ mode: "record-start" }` and `{ mode: "record-stop" }`. Never pass the raw `probe.js`: it has no thresholds and throws.

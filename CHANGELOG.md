@@ -7,6 +7,7 @@
 - `measure.mjs` checks slow cold loads (`--slow`), late shifts, restarting overlays and layout animation.
 - `--fail-on` accepts rule IDs.
 - `tori-review` has a `motion` review: what should not move, what moves badly and what changes in silence.
+- Broad asks like "review all the design" and one-concern asks like "it feels off on my phone" now have a defined scope.
 - The source scan flags unsized images and drags written to CSS variables.
 
 ### Fixed
