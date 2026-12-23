@@ -17,7 +17,7 @@ Every repo should teach a cold agent everything it needs in two reads, and every
 
 Pick your mode first, then load the sections the Files table names for it. Never work from memory of the rules.
 
-**Scope.** This skill decides *where* things live and *how* agent files are structured. `tori-agents-writing` (`../tori-agents-writing/SKILL.md`) decides how they are written. A repo's `developer-docs/MANIFESTO.md` decides *what* the product is and *why*. If a repo's own `AGENTS.md` disagrees with this skill, that is drift: report it, and don't quietly follow either one.
+**Scope.** This skill decides *where* things live and *how* agent files are structured. `tori-agents-writing` (`../tori-agents-writing/SKILL.md`) decides how they are written. A repo's root `MANIFESTO.md` decides *what* the product is and *why*. If a repo's own `AGENTS.md` disagrees with this skill, that is drift: report it, and don't quietly follow either one.
 
 ## Terms
 
@@ -42,12 +42,12 @@ Pick your mode first, then load the sections the Files table names for it. Never
 
 Full detail lives in `references/conventions.md` under the matching number.
 
-1. **`AGENTS.md` is agent truth; `README.md` is for humans.** Take rules from `AGENTS.md` only and never cross-link the two; read `../tori-agents-writing/SKILL.md` for prose craft.
+1. **`AGENTS.md` is agent truth, `MANIFESTO.md` the vision, `README.md` for humans.** Foundational guidance and gotchas go in `AGENTS.md`; the app's core vision, at a high level, goes in the root `MANIFESTO.md`, committed. Take rules from `AGENTS.md` only and never cross-link the two; read `../tori-agents-writing/SKILL.md` for prose craft.
 2. **Pointers, never copies.** Every `AGENTS.md` has a `CLAUDE.md` (`@AGENTS.md`) beside it; no `CONTEXT.md`, orphan pointers, or instructions in other tools' files (`.cursorrules`, `.claude/rules/`).
 3. **The waterfall.** Root → area → sub-folder (`SKILL.md` §4), each within word and token budgets.
 4. **The root is small.** Copy `assets/templates/AGENTS.root.md` (with `_Avoid_` terms, the 3-part gotcha bar, and exact shared sections).
 5. **Now, once.** Only what the agent can't learn from the code, each rule with its reason: current code, edited in place, one home per fact, zero stale paths, no caps or effort words.
-6. **`developer-docs/` holds every doc.** Git-ignored, uniform layout (`AGENTS.md`, `MANIFESTO.md`, `updates/`, `archive/`, optional `design/` and `map/`).
+6. **`developer-docs/` holds every private doc.** Git-ignored, uniform layout (`AGENTS.md`, `updates/`, `archive/`, optional `design/` and `map/`).
 7. **`tests/` mirrors the source.** Area `tests/` mirrors source paths; helpers in `support/`, data in `fixtures/`, never beside source.
 8. **Skills live at the repo root.** `.agents/skills/` with `.claude/skills/` symlinks; plugin skills git-ignored with no Claude entry.
 9. **Deterministic first.** Linter, formatter, `jscpd` ≤ 0.7%, repo lint plugin, `.tori-hooks.json`, wired CI/hooks, and deny rules for what can't be undone; strongest rung wins.
@@ -64,7 +64,7 @@ The first matching row wins.
 | Mode | When | Does |
 | --- | --- | --- |
 | **Align** | the request asks to change, fix, move or align a repo | Start from the plan of a `tori-review` repo review. With none, run `scan.mjs` and open `references/conventions.md` and `../tori-review/references/repo-checklist.md` in the same call, then work through the checklist. Then follow `SKILL.md` §5: the map comes first, each concern lands in its own commit, and the scan runs again. Finish the tooling too: install and declare a formatter and linter for every language (convention 9). |
-| **Set up** | a new repo | Explore existing files and configs first. Never overwrite: add what is missing, keep what exists, and list the differences in the reply. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `developer-docs/`), fill placeholders, install and declare a formatter and linter for every language (convention 9), scan. |
+| **Set up** | a new repo | Explore existing files and configs first. Never overwrite: add what is missing, keep what exists, and list the differences in the reply. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `MANIFESTO.md`, `.claude/settings.json`, and `developer-docs/` without `design/` and `map/`). Add a `README.md`, and a `CHANGELOG.md` with an empty `## [Unreleased]`. Fill every `{placeholder}`, or delete its line when nothing fits; write the vision from what the user said and the repo shows, and report it as `Assumed: …`. Then install and declare a formatter and linter for every language (convention 9), scan. |
 | **Add** | a new area, skill or `developer-docs/` folder | Explore existing files first and never overwrite one: list the differences instead. Place by `SKILL.md` §4, copy its template, update the parent's "Where to go", scan. |
 | **Follow** | otherwise (loaded mid-task) | Apply the conventions above to the change in hand: place files, tests and rules where they belong, compose primitives, keep functions to one goal, keep the gates green. No report. Moving or renaming existing files still goes through `SKILL.md` §5. |
 
@@ -126,6 +126,6 @@ Each level routes down and adds only what holds at that level. How nested files 
 1. **Inventory:** list every agent file (including `.claude/settings*.json` and other tools' instruction files), doc and test folder; classify as truth (`AGENTS.md`), pointer, human (`README.md`), private doc, or dead (propose `archive/`, never delete).
 2. **Find referrers first:** check links, backticked paths, symlinks, scripts, CI, `.claude/settings*`, lint configs, and sibling `../<repo>/` paths. Report outside consumers you could not check.
 3. **Map:** show a migration map (`Old → New | Role | Referrers | Risk`) and go on. Leave files with uncommitted work alone and list them. Stop only where the root **Autonomy** rule says to, and never delete an untracked file that has no copy.
-4. **Migrate:** check case-folded collisions first (macOS/Windows); use `git mv` for tracked files (copy → verify → remove for untracked); update all referrers and test imports in the same change. Add deny rules last, in one edit, because they apply as soon as the file is saved.
+4. **Migrate:** check case-folded collisions first (macOS/Windows); use `git mv` for tracked files (copy → verify → remove for untracked); update all referrers and test imports in the same change. Add deny rules last, in one edit, because they apply as soon as the file is saved. A manifesto leaving `developer-docs/` follows convention 10, because the move can publish it.
 5. **Verify:** re-run `scan.mjs`, repo gates (typecheck, lint, test), and walk test.
 6. **Reply:** moves applied, referrers updated, scan counts before → after, gate results, anything unmoved and why, and unconfirmed outside referrers.

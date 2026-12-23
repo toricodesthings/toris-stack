@@ -13,6 +13,8 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | # | Check | How |
 | --- | --- | --- |
 | 1 | No link between any `AGENTS.md` and any `README.md`, either way | scan `cross-link` |
+| 1 | `MANIFESTO.md` is at the root, committed and imported by the root `CLAUDE.md`, with no second copy in `developer-docs/` | scan `manifesto` |
+| 1 | The manifesto holds only the app's core vision, at a high level; guidance, commands and gotchas sit in `AGENTS.md` | read |
 | 2 | No orphan `CLAUDE.md`/`GEMINI.md`, no `CONTEXT.md` | scan `orphan-pointer`, `context-md` |
 | 2 | Each workflow folder's `AGENTS.md` has Inputs (with `Skip:`), Process, Outputs and Check | scan `contract` |
 | 2 | Each contract is true: its inputs are what the work needs and no more, its steps are followed, and its Check is one a person or script can do | read |
@@ -20,7 +22,7 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 4 | Root `AGENTS.md` exists, has every template section, shared sections word for word, ≤ 900 words | scan `root`, `root-sections`, `shared`, `budget`, `pointer` |
 | 4 | Root has ≤ 5 principles | scan `principles` |
 | 4 | Root covers who, where to go, terms (with `_Avoid_` synonyms on ambiguous terms), gotchas passing the 3-part bar (no superseded traps), commands and gates; no area rule sits in it | read |
-| 6 | `developer-docs/` exists, is git-ignored, has `AGENTS.md`, `MANIFESTO.md`, `updates/`, `archive/`; starters only in `_templates/` | scan `dev-docs` |
+| 6 | `developer-docs/` exists, is git-ignored, has `AGENTS.md`, `updates/`, `archive/`; starters only in `_templates/` | scan `dev-docs` |
 | 6 | No doc outside `developer-docs/`; committed files name its paths in backticks, never links | scan `stray-docs`, `dev-docs-link` |
 | 6 | Every link and Inputs path in `developer-docs/` resolves | scan `doc-links` |
 | 6 | **Code map** (when `map/` exists): no stale card, every `_index.md` current | scan `map` |
@@ -58,6 +60,7 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 3 | Parent lists this unit in one line under "Where to go"; this unit never restates its parent | scan `where-to-go` (child named) + read |
 | 3 | A sub-folder file has earned its place (rules true only inside it, and over-budget parent or often edited alone) | read |
 | 5 | Every backticked path exists | scan `stale-path` |
+| 5 | No template `{placeholder}` is left unfilled | scan `placeholder` |
 | 5 | No all-caps emphasis, effort words (`think hard`) or file trees in `AGENTS.md`, `CLAUDE.md` or a local `SKILL.md` | scan `legacy` |
 | 5 | Describes the code as it is now (no history, dates, plans); each fact in its nearest home; no cached script/tree inventories, no no-op truisms, positive framing, one-hop reader load, unambiguous sentences, zero AI slop (`tori-agents-writing`) | scan `unslop.mjs` + read |
 | 5 | Holds only what the agent can't learn from the code (`tori-agents-writing` §7, **Always-loaded agent files**): no stack or dependency lists, no folder tours, no step-by-step procedure that belongs in a skill, no fix for an older model's mistake (delete test); every rule gives its reason | read |

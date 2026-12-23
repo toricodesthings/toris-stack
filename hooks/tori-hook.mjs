@@ -32,7 +32,7 @@ const isScannable = (file, dir, root) =>
   UI_ONLY_EXT.has(extname(file)) || (SCRIPT_EXT.has(extname(file)) && hasDesignContract(dir, root));
 
 const REPO_TOUCHED =
-  /(^|\/)(AGENTS|CLAUDE)\.md$|^developer-docs\/|^\.github\/|^\.claude\/|^\.oxlintrc|^\.jscpd\.json|^package\.json|^plugin\.json|^hooks\.json|^\.tori-hooks\.json|^skills\//;
+  /(^|\/)(AGENTS|CLAUDE)\.md$|^MANIFESTO\.md$|^developer-docs\/|^\.github\/|^\.claude\/|^\.oxlintrc|^\.jscpd\.json|^package\.json|^plugin\.json|^hooks\.json|^\.tori-hooks\.json|^skills\//;
 
 const posix = (p) => p.split(sep).join("/");
 const runCmd = (cmd, args, cwd) =>
@@ -193,18 +193,26 @@ function writeSessionBase(dataDir, sessionId, root) {
   } catch {}
 }
 
+// Repos aligned before the manifesto moved to the root still keep it in developer-docs/.
+function findManifesto(root) {
+  if (existsSync(join(root, "MANIFESTO.md")) && existsSync(join(root, "AGENTS.md")))
+    return "MANIFESTO.md";
+  const old = "developer-docs/MANIFESTO.md";
+  return isToriRepo(root) && existsSync(join(root, old)) ? old : null;
+}
+
 function handleSessionStart(payload, portable) {
   if (!portable) return;
   const cwd = payload?.cwd ? resolve(payload.cwd) : process.cwd();
   const root = gitRoot(cwd) ?? cwd;
   const parts = [];
-  const manifesto = join(root, "developer-docs/MANIFESTO.md");
-  if (isToriRepo(root) && existsSync(manifesto)) {
-    const body = readFileSync(manifesto, "utf8").trim();
+  const manifesto = findManifesto(root);
+  if (manifesto) {
+    const body = readFileSync(join(root, manifesto), "utf8").trim();
     parts.push(
       body.length <= 1500
-        ? `Binding golden rules (developer-docs/MANIFESTO.md):\n${body}`
-        : "Read developer-docs/MANIFESTO.md (git-ignored) before user-visible or breaking changes.",
+        ? `The app's core vision, binding (${manifesto}):\n${body}`
+        : `Read ${manifesto} before user-visible or breaking changes.`,
     );
   }
   const contract = findContractUp(cwd, root);

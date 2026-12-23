@@ -21,17 +21,19 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 
 // Severity of each finding id, shared by the report in tori-review/playbooks/repo.md (never copy this table).
 export const SEVERITY = {
-  Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
-  Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives", "contract", "doc-links", "map"],
+  Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans", "manifesto"],
+  Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives", "contract", "doc-links", "map", "placeholder"],
   Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files", "hook-config"],
 };
 // A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings and a broken hook config are Major, wireframe-kit warnings are Minor;
+// a manifesto still in developer-docs/ is Minor, so repos aligned before the move keep passing until they are realigned;
 // an unprotected .env is a Blocker (secret leaks into the transcript); a git-ignored directive file is Minor (local only).
 const severityOf = (id, msg, level) => (id === "wireframe-kit" && level === "warn" ? "Minor"
   : id === "deny" && /\.env/.test(msg) ? "Blocker"
   : id === "directives" && /git-ignored/.test(msg) ? "Minor"
   : id === "gates" && level === "warn" ? "Major"
   : id === "hook-config" && /^broken/.test(msg) ? "Major"
+  : id === "manifesto" && level === "warn" ? (/^still in/.test(msg) ? "Minor" : "Major")
   : id === "budget" ? (/^\d+ words \(root/.test(msg) ? "Major" : "Minor")
   : id === "pnpm" ? (/lockfile/.test(msg) ? "Blocker" : "Minor")
   : Object.keys(SEVERITY).find((k) => SEVERITY[k].includes(id)) ?? "Minor");
@@ -441,6 +443,55 @@ const sections = (text) => {
 };
 const SHARED = [...sections(TEMPLATE)].filter(([, body]) => !body.includes("{"));
 
+// Every backticked token in an AGENTS.md that reads as a file or folder path.
+const PATH_EXT = /\.(ts|tsx|js|mjs|cjs|svelte|rs|md|json|jsonc|css|toml|ya?ml|py|sh|html|sql|txt|lock)$/;
+function* namedPaths(text) {
+  for (const [, raw] of stripFences(text).matchAll(/`([^`\n]+)`/g)) {
+    const p = raw.replace(/(:\d+(-\d+)?|#L\d+.*)$/, "").replace(/\/$/, "");
+    if (!p || /[\s*<>{}$|,…[\]=]/.test(p) || /^[@#/-]|:\/\/|\b(X\.Y\.Z|NN)\b|^(text|application|image|audio|video)\//.test(p)) continue;
+    if (!(p.includes("/") || PATH_EXT.test(p)) || /^\.\w+$/.test(p) || !p.split("/").every((s) => /^[\w.@-]+$/.test(s))) continue;
+    yield p;
+  }
+}
+
+// The templates a repo fills in place; _templates/ holds starters that keep their blanks.
+const TEMPLATE_DIR = join(HERE, "../assets/templates");
+const FILLED = new Map(readdirSync(TEMPLATE_DIR, { recursive: true }).map((f) => posix(String(f)))
+  .filter((f) => f.endsWith(".md") && !f.includes("_templates/"))
+  .map((f) => [f, readFileSync(join(TEMPLATE_DIR, f), "utf8")]));
+const TEMPLATE_PATHS = new Map([...FILLED].filter(([f]) => f.startsWith("developer-docs/")).map(([f, text]) => [f, new Set(namedPaths(text))]));
+
+// [placeholder] A blank with a space in it is unmistakable. A one-word blank such as {area} also needs its template neighbours, so a route's {area} never matches.
+const BLANKS = new Map([...FILLED.values()].flatMap((text) => text.split("\n")).flatMap((line) =>
+  [...line.matchAll(/\{[^{},][^{}]*\}/g)].filter(([b]) => !/^\{\w+(,\w+)+\}$/.test(b))
+    .map((m) => [/\s/.test(m[0]) ? m[0] : line.slice(Math.max(0, m.index - 3), m.index + m[0].length + 3), m[0]])));
+export const unfilledBlanks = (text) => {
+  const prose = stripFences(text);
+  return [...new Set([...BLANKS].filter(([shape]) => prose.includes(shape)).map(([, blank]) => blank))];
+};
+function checkPlaceholders(has, read, agents, add) {
+  const files = [...agents.filter((a) => !a.includes("_templates/")), "MANIFESTO.md", "developer-docs/map/_meta/schema.md"].filter(has);
+  for (const f of files) {
+    const left = unfilledBlanks(read(f));
+    if (left.length) add("error", "placeholder", f, `${left.length} template blank(s) unfilled, e.g. ${left[0].slice(0, 60)}: fill each one, or delete its line when nothing fits`);
+  }
+}
+
+// [manifesto] the vision is committed at the root and loaded; repos aligned before that keep it in developer-docs/ until they are realigned
+const OLD_MANIFESTO = "developer-docs/MANIFESTO.md";
+function checkManifesto(has, read, ignoredSet, add) {
+  const names = (f, text) => has(f) && read(f).includes(text);
+  if (!has("MANIFESTO.md")) {
+    // A clone has no developer-docs/, so the root files say which layout the repo uses.
+    if (has(OLD_MANIFESTO) || ["AGENTS.md", "CLAUDE.md"].some((f) => names(f, OLD_MANIFESTO))) add("warn", "manifesto", OLD_MANIFESTO, "still in developer-docs/: move the vision to a committed root MANIFESTO.md (tori-repo convention 10; the move can publish it)");
+    else add("error", "manifesto", "MANIFESTO.md", "missing: the root MANIFESTO.md holds the app's core vision");
+    return;
+  }
+  if (ignoredSet(["MANIFESTO.md"]).size) add("error", "manifesto", "MANIFESTO.md", "git-ignored: commit it, or a clone and a cloud agent never see it");
+  if (!has("CLAUDE.md") || !/^@(\.\/)?MANIFESTO\.md\s*$/m.test(read("CLAUDE.md"))) add("warn", "manifesto", "CLAUDE.md", "does not import @MANIFESTO.md, so Claude Code never loads the vision");
+  if (has(OLD_MANIFESTO)) add("warn", "manifesto", OLD_MANIFESTO, "a second manifesto beside the root one: keep it only as developer-docs/archive/MANIFESTO.md");
+}
+
 // [contract] a workflow folder's AGENTS.md is its ICM contract; links.py resolves paths only under a real "## Inputs"
 const CONTRACT = ["Inputs", "Process", "Outputs", "Check"];
 function checkContracts(has, read, add) {
@@ -551,7 +602,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     // [root-sections] the placeholder sections too; [principles] at most five
     for (const head of sections(TEMPLATE).keys()) if (!mine.has(head) && !SHARED.some(([h]) => h === head)) add("error", "root-sections", "AGENTS.md", `missing section "## ${head}" (copy its heading from the tori-repo template)`);
     const principles = (mine.get("Principles") ?? "").split("\n").filter((l) => /^\s*(-|\*|\d+\.)\s/.test(l)).length;
-    if (principles > 5) add("warn", "principles", "AGENTS.md", `${principles} principles (≤ 5): the rest are gotchas, or belong in the manifesto`);
+    if (principles > 5) add("warn", "principles", "AGENTS.md", `${principles} principles (≤ 5): the rest are gotchas, or area rules`);
   } else add("error", "root", ".", "no root AGENTS.md");
 
   // [legacy] every instruction file a cold agent loads
@@ -576,14 +627,14 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     else if (!ignoredSet(["developer-docs/"]).size) add("error", "dev-docs", "developer-docs/", "not git-ignored: it must never be committed");
   } else {
     if (!ignoredSet(["developer-docs/"]).size) add("error", "dev-docs", "developer-docs/", "not git-ignored: it must never be committed");
-    for (const req of ["AGENTS.md", "MANIFESTO.md", "updates", "archive"]) if (!has(`developer-docs/${req}`)) add("error", "dev-docs", `developer-docs/${req}`, "missing");
+    for (const req of ["AGENTS.md", "updates", "archive"]) if (!has(`developer-docs/${req}`)) add("error", "dev-docs", `developer-docs/${req}`, "missing");
     for (const t of files.filter((f) => f.startsWith("developer-docs/") && basename(f) === "TEMPLATE.md" && !frozen(f))) add("warn", "dev-docs", t, "blank starters live in developer-docs/_templates/");
   }
   if (has("docs")) add(ignoredSet(["docs/"]).size ? "error" : "warn", "stray-docs", "docs/", "docs live only in developer-docs/");
-  const committedMd = git(["ls-files", "*.md"]).split("\n").filter((f) => f && !f.startsWith("developer-docs/"));
+  const committedMd = git(["ls-files", "*.md"]).split("\n").filter((f) => f && has(f) && !f.startsWith("developer-docs/"));
   for (const f of committedMd) if (/\]\((?!.*assets\/templates\/developer-docs\/)[^)]*developer-docs\//.test(readFileSync(join(root, f), "utf8"))) add("error", "dev-docs-link", f, "links into developer-docs/; name the path in backticks instead");
   const areaRoots = new Set(agents.map(dirOf));
-  const strays = files.filter((f) => f.endsWith(".md") && !f.startsWith("developer-docs/") && !ALLOWED_MD.has(basename(f)) && (areaRoots.has(dirOf(f)) || /(^|\/)docs\//.test(f)));
+  const strays = files.filter((f) => f.endsWith(".md") && f !== "MANIFESTO.md" && !f.startsWith("developer-docs/") && !ALLOWED_MD.has(basename(f)) && (areaRoots.has(dirOf(f)) || /(^|\/)docs\//.test(f)));
   const straysIgnored = ignoredSet(strays);
   for (const f of strays) if (!straysIgnored.has(f)) add("warn", "stray-docs", f, "a doc outside developer-docs/");
 
@@ -618,14 +669,11 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   // [stale-path]
   const known = new Set();
   for (const p of [...files, ...dirs]) for (const q of [p, p.replace(/\.[^./]+$/, "")]) { const s = q.split("/"); for (let i = 0; i < s.length; i++) known.add(s.slice(i).join("/")); }
-  const EXT = /\.(ts|tsx|js|mjs|cjs|svelte|rs|md|json|jsonc|css|toml|ya?ml|py|sh|html|sql|txt|lock)$/;
   for (const a of agents) {
     const missing = new Set();
-    for (const [, raw] of stripFences(read(a)).matchAll(/`([^`\n]+)`/g)) {
-      const p = raw.replace(/(:\d+(-\d+)?|#L\d+.*)$/, "").replace(/\/$/, "");
-      if (!p || /[\s*<>{}$|,…[\]=]/.test(p) || /^[@#/-]|:\/\/|\b(X\.Y\.Z|NN)\b|^(text|application|image|audio|video)\//.test(p)) continue;
-      if (ciNoDevDocs && p.startsWith("developer-docs/")) continue;
-      if (!(p.includes("/") || EXT.test(p)) || /^\.\w+$/.test(p) || !p.split("/").every((s) => /^[\w.@-]+$/.test(s))) continue;
+    for (const p of namedPaths(read(a))) {
+      // A path the developer-docs templates name may be optional (design/, map/); their own checks cover the required ones.
+      if ((ciNoDevDocs && p.startsWith("developer-docs/")) || TEMPLATE_PATHS.get(a)?.has(p)) continue;
       if (existsSync(resolve(root, dirOf(a), p)) || existsSync(resolve(root, p)) || known.has(p.replace(/^(\.\.?\/)+/, ""))) continue;
       missing.add(p);
     }
@@ -739,6 +787,8 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   checkDirectives(root, has, read, files, ignoredSet, add);
   checkWireframeKit(root, has, read, files, add);
   checkContracts(has, read, add);
+  checkManifesto(has, read, ignoredSet, add);
+  checkPlaceholders(has, read, agents, add);
   checkDocScripts(root, has, files, add);
 
   // [skills]

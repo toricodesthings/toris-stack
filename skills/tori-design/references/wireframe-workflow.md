@@ -17,7 +17,7 @@
 Open items 1 to 4 in one call before writing a line of wireframe code; item 5 only when it applies:
 
 1. **tori-design** [`SKILL.md`](../SKILL.md), [`rework.md`](./rework.md) and the repo's `design-contract.md` (format: [`design-contract.md`](./design-contract.md)). If the repo has no `design-contract.md`, note it is missing and read the app's token file and primitives folder directly.
-2. **Repo doctrine:** `developer-docs/MANIFESTO.md` and `developer-docs/design/AGENTS.md`. Stop and name the rule if the request conflicts with either.
+2. **Repo doctrine:** the root `MANIFESTO.md` (`developer-docs/MANIFESTO.md` in a repo not yet realigned) and `developer-docs/design/AGENTS.md`. Stop and name the line if the request conflicts with either.
 3. **Real frontend inventory:** the app's primitives folder, shared components, token stylesheet, scene/atmosphere entry, and the kit's component catalogue. See [`start-brief.md`](./start-brief.md) for the inventory checklist, caption format and render matrix.
 4. **Option rules:** divergence axes and what follows the user's pick, in [`option-protocol.md`](./option-protocol.md), plus [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1.
 5. **Kit rules**, when creating, updating or migrating a kit, or merging an approved option: [`kit-architecture.md`](./kit-architecture.md).

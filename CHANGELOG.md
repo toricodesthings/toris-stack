@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- `tori-repo` puts `MANIFESTO.md` at the repo root, committed, for the app's core vision; rules stay in `AGENTS.md`.
+- Aligning a repo moves an old manifesto there, and shows you the text before it can become public.
+- Repos that still keep it in `developer-docs/` load it as before until you align them.
+- A correctly set up new repo now passes the repo scan.
+- The repo scan fails while a template blank such as `{One sentence: product and audience.}` is still unfilled.
 - `tori-review` `repo` no longer flags installed skills for being long.
 
 ## [1.3.2] - 2026-12-23

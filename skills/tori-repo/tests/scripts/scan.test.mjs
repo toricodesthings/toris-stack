@@ -1,23 +1,31 @@
 // Mirrors scripts/scan.mjs (convention 7). Run: node --test skills/tori-repo/tests/
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { SEVERITY, checkSkillDir, legacyIssues, planUnready, scan, skillFileIssues } from "../../scripts/scan.mjs";
+import { SEVERITY, checkSkillDir, legacyIssues, planUnready, scan, skillFileIssues, unfilledBlanks } from "../../scripts/scan.mjs";
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const TEMPLATES = join(SKILL, "assets/templates");
 const words = (n) => Array.from({ length: n / 10 }, () => "word word word word word word word word word word").join("\n");
+
+// What setup does to a template: drop a list item or row whose blank has no answer, fill the rest.
+const FILL_IN = ["AGENTS.md", "MANIFESTO.md", ...["", "updates/", "design/", "map/"].map((d) => `developer-docs/${d}AGENTS.md`), "developer-docs/map/_meta/schema.md"];
+const fill = (text) => text.split("\n").filter((l) => !(/^[-|]/.test(l) && unfilledBlanks(l).length))
+  .map((l) => unfilledBlanks(l).reduce((line, blank) => line.replace(blank, "Demo"), l)).join("\n");
 
 // A repo that passes every scan check, built from the templates; `files` overrides or adds paths (null deletes).
 function repo(files = {}) {
   const dir = mkdtempSync(join(tmpdir(), "tori-repo-"));
   cpSync(join(TEMPLATES, "developer-docs"), join(dir, "developer-docs"), { recursive: true });
   cpSync(join(TEMPLATES, "AGENTS.root.md"), join(dir, "AGENTS.md"));
-  cpSync(join(TEMPLATES, "CLAUDE.md"), join(dir, "CLAUDE.md"));
+  for (const f of ["CLAUDE.md", "MANIFESTO.md"]) cpSync(join(TEMPLATES, f), join(dir, f));
+  for (const f of FILL_IN) writeFileSync(join(dir, f), fill(readFileSync(join(dir, f), "utf8")));
+  writeFileSync(join(dir, "README.md"), "# Demo\n");
+  writeFileSync(join(dir, "CHANGELOG.md"), "# Changelog\n\n## [Unreleased]\n");
   cpSync(join(TEMPLATES, ".claude"), join(dir, ".claude"), { recursive: true });
   writeFileSync(join(dir, ".gitignore"), "developer-docs/\n");
   writeFileSync(join(dir, ".jscpd.json"), '{"threshold":0.7}\n');
@@ -33,9 +41,49 @@ function repo(files = {}) {
 const ids = (dir) => scan(dir).findings.map((f) => f.id);
 const area = (name) => `# ${name} — a job\n\nWhat it is.\n`;
 
-test("templates scaffold: a repo built from the templates has no error", () => {
-  const errors = scan(repo()).findings.filter((f) => f.level === "error");
-  assert.deepEqual(errors, []);
+test("a repo set up from the templates passes --fail-on major, with or without the optional folders", () => {
+  const optional = { design: { "developer-docs/design": null }, map: { "developer-docs/map": null } };
+  for (const files of [{ ...optional.design, ...optional.map }, optional.design, optional.map, {}]) {
+    assert.deepEqual(scan(repo(files)).findings.filter((f) => f.severity !== "Minor"), []);
+  }
+});
+
+test("stale-path still flags what a developer-docs template does not name", () => {
+  const dir = repo();
+  const file = join(dir, "developer-docs/AGENTS.md");
+  writeFileSync(file, `${readFileSync(file, "utf8")}\nSee \`gone/notes.md\`.\n`);
+  assert.deepEqual(find(dir, "stale-path").map((f) => f.msg), ["`gone/notes.md` matches no file or folder"]);
+});
+
+test("placeholder: a template blank fails the scan; a repo's own braces do not", () => {
+  const raw = (f) => readFileSync(join(TEMPLATES, f), "utf8");
+  const area1 = { "apps/a/AGENTS.md": raw("AGENTS.area.md"), "apps/a/CLAUDE.md": "@AGENTS.md\n" };
+  const got = find(repo({ "AGENTS.md": raw("AGENTS.root.md"), "MANIFESTO.md": raw("MANIFESTO.md"), ...area1 }), "placeholder");
+  assert.deepEqual(got.map((f) => [f.where, f.level, f.severity]).sort(), ["AGENTS.md", "MANIFESTO.md", "apps/a/AGENTS.md"].map((f) => [f, "error", "Major"]));
+  assert.deepEqual(unfilledBlanks("| API | `{area}/AGENTS.md` |"), ["{area}"]);
+  const own = "Call `/users/{id}/{Name}`, /v1/{area}/{port} or `src/{tasks,ai/tools}/AGENTS.md`; return `{ data }` and `{ changed, undo }`.\n```\n# {Name} — repo rules\n```\n";
+  assert.deepEqual(unfilledBlanks(own), []);
+  assert.deepEqual(find(repo({ "developer-docs/_templates/AGENTS.md": raw("AGENTS.area.md") }), "placeholder"), []);
+});
+
+test("manifesto: committed at the root and imported; the old place stays Minor until realigned", () => {
+  const seen = (files, opts) => scan(repo(files), opts).findings.filter((f) => f.id === "manifesto").map((f) => `${f.severity} ${f.where}`);
+  const old = { "MANIFESTO.md": null, "CLAUDE.md": "@AGENTS.md\n@developer-docs/MANIFESTO.md\n", "developer-docs/MANIFESTO.md": "# Manifesto\n" };
+  assert.deepEqual(seen({}), []);
+  assert.deepEqual(seen({ "MANIFESTO.md": null }), ["Blocker MANIFESTO.md"]);
+  assert.deepEqual(seen(old), ["Minor developer-docs/MANIFESTO.md"]);
+  assert.deepEqual(seen({ ...old, "developer-docs": null }, { ci: true }), ["Minor developer-docs/MANIFESTO.md"]);
+  assert.deepEqual(seen({ "developer-docs/MANIFESTO.md": "# Manifesto\n" }), ["Major developer-docs/MANIFESTO.md"]);
+  assert.deepEqual(seen({ "developer-docs/archive/MANIFESTO.md": "# Manifesto\n" }), []);
+  assert.deepEqual(seen({ "CLAUDE.md": "@AGENTS.md\n" }), ["Major CLAUDE.md"]);
+  assert.deepEqual(seen({ ".gitignore": "developer-docs/\nMANIFESTO.md\n" }), ["Blocker MANIFESTO.md"]);
+});
+
+test("a tracked doc deleted but not yet committed does not crash the scan", () => {
+  const dir = repo({ "notes.md": "# Notes\n" });
+  execFileSync("git", ["-C", dir, "add", "notes.md"]);
+  unlinkSync(join(dir, "notes.md"));
+  assert.doesNotThrow(() => scan(dir));
 });
 
 test("developer-docs files are areas; pkg/ is scanned; heading needs an em-dash", () => {
@@ -57,7 +105,7 @@ test("no root AGENTS.md is `root`, not `pointer`", () => {
 test("root-sections and principles", () => {
   const dir = repo();
   const root = readFileSync(join(dir, "AGENTS.md"), "utf8");
-  writeFileSync(join(dir, "AGENTS.md"), root.replace("## Gotchas", "## Traps").replace("- {At most five repo-wide rules absent from the manifesto, each with its reason.}", "- a\n- b\n- c\n- d\n- e\n- f"));
+  writeFileSync(join(dir, "AGENTS.md"), root.replace("## Gotchas", "## Traps").replace("## Principles\n", "## Principles\n\n- a\n- b\n- c\n- d\n- e\n- f"));
   const got = ids(dir);
   assert.ok(got.includes("root-sections") && got.includes("principles"));
 });

@@ -11,7 +11,7 @@ The twelve conventions from `SKILL.md`, one section each. `assets/templates/` ho
 3. The waterfall
 4. The root is small
 5. Now, once
-6. `developer-docs/` holds every doc
+6. `developer-docs/` holds every private doc
 7. `tests/` mirrors the source
 8. Skills live at the repo root
 9. Deterministic first
@@ -42,7 +42,8 @@ These conventions adapt ICM (Interpretable Context Methodology: folder structure
 ```
 <repo>/
 ├─ AGENTS.md            root rules + shared sections
-├─ CLAUDE.md            @AGENTS.md + @developer-docs/MANIFESTO.md
+├─ CLAUDE.md            @AGENTS.md + @MANIFESTO.md
+├─ MANIFESTO.md         the app's core vision, committed
 ├─ README.md            human GitHub page
 ├─ CHANGELOG.md         ## [Unreleased] on top
 ├─ .claude/settings.json  deny and ask rules for what can't be undone
@@ -56,7 +57,6 @@ These conventions adapt ICM (Interpretable Context Methodology: folder structure
    ├─ AGENTS.md         plans, design, changelog, releasing
    ├─ CLAUDE.md         @AGENTS.md
    ├─ README.md         human start page
-   ├─ MANIFESTO.md      binding golden rules: what and why
    ├─ <SPEC>.md         optional deep spec (e.g. MASCOT.md)
    ├─ updates/          AGENTS.md + X.Y.Z.md plans in flight
    ├─ archive/X.Y.Z/    shipped plans, frozen
@@ -74,9 +74,12 @@ In a single-app repo (no `apps/`), the areas are the top-level source folders th
 | File | Reader | Holds |
 | --- | --- | --- |
 | `AGENTS.md` | agents | terse rules about the code as it is now |
+| `MANIFESTO.md` (root only) | both | the app's core vision, at a high level: who it is for, what it stands for, what it will never become |
 | `README.md` | humans | what it is, how to run it, written as prose |
-| `developer-docs/*` | both | plans, design, manifesto: private, never committed |
+| `developer-docs/*` | both | plans, design, notes: private, never committed |
 
+- **Vision or guidance:** `MANIFESTO.md` says what the app is and why; `AGENTS.md` says how to work on it. A rule about code, a command, a trap or a term belongs in `AGENTS.md`, even when it serves the vision. Every session loads both, so keep the manifesto to one short page.
+- The root `MANIFESTO.md` is committed, so a clone, a cloud agent and CI all get it, and the root `CLAUDE.md` imports it [`manifesto`].
 - An agent never reads a `README.md` for context, including `developer-docs/README.md`. Anything an agent needs goes in `developer-docs/AGENTS.md`.
 - For writing voice (`AGENTS.md` vs humanized `README.md`), Diátaxis modes, sentence clarity, reader load, positive framing, anti-slop and pruning, read `../../tori-agents-writing/SKILL.md`.
 - No Markdown link from an `AGENTS.md` to a README, or the other way round [`cross-link`]. Mentioning the word is fine.
@@ -84,7 +87,7 @@ In a single-app repo (no `apps/`), the areas are the top-level source folders th
 
 ## 2. Pointers, never copies
 
-- Every `AGENTS.md` has a `CLAUDE.md` beside it [`pointer`]. Its first line is `@AGENTS.md`. Any further line is another `@`-import that the `AGENTS.md` also names (the root's `@developer-docs/MANIFESTO.md`), so Claude gets it loaded for free while other agents still read it by name. Claude Code reads a bare `AGENTS.md` only when no `CLAUDE.md` exists, so the pointer is what keeps one file for every tool and lets the root import the manifesto.
+- Every `AGENTS.md` has a `CLAUDE.md` beside it [`pointer`]. Its first line is `@AGENTS.md`. Any further line is another `@`-import that the `AGENTS.md` also names (the root's `@MANIFESTO.md`), so Claude gets it loaded for free while other agents still read it by name. Claude Code reads a bare `AGENTS.md` only when no `CLAUDE.md` exists, so the pointer is what keeps one file for every tool and lets the root import the manifesto.
 - A `CLAUDE.md` or `GEMINI.md` with no `AGENTS.md` beside it is an orphan [`orphan-pointer`]. Either the content moves into a new `AGENTS.md`, or the file goes.
 - No `CONTEXT.md` [`context-md`]. A folder's contract is its `AGENTS.md`: tools load `AGENTS.md` automatically and never load `CONTEXT.md`. A workflow folder (`updates/`, `design/`, `map/`) keeps ICM's contract shape inside its `AGENTS.md`: **Inputs** (exact paths: what to load, then `Skip:` and what to leave unloaded), **Process** (numbered), **Outputs**, **Check**, each a `##` heading [`contract`].
 
@@ -105,10 +108,10 @@ Copy `assets/templates/AGENTS.root.md`. Its sections:
 
 | Section | Holds | Source |
 | --- | --- | --- |
-| title + first paragraph | the product in one sentence; the manifesto is binding | repo |
+| title + first paragraph | the product in one sentence; the manifesto's vision is binding | repo |
 | Where to go | task → `AGENTS.md` or skill | repo |
 | Terms | `- Product = \`code\` (_Avoid_: synonyms)` per line (multi-context monorepos may add area-level `## Terms`) | repo |
-| Principles | repo-wide rules absent from the manifesto, each with its reason (max 5 [`principles`]) | repo |
+| Principles | foundational rules for the whole repo, each with its reason (max 5 [`principles`]) | repo |
 | Gotchas | cross-area traps passing the 3-part bar: hard to reverse, surprising without context, real trade-off; delete when fixed | repo |
 | Commands and gates | dev and verify commands; what must pass | repo |
 | Working rules | how to change, commit, test and report here, each with its reason | **shared** |
@@ -121,19 +124,20 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 
 - `AGENTS.md` describes the code as it is today. A change that makes a line wrong fixes that line in the same change. Edit, don't append.
 - History, plans, dates and "we used to" stay out of it. They belong in `CHANGELOG.md` (each `[Unreleased]` bullet ≤ 120 characters [`changelog`]), `developer-docs/updates/` and `developer-docs/archive/`.
-- Every backticked path in an `AGENTS.md` must exist [`stale-path`]. A stale path is the first sign of drift.
+- Every backticked path in an `AGENTS.md` must exist [`stale-path`]. A stale path is the first sign of drift. The exception is a path the `developer-docs/` templates name themselves, such as `design/AGENTS.md` before the first design.
+- No template `{placeholder}` is left in an `AGENTS.md`, the manifesto or the map schema [`placeholder`]: fill it, or delete its line when nothing fits. Braces of the repo's own, such as a route's `{id}`, are fine.
 - One fact, one home: put it in the nearest `AGENTS.md` to the code it describes. Anywhere else, refer to it by path.
 - Hold only what the agent can't learn from the code, each rule with its reason in a short clause. The keep and cut lists are in `tori-agents-writing` §7 (**Always-loaded agent files**); honor its one-hop reader load.
 - No instruction habits written for older models [`legacy`]: all-caps emphasis, effort words (`think hard`), file trees. A step-by-step procedure that only some tasks need moves to a skill.
 - `AGENTS.md` is the only home for agent instructions [`directives`]: no `.cursorrules`, `.cursor/rules/`, `.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `.github/instructions/`, `.claude/rules/` or `CLAUDE.local.md`, and a `GEMINI.md` holds only `@`-imports. Move live rules into the nearest `AGENTS.md`.
-- Comments in code never carry rules. The best comment is the code's contract and types: a comment survives only for an unchangeable external constraint, a legal header or a `shortcut:` tag; internal rules move into types, tests or lint, and live in `AGENTS.md` or the manifesto.
+- Comments in code never carry rules. The best comment is the code's contract and types: a comment survives only for an unchangeable external constraint, a legal header or a `shortcut:` tag; internal rules move into types, tests or lint, and live in `AGENTS.md`.
 
-## 6. `developer-docs/` holds every doc
+## 6. `developer-docs/` holds every private doc
 
 - It is git-ignored [`dev-docs`], never committed, and always present locally. Search tools that respect `.gitignore` skip it, so read it by explicit path.
 - Committed files name its paths in backticks only, never as Markdown links [`dev-docs-link`].
-- Docs never live anywhere else: no `docs/`, no `apps/*/docs/`, no `PLAN.md` beside code [`stray-docs`]. Under source folders, the only Markdown files are `AGENTS.md`, `CLAUDE.md`, `README.md`, and product data such as prompt files.
-- Required: `AGENTS.md`, `MANIFESTO.md`, `updates/`, `archive/` [`dev-docs`]. Add `design/` with the first design iteration and `map/` with the first card. Never create either one empty. `architecture.md` holds the latest `tori-review` architecture report.
+- Docs never live anywhere else: no `docs/`, no `apps/*/docs/`, no `PLAN.md` beside code [`stray-docs`]. The root `MANIFESTO.md` is the one exception. Under source folders, the only Markdown files are `AGENTS.md`, `CLAUDE.md`, `README.md`, and product data such as prompt files.
+- Required: `AGENTS.md`, `updates/`, `archive/` [`dev-docs`]. Add `design/` with the first design iteration and `map/` with the first card. Never create either one empty. `architecture.md` holds the latest `tori-review` architecture report.
 - Every link and Inputs path inside it resolves [`doc-links`]. In `map/`, no card is stale and every `_index.md` matches its cards [`map`]. `scan.mjs` runs `links.py`, `stale.py` and `index.py` for both.
 - Blank starters live in `_templates/`, never as a `TEMPLATE.md` inside the shelf they fill [`dev-docs`].
 
@@ -210,6 +214,10 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 `SKILL.md` §5 is the protocol. For repo alignment, also:
 
 - Renaming `docs/` → `developer-docs/` also updates `.gitignore`, the root `CLAUDE.md` import, every `AGENTS.md` that names a doc path, and any `../<repo>/docs/` path in sibling repos.
+- **Manifesto to the root:** `developer-docs/MANIFESTO.md` was private, and a commit makes it readable by everyone who can read the repo.
+  1. Write the root `MANIFESTO.md` as the vision only (convention 1), and move its concrete rules to the root's Principles or Gotchas. Leave out anything not meant for the repo's readers.
+  2. In a public repo, or when you can't tell, show the user the new text, the moved rules included, and ask the user once before committing it. Until they agree, leave the old file and every path to it alone and align the rest.
+  3. Keep the original as `developer-docs/archive/MANIFESTO.md`, because git never had a copy. Update the `CLAUDE.md` import and every path that named it.
 - Moving tests updates their relative imports and any `include` globs in test configs (`vitest.config.*`). Then the test run proves the move.
 - Making a `CONTEXT.md` the folder's `AGENTS.md`: merge its contract into the existing `AGENTS.md` if there is one, add the `CLAUDE.md` pointer, and update every path that named it.
 - An old `_tools/` folder under `developer-docs/` or `map/` moves to `archive/` once nothing else references it.

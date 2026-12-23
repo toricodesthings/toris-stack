@@ -1,6 +1,6 @@
 # {Name} — repo rules for agents
 
-{One sentence: product and audience.} `developer-docs/MANIFESTO.md` holds the product's golden rules; when a request would break one, name the rule and stop.
+{One sentence: product and audience.} `MANIFESTO.md` holds the app's core vision; when a request works against it, name the line and stop.
 
 ## Where to go
 
@@ -15,7 +15,7 @@
 
 ## Principles
 
-- {At most five repo-wide rules absent from the manifesto, each with its reason.}
+- {At most five foundational rules for the whole repo, each with its reason.}
 
 ## Gotchas
 

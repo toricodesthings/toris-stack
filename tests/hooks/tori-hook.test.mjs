@@ -136,6 +136,17 @@ test("Agent Plugins 1.1 PreToolUse denies .env file.read and destructive shell v
   assert.equal(JSON.parse(badShell.stdout).decision, "deny");
 });
 
+test("SessionStart loads the root manifesto even in a clone, and the old place until a repo is realigned", () => {
+  const dir = makeUiRepo();
+  const context = () => JSON.parse(runHook(["--portable"], { hook_event_name: "SessionStart", cwd: dir }).stdout).additional_context;
+  assert.match(context(), /\(developer-docs\/MANIFESTO\.md\):[^]*Calm before power/);
+  writeFileSync(join(dir, "MANIFESTO.md"), "# Manifesto\n\nPlanning without guilt.\n");
+  assert.match(context(), /\(MANIFESTO\.md\):[^]*Planning without guilt/);
+  assert.doesNotMatch(context(), /Calm before power/);
+  rmSync(join(dir, "developer-docs"), { recursive: true });
+  assert.match(context(), /Planning without guilt/);
+});
+
 test("Agent Plugins 1.1 SessionStart, PostToolUse file.modify, and Stop loop guard via PLUGIN_DATA", () => {
   const dir = makeUiRepo();
   const dataDir = mkdtempSync(join(tmpdir(), "tori-plugin-data-"));

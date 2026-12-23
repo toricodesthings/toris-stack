@@ -4,7 +4,7 @@ One job: hold the implementation-ready plan for each upcoming release, one file 
 
 ## Inputs
 
-- Reference (every plan): `../_templates/update.md`, `../MANIFESTO.md`, the root `AGENTS.md`, and every area `AGENTS.md` the plan touches.
+- Reference (every plan): `../_templates/update.md`, `../../MANIFESTO.md`, the root `AGENTS.md`, and every area `AGENTS.md` the plan touches.
 - Reference (design work): the approved option under `../design/<subject>/final/<feature>/`.
 - Code: only the files the plan touches. A sweep across many files goes to a read-only subagent started with a fresh context window that returns paths and conclusions, not file contents.
 

@@ -38,6 +38,7 @@ const ALLOWED = [
   ["tori-dev/playbooks/fix.md", "Ask the user only when no command can reach the failure", "last resort"],
   ["tori-dev/playbooks/proof.md", "asks the user to run it in a fresh session", "last resort"],
   ["tori-repo/references/conventions.md", "until the user approves it on this machine", "irreversible"],
+  ["tori-repo/references/conventions.md", "ask the user once before committing it", "irreversible"],
   ["tori-repo/assets/templates/AGENTS.root.md", "Ask once, only before deploying", "irreversible"],
   ["tori-repo/assets/templates/developer-docs/updates/AGENTS.md", "Starts once the user approves the plan", "product"],
   ["tori-repo/assets/templates/developer-docs/design/AGENTS.md", "Only the user approves", "product"],

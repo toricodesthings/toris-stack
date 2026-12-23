@@ -1,12 +1,12 @@
 # developer-docs — private docs, plans and releasing
 
-Git-ignored and local only. Every doc of the repo lives here and nowhere else. `README.md` here is for the human; it is not a source of rules.
+Git-ignored and local only. Plans, design work and notes live here and nowhere else; the vision is `../MANIFESTO.md`. `README.md` here is for the human; it is not a source of rules.
 
 ## Where to go
 
 | If | Open |
 | --- | --- |
-| a change a user can see, or a breaking change | `MANIFESTO.md` (binding) |
+| a change a user can see, or a breaking change | `../MANIFESTO.md` (binding) |
 | writing a plan | `updates/AGENTS.md` |
 | a design iteration (wireframes, mascot, logo) | `design/AGENTS.md` |
 | what a change hits | `map/AGENTS.md` (if present) |
