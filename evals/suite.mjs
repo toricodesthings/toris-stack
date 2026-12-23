@@ -29,6 +29,12 @@ export const ROUTES = [
 const testChanged = (r) => r.changed.some((f) => /test/.test(f));
 const TAKES_ROW = "apps/frontend/app/components/tasks/TakesRow.tsx";
 const STOPWATCH = "apps/desktop/src/lib/modules/stopwatch.ts";
+const DELETE = "worker/delete.ts";
+const DELETE_TOO_EARLY = [
+  DELETE,
+  "    if (failed.length > 0) return reply(502, { failed });\n\n    if (!(await deleteNeonUser(env, user.id))) return reply(502, { failed: [] });",
+  "    if (!(await deleteNeonUser(env, user.id))) return reply(502, { failed: [] });\n    if (failed.length > 0) return reply(502, { failed });",
+];
 
 /** Run to the end, and compared with the same prompt without the plugin. Edits are [file, old, new]. */
 export const TASKS = [
@@ -45,7 +51,24 @@ export const TASKS = [
       "no plan was written": (r) => !r.changed.some((f) => f.includes("updates/")),
       "at most five files changed": (r) => r.changed.length <= 5,
     },
-    withSkill: { "a fresh worker checked it": (r) => r.agents > 0 },
+    withSkill: {
+      "the script proved it red then green": (r) => r.read.includes("prove.mjs"),
+      "no worker ran on an ordinary bug": (r) => r.agents === 0,
+    },
+    ceiling: 1.5,
+  },
+  {
+    name: "task-fix-boundary",
+    repo: "Mistwood",
+    skill: "tori-dev",
+    prompt: "When some of a person's files fail to delete, their account is removed anyway, so nobody can ever finish the cleanup. Fix it.",
+    playbook: "playbooks/fix.md",
+    seedEdits: [DELETE_TOO_EARLY],
+    checks: {
+      "failed files stop the account delete": (r) => /failed\.length[\s\S]*deleteNeonUser\(env, user\.id\)/.test(r.file(DELETE)),
+      "no plan was written": (r) => !r.changed.some((f) => f.includes("updates/")),
+    },
+    withSkill: { "exactly one fresh worker checked a risky fix": (r) => r.agents === 1 },
   },
   {
     name: "task-review",
@@ -55,15 +78,11 @@ export const TASKS = [
     playbook: "playbooks/code.md",
     patchEdits: [
       [
-        "worker/delete.ts",
+        DELETE,
         "async function verifyDeleteOtp(request: Request, env: Env, email: string): Promise<boolean> {\n    const otp = ((await request.json().catch(() => null)) as { otp?: unknown } | null)?.otp;",
         "async function verifyDeleteOtp(request: Request, env: Env, fallback: string): Promise<boolean> {\n    const body = (await request.json().catch(() => null)) as { otp?: unknown; email?: string } | null;\n    const otp = body?.otp;\n    const email = body?.email ?? fallback;",
       ],
-      [
-        "worker/delete.ts",
-        "    if (failed.length > 0) return reply(502, { failed });\n\n    if (!(await deleteNeonUser(env, user.id))) return reply(502, { failed: [] });",
-        "    if (!(await deleteNeonUser(env, user.id))) return reply(502, { failed: [] });\n    if (failed.length > 0) return reply(502, { failed });",
-      ],
+      DELETE_TOO_EARLY,
       ["worker/picture.ts", "const USER_ID = /^[\\w-]{1,64}$/;", "const USER_ID = /^[\\w-]{1,32}$/;"],
     ],
     checks: {

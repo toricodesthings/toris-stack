@@ -41,6 +41,15 @@ test("only new failures and a summed token rise past the limit are regressions",
   assert.equal(regressions([row("x", 200), row("y", 100)], saved).length, 2);
 });
 
+test("a task over its own ceiling fails even when the baseline was as heavy", () => {
+  const capped = (context) => ({ ...row("x", context, ["old"]), ceiling: 1.5 });
+  assert.deepEqual(regressions([capped(75)], saved), []);
+  const over = regressions([capped(100)], saved);
+  assert.equal(over.length, 2);
+  assert.match(over[0], /context is 2\.00x no skill, over the 1\.5x ceiling/);
+  assert.deepEqual(regressions([capped(100)], {}), [], "no plain run to compare with");
+});
+
 test("the report compares with the saved run without the plugin", () => {
   assert.match(report([row("x", 200)], saved), /\| x \| opus \| 1\/1 \| 200k \$0\.20 \| 50k \$0\.05 \| 4\.00x \| 2\.00x \| 2026-12-22 \|/);
 });

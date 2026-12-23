@@ -23,7 +23,7 @@ With no flags, runs only the cases whose skill changed since evals/baseline.json
   --plain   run tasks again without the plugin; otherwise the saved numbers are reused
   --save    write the results to evals/baseline.json; needs committed skills
 Results go to evals/results/<date>_<time>_<harness>/, listed in evals/results/README.md.
-Exit: 0 no regression, 1 usage error or stopped early, 2 a new failure or token use past the limit.
+Exit: 0 no regression, 1 usage error or stopped early, 2 a new failure, or tokens past the limit or a task's ceiling.
 Runs spend your own Claude or Google plan, or API key; --budget (dollars per run) only limits Claude. Needs bwrap (Linux) and the repos in evals/suite.mjs beside this one
 (or under TORI_EVAL_REPOS). They are only read, at a pinned commit. CLAUDE_BIN and AGY_BIN name a binary that is not found.`;
 
@@ -192,7 +192,7 @@ async function runCase(job) {
   if (neverRan(trace)) throw new Error(`${id} did not run: ${trace.reply || err || "no output"}`);
   const { cost, context, output, calls, errors, agents, denied } = trace;
   const row = { date: NOW.date, harness: harness.name, version: VERSIONS[harness.name], model, name: test.name, arm, commit: COMMIT, seconds: Math.round((Date.now() - started) / 1000), context, output, cost, calls, errors, agents, denied };
-  return { ...row, ...(grade ? gradeTask({ test, trace, cwd, grade, before, withSkill }) : gradeRoute(test, events)) };
+  return { ...row, ...(test.ceiling && { ceiling: test.ceiling }), ...(grade ? gradeTask({ test, trace, cwd, grade, before, withSkill }) : gradeRoute(test, events)) };
 }
 
 const rows = [];

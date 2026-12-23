@@ -74,7 +74,17 @@ export function routeFailures(test, got) {
 export const keyOf = (row) => `${row.harness}.${row.model}.${row.arm}.${row.name}`;
 const sum = (rows, field) => rows.reduce((total, row) => total + row[field], 0);
 
-/** Newly failing checks, and any model whose task tokens or cost grew past the limit over the same tasks. */
+/** Tasks that name a ceiling, against the same prompt without the plugin. The baseline cannot excuse these. */
+function overCeiling(rows, baseline) {
+  const now = Object.fromEntries(rows.map((row) => [keyOf(row), row]));
+  return rows.filter((row) => row.arm === "skill" && row.ceiling).flatMap((row) => {
+    const plainKey = keyOf({ ...row, arm: "plain" });
+    const plain = now[plainKey] ?? baseline[plainKey];
+    return ["context", "cost"].filter((field) => plain?.[field] && row[field] / plain[field] > row.ceiling).map((field) => `${keyOf(row)}: ${field} is ${(row[field] / plain[field]).toFixed(2)}x no skill, over the ${row.ceiling}x ceiling`);
+  });
+}
+
+/** Newly failing checks, any task over its own ceiling, and any model whose task tokens or cost grew past the limit over the same tasks. */
 export function regressions(rows, baseline) {
   const known = rows.filter((row) => row.arm === "skill" && baseline[keyOf(row)]);
   const broken = known.flatMap((row) => {
@@ -90,7 +100,7 @@ export function regressions(rows, baseline) {
       return ratio > TOKEN_LIMIT ? [`${group}: ${field} is ${ratio.toFixed(2)}x the baseline over ${now.length} task(s)`] : [];
     });
   });
-  return [...broken, ...heavier];
+  return [...broken, ...overCeiling(rows, baseline), ...heavier];
 }
 
 const times = (a, b) => (b ? `${(a / b).toFixed(2)}x` : "-");

@@ -7,6 +7,7 @@ Checks that each skill routes correctly and what it costs in tokens, on Sonnet a
 1. After a major change to a router or playbook, run `node evals/run.mjs --dry`: free, and lists only the cases whose skill changed.
 2. Run `node evals/run.mjs`. It ends with a Markdown table and exits `0` clean, `1` stopped early, `2` regression.
 3. On exit `2`, rerun just the flagged cases with `--case a,b`. One task can vary up to 2x between runs, so fix only what fails twice.
+   - A task with a `ceiling` in `suite.mjs` also fails when its tokens or cost pass that multiple of the same prompt without the plugin, whatever the baseline says.
 4. Once the change is committed and accepted, save its numbers with `--save`. Never save to silence a regression.
 
 Skip it for wording fixes, scripts with their own tests, and anything outside `skills/`.
