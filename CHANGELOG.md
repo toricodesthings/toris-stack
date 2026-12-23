@@ -6,6 +6,7 @@
 
 - `measure.mjs` checks slow cold loads (`--slow`), late shifts, restarting overlays and layout animation.
 - `--fail-on` accepts rule IDs.
+- `you-get-me` names the movement you describe in everyday words.
 - Design options must differ, say their cost and work fully; kits can flip between them with keys.
 - `tori-dev` `perf` covers motion that stutters.
 - Phone guidance for field keyboards, `theme-color`, touch surfaces and what only a real phone shows.
