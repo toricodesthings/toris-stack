@@ -442,3 +442,13 @@ test("--fail-on takes rule IDs: exit 2 only when one of them was found, 1 for an
   assert.equal(run("layout.cls,motion.restarts"), 0);
   assert.equal(run("layout.nope"), 1);
 });
+
+test("backbone.css: a sheet closed mid-opening does not jump", () => {
+  const head = `<link rel="stylesheet" href="${pathToFileURL(BACKBONE).href}"><style>#sheet { position: fixed; inset: auto 0 0; height: 400px; } #sheet[data-state="closed"] { pointer-events: none; }</style>`;
+  const page = `<button id="b" type="button">Open</button><div id="sheet" role="dialog" class="surface-dialog sheet-up" hidden></div>
+<script>b.onclick = () => { sheet.dataset.state = "open"; sheet.hidden = false; };
+addEventListener("keydown", (e) => { if (e.key === "Escape") sheet.dataset.state = "closed"; });</script>`;
+  const res = measureIds(page, { head, args: ["--click", "#b"] });
+  assert.ok(!res.ids.has("motion.restarts"), res.stdout);
+  assert.doesNotMatch(res.stdout, /not checked: interruption/);
+});

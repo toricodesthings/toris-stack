@@ -11,6 +11,7 @@
   color-scheme: dark light;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 
   --font-sans: "Sora Variable", "Sora", system-ui, -apple-system, sans-serif;
   --font-display: "Outfit Variable", "Outfit", system-ui, -apple-system, sans-serif;
@@ -812,20 +813,25 @@ button:disabled,
 /* --------------------------------------------------------------------------
    6. Sheet Trajectories, Scroll Edge Masks, Safe Areas & Z-Layers
    -------------------------------------------------------------------------- */
-.sheet-up[data-state="open"] {
-  animation: sheet-up-in var(--sheet-in) both;
+/* A transition, so closing a sheet that is still opening turns around where it is. */
+.sheet-up {
+  translate: 0 0;
+  transition: translate var(--sheet-in);
 }
-.sheet-up[data-state="closed"] {
-  animation: sheet-up-out var(--sheet-out) forwards;
-}
-@keyframes sheet-up-in {
-  from {
+@starting-style {
+  .sheet-up {
     translate: 0 100%;
   }
 }
-@keyframes sheet-up-out {
+/* Radix unmounts on animationend, so closing also runs a keyframe that moves nothing. */
+.sheet-up[data-state="closed"] {
+  translate: 0 100%;
+  transition: translate var(--sheet-out);
+  animation: sheet-stay var(--sheet-out) forwards;
+}
+@keyframes sheet-stay {
   to {
-    translate: 0 100%;
+    visibility: visible;
   }
 }
 
@@ -841,18 +847,36 @@ button:disabled,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion="full"]) :is(.sheet-up, .morph-surface) {
+  :root:not([data-motion="full"]) .morph-surface {
     animation-name: calm-in;
   }
-  :root:not([data-motion="full"]) :is(.sheet-up, .morph-surface)[data-state="closed"] {
+  :root:not([data-motion="full"]) .morph-surface[data-state="closed"] {
     animation-name: calm-out;
   }
+  :root:not([data-motion="full"]) .sheet-up {
+    translate: 0 0;
+    transition: none;
+    animation: calm-in var(--sheet-in);
+  }
+  :root:not([data-motion="full"]) .sheet-up[data-state="closed"] {
+    animation: calm-out var(--sheet-out) forwards;
+  }
+}
+:is([data-motion="reduced"], :root[data-calm="true"]) .sheet-up {
+  translate: 0 0;
+  transition: none;
+  animation: calm-in 150ms;
+}
+:is([data-motion="reduced"], :root[data-calm="true"]) .morph-surface {
+  animation-name: calm-in;
 }
 :is([data-motion="reduced"], :root[data-calm="true"]) :is(.sheet-up, .morph-surface) {
-  animation-name: calm-in;
   animation-duration: 150ms !important;
 }
-:is([data-motion="reduced"], :root[data-calm="true"]) :is(.sheet-up, .morph-surface)[data-state="closed"] {
+:is([data-motion="reduced"], :root[data-calm="true"]) .sheet-up[data-state="closed"] {
+  animation: calm-out 150ms forwards;
+}
+:is([data-motion="reduced"], :root[data-calm="true"]) .morph-surface[data-state="closed"] {
   animation-name: calm-out;
 }
 

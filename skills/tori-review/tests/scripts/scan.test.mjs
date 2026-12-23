@@ -301,3 +301,11 @@ test("type.px-ladder and access.zoom-disabled flag text a reader can't enlarge; 
   const good = run(app(CONTRACT(), { "src/Head.tsx": meta(", maximum-scale=5") }));
   assert.doesNotMatch(good, /type\.px-ladder|access\.zoom-disabled/);
 });
+
+test("layout.img-no-size and motion.drag-variable flag an unsized image and a drag written to a variable", () => {
+  const bad = run(app(CONTRACT(), { "src/A.tsx": 'export const A = () => <img src="/a.png" alt="" />;\nel.style.setProperty("--drag-x", `${x}px`);\n' }));
+  assert.match(bad, /layout\.img-no-size x1/);
+  assert.match(bad, /motion\.drag-variable x1/);
+  const good = run(app(CONTRACT(), { "src/A.tsx": 'export const A = () => <><img src="/a.png" alt="" width={40} height={40} /><img className="aspect-video" alt="" /><img {...p} alt="" /></>;\nel.style.translate = `${x}px 0`;\n' }));
+  assert.doesNotMatch(good, /layout\.img-no-size|motion\.drag-variable/);
+});

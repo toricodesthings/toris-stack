@@ -6,6 +6,11 @@
 
 - `measure.mjs` checks slow cold loads (`--slow`), late shifts, restarting overlays and layout animation.
 - `--fail-on` accepts rule IDs.
+- The source scan flags unsized images and drags written to CSS variables.
+
+### Fixed
+
+- A sheet closed while it is still opening now turns around instead of jumping open first.
 
 ## [1.4.0] - 2026-12-23
 

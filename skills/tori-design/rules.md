@@ -138,6 +138,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `motion.layout-property` | 15 | | measure |  | An interaction never animates `width`, `top`, `left`, `margin` or `padding` on an element in the page flow. | motion §5 |
 | `motion.swipe-event` | 15 | | scan |  | No recognizer that only reports a finished swipe (`swipeleft`, `onSwipedRight`): the surface follows the finger. | motion §7 |
 | `motion.drag-lost` | 15 | | scan |  | A file that calls `setPointerCapture` also handles `pointercancel` or `lostpointercapture`. | motion §7 |
+| `motion.drag-variable` | 15 | | scan |  | A drag writes to the moving element, not to a `--drag`, `--swipe` or `--offset` variable. | motion §5 |
 | `access.click-on-div` | 16 | | scan |  | A click handler sits on a `<button>` or `<a>`, not on a `div` or `span` without a `role`. | primitives §2.2 |
 | `access.anchor-no-href` | 16 | | scan |  | Every `<a>` has an `href`; an action is a `<button>`. | primitives §2.2 |
 | `access.button-no-type` | 16 | | scan |  | Every `<button>` in the primitives folder sets `type`. | primitives §2.2 |
@@ -165,6 +166,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `layout.skeleton-shift` | 16 | | measure | `tol=1` | With `--compare-skeleton`, each matched region (`data-skeleton-for`, `data-slot`, landmarks) keeps its top and height within `tol` px from skeleton to loaded. | flows §3 |
 | `layout.control-moved` | 16 | | measure | `px=8` | While a page loads, no button, link or field moves more than `px`. | flows §3 |
 | `layout.late-shift` | 16 | | measure |  | After a click, nothing moves once the response to it is over. | flows §3 |
+| `layout.img-no-size` | 16 | | scan |  | Every `<img>` has `width` and `height`, or a size or aspect class. | flows §3 |
 | `shell.missing-safe-area` | 16 | | scan |  | A `position: fixed` bar or dock at `bottom: 0` pads with `env(safe-area-inset-bottom)`. | shell §5 |
 | `access.zoom-disabled` | 16 | 11 | scan |  | The viewport never blocks pinch zoom (`user-scalable=no`, `maximum-scale=1`) (WCAG 1.4.4). | type §2 |
 | `shell.dock-overflow` | 16 | | measure | `max=5` | A phone dock holds at most `max` destinations. | shell §3 |
