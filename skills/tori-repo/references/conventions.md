@@ -11,7 +11,7 @@ The twelve conventions from `SKILL.md`, one section each. `assets/templates/` ho
 3. The waterfall
 4. The root is small
 5. Now, once
-6. `developer-docs/` holds every private doc
+6. `developer-docs/` holds every doc
 7. `tests/` mirrors the source
 8. Skills live at the repo root
 9. Deterministic first
@@ -48,18 +48,20 @@ These conventions adapt ICM (Interpretable Context Methodology: folder structure
 ├─ CHANGELOG.md         ## [Unreleased] on top
 ├─ .claude/settings.json  deny and ask rules for what can't be undone
 ├─ .agents/skills/      repo skills; git-ignored plugin symlinks
+├─ .agents/rules/       one generated Antigravity pointer per AGENTS.md below the root
 ├─ .agents/playbooks/   repo-local tori-dev playbooks, committed
 ├─ .claude/skills/      symlinks to ../../.agents/skills/<name>
 ├─ tools/               oxlint-<repo>.mjs and repo scripts
 ├─ apps/<area>/         AGENTS.md, CLAUDE.md, README.md, src/ (or app/), tests/
 ├─ packages/            AGENTS.md, tests/ mirroring packages/
-└─ developer-docs/      git-ignored, always present locally
+└─ developer-docs/      committed, except plans and run logs
    ├─ AGENTS.md         plans, design, changelog, releasing
    ├─ CLAUDE.md         @AGENTS.md
    ├─ README.md         human start page
    ├─ <SPEC>.md         optional deep spec (e.g. MASCOT.md)
-   ├─ updates/          AGENTS.md + X.Y.Z.md plans in flight
-   ├─ archive/X.Y.Z/    shipped plans, frozen
+   ├─ updates/          AGENTS.md + X.Y.Z.md plans in flight (plans git-ignored)
+   ├─ archive/X.Y.Z/    shipped plans, frozen (git-ignored)
+   ├─ trails/           optional run logs from tori-dev (git-ignored)
    ├─ design/           AGENTS.md; wireframes/app-kit/; <subject>/{drafts,final,archive}/
    ├─ map/              optional code map (references/map.md)
    └─ _templates/       update.md and every blank starter
@@ -76,7 +78,7 @@ In a single-app repo (no `apps/`), the areas are the top-level source folders th
 | `AGENTS.md` | agents | terse rules about the code as it is now |
 | `MANIFESTO.md` (root only) | both | the app's core vision, at a high level: who it is for, what it stands for, what it will never become |
 | `README.md` | humans | what it is, how to run it, written as prose |
-| `developer-docs/*` | both | plans, design, notes: private, never committed |
+| `developer-docs/*` | both | contracts, design, map and notes, committed; plans and run logs, never committed |
 
 - **Vision or guidance:** `MANIFESTO.md` says what the app is and why; `AGENTS.md` says how to work on it. A rule about code, a command, a trap or a term belongs in `AGENTS.md`, even when it serves the vision. Every session loads both, so keep the manifesto to one short page.
 - The root `MANIFESTO.md` is committed, so a clone, a cloud agent and CI all get it, and the root `CLAUDE.md` imports it [`manifesto`].
@@ -88,6 +90,7 @@ In a single-app repo (no `apps/`), the areas are the top-level source folders th
 ## 2. Pointers, never copies
 
 - Every `AGENTS.md` has a `CLAUDE.md` beside it [`pointer`]. Its first line is `@AGENTS.md`. Any further line is another `@`-import that the `AGENTS.md` also names (the root's `@MANIFESTO.md`), so Claude gets it loaded for free while other agents still read it by name. Claude Code reads a bare `AGENTS.md` only when no `CLAUDE.md` exists, so the pointer is what keeps one file for every tool and lets the root import the manifesto.
+- Every `AGENTS.md` below the root also has a rule in `.agents/rules/` [`rule-pointer`]. Antigravity opened at the root never loads an `AGENTS.md` further down, but a rule with `trigger: glob` switches on when it touches a matching file, and the rule includes that folder's `AGENTS.md`. `scripts/antigravity.mjs` writes these files: never write or edit one by hand, and run it again when an `AGENTS.md` is added, moved or removed. The include resolves from the rule file's own folder, and Antigravity cuts a rule at 24,000 bytes with its include counted.
 - A `CLAUDE.md` or `GEMINI.md` with no `AGENTS.md` beside it is an orphan [`orphan-pointer`]. Either the content moves into a new `AGENTS.md`, or the file goes.
 - No `CONTEXT.md` [`context-md`]. A folder's contract is its `AGENTS.md`: tools load `AGENTS.md` automatically and never load `CONTEXT.md`. A workflow folder (`updates/`, `design/`, `map/`) keeps ICM's contract shape inside its `AGENTS.md`: **Inputs** (exact paths: what to load, then `Skip:` and what to leave unloaded), **Process** (numbered), **Outputs**, **Check**, each a `##` heading [`contract`].
 
@@ -129,13 +132,15 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - One fact, one home: put it in the nearest `AGENTS.md` to the code it describes. Anywhere else, refer to it by path.
 - Hold only what the agent can't learn from the code, each rule with its reason in a short clause. The keep and cut lists are in `tori-agents-writing` §7 (**Always-loaded agent files**); honor its one-hop reader load.
 - No instruction habits written for older models [`legacy`]: all-caps emphasis, effort words (`think hard`), file trees. A step-by-step procedure that only some tasks need moves to a skill.
-- `AGENTS.md` is the only home for agent instructions [`directives`]: no `.cursorrules`, `.cursor/rules/`, `.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `.github/instructions/`, `.claude/rules/` or `CLAUDE.local.md`, and a `GEMINI.md` holds only `@`-imports. Move live rules into the nearest `AGENTS.md`.
+- `AGENTS.md` is the only home for agent instructions [`directives`]: no `.cursorrules`, `.cursor/rules/`, `.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `.github/instructions/`, `.claude/rules/` or `CLAUDE.local.md`, no `.agents/rules/` file but the generated pointers, and a `GEMINI.md` holds only `@`-imports. Move live rules into the nearest `AGENTS.md`.
 - Comments in code never carry rules. The best comment is the code's contract and types: a comment survives only for an unchangeable external constraint, a legal header or a `shortcut:` tag; internal rules move into types, tests or lint, and live in `AGENTS.md`.
 
-## 6. `developer-docs/` holds every private doc
+## 6. `developer-docs/` holds every doc
 
-- It is git-ignored [`dev-docs`], never committed, and always present locally. Search tools that respect `.gitignore` skip it, so read it by explicit path.
-- Committed files name its paths in backticks only, never as Markdown links [`dev-docs-link`].
+- It is committed, so a clone, a cloud agent and CI get every contract [`dev-docs`]. Only three things stay private: the plans in `updates/`, the shipped plans in `archive/`, and `tori-dev` run logs in `trails/`. Copy the lines from `assets/templates/.gitignore`: they ignore each folder's contents and re-include the contract, because git can't re-include a file whose parent folder is ignored.
+- A plan already tracked stays tracked whatever `.gitignore` says: `git rm --cached` it. If it was pushed, it is still in the history, so tell the user.
+- Search tools that respect `.gitignore` skip the private files, so read them by explicit path. No committed file links to one: the link breaks in every clone [`dev-docs-link`].
+- Its code is drafts, never shipped: exclude `developer-docs/**` from the linter, the formatter and `jscpd`. This is the one `ignore` that convention 9 allows.
 - Docs never live anywhere else: no `docs/`, no `apps/*/docs/`, no `PLAN.md` beside code [`stray-docs`]. The root `MANIFESTO.md` is the one exception. Under source folders, the only Markdown files are `AGENTS.md`, `CLAUDE.md`, `README.md`, and product data such as prompt files.
 - Required: `AGENTS.md`, `updates/`, `archive/` [`dev-docs`]. Add `design/` with the first design iteration and `map/` with the first card. Never create either one empty. `architecture.md` holds the latest `tori-review` architecture report.
 - Every link and Inputs path inside it resolves [`doc-links`]. In `map/`, no card is stale and every `_index.md` matches its cards [`map`]. `scan.mjs` runs `links.py`, `stale.py` and `index.py` for both.
@@ -199,7 +204,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - Commands run from the root without a shell, with `node_modules/.bin` on the path. They read no project defaults they are not given: `rustfmt`, for one, needs `--edition`.
 - **Approve once:** the hooks ignore the file until the user approves it on this machine, and again after any change to it, so a cloned repo cannot run commands. The first write prints the approval command; run it, and Claude Code shows the user the commands. In another client, show them yourself first.
 - **Prove both:** then write a badly formatted file through the edit tool for each language and see it fixed, then run each push command once. Without the plugin installed, run each format command by hand instead.
-- The duplicate gate is `jscpd` with `.jscpd.json` at the root: `threshold` ≤ `0.7` (percent), `minTokens` 35, `mode` `weak`, tests and generated code ignored. `lint` runs it on every change. 0.7% is the ceiling, never a budget: lower `threshold` whenever duplication drops, never raise it, and never add an `ignore` to pass. Fix failures by extracting to the nearest shared home (convention 11).
+- The duplicate gate is `jscpd` with `.jscpd.json` at the root: `threshold` ≤ `0.7` (percent), `minTokens` 35, `mode` `weak`, tests and generated code ignored. `lint` runs it on every change. 0.7% is the ceiling, never a budget: lower `threshold` whenever duplication drops, never raise it, and never add an `ignore` to pass (`developer-docs/**` is the one exception, convention 6). Fix failures by extracting to the nearest shared home (convention 11).
 - **pnpm, never npm** [`pnpm`]: every JS/TS repo uses `pnpm` (`pnpm-lock.yaml`, `pnpm-workspace.yaml` for a monorepo). No `package-lock.json`, and no `npm`/`npx` in scripts [`pnpm`], docs or `AGENTS.md` [`npm-prose`]: write `pnpm add`, `pnpm exec`, `pnpm dlx`.
 - **Strongest rung wins:** put each rule as high as it fits: a type that cannot represent the bad state → a rule in `tools/oxlint-<repo>.mjs` [`lint-plugin`] with a failing fixture (`tests/fixtures/lint-bad.*`) → a primitive or prop (convention 11) → a `scan.mjs` check → one `AGENTS.md` line. An agent action that can't be undone gets a deny or ask rule as well (below). `AGENTS.md` holds only what no script can check (plus a 1-line reminder of an enforced rule so agents write it right the first time); delete prose duplicated by lint.
 - **What can't be undone** [`deny`]: `.claude/settings.json` holds the template's deny rules (copy `assets/templates/.claude/settings.json`). A `Read` rule covers every `.env` file, because one read puts its secrets in the transcript. `Bash` rules block discarding uncommitted work, force-push and merging. `ask` rules prompt before push, tag and release, even in auto mode. A repo may drop the push prompt only when no push there deploys. Bash rules match only the command text, so `AGENTS.md` keeps one plain sentence for each. No allow rule pre-approves a push, reset, clean, delete, publish or deploy: it skips auto mode's classifier.
@@ -218,6 +223,10 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
   1. Write the root `MANIFESTO.md` as the vision only (convention 1), and move its concrete rules to the root's Principles or Gotchas. Leave out anything not meant for the repo's readers.
   2. In a public repo, or when you can't tell, show the user the new text, the moved rules included, and ask the user once before committing it. Until they agree, leave the old file and every path to it alone and align the rest.
   3. Keep the original as `developer-docs/archive/MANIFESTO.md`, because git never had a copy. Update the `CLAUDE.md` import and every path that named it.
+- **Opening `developer-docs/`:** in a repo aligned earlier, `.gitignore` hides the whole folder, and those files were written as private. The scan reports that as Minor and expects the shared root sections in their earlier wording until you do this.
+  1. Read every file the new `.gitignore` lines would commit: `git ls-files --others --exclude-standard developer-docs` after the edit lists them. Take out secrets, personal details and anything about unreleased work, or move that file under `archive/`.
+  2. In a public repo, or when you can't tell, list the files with what each reveals and ask the user once before the first commit, together with the manifesto. Until they agree, leave `.gitignore` alone and align the rest.
+  3. Commit the folder, the new `.gitignore` lines, the shared root sections and the `.agents/rules/` pointers together, because the scan expects them together.
 - Moving tests updates their relative imports and any `include` globs in test configs (`vitest.config.*`). Then the test run proves the move.
 - Making a `CONTEXT.md` the folder's `AGENTS.md`: merge its contract into the existing `AGENTS.md` if there is one, add the `CLAUDE.md` pointer, and update every path that named it.
 - An old `_tools/` folder under `developer-docs/` or `map/` moves to `archive/` once nothing else references it.

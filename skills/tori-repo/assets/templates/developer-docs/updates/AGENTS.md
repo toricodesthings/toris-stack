@@ -1,6 +1,6 @@
 # updates — plans in flight
 
-One job: hold the implementation-ready plan for each upcoming release, one file per release: `X.Y.Z.md`. Every plan an agent writes, including plan-mode output, is saved here.
+One job: hold the implementation-ready plan for each upcoming release, one file per release: `X.Y.Z.md`. Every plan an agent writes, including plan-mode output, is saved here. Git ignores the plans and commits only this contract.
 
 ## Inputs
 

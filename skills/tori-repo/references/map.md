@@ -1,6 +1,6 @@
 # The code map — `developer-docs/map/`
 
-Optional. Build one when agents keep re-deriving the same blast radius ("what else moves if I touch X"). It is a private, walkable graph: object cards for nouns, process cards for verbs, and an effects index. The repo stays the source of truth: cards cite the code and never restate the rules in `AGENTS.md`. If a graph tool such as `graphify` already answers "what calls X", don't map what it covers. Map only the *why* and the *Does not hit*, which it can't see.
+Optional. Build one when agents keep re-deriving the same blast radius ("what else moves if I touch X"). It is a walkable graph: object cards for nouns, process cards for verbs, and an effects index. The repo stays the source of truth: cards cite the code and never restate the rules in `AGENTS.md`. If a graph tool such as `graphify` already answers "what calls X", don't map what it covers. Map only the *why* and the *Does not hit*, which it can't see.
 
 ## Tree
 
@@ -21,7 +21,7 @@ Copy `assets/templates/developer-docs/map/` and `scripts/{index,links,stale}.py`
 
 Check each slice with a cold walk before the next one starts.
 
-0. **Inventory.** List the tree, infer the nouns and verbs, mark each one's universe, and propose clusters (grouped by how an editor would ask, not by folder layout). Choose the clusters yourself: the map is private and can be redone.
+0. **Inventory.** List the tree, infer the nouns and verbs, mark each one's universe, and propose clusters (grouped by how an editor would ask, not by folder layout). Choose the clusters yourself: the map can be redone.
 1. **Catalog.** Write `AGENTS.md`, the schema and a stub (`status: draft`, frontmatter only) for every noun, so links resolve from the start. Run `python3 -I <tori-repo>/scripts/index.py developer-docs/map/objects/<cluster>`. Add a "Where to go" row in the repo root's `AGENTS.md`.
 2. **Nouns.** One card per type following `map/AGENTS.md`. If a comment and the code disagree, the code wins and the card says so.
 3. **Verbs.** Only movements that run: Input → Movement → Output, with numbered steps, each one cited.

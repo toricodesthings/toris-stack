@@ -1,0 +1,6 @@
+/developer-docs/updates/*
+!/developer-docs/updates/AGENTS.md
+!/developer-docs/updates/CLAUDE.md
+/developer-docs/archive/*
+!/developer-docs/archive/.gitkeep
+/developer-docs/trails/

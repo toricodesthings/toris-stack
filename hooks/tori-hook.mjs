@@ -32,7 +32,7 @@ const isScannable = (file, dir, root) =>
   UI_ONLY_EXT.has(extname(file)) || (SCRIPT_EXT.has(extname(file)) && hasDesignContract(dir, root));
 
 const REPO_TOUCHED =
-  /(^|\/)(AGENTS|CLAUDE)\.md$|^MANIFESTO\.md$|^developer-docs\/|^\.github\/|^\.claude\/|^\.oxlintrc|^\.jscpd\.json|^package\.json|^plugin\.json|^hooks\.json|^\.tori-hooks\.json|^skills\//;
+  /(^|\/)(AGENTS|CLAUDE)\.md$|^MANIFESTO\.md$|^\.gitignore$|^\.agents\/rules\/|^developer-docs\/|^\.github\/|^\.claude\/|^\.oxlintrc|^\.jscpd\.json|^package\.json|^plugin\.json|^hooks\.json|^\.tori-hooks\.json|^skills\//;
 
 const posix = (p) => p.split(sep).join("/");
 const runCmd = (cmd, args, cwd) =>

@@ -31,8 +31,8 @@ if [ -n "$STACK" ]; then
   [ -f design-contract.md ] && UI="$UI|ts|js|mjs"
   # NUL-separated so staged names with spaces stay whole
   PC="${TMPDIR:-/tmp}/pc.$$"
-  git diff --cached -z --name-only --diff-filter=ACM | grep -z -E "\\.($UI)$" > "$PC.ui" || true
-  git diff --cached -z --name-only --diff-filter=ACM | grep -z -E '\.md$' | grep -z -v -E '^(developer-docs|design/[^/]+)/archive/' > "$PC.md" || true
+  git diff --cached -z --name-only --diff-filter=ACM | grep -z -E "\\.($UI)$" | grep -z -v -E '^developer-docs/' > "$PC.ui" || true
+  git diff --cached -z --name-only --diff-filter=ACM | grep -z -E '\.md$' | grep -z -v -E '^developer-docs/(design/[^/]+/)?archive/' > "$PC.md" || true
   rc=0
   if [ -s "$PC.ui" ]; then xargs -0 node "$STACK/skills/tori-review/scripts/scan.mjs" --since HEAD --fail-on hl < "$PC.ui" || rc=1; fi
   if [ -s "$PC.md" ]; then xargs -0 node "$STACK/skills/tori-agents-writing/scripts/unslop.mjs" < "$PC.md" || rc=1; fi
@@ -40,7 +40,7 @@ if [ -n "$STACK" ]; then
   [ "$rc" = 0 ] || exit 1
 fi
 
-if [ -n "$(git diff --cached --name-only --diff-filter=M -- 'developer-docs/archive/*' 'design/*/archive/*')" ]; then
+if [ -n "$(git diff --cached --name-only --diff-filter=M -- 'developer-docs/archive/*' 'developer-docs/design/*/archive/*')" ]; then
   echo "pre-commit: archive is frozen (add or delete files, never modify)" >&2
   exit 1
 fi

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { RULE_MAX_BYTES, writeRules } from "../../scripts/antigravity.mjs";
 import { SEVERITY, checkSkillDir, legacyIssues, planUnready, scan, skillFileIssues, unfilledBlanks } from "../../scripts/scan.mjs";
 
 const SKILL = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -22,12 +23,11 @@ function repo(files = {}) {
   const dir = mkdtempSync(join(tmpdir(), "tori-repo-"));
   cpSync(join(TEMPLATES, "developer-docs"), join(dir, "developer-docs"), { recursive: true });
   cpSync(join(TEMPLATES, "AGENTS.root.md"), join(dir, "AGENTS.md"));
-  for (const f of ["CLAUDE.md", "MANIFESTO.md"]) cpSync(join(TEMPLATES, f), join(dir, f));
+  for (const f of ["CLAUDE.md", "MANIFESTO.md", ".gitignore"]) cpSync(join(TEMPLATES, f), join(dir, f));
   for (const f of FILL_IN) writeFileSync(join(dir, f), fill(readFileSync(join(dir, f), "utf8")));
   writeFileSync(join(dir, "README.md"), "# Demo\n");
   writeFileSync(join(dir, "CHANGELOG.md"), "# Changelog\n\n## [Unreleased]\n");
   cpSync(join(TEMPLATES, ".claude"), join(dir, ".claude"), { recursive: true });
-  writeFileSync(join(dir, ".gitignore"), "developer-docs/\n");
   writeFileSync(join(dir, ".jscpd.json"), '{"threshold":0.7}\n');
   execFileSync("git", ["init", "-q", dir]);
   for (const [rel, text] of Object.entries(files)) {
@@ -36,6 +36,7 @@ function repo(files = {}) {
     mkdirSync(dirname(abs), { recursive: true });
     writeFileSync(abs, text);
   }
+  writeRules(dir, scan(dir).ruleDirs);
   return dir;
 }
 const ids = (dir) => scan(dir).findings.map((f) => f.id);
@@ -72,11 +73,95 @@ test("manifesto: committed at the root and imported; the old place stays Minor u
   assert.deepEqual(seen({}), []);
   assert.deepEqual(seen({ "MANIFESTO.md": null }), ["Blocker MANIFESTO.md"]);
   assert.deepEqual(seen(old), ["Minor developer-docs/MANIFESTO.md"]);
-  assert.deepEqual(seen({ ...old, "developer-docs": null }, { ci: true }), ["Minor developer-docs/MANIFESTO.md"]);
+  assert.deepEqual(seen({ ...old, "developer-docs": null, ".gitignore": "/developer-docs/\n" }, { ci: true }), ["Minor developer-docs/MANIFESTO.md"]);
   assert.deepEqual(seen({ "developer-docs/MANIFESTO.md": "# Manifesto\n" }), ["Major developer-docs/MANIFESTO.md"]);
   assert.deepEqual(seen({ "developer-docs/archive/MANIFESTO.md": "# Manifesto\n" }), []);
   assert.deepEqual(seen({ "CLAUDE.md": "@AGENTS.md\n" }), ["Major CLAUDE.md"]);
-  assert.deepEqual(seen({ ".gitignore": "developer-docs/\nMANIFESTO.md\n" }), ["Blocker MANIFESTO.md"]);
+  assert.deepEqual(seen({ ".gitignore": "MANIFESTO.md\n" }), ["Blocker MANIFESTO.md"]);
+});
+
+const track = (dir, ...paths) => execFileSync("git", ["-C", dir, "add", ...paths]);
+const said = (dir, id) => find(dir, id).map((f) => `${f.severity} ${f.where}: ${f.msg}`);
+
+test("dev-docs: git commits every contract and no plan, shipped plan or run log", () => {
+  const plans = ["updates/9.0.0.md", "archive/1.0.0/1.0.0.md", "trails/run.tsv"].map((f) => `developer-docs/${f}`);
+  const dir = repo(Object.fromEntries(plans.map((f) => [f, "---\nstatus: shipped 2026-01-01\n---\n"])));
+  track(dir, "-A");
+  const staged = execFileSync("git", ["-C", dir, "ls-files"], { encoding: "utf8" }).split("\n");
+  for (const f of ["AGENTS.md", "updates/AGENTS.md", "updates/CLAUDE.md", "archive/.gitkeep", "design/AGENTS.md", "map/AGENTS.md", "_templates/update.md"]) assert.ok(staged.includes(`developer-docs/${f}`), f);
+  assert.deepEqual(staged.filter((f) => plans.includes(f)), []);
+  assert.deepEqual(said(dir, "dev-docs"), []);
+  track(dir, "-f", ...plans);
+  assert.deepEqual(find(dir, "dev-docs").map((f) => [f.severity, f.where]).sort(), plans.map((f) => ["Blocker", f]).sort());
+});
+
+test("dev-docs: a .gitignore that would commit plans, or hides a contract, is a Blocker", () => {
+  const open = said(repo({ ".gitignore": "" }), "dev-docs");
+  assert.equal(open.length, 3);
+  assert.ok(open.every((m) => /^Blocker \.gitignore: git would commit/.test(m)));
+  const lines = readFileSync(join(TEMPLATES, ".gitignore"), "utf8");
+  assert.match(said(repo({ ".gitignore": `${lines}/developer-docs/design/\n` }), "dev-docs").join(), /^Blocker developer-docs\/design\/AGENTS\.md: git-ignored/);
+});
+
+test("dev-docs-link: a committed file may link to a contract, never to a private plan", () => {
+  const link = (to) => { const dir = repo({ "developer-docs/design/notes.md": `[x](${to})\n`, "developer-docs/updates/9.0.0.md": "x\n" }); track(dir, "-A"); return find(dir, "dev-docs-link").length; };
+  assert.equal(link("../updates/AGENTS.md"), 0);
+  assert.equal(link("../updates/9.0.0.md"), 1);
+});
+
+test("a repo aligned before developer-docs/ was committed gets only Minor findings, in a checkout and in a CI clone", () => {
+  const files = { ".gitignore": "/developer-docs/\n", "apps/a/AGENTS.md": area("apps/a"), "apps/a/CLAUDE.md": "@AGENTS.md\n", ".agents": null };
+  const dir = repo(files), root = join(dir, "AGENTS.md");
+  execFileSync("rm", ["-rf", join(dir, ".agents")]);
+  assert.ok(find(dir, "shared").length, "the new wording is wrong for the earlier layout");
+  const before = readFileSync(root, "utf8").replace("because not every agent loads them all.", "because only Claude Code loads them all.")
+    .replace(/- \*\*Pointers:.*/, "- **Pointers:** each `AGENTS.md` has a `CLAUDE.md` beside it holding `@AGENTS.md`.")
+    .replace(/- \*\*Docs:.*/, "- **Private docs:** `developer-docs/` is git-ignored, so search skips it: open `developer-docs/AGENTS.md` by path. Cite its files in backticks, never as links.");
+  writeFileSync(root, before);
+  const major = (opts) => scan(dir, opts).findings.filter((f) => f.severity !== "Minor");
+  assert.deepEqual(major(), []);
+  assert.deepEqual([...find(dir, "dev-docs"), ...find(dir, "rule-pointer")].map((f) => f.where), [".gitignore", "apps/a/AGENTS.md"]);
+  execFileSync("rm", ["-rf", join(dir, "developer-docs")]);
+  assert.deepEqual(major({ ci: true }), []);
+});
+
+test("a new repo passes in a clone, where the plans are missing", () => {
+  const dir = repo({ "developer-docs/design": null, "developer-docs/map": null, "developer-docs/updates/9.0.0.md": null });
+  track(dir, "-A");
+  execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init"]);
+  const clone = mkdtempSync(join(tmpdir(), "tori-clone-"));
+  execFileSync("git", ["clone", "-q", dir, clone]);
+  for (const ci of [true, false]) assert.deepEqual(scan(clone, { ci }).findings.filter((f) => f.severity !== "Minor"), []);
+});
+
+test("rule-pointer: every nested AGENTS.md is included by a generated Antigravity rule", () => {
+  const nested = { "apps/a/AGENTS.md": area("apps/a"), "apps/a/CLAUDE.md": "@AGENTS.md\n" };
+  const dir = repo(nested), rule = join(dir, ".agents/rules/apps--a.md");
+  assert.deepEqual(said(dir, "rule-pointer"), []);
+  const text = readFileSync(rule, "utf8");
+  assert.match(text, /^---\ntrigger: glob\nglobs: "apps\/a\/\*\*"\n---\n/);
+  assert.equal(join(dirname(rule), text.match(/\]\((.+)\)/)[1]), join(dir, "apps/a/AGENTS.md"));
+  assert.ok(existsSync(join(dir, ".agents/rules/developer-docs--updates.md")));
+
+  unlinkSync(rule);
+  assert.match(said(dir, "rule-pointer").join(), /^Major apps\/a\/AGENTS\.md: .*missing/);
+  writeFileSync(rule, "Use tabs.\n");
+  const bin = join(SKILL, "scripts/antigravity.mjs");
+  assert.equal(spawnSync("node", [bin, dir]).status, 2);
+  assert.equal(readFileSync(rule, "utf8"), "Use tabs.\n", "a hand-written rule is never overwritten");
+  unlinkSync(rule);
+  assert.match(spawnSync("node", [bin, dir], { encoding: "utf8" }).stdout, /wrote \.agents\/rules\/apps--a\.md/);
+  assert.equal(spawnSync("node", [bin, "--nope"]).status, 1);
+  assert.deepEqual(said(dir, "rule-pointer"), []);
+
+  execFileSync("rm", ["-rf", join(dir, "apps/a")]);
+  writeFileSync(join(dir, ".agents/rules/style.md"), "Use tabs.\n");
+  assert.match(said(dir, "rule-pointer").join("\n"), /apps--a\.md: points at a folder with no AGENTS\.md[^]*style\.md: holds its own instructions/);
+
+  const big = repo({ ...nested, "apps/a/AGENTS.md": `${area("apps/a")}${"x".repeat(RULE_MAX_BYTES)}` });
+  assert.match(said(big, "rule-pointer").join(), /so Antigravity cuts the end off/);
+  const lines = readFileSync(join(TEMPLATES, ".gitignore"), "utf8");
+  assert.match(said(repo({ ...nested, ".gitignore": `${lines}/.agents/\n` }), "rule-pointer").join(), /apps--a\.md: git-ignored/);
 });
 
 test("a tracked doc deleted but not yet committed does not crash the scan", () => {
@@ -146,7 +231,7 @@ test("severity: a stale path alone is Major", () => {
 test("--json prints one parseable object per root, with findings and severities", () => {
   const out = JSON.parse(execFileSync("node", [join(SKILL, "scripts/scan.mjs"), "--json", repo()], { encoding: "utf8" }));
   assert.equal(out.length, 1);
-  assert.deepEqual(Object.keys(out[0]).sort(), ["findings", "root", "waterfall", "workspace"]);
+  assert.deepEqual(Object.keys(out[0]).sort(), ["findings", "root", "ruleDirs", "waterfall", "workspace"]);
 });
 
 test("stale.py flips a verified card to stale, and --check exits 2 without mutating", () => {
@@ -576,7 +661,7 @@ test("directives: other tools' instruction files are Major, git-ignored ones Min
   const dir = repo({
     ".cursorrules": "rules",
     ".github/copilot-instructions.md": "rules",
-    ".gitignore": "developer-docs/\n.github/copilot-instructions.md\n",
+    ".gitignore": ".github/copilot-instructions.md\n",
     "GEMINI.md": "@AGENTS.md\n",
   });
   const got = find(dir, "directives");

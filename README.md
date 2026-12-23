@@ -129,7 +129,7 @@ With no target, it reviews what you're working on now. A review only reports, an
 | Add a skill to the repo | `/tori-repo add a skill for running database migrations` |
 | Teach agents how to test your app | `/tori-dev create a verify harness for this app` |
 
-Setup adds the agent instructions, private docs folder, safety rules and check settings. It never overwrites a file you already have: it lists the differences instead.
+Setup adds the agent instructions, a docs folder (your plans in it stay off GitHub), safety rules and check settings. It never overwrites a file you already have: it lists the differences instead.
 
 ### Aligning a messy repo
 

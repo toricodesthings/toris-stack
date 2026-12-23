@@ -1,6 +1,6 @@
 # map — what each part is and what a change hits
 
-A private, walkable map of the repo for agents about to edit it. The repo is the source of truth: cards cite it and never restate rules (those live in the repo's `AGENTS.md` files).
+A walkable map of the repo for agents about to edit it. The repo is the source of truth: cards cite it and never restate rules (those live in the repo's `AGENTS.md` files).
 
 ## Where to go
 

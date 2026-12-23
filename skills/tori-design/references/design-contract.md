@@ -2,7 +2,7 @@
 
 Tori's rules are shared; an app's names are its own. The contract is the one small file that says which app token plays each Tori role, which colours the app may use, which primitives exist, and which rules it deliberately breaks. It is the first thing an agent reads in an app (SKILL.md Step 0) and the input `scan.mjs` reads for `token.undeclared`, `color.not-in-contract` and `type.raw-size`.
 
-**Where:** `design-contract.md` at the app root, next to the token file (never under `developer-docs/`, which is git-ignored). `scan.mjs` finds it in the scan root or the working directory, or take `--contract <path>`.
+**Where:** `design-contract.md` at the app root, next to the token file (never under `developer-docs/`, away from the code it governs). `scan.mjs` finds it in the scan root or the working directory, or take `--contract <path>`.
 
 **Format, written for agents first:** the H2 headings below, in this order, then one fact per line as `key: value`. No prose, tables or nesting. Split a line on the first `: `. A list value is comma-separated; a value with a reason is `value | reason`. A `#` line is a comment. A section with no lines means "none". A complete example is [`../assets/design-contract.example.md`](../assets/design-contract.example.md).
 
