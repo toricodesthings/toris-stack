@@ -274,7 +274,7 @@
     const layout = [];
     for (const e of entries) {
       const props = e.props.filter((x) => /^(width|top|left|margin|padding)/.test(x));
-      if (props.length && !e.pseudo && !e.target.ownerSVGElement && /^(static|relative)$/.test(cs(e.target).position)) layout.push({ where: sel(e.target), props: props.join(", ") });
+      if (props.length && !e.pseudo && !e.target.ownerSVGElement && !e.target.matches(".island") && /^(static|relative)$/.test(cs(e.target).position)) layout.push({ where: sel(e.target), props: props.join(", ") });
     }
     // The observer drops shifts right after input, so whatever is left moved on its own.
     const late = moversSince(Math.max(rec.start, rec.settled + 50)).filter((m) => m.px > T("layout.late-shift", "px")).slice(0, 3).map((m) => ({ where: sel(m.el), detail: moved(m) }));

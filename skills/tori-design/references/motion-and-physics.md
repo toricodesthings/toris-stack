@@ -101,7 +101,7 @@ A desktop mouse is a `1px` cursor that leaves the button visible; a human thumb 
 
 ## 5. Compositor Discipline & Lifecycle Hygiene
 
-1. **Compositor-Only Frame Loops:** Continuous or gesture-driven animations touch **only** `transform` (`translate`, `scale`, `rotate`), `opacity`, or `clip-path`, **never** `width`, `height`, `top`, `left`, `margin`, or per-frame `backdrop-filter` / `blur()`.
+1. **Compositor-Only Frame Loops:** Continuous or gesture-driven animations touch **only** `transform` (`translate`, `scale`, `rotate`), `opacity`, or `clip-path`, **never** `width`, `height`, `top`, `left`, `margin`, or per-frame `backdrop-filter` / `blur()`. The one exception is an island's outer shell (`.island`), whose morph is the design.
 2. **The `<svg>` Wrapper Rule:** Browsers often repaint `<svg>` transform animations on CPU. Wrap moving SVGs inside a plain `<div>` and animate `translate`/`scale`/`opacity` on the wrapper; bake static SVG glow filters once rather than animating filter primitives.
 3. **Leaf-Direct Style Writes:** Never update `--drag-y` or `--cursor-x` per frame on a high-level container (which invalidates styles across the entire subtree). Write `el.style.translate` / `el.style.transform` directly on the leaf element.
 4. **Scroll-Driven Edge Masks (`.fade-scroll-y`):** Feather top/bottom scroll edges via CSS `animation-timeline: scroll(self block)` + `@property` mask stops instead of main-thread scroll listeners or hard `1px` borders.

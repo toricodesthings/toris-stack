@@ -135,7 +135,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `motion.no-press-feedback` | 15 | | measure | `ms=100` | A button or nav link changes visibly within `ms` of pointer-down, before release. | motion §7 |
 | `motion.raw-spring` | 15 | | scan | `bounce=0.15` | Springs come from the `SNAP` and `GLIDE` presets: no raw `stiffness`, no `bounce` above the cap, and no `duration` on a spring given a `velocity`. | motion §2 |
 | `motion.restarts` | 15 | | measure | `px=8` | An overlay closed mid-opening continues from where it is, within `px` plus a frame of travel. | motion §1 |
-| `motion.layout-property` | 15 | | measure |  | An interaction never animates `width`, `top`, `left`, `margin` or `padding` on an element in the page flow. | motion §5 |
+| `motion.layout-property` | 15 | | measure |  | An interaction never animates `width`, `top`, `left`, `margin` or `padding` on an element in the page flow. An island's outer shell (`.island`) is exempt. | motion §5 |
 | `motion.swipe-event` | 15 | | scan |  | No recognizer that only reports a finished swipe (`swipeleft`, `onSwipedRight`): the surface follows the finger. | motion §7 |
 | `motion.drag-lost` | 15 | | scan |  | A file that calls `setPointerCapture` also handles `pointercancel` or `lostpointercapture`. | motion §7 |
 | `motion.drag-variable` | 15 | | scan |  | A drag writes to the moving element, not to a `--drag`, `--swipe` or `--offset` variable. | motion §5 |
