@@ -382,7 +382,7 @@ function checkGuardrails(root, has, read, add) {
 // [deny] what can't be undone is a deny rule in .claude/settings.json, not a sentence (template: assets/templates/.claude/settings.json)
 export const DENY_BASELINE = JSON.parse(readFileSync(join(HERE, "../assets/templates/.claude/settings.json"), "utf8")).permissions.deny;
 const RISKY_ALLOW = /^(?:\*|git (?:push|reset|checkout|clean|restore|stash|rebase)\b|rm\b|gh pr merge\b|\S+ (?:publish|deploy|release)\b)/;
-const globRe = (g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\uE000").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]").replace(/\uE000/g, "(?:.*/)?")}$`);
+export const globRe = (g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\uE000").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]").replace(/\uE000/g, "(?:.*/)?")}$`);
 // gitignore semantics: a pattern with no inner slash matches the name at any depth; otherwise it matches from the project root.
 export const readRuleCovers = (rule, rel) => {
   const p = rule.match(/^Read\((.+)\)$/)?.[1]?.replace(/^\.\//, "");

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { isBypassCommit, matchDeniedRead, matchDeniedShell } from "../../hooks/tori-hook.mjs";
+import { findBypass, matchDeniedRead, matchDeniedShell } from "../../hooks/tori-hook.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const HOOK = join(REPO_ROOT, "hooks/tori-hook.mjs");
@@ -69,14 +69,18 @@ test("root plugin.json and hooks.json conform to Agent Plugins 1.1.0 and stay al
 });
 
 test("Claude Code pre-bash blocks bypass and destructive commands, allows normal commits", () => {
-  assert.equal(isBypassCommit("git commit --no-verify -m 'fix'"), true);
-  assert.equal(isBypassCommit("git commit -n -m 'fix'"), true);
-  assert.equal(isBypassCommit("git commit -m 'mention --no-verify in text'"), false);
-  assert.equal(isBypassCommit("git -C 'my dir' commit -n"), true);
-  assert.equal(isBypassCommit("cd x && HUSKY=0 git commit --no-verify"), true);
-  assert.equal(isBypassCommit("cat .git/hooks/post-commit && sed -n 1,20p a.txt"), false);
-  assert.equal(isBypassCommit("git log -n 5 -- hooks/post-commit"), false);
-  assert.equal(isBypassCommit("git commit -m x; sed -n 1p a.txt"), false);
+  assert.equal(findBypass("git commit --no-verify -m 'fix'") !== null, true);
+  assert.equal(findBypass("git commit -n -m 'fix'") !== null, true);
+  assert.equal(findBypass("git commit -m 'mention --no-verify in text'") !== null, false);
+  assert.equal(findBypass("git -C 'my dir' commit -n") !== null, true);
+  assert.equal(findBypass("cd x && HUSKY=0 git commit --no-verify") !== null, true);
+  assert.equal(findBypass("cat .git/hooks/post-commit && sed -n 1,20p a.txt") !== null, false);
+  assert.equal(findBypass("git log -n 5 -- hooks/post-commit") !== null, false);
+  assert.equal(findBypass("git commit -m x; sed -n 1p a.txt") !== null, false);
+  assert.equal(findBypass("git commit -anm x") !== null, true);
+  assert.equal(findBypass("git commit -mnote"), null);
+  assert.equal(findBypass("git push --no-verify origin x"), "git push --no-verify");
+  assert.equal(findBypass("git push -n"), null);
   assert.equal(matchDeniedShell("git reset --hard HEAD") !== null, true);
   assert.equal(matchDeniedShell("git push origin main --force") !== null, true);
   assert.equal(matchDeniedShell("git commit -m 'fix git clean bug'"), null);

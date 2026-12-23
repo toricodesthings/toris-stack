@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Hooks format each file an agent writes, using the repo's own `format` script and only the folders it covers.
+- Hooks stop an agent's `git push` until the repo's `lint` and `typecheck` pass on a committed fix.
+- Hooks block `git push --no-verify` and bundled forms such as `git commit -anm`.
+- The format and push hooks also work in worktrees and fresh clones, where `developer-docs/` is missing.
+
 ## [1.3.1] - 2026-12-22
 
 - Skill evals name the exact model they ran on, and no longer fail an agent for following the app's changelog rule.

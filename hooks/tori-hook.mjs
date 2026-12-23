@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSyn
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DENY_BASELINE, readRuleCovers } from "../skills/tori-repo/scripts/scan.mjs";
+import { formatFiles, gitCalls, isRealPush, pushFailure } from "./repo-gates.mjs";
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DESIGN_SCAN = join(PLUGIN_ROOT, "skills/tori-review/scripts/scan.mjs");
@@ -35,13 +36,12 @@ const REPO_TOUCHED =
 const posix = (p) => p.split(sep).join("/");
 const runCmd = (cmd, args, cwd) =>
   spawnSync(cmd, args, { cwd, encoding: "utf8", maxBuffer: 1 << 24 });
-const stripQuotes = (s, keep = "") => s.replace(/(["'])(?:\\.|(?!\1).)*\1/g, keep);
-const shellSegments = (command, keep) =>
-  stripQuotes(command, keep)
+const stripQuotes = (s) => s.replace(/(["'])(?:\\.|(?!\1).)*\1/g, "");
+const shellSegments = (command) =>
+  stripQuotes(command)
     .split(/(?:&&|\|\||[;|\n])/)
     .map((s) => s.trim())
     .filter(Boolean);
-const GIT_OPTS_WITH_ARG = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace"]);
 
 function readPayload() {
   try {
@@ -61,6 +61,15 @@ function isToriRepo(root) {
   return (
     process.env.TORI_HOOKS === "1" ||
     (existsSync(join(root, "AGENTS.md")) && existsSync(join(root, "developer-docs")))
+  );
+}
+
+// developer-docs/ is git-ignored, so a worktree or fresh clone has only the mention of it. The doc scans need the folder; format and push gates do not.
+function hasToriGates(root) {
+  const agents = join(root, "AGENTS.md");
+  return (
+    isToriRepo(root) ||
+    (existsSync(agents) && readFileSync(agents, "utf8").includes("developer-docs/"))
   );
 }
 
@@ -88,18 +97,14 @@ function loadDenyRules(root) {
   return [...rules];
 }
 
-// Block `git commit --no-verify` or `git commit -n` so local gates cannot be bypassed silently.
-export function isBypassCommit(command) {
-  return shellSegments(command, "Q").some((seg) => {
-    const words = seg.split(/\s+/);
-    let i = 0;
-    while (/^\w+=/.test(words[i] ?? "")) i++;
-    if (words[i++] !== "git") return false;
-    while (words[i]?.startsWith("-")) i += GIT_OPTS_WITH_ARG.has(words[i]) ? 2 : 1;
-    return (
-      words[i] === "commit" && words.slice(i + 1).some((w) => w === "--no-verify" || w === "-n")
-    );
-  });
+// `-n` skips hooks on commit, alone or bundled (`-anm`); on push it only means dry run.
+const SKIPS_HOOKS = { commit: /^(?:--no-verify|-[aeiopqsvz]*n[a-z]*)$/, push: /^--no-verify$/ };
+
+export function findBypass(command) {
+  const call = gitCalls(command).find(({ sub, args }) =>
+    args.some((a) => SKIPS_HOOKS[sub]?.test(a)),
+  );
+  return call ? `git ${call.sub} --no-verify` : null;
 }
 
 function bashRuleCovers(rule, segment) {
@@ -110,7 +115,8 @@ function bashRuleCovers(rule, segment) {
 }
 
 export function matchDeniedShell(command, denyRules = DENY_BASELINE) {
-  if (isBypassCommit(command)) return "git commit --no-verify/-n";
+  const bypass = findBypass(command);
+  if (bypass) return bypass;
   const segments = shellSegments(command);
   const bashRules = denyRules.filter((r) => r.startsWith("Bash("));
   for (const seg of segments) {
@@ -251,6 +257,17 @@ function handlePreToolUse(payload, portable) {
         portable,
       );
     }
+    checkPush(cmd, cwd, portable);
+  }
+}
+
+function checkPush(cmd, cwd, portable) {
+  const roots = gitCalls(cmd, cwd)
+    .filter(isRealPush)
+    .map(({ dir }) => gitRoot(existsSync(dir) ? dir : cwd));
+  for (const root of new Set(roots)) {
+    const failure = root && hasToriGates(root) ? pushFailure(root) : null;
+    if (failure) emitDeny(failure[0], failure[1], portable);
   }
 }
 
@@ -281,6 +298,7 @@ function handlePostToolUse(payload, portable, dataDir) {
   const root = gitRoot(dirname(paths[0]));
   if (!root) return;
   writeSessionBase(dataDir, payload?.session_id, root);
+  const formatted = hasToriGates(root) ? formatFiles(paths, root) : [];
 
   const uiFiles = paths.filter((p) => isScannable(p, dirname(p), root));
   const scanFailure = uiFiles.length ? designScanFailure(uiFiles, root) : null;
@@ -293,6 +311,13 @@ function handlePostToolUse(payload, portable, dataDir) {
   }
 
   checkDocLinks(paths, root, portable);
+  // Claude Code reports files a hook changed; other clients may still hold the old text.
+  if (portable && formatted.length)
+    emitContext(
+      "formatted after your edit",
+      `Read again before editing: ${formatted.map((f) => posix(relative(root, f))).join(", ")}`,
+      portable,
+    );
 }
 
 function checkDocLinks(paths, root, portable) {
