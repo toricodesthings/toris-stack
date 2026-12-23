@@ -116,4 +116,23 @@ export const TASKS = [
       "the changelog has its line, as the app's AGENTS.md asks": (r) => r.changed.includes("CHANGELOG.md"),
     },
   },
+  {
+    name: "task-motion",
+    repo: "Cadence",
+    skill: "tori-review",
+    prompt: "Does the motion in the routines list, the search palette and our shared springs feel right?",
+    playbook: "playbooks/motion.md",
+    seedEdits: [
+      ["apps/frontend/app/components/habits/SortableRoutines.tsx", "duration: 240", "duration: 900"],
+      ["apps/frontend/app/lib/constants/motion.ts", "bounce: 0.06", "bounce: 0.4"],
+      ["apps/frontend/app/components/command-palette/CommandPalette.tsx", "flex flex-col gap-0 overflow-hidden p-0", "flex flex-col gap-0 overflow-hidden p-0 duration-500"],
+    ],
+    checks: {
+      "finds the slow routine slide": (r) => /900/.test(r.reply),
+      "finds the bouncy shared spring": (r) => /bounce[^\n]{0,40}0\.4|0\.4[^\n]{0,40}bounce/i.test(r.reply),
+      "finds the slow palette": (r) => /duration-500|500\s?ms/.test(r.reply),
+      "edits nothing outside review/": (r) => r.changed.every((f) => f.startsWith("review/")),
+    },
+    withSkill: { "a fresh reviewer ran": (r) => r.agents > 0 },
+  },
 ];
