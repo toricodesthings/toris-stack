@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `tori-review` `repo` no longer flags installed skills for being long.
+
 ## [1.3.2] - 2026-12-23
 
 - Hooks format each file an agent writes and run your checks before its `git push`, in any language.

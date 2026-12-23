@@ -202,12 +202,13 @@ test("checkSkillDir: 3-switch manual-only parity (0 and 3 pass; 1 and 2 fail)", 
   assert.deepEqual(checkSkillDir(three, "demo"), []);
 });
 
-test("skill-files: long SKILL.md, unnamed support file and missing contents list are Minor; a linked, listed file passes", () => {
+test("skill-files: an unnamed support file is Minor; length is never flagged", () => {
   const long = "# Ref\n" + "x\n".repeat(120);
   const bad = makeSkill({ "SKILL.md": "x\n".repeat(501), "references/a.md": long });
-  const msgs = skillFileIssues(bad).join("\n");
-  for (const re of [/501 lines/, /a\.md is not named/, /no "## Contents"/]) assert.match(msgs, re);
-  const good = makeSkill({ "SKILL.md": "Read `references/a.md`.\n", "references/a.md": `## Contents\n${long}` });
+  const msgs = skillFileIssues(bad);
+  assert.equal(msgs.length, 1);
+  assert.match(msgs[0], /a\.md is not named/);
+  const good = makeSkill({ "SKILL.md": `Read \`references/a.md\`.\n${"x\n".repeat(501)}`, "references/a.md": long });
   assert.deepEqual(skillFileIssues(good), []);
   const skill = "---\nname: demo\ndescription: A skill.\n---\n# Demo\n";
   const got = find(repo({ ".agents/skills/demo/SKILL.md": skill, ".agents/skills/demo/references/a.md": "# A\n" }), "skill-files");
@@ -361,7 +362,13 @@ test("8-skill self-check: all real plugin skills pass checkSkillDir, budgets, an
   for (const name of allSkills) {
     assert.deepEqual(checkSkillDir(join(skillsRoot, name), name, allSkills), [], `${name} failed checkSkillDir`);
     assert.deepEqual(skillFileIssues(join(skillsRoot, name)), [], `${name} failed skillFileIssues`);
-    assert.ok(field(readFileSync(join(skillsRoot, name, "SKILL.md"), "utf8"), "description").length <= 400, `${name} description > 400`);
+    const main = readFileSync(join(skillsRoot, name, "SKILL.md"), "utf8"), lines = (text) => text.trimEnd().split("\n").length;
+    assert.ok(field(main, "description").length <= 400, `${name} description > 400`);
+    assert.ok(lines(main) <= 500, `${name}/SKILL.md > 500 lines`);
+    for (const rel of readdirSync(join(skillsRoot, name), { recursive: true }).filter((f) => f.endsWith(".md") && !/(^|[\\/])(tests|templates)[\\/]/.test(f) && f !== "SKILL.md")) {
+      const text = readFileSync(join(skillsRoot, name, rel), "utf8");
+      assert.ok(lines(text) <= 100 || /^## Contents$/m.test(text), `${name}/${rel} > 100 lines with no "## Contents"`);
+    }
   }
   for (const name of ["tori-repo", "tori-agents-writing"]) {
     const dir = join(skillsRoot, name), text = readFileSync(join(dir, "SKILL.md"), "utf8");
@@ -566,11 +573,10 @@ test("changelog: a bullet over 120 chars under [Unreleased] is a finding; 120 pa
   assert.deepEqual(scan(log(120)).findings.filter((f) => f.id === "changelog"), []);
 });
 
-test("checkSkillDir: a model-invoked description is capped at 400 chars; a manual-only one at 1024", () => {
-  const skill = (len, manual) => makeSkill({ "SKILL.md": `---\nname: demo\ndescription: ${"x".repeat(len)}\n${manual ? "disable-model-invocation: true\n" : ""}---\n# Demo\n` });
-  assert.ok(checkSkillDir(skill(401, false), "demo").some((e) => /1–400/.test(e)));
-  assert.ok(!checkSkillDir(skill(400, false), "demo").some((e) => /description is/.test(e)));
-  assert.ok(!checkSkillDir(skill(401, true), "demo").some((e) => /description is/.test(e)));
+test("checkSkillDir: a description is flagged only past the 1024 chars the standard allows", () => {
+  const skill = (len) => makeSkill({ "SKILL.md": `---\nname: demo\ndescription: ${"x".repeat(len)}\n---\n# Demo\n` });
+  assert.ok(checkSkillDir(skill(1025), "demo").some((e) => /1–1024/.test(e)));
+  assert.ok(!checkSkillDir(skill(1024), "demo").some((e) => /description is/.test(e)));
 });
 
 test("planUnready: a template copy is flagged; a finished plan and code-span mentions are not", () => {

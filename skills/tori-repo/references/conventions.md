@@ -165,8 +165,8 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 [`skills`] enforces both rows and rejects nested `<area>/.agents/skills/` or `<area>/.claude/skills/` folders: every `.claude/skills/` entry is a symlink to its `.agents/skills/` twin, every local skill has one, and a symlink that leaves the repo is git-ignored and has no `.claude/skills/` entry. Keep all skills at the root because Antigravity, Gemini CLI and Codex do not walk down into `<area>/.agents/skills/` when opened at the repo root. Edit a plugin skill only in its own repo.
 
 - **One folder per skill, never grouped** [`skills`]: agents scan only direct children of `.agents/skills/`. Share a name prefix (`tori-*`) instead of a parent folder, and ignore a plugin family with one glob (`.agents/skills/tori-*`).
-- **Cross-harness contract** [`skills`]: frontmatter, names, description length, the three manual-only switches, bare skill names and guarded `$ARGUMENTS`. The rules live in [`skill-mechanics.md`](../../tori-agents-writing/references/skill-mechanics.md); read it before writing or editing a skill.
-- **Skill files** [`skill-files`]: `SKILL.md` is at most 500 lines and names every support file, and a support file over 100 lines has a `## Contents` list.
+- **Cross-harness contract** [`skills`]: frontmatter, names, a description within the standard's 1,024 chars, the three manual-only switches, bare skill names and guarded `$ARGUMENTS`. The rules live in [`skill-mechanics.md`](../../tori-agents-writing/references/skill-mechanics.md); read it before writing or editing a skill.
+- **Skill files** [`skill-files`]: `SKILL.md` names every support file. The scan never flags a skill for its length, because many installed skills are someone else's.
 
 ## 9. Deterministic first
 

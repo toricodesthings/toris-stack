@@ -30,7 +30,7 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 6 | One file per release, and each `status:` line is true | read |
 | 6 | **Wireframe kit** (when `developer-docs/design/` exists): `design/wireframes/` has `app-kit/`, every design option lives under `<subject>/{drafts,final,archive}/` and loads from `app-kit/`, and a kit test exists (structure only; kit contents and design judgment belong to the repo's kit test and `tori-review` (design playbook)) | scan `wireframe-kit` |
 | 8 | Skills only at root `.agents/skills/`, each with a `.claude/skills/` symlink; plugin skills git-ignored with no Claude entry; one folder per skill; valid YAML frontmatter, `name` = folder, `description` ≤ 1,024 chars, 3-switch manual-only parity, bare skill names, guarded `$ARGUMENTS` | scan `skills` |
-| 8 | Each skill's `SKILL.md` is at most 500 lines and names every support file; a support file over 100 lines has a `## Contents` list | scan `skill-files` |
+| 8 | Each skill's `SKILL.md` names every support file; its length is never a finding | scan `skill-files` |
 | 8 | Skill `description` trigger quality (distinct branches, front-loaded leading words, standalone triggers) per `tori-agents-writing` | read |
 | 9 | Linter, formatter, `jscpd` (≤ 0.7, run by `lint`), and wired guardrails (CI or git/agent hooks) for **every** stack | scan `gates` + read |
 | 9 | `.tori-hooks.json` declares a formatter, or `null`, for every text file type, and the push checks | scan `hook-config` |

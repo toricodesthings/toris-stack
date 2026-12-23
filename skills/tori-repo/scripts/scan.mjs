@@ -164,8 +164,7 @@ export function checkSkillDir(dir, name, knownSkills = []) {
   if (n !== name) out.push(`name "${n}" must equal its folder "${name}"`);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n) || n.length > 64) out.push(`name "${n}": a-z, 0-9 and single hyphens, ≤ 64 chars`);
   const hasDisable = field("disable-model-invocation") === "true";
-  const maxDesc = hasDisable ? 1024 : 400; // a model-invoked description sits in every session's prompt
-  if (!desc || desc.length > maxDesc) out.push(`description is ${desc.length} chars: 1–${maxDesc}${hasDisable ? "" : " (model-invoked)"}, and it alone must say when to use the skill`);
+  if (!desc || desc.length > 1024) out.push(`description is ${desc.length} chars: the Agent Skills standard allows 1–1024, and it alone must say when to use the skill`);
   // 3-switch manual-only parity
   const openaiPath = join(dir, "agents/openai.yaml");
   const hasOpenAi = existsSync(openaiPath) && /allow_implicit_invocation:\s*false/.test(readFileSync(openaiPath, "utf8"));
@@ -192,17 +191,13 @@ export function checkSkillDir(dir, name, knownSkills = []) {
   return out;
 }
 
-// [skill-files] progressive disclosure: a short SKILL.md that names every support file, and long files that open with a contents list.
+// [skill-files] progressive disclosure: SKILL.md names every support file.
 export function skillFileIssues(dir) {
   const main = readFileSync(join(dir, "SKILL.md"), "utf8"), out = [];
-  const lineCount = (text) => text.trimEnd().split("\n").length;
-  if (lineCount(main) > 500) out.push(`SKILL.md is ${lineCount(main)} lines (max 500): move detail into references/`);
   for (const md of walkSkillMd(dir)) {
     const rel = posix(relative(dir, md));
     if (rel === "SKILL.md") continue;
     if (!main.includes(rel)) out.push(`${rel} is not named in SKILL.md: agents skim or miss a file they reach only through another file`);
-    const text = readFileSync(md, "utf8");
-    if (lineCount(text) > 100 && !/^## Contents$/m.test(text)) out.push(`${rel} is ${lineCount(text)} lines with no "## Contents" list: a partial read hides the rest`);
   }
   return out;
 }
