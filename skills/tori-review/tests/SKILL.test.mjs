@@ -45,6 +45,12 @@ test("architecture.md names its vocabulary, report home and healthy verdict, and
   assert.match(text, /`architecture` runs only when the user asks about structure/);
 });
 
+test("motion.md names its scopes and verdicts and holds no motion values, which live in motion-and-physics.md", () => {
+  const body = readFileSync(join(SKILL, "playbooks/motion.md"), "utf8");
+  for (const t of ["**Change**", "**Sweep**", "**Gaps**", "**Excess**", "**Delete**", "**Shorten**", "**Rebuild**", "**Add**", "**Keep.**", "Considered and rejected"]) assert.ok(body.includes(t), `motion.md must name ${t}`);
+  assert.doesNotMatch(body, /cubic-bezier\(|stiffness|bounce:|\d\s?ms\b/);
+});
+
 const NEUTRAL = /\b(react|preact|vue|svelte|solid|next\.?js|nuxt|astro|vite|webpack|express|django|rails)\b/i;
 
 test("qa.md names its harness, drivers and scopes, and stays framework neutral", () => {

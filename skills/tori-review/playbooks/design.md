@@ -129,6 +129,6 @@ Each of these is a **Blocker**. It caps its dimension at **4** and blocks a **Sh
 5. **Effort table:** the main tasks with their actions, decisions, required fields, screens and things to remember.
 6. **Cut list:** elements that failed to earn their place, each with *delete* or *merge into <target>*.
 7. **Spark** (optional, at most 2): a decor accent in the world's own language that would make the page unmistakably its own. Only when the page has none.
-8. **Top 3:** the three changes that raise the score most, in order.
+8. **Top 3:** the three changes that raise the score most, in order. When Motion scores `6` or lower, recommend the `motion` review next.
 9. **Guardrails** (in-progress mode only): 3–5 rules for what is being built next.
 10. **Not checked:** states, viewports, themes or interactions you couldn't render, and any script you couldn't run.
