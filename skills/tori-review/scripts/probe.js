@@ -2,7 +2,7 @@
 // measure.mjs evaluates it with the registry thresholds (opts.t, from tori-design/rules.md). With the Playwright MCP
 // instead, print it with `node measure.mjs --probe` (thresholds included) and call browser_evaluate with
 //   () => (<that output>)({ mode: "audit" })
-// Modes: audit · pixel-contrast (after audit, with its screenshot) · discover · focus-state · cls · boxes · record-start / record-stop (wrap one interaction) · focus-baseline / focus-check · reduced.
+// Modes: audit · pixel-contrast (after audit, with its screenshot) · discover · focus-state · cls · boxes · record-start / record-stop (wrap one interaction) · interrupt-arm / interrupt-check · focus-baseline / focus-check · reduced.
 // Every finding is evidence with a measured value; the reviewer judges it in context.
 (opts = {}) => {
   const mode = opts.mode || "audit";
@@ -130,9 +130,74 @@
     })();
   }
 
+  // ---------- layout shifts (entries collected by measure.mjs) ----------
+  const CONTROL = "a[href],button,input,select,textarea,[role=button],[role=tab]";
+  // What each shift moved, biggest first. A text node stands for its parent.
+  const moversSince = (start) => (window.__toriShifts || [])
+    .filter((s) => s.t >= start)
+    .flatMap((s) => s.nodes.map((n) => ({ el: n.el.nodeType === 1 ? n.el : n.el.parentElement, at: s.t, px: Math.hypot(n.to.x - n.from.x, n.to.y - n.from.y), seen: n.from.width && n.to.width })))
+    .filter((m) => m.el?.isConnected && m.seen && m.px >= 1)
+    .sort((a, b) => b.px - a.px);
+  const moved = (m) => `${sel(m.el)} moved ${Math.round(m.px)}px at ${(m.at / 1000).toFixed(1)}s`;
+
+  // ---------- interrupting an opening overlay ----------
+  const OVERLAY = '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],dialog,[popover]';
+  const frame = () => new Promise((done) => requestAnimationFrame(done));
+  const box = (el) => el.getBoundingClientRect();
+  if (mode === "interrupt-arm") {
+    const arm = { before: new Set(document.getAnimations()), held: new Map() };
+    arm.hold = () => {
+      if (arm.done) return; // a frame already queued when Escape landed
+      for (const a of document.getAnimations()) {
+        const t = a.effect?.target;
+        if (!t || arm.before.has(a) || arm.held.has(a) || !t.closest(OVERLAY)) continue;
+        const { delay, activeDuration } = a.effect.getComputedTiming();
+        if (!Number.isFinite(activeDuration) || !activeDuration) continue;
+        a.pause();
+        a.currentTime = delay + activeDuration * 0.3;
+        arm.held.set(a, t);
+      }
+      requestAnimationFrame(arm.hold);
+    };
+    // Before the app sees Escape: record where each overlay is, and stop holding so the close is left alone.
+    addEventListener("keydown", () => {
+      arm.done = true;
+      arm.at = new Map([...arm.held.values()].map((t) => [t, box(t)]));
+    }, { capture: true, once: true });
+    window.__toriArm = arm;
+    arm.hold();
+    return { armed: true };
+  }
+  if (mode === "interrupt-check") {
+    const arm = window.__toriArm;
+    delete window.__toriArm;
+    if (arm) arm.done = true;
+    return (async () => {
+      const targets = [...new Set(arm?.held.values())];
+      if (!targets.length || !arm.at) return { checked: false, findings: [] };
+      const out = [];
+      for (let end = performance.now() + 300; performance.now() < end; await frame()) {
+        const fresh = document.getAnimations().filter((a) => targets.includes(a.effect?.target) && !arm.held.has(a) && !arm.before.has(a));
+        if (!fresh.length) continue;
+        // Read the close at its first instant, before it has travelled.
+        for (const a of fresh) { a.pause(); a.currentTime = a.effect.getComputedTiming().delay; }
+        for (const t of new Set(fresh.map((a) => a.effect.target))) {
+          if (!visible(t)) continue;
+          const [was, now] = [arm.at.get(t), box(t)];
+          const px = Math.max(...["top", "left", "width", "height"].map((k) => Math.abs(now[k] - was[k])));
+          if (px > T("motion.restarts", "px")) out.push({ dim: 15, hl: null, check: "restarts", where: sel(t), detail: `closing it mid-opening jumps ${Math.round(px)}px before it moves` });
+        }
+        for (const a of fresh) a.play();
+        break;
+      }
+      for (const a of arm.held.keys()) if (a.playState === "paused") a.play();
+      return { checked: true, findings: out };
+    })();
+  }
+
   // ---------- interaction recording ----------
   if (mode === "record-start") {
-    const rec = { anims: new Map(), changed: new Set(), added: new Set() };
+    const rec = { anims: new Map(), changed: new Set(), added: new Set(), start: performance.now() };
     rec.sample = () => {
       for (const a of document.getAnimations()) {
         const t = a.effect && a.effect.target;
@@ -183,7 +248,14 @@
     let candidates = [...rec.added, ...rec.changed].filter((el) => visible(el));
     candidates = candidates.filter((el) => !candidates.some((o) => o !== el && o.contains(el)));
     const missing = candidates.filter((el) => !entries.some((e) => near(e.target, el))).map(sel);
-    return { animations: entries.length, stacked, missing };
+    const layout = [];
+    for (const e of entries) {
+      const props = e.props.filter((x) => /^(width|top|left|margin|padding)/.test(x));
+      if (props.length && !e.pseudo && /^(static|relative)$/.test(cs(e.target).position)) layout.push({ where: sel(e.target), props: props.join(", ") });
+    }
+    // The observer drops shifts right after input, so whatever is left moved on its own.
+    const late = moversSince(rec.start).slice(0, 3).map((m) => ({ where: sel(m.el), detail: moved(m) }));
+    return { animations: entries.length, stacked, missing, layout, late };
   }
 
   // ---------- state coverage: triggers, overlays, layout shift, skeleton boxes ----------
@@ -213,7 +285,7 @@
     const active = document.activeElement;
     const trigger = document.querySelector(opts.selector);
     const closes = overlay && overlay.matches('[role="dialog"],[role="alertdialog"],dialog') ? [...overlay.querySelectorAll("button,[role=button]")].filter((b) => visible(b) && (/^(✕|✖|×|x|close|cancel)$/i.test(b.textContent.trim()) || /close|dismiss/i.test(b.getAttribute("aria-label") || ""))).length : 0;
-    return { closes, overlayFocused: !!overlay && overlay.contains(active), onTrigger: !!trigger && (trigger === active || trigger.contains(active)), active: active && active !== document.body ? sel(active) : "body" };
+    return { closes, overlay: !!overlay, overlayFocused: !!overlay && overlay.contains(active), onTrigger: !!trigger && (trigger === active || trigger.contains(active)), active: active && active !== document.body ? sel(active) : "body" };
   }
   // Resting or hovered fill of one control: its background alpha and whether an inset ring is drawn.
   if (mode === "fill-state") {
@@ -234,7 +306,17 @@
   }
   if (mode === "cls") {
     const cls = window.__toriCls || 0;
-    return { cls, findings: cls > T("layout.cls", "max") ? [{ dim: 16, hl: null, check: "cls", where: "(page)", detail: `layout shift ${cls.toFixed(3)} during load and settle` }] : [] };
+    const movers = moversSince(0);
+    const out = cls > T("layout.cls", "max") ? [{ dim: 16, hl: null, check: "cls", where: "(page)", detail: [`layout shift ${cls.toFixed(3)} during load and settle`, ...movers.slice(0, 3).map(moved)].join(" · ") }] : [];
+    // A moved container carries its controls with it, so look inside as well as up.
+    const controls = new Set();
+    for (const m of movers) {
+      const control = m.px > T("layout.control-moved", "px") && (m.el.closest(CONTROL) || m.el.querySelector(CONTROL));
+      if (!control || controls.has(control)) continue;
+      controls.add(control);
+      out.push({ dim: 16, hl: null, check: "control-moved", where: sel(control), detail: `${Math.round(m.px)}px at ${(m.at / 1000).toFixed(1)}s, with no input` });
+    }
+    return { cls, findings: out };
   }
   // Region boxes for --compare-skeleton; with opts.against (the loaded page's boxes), the regions that moved.
   if (mode === "boxes") {

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- `measure.mjs` checks slow cold loads (`--slow`), late shifts, restarting overlays and layout animation.
+- `--fail-on` accepts rule IDs.
+
 ## [1.4.0] - 2026-12-23
 
 - `tori-design` now covers Apple's gesture, glass and phone layout principles, so repos no longer need `apple-design`.

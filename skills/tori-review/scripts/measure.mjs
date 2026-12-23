@@ -2,7 +2,8 @@
 // usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix]
 //        [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20]
 //        [--isolate] [--no-tab] [--compare-skeleton <loading url or file>]
-//        [--contract <file>] [--fail-on none|hl|any] [--json out.json] [--shot out.png]
+//        [--contract <file>] [--slow] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]
+// --slow loads cold on Slow 4G (4x CPU on touch views) and lifts both before interacting.
 // Without --click, triggers are discovered from ARIA and HTML semantics (menus, dialogs, tabs, <details>), never arbitrary buttons.
 // --matrix runs 1440x900 and 390x844 touch, each light and dark, in one browser. A finding an earlier view printed is only counted.
 // --shot saves the page as loaded: one sheet per width, holding every scheme (out-1440.png, out-390.png).
@@ -14,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { launchBrowser, parsePositiveInt } from "../../tori-design/scripts/browser.mjs";
 import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
 import { HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
-import { idOf, printGroupedFindings, suppressDeviations, thresholds } from "./rules.mjs";
+import { RULES, idOf, printGroupedFindings, suppressDeviations, thresholds } from "./rules.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const probe = readFileSync(join(here, "probe.js"), "utf8");
@@ -25,9 +26,9 @@ if (args.includes("--probe")) {
   process.exit(0);
 }
 
-const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>] [--fail-on none|hl|any] [--json out.json] [--shot out.png]";
+const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>] [--slow] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]";
 const opt = { width: 1440, height: 900, click: [], hover: [], failOn: "none", maxTriggers: 20 };
-const FLAGS = ["touch", "dark", "light", "no-tab", "rtl", "matrix", "no-discover", "isolate"];
+const FLAGS = ["touch", "dark", "light", "no-tab", "rtl", "matrix", "no-discover", "isolate", "slow"];
 const positionals = [];
 const fail = (message) => { console.error(`${message}\n${usage}`); process.exit(1); };
 for (let i = 0; i < args.length; i++) {
@@ -44,7 +45,8 @@ for (let i = 0; i < args.length; i++) {
   else if (name === "contract") opt.contract = value;
   else if (name === "compare-skeleton") opt.skeleton = value;
   else if (name === "fail-on") {
-    if (!["none", "hl", "any"].includes(value)) fail(`--fail-on must be none, hl or any, got "${value}"`);
+    const unknown = value.split(",").filter((id) => !RULES.some((r) => r.id === id));
+    if (!["none", "hl", "any"].includes(value) && unknown.length) fail(`--fail-on must be none, hl, any or rule IDs, got "${unknown.join(",")}"`);
     opt.failOn = value;
   }
   // Only a .json path may be overwritten, so `--json page.html` can't clobber source.
@@ -72,8 +74,10 @@ const RUNS = opt.matrix
   : [{ width: opt.width, height: opt.height, touch: !!opt.touch, scheme }];
 
 // Web Vitals CLS: the largest session window (gaps < 1s, window < 5s), ignoring shifts right after input.
-const CLS_OBSERVER = `window.__toriCls = 0; let cur = 0, first = 0, last = 0;
+// Every shift is kept with what moved, so a finding can name it.
+const CLS_OBSERVER = `window.__toriCls = 0; window.__toriShifts = []; let cur = 0, first = 0, last = 0;
 new PerformanceObserver((list) => { for (const e of list.getEntries()) { if (e.hadRecentInput) continue;
+  window.__toriShifts.push({ t: e.startTime, value: e.value, nodes: (e.sources || []).filter((s) => s.node).map((s) => ({ el: s.node, from: s.previousRect, to: s.currentRect })) });
   if (cur && e.startTime - last < 1000 && e.startTime - first < 5000) cur += e.value; else { cur = e.value; first = e.startTime; }
   last = e.startTime; window.__toriCls = Math.max(window.__toriCls, cur); } }).observe({ type: "layout-shift", buffered: true });`;
 
@@ -87,11 +91,26 @@ async function pixelContrast(page, run, queue) {
   return (await run(page, { mode: "pixel-contrast", png: `data:image/png;base64,${png.toString("base64")}`, queue })).findings;
 }
 
-async function load(page, href, cfg) {
-  await page.goto(href, { waitUntil: "networkidle" });
+// DevTools' Slow 4G with the cache off. Returns the call that lifts it.
+async function throttle(context, page, cfg) {
+  const cdp = await context.newCDPSession(page);
+  const net = (latency, downloadThroughput, uploadThroughput) => cdp.send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput, uploadThroughput });
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  await net(562.5, (1.6e6 / 8) * 0.9, (750e3 / 8) * 0.9);
+  if (cfg.touch) await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  return async () => {
+    await net(0, -1, -1);
+    await cdp.send("Network.setCacheDisabled", { cacheDisabled: false });
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  };
+}
+
+async function load(page, href, cfg, { settle = 800, timeout = 30000 } = {}) {
+  await page.goto(href, { waitUntil: "networkidle", timeout });
   await page.evaluate(() => document.fonts.ready);
   if (contract?.themeAttr && cfg.scheme !== "no-preference") await page.evaluate(([a, v]) => document.documentElement.setAttribute(a, v), [contract.themeAttr.attr, contract.themeAttr[cfg.scheme]]);
-  await page.waitForTimeout(800); // let the entrance settle so it isn't read as a loop
+  await page.waitForTimeout(settle); // let the entrance settle so it isn't read as a loop
   if (opt.rtl) await page.evaluate(() => { if (!document.documentElement.dir) document.documentElement.dir = "rtl"; });
 }
 
@@ -107,9 +126,25 @@ async function step(page, run, report, kind, selector, name) {
     await run(page, { mode: "record-stop" });
     return false;
   }
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(name === "open" ? 1200 : 700); // an open waits longer, to catch a late shift
   report.interactions.push({ kind, selector, step: name, ...(await run(page, { mode: "record-stop" })) });
   return true;
+}
+
+// Open again, hold the opening at 30%, press Escape: the close must start where the overlay is.
+async function interrupt(page, run, report, selector) {
+  await run(page, { mode: "interrupt-arm" });
+  try {
+    await page.click(selector, { timeout: 3000 });
+  } catch {
+    return;
+  }
+  await page.waitForTimeout(100);
+  await page.keyboard.press("Escape");
+  const res = await run(page, { mode: "interrupt-check" });
+  if (res.checked) report.findings.push(...res.findings);
+  else report.uninterrupted.push(selector);
+  await page.waitForTimeout(500);
 }
 
 // Feedback belongs to the press, not the release: hold each control, compare, then let go off it so nothing fires.
@@ -146,9 +181,14 @@ async function interactions(page, run, report, cfg) {
     if (opened.closes > 1) report.findings.push({ dim: 3, hl: null, check: "double-close", where: selector, detail: `${opened.closes} close controls (✕, Close, Cancel) in one dialog` });
     await step(page, run, report, "click", selector, "close");
     const closed = await run(page, { mode: "focus-state", selector });
+    const interruptible = kind === "overlay" && opened.overlay && cfg.scheme !== "dark";
     // Tabs and <details> keep focus where it is; only an overlay that took focus must hand it back.
     if (kind === "overlay" && opened.overlayFocused && !closed.onTrigger) report.findings.push({ dim: 16, hl: 11, check: "focus-not-restored", where: selector, detail: `after Escape, focus is on ${closed.active}, not the trigger` });
     if (isolate || page.url() !== target) await load(page, target, cfg);
+    if (interruptible) {
+      await interrupt(page, run, report, selector);
+      if (isolate || page.url() !== target) await load(page, target, cfg);
+    }
   }
   for (const selector of hovers) {
     const rest = await run(page, { mode: "fill-state", selector });
@@ -156,6 +196,9 @@ async function interactions(page, run, report, cfg) {
     report.findings.push(...(await run(page, { mode: "fill-state", selector, rest })).findings);
   }
   for (const it of report.interactions) {
+    const during = `(${it.kind} ${it.selector} ${it.step})`;
+    for (const l of it.layout || []) report.findings.push({ dim: 15, hl: null, check: "layout-property", where: l.where, detail: `animates ${l.props} on an element in the page flow ${during}` });
+    if (it.kind === "click") for (const l of it.late || []) report.findings.push({ dim: 16, hl: null, check: "late-shift", where: l.where, detail: `${l.detail} after the response was over ${during}` });
     for (const s of it.stacked || []) report.findings.push({ dim: 15, hl: 7, check: "stacked-motion", where: s.inner, detail: `animates (${s.props}) inside ${s.outer}, which is already animating (${it.kind} ${it.selector} ${it.step})` });
     for (const w of it.missing || []) report.findings.push({ dim: 15, hl: 7, check: "change-without-motion", where: w, detail: `appeared or changed state with no animation (${it.kind} ${it.selector} ${it.step})` });
   }
@@ -185,17 +228,19 @@ async function keyboard(page, run, report) {
 
 async function measure(browser, cfg) {
   const run = runIn(cfg);
-  const report = { interactions: [], keyboard: null, triggers: null, run: cfg };
+  const report = { interactions: [], uninterrupted: [], keyboard: null, triggers: null, run: cfg };
   const context = await browser.newContext({ viewport: { width: cfg.width, height: cfg.height }, colorScheme: cfg.scheme, hasTouch: cfg.touch, isMobile: cfg.touch });
   await context.addInitScript(CLS_OBSERVER);
   const page = await context.newPage();
-  await load(page, target, cfg);
+  const lift = opt.slow ? await throttle(context, page, cfg) : null;
+  await load(page, target, cfg, lift ? { settle: 3000, timeout: 120000 } : {});
   if (opt.shot) shots.push({ width: cfg.width, png: (await page.screenshot()).toString("base64") });
   Object.assign(report, await run(page, { mode: "audit" }));
   if (report.pixelContrastQueue.length) report.findings.push(...(await pixelContrast(page, run, report.pixelContrastQueue)));
   const cls = await run(page, { mode: "cls" });
   report.cls = cls.cls;
   report.findings.push(...cls.findings);
+  if (lift) await lift();
   if (opt.skeleton) {
     const { boxes } = await run(page, { mode: "boxes" });
     const skel = await context.newPage();
@@ -245,6 +290,7 @@ function print(report) {
   if (report.triggers) console.log(`triggers: ${report.triggers.discovered} discovered, ${report.triggers.tested} tested, ${report.triggers.skipped} skipped`);
   if (report.keyboard) console.log(`keyboard: ${report.keyboard.stops} Tab stops, ${report.keyboard.noRing.length} without an indicator${report.keyboard.trap ? ", TRAP" : ""}`);
   for (const it of report.interactions) console.log(`${it.kind} ${it.selector} (${it.step}): ${it.error ? "failed: " + it.error : `${it.animations} animations, ${it.stacked.length} stacked, ${it.missing.length} changed without motion`}`);
+  for (const selector of report.uninterrupted) console.log(`not checked: interruption ${selector} (nothing CSS or WAAPI to pause)`);
   const hardLines = findings.filter((f) => f.hl).length;
   console.log(`\n${findings.length} findings, ${hardLines} on hard lines. Evidence, not verdicts: judge each in context.`);
   const keyOf = (f) => `${f.id} ${f.where} ${f.detail}`;
@@ -252,7 +298,10 @@ function print(report) {
   if (fresh.length < findings.length) console.log(`${findings.length - fresh.length} already printed for an earlier view; ${fresh.length} new here:`);
   for (const f of fresh) printed.add(keyOf(f));
   printGroupedFindings(fresh, { maxPerCheck: 6, jsonOut: opt.json });
-  return (opt.failOn === "hl" && hardLines > 0) || (opt.failOn === "any" && findings.length > 0);
+  if (opt.failOn === "hl") return hardLines > 0;
+  if (opt.failOn === "any") return findings.length > 0;
+  const ids = opt.failOn.split(",");
+  return findings.some((f) => ids.includes(f.id));
 }
 
 const browser = await launchBrowser();

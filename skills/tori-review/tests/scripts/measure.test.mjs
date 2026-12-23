@@ -1,7 +1,8 @@
 // Mirrors scripts/measure.mjs (convention 7). Exercises probe.js and backbone.css in real Chromium.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -371,4 +372,73 @@ test("backbone.css: sheets cross-fade under reduced motion, glass goes solid for
   } finally {
     await browser.close();
   }
+});
+
+const ids = (html, args = []) => measureIds(html, { args }).ids;
+
+// An async server and child: spawnSync would block the server it has to answer.
+async function serve(routes) {
+  const server = createServer((req, res) => {
+    const [type, body, wait = 0] = routes[req.url] ?? ["text/plain", ""];
+    setTimeout(() => res.writeHead(200, { "content-type": type }).end(body), wait);
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  return { url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
+}
+const measureUrl = (...args) => new Promise((done) => execFile("node", [MEASURE, ...args], (error, stdout, stderr) => done({ status: error ? error.code : 0, stdout, stderr })));
+
+test("--slow: a late image that pushes a button down names it, and a sized one passes", async () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="120"><rect width="300" height="120"/></svg>';
+  const run = async (size) => {
+    const page = `<!doctype html><html lang="en"><meta charset="utf-8"><body><img src="/i.svg" alt=""${size}><br><button type="button">Save</button></body></html>`;
+    const site = await serve({ "/": ["text/html", page], "/i.svg": ["image/svg+xml", svg, 300] });
+    try {
+      return await measureUrl(site.url, "--slow", "--no-discover", "--no-tab", "--fail-on", "layout.control-moved");
+    } finally {
+      site.close();
+    }
+  };
+  const bad = await run("");
+  assert.equal(bad.status, 2, bad.stdout + bad.stderr);
+  assert.match(bad.stdout, /layout\.control-moved/);
+  const good = await run(' width="300" height="120"');
+  assert.equal(good.status, 0, good.stdout + good.stderr);
+});
+
+test("layout.late-shift: a banner 900ms after a click is reported, content shown at once is not", () => {
+  const page = (wait) => `<button id="b" type="button">More</button><div id="slot"></div><p>Rest of the page</p><script>b.onclick = () => setTimeout(() => { slot.style.height = "120px"; }, ${wait});</script>`;
+  assert.ok(ids(page(900), ["--click", "#b"]).has("layout.late-shift"));
+  assert.ok(!ids(page(0), ["--click", "#b"]).has("layout.late-shift"));
+});
+
+test("motion.restarts: a keyframe sheet jumps when closed mid-opening, a transition sheet does not", () => {
+  const page = (css) => `<style>#sheet { position: fixed; inset: auto 0 0; height: 400px; background: #222; } #sheet[data-state="closed"] { pointer-events: none; } ${css}</style>
+<button id="b" type="button">Open</button><div id="sheet" role="dialog" data-state="closed" hidden></div>
+<script>b.onclick = () => { sheet.hidden = false; sheet.offsetHeight; sheet.dataset.state = "open"; };
+addEventListener("keydown", (e) => { if (e.key === "Escape") sheet.dataset.state = "closed"; });</script>`;
+  const keyframes = `#sheet[data-state="open"] { animation: up 400ms linear; } #sheet[data-state="closed"] { animation: down 400ms linear forwards; } @keyframes up { from { translate: 0 100%; } } @keyframes down { to { translate: 0 100%; } }`;
+  const transition = `#sheet { translate: 0 100%; transition: translate 400ms linear; } #sheet[data-state="open"] { translate: 0 0; }`;
+  assert.ok(ids(page(keyframes), ["--click", "#b"]).has("motion.restarts"));
+  assert.ok(!ids(page(transition), ["--click", "#b"]).has("motion.restarts"));
+});
+
+test("motion.layout-property: an in-flow margin animation is reported, a height reveal is not", () => {
+  const page = (prop, to) => `<style>#box { ${prop}: 0px; height: 20px; overflow: hidden; transition: ${prop} 200ms; } #box.on { ${prop}: ${to}; }</style><button id="b" type="button">Go</button><div id="box">Box</div><script>b.onclick = () => box.classList.toggle("on");</script>`;
+  assert.ok(ids(page("margin-left", "80px"), ["--click", "#b"]).has("motion.layout-property"));
+  assert.ok(!ids(page("padding-inline-end", "0px"), ["--click", "#b"]).has("motion.layout-property"));
+  const reveal = `<style>#box { height: 0; overflow: hidden; transition: height 200ms; } #box.on { height: 80px; }</style><button id="b" type="button">Go</button><div id="box">Box</div><script>b.onclick = () => box.classList.toggle("on");</script>`;
+  assert.ok(!ids(reveal, ["--click", "#b"]).has("motion.layout-property"));
+});
+
+test("--fail-on takes rule IDs: exit 2 only when one of them was found, 1 for an unknown one", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tori-failon-"));
+  const html = join(dir, "page.html");
+  writeFileSync(html, '<!doctype html><html lang="en"><meta charset="utf-8"><body><main><p style="height: 600px">Content</p></main></body></html>');
+  const run = (value) => runMeasure(html, "--no-discover", "--no-tab", "--fail-on", value).status;
+  writeFileSync(join(dir, "shift.html"), '<!doctype html><html lang="en"><meta charset="utf-8"><body><div id="s"></div><p style="height: 600px">Content</p><script>setTimeout(() => { s.style.height = "200px"; }, 300);</script></body></html>');
+  const shift = (value) => runMeasure(join(dir, "shift.html"), "--no-discover", "--no-tab", "--fail-on", value).status;
+  assert.equal(shift("layout.cls"), 2);
+  assert.equal(shift("motion.restarts,layout.cls"), 2);
+  assert.equal(run("layout.cls,motion.restarts"), 0);
+  assert.equal(run("layout.nope"), 1);
 });
