@@ -35,6 +35,7 @@ export function parseTrace(events) {
   return {
     ok: end.subtype === "success" && !end.is_error,
     limited: end.is_error && /hit your .{0,40}limit|usage limit reached|quota|RESOURCE_EXHAUSTED|out of AI credits/i.test(end.result ?? ""),
+    ran: events.find((e) => e.type === "system" && e.subtype === "init")?.model ?? "",
     reply: end.result ?? "",
     cost: end.total_cost_usd,
     context: usage.context || usageByMessage(events),
@@ -103,6 +104,20 @@ export function regressions(rows, baseline) {
   return [...broken, ...overCeiling(rows, baseline), ...heavier];
 }
 
+/** "sonnet" can mean a newer model than it did when the baseline was saved, and then the two are not comparable. */
+export function modelChanges(rows, baseline) {
+  const lines = rows.filter((row) => row.ran).flatMap((row) => {
+    const saved = [baseline[keyOf(row)], baseline[keyOf({ ...row, arm: "plain" })]].filter(Boolean);
+    return saved.filter((old) => old.ran !== row.ran).map((old) => `${row.harness} ${row.model}: this run used ${row.ran}, the baseline ${old.ran || "did not record its model"}`);
+  });
+  return [...new Set(lines)];
+}
+
+function modelNote(rows, baseline) {
+  const changes = modelChanges(rows, baseline);
+  return changes.length ? ["", "**Not comparable with the baseline, rerun with `--all --plain --save`:**", "", ...changes.map((line) => `- ${line}`)] : [];
+}
+
 const times = (a, b) => (b ? `${(a / b).toFixed(2)}x` : "-");
 const k = (row) => (row ? `${Math.round(row.context / 1000)}k${row.cost ? ` $${row.cost.toFixed(2)}` : ""}` : "-");
 /** Antigravity reports no price, so its runs compare tokens. */
@@ -118,5 +133,5 @@ export function report(rows, baseline) {
     const size = row.route ? `${Math.round(row.context / 1000)}k` : k(row);
     lines.push(`| ${row.name} | ${row.model} | ${row.passed}/${row.total} | ${size} | ${k(plain)} | ${row.route ? "-" : against(row, plain)} | ${row.route ? "-" : times(row.seconds, plain?.seconds)} | ${times(row.context, baseline[keyOf(row)]?.context)} | ${baseline[keyOf(row)]?.date ?? "-"} |`);
   }
-  return lines.join("\n");
+  return [...lines, ...modelNote(rows, baseline)].join("\n");
 }

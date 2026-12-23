@@ -9,6 +9,7 @@ Checks that each skill routes correctly and what it costs in tokens, on Sonnet a
 3. On exit `2`, rerun just the flagged cases with `--case a,b`. One task can vary up to 2x between runs, so fix only what fails twice.
    - A task with a `ceiling` in `suite.mjs` also fails when its tokens or cost pass that multiple of the same prompt without the plugin, whatever the baseline says.
 4. Once the change is committed and accepted, save its numbers with `--save`. Never save to silence a regression.
+5. If the table says the model changed since the baseline, the token ratios and new failures may come from the model. Rerun with `--all --plain --save` before judging a skill by them.
 
 Skip it for wording fixes, scripts with their own tests, and anything outside `skills/`.
 
@@ -33,7 +34,7 @@ evals/results/
 ```
 
 - Delete a folder to forget that run; the history is rebuilt from the folders on the next one.
-- `evals/baseline.json` changes only with `--save`. Each row holds its date, harness and harness version.
+- `evals/baseline.json` changes only with `--save`. Each row holds its date, harness, harness version and the exact model that ran (`ran`).
 - The edited app copies stay in the system's temp folder, printed at the start.
 
 ## Where to go
@@ -48,6 +49,7 @@ evals/results/
 ## Rules
 
 - Source repos are only read: `git archive` at a pinned commit, into a temp folder. Never point a case at a live checkout.
+- A check must allow whatever the app's own `AGENTS.md` asks for, such as a changelog line, or it punishes the model that follows the rules.
 - A new route probe costs seconds and a new task costs minutes, so add a task only for something no probe can show.
 - Changing a pinned commit, prompt or check makes old rows incomparable: rerun that case with `--plain --save`.
 - Tests for these files live in `tests/evals/lib/`.

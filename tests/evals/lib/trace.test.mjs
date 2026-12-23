@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { destinations, hasRouted, parseTrace, readEvents, regressions, report, routeFailures } from "../../../evals/lib/trace.mjs";
+import { destinations, hasRouted, modelChanges, parseTrace, readEvents, regressions, report, routeFailures } from "../../../evals/lib/trace.mjs";
 
 const use = (id, name, input, parent = null) => ({ type: "assistant", parent_tool_use_id: parent, message: { id, usage: { input_tokens: 1, cache_read_input_tokens: 9 }, content: [{ type: "tool_use", name, input }] } });
 const review = { expect: ["agent:code"], forbid: ["agent:design"] };
@@ -52,6 +52,15 @@ test("a task over its own ceiling fails even when the baseline was as heavy", ()
 
 test("the report compares with the saved run without the plugin", () => {
   assert.match(report([row("x", 200)], saved), /\| x \| opus \| 1\/1 \| 200k \$0\.20 \| 50k \$0\.05 \| 4\.00x \| 4\.00x \| 2\.00x \| 2026-12-22 \|/);
+});
+
+test("a model that changed behind the same name is reported, from the trace's own start event", () => {
+  assert.equal(parseTrace([{ type: "system", subtype: "init", model: "claude-opus-5-6" }]).ran, "claude-opus-5-6");
+  const now = { ...row("x", 100, ["old"]), ran: "claude-opus-5-6" };
+  const then = (ran) => ({ "claude-code.opus.skill.x": { ...now, ran } });
+  assert.deepEqual(modelChanges([now], then("claude-opus-5-6")), []);
+  assert.deepEqual(modelChanges([now], then("claude-opus-5-5")), ["claude-code opus: this run used claude-opus-5-6, the baseline claude-opus-5-5"]);
+  assert.match(report([now], saved), /the baseline did not record its model/);
 });
 
 test("a run with no price compares tokens instead", () => {

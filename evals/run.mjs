@@ -190,8 +190,8 @@ async function runCase(job) {
   const trace = parseTrace(events);
   saveCase(join(folderOf(harness), "cases", `${model}.${test.name}.${arm}`), { out, reply: trace.reply || err, transcripts: harness.transcripts(data) });
   if (neverRan(trace)) throw new Error(`${id} did not run: ${trace.reply || err || "no output"}`);
-  const { cost, context, output, calls, errors, agents, denied } = trace;
-  const row = { date: NOW.date, harness: harness.name, version: VERSIONS[harness.name], model, name: test.name, arm, commit: COMMIT, seconds: Math.round((Date.now() - started) / 1000), context, output, cost, calls, errors, agents, denied };
+  const { ran, cost, context, output, calls, errors, agents, denied } = trace;
+  const row = { date: NOW.date, harness: harness.name, version: VERSIONS[harness.name], model, ran, name: test.name, arm, commit: COMMIT, seconds: Math.round((Date.now() - started) / 1000), context, output, cost, calls, errors, agents, denied };
   return { ...row, ...(test.ceiling && { ceiling: test.ceiling }), ...(grade ? gradeTask({ test, trace, cwd, grade, before, withSkill }) : gradeRoute(test, events)) };
 }
 
