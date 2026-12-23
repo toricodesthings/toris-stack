@@ -136,7 +136,7 @@
   const moversSince = (start) => (window.__toriShifts || [])
     .filter((s) => s.t >= start)
     .flatMap((s) => s.nodes.map((n) => ({ el: n.el.nodeType === 1 ? n.el : n.el.parentElement, at: s.t, px: Math.hypot(n.to.x - n.from.x, n.to.y - n.from.y), seen: n.from.width && n.to.width })))
-    .filter((m) => m.el?.isConnected && m.seen && m.px >= 1)
+    .filter((m) => m.el?.isConnected && root.contains(m.el) && m.seen && m.px >= 1)
     .sort((a, b) => b.px - a.px);
   const moved = (m) => `${sel(m.el)} moved ${Math.round(m.px)}px at ${(m.at / 1000).toFixed(1)}s`;
 
@@ -145,27 +145,63 @@
   const frame = () => new Promise((done) => requestAnimationFrame(done));
   const box = (el) => el.getBoundingClientRect();
   if (mode === "interrupt-arm") {
-    const arm = { before: new Set(document.getAnimations()), held: new Map() };
-    arm.hold = () => {
-      if (arm.done) return; // a frame already queued when Escape landed
+    const arm = { before: new Set(document.getAnimations()), held: new Map(), duration: 0, last: new Map(), step: new Map() };
+    const geometry = (targets) => new Map(targets.map((t) => [t, box(t)]));
+    const apart = (a, b) => Math.max(...["top", "left", "width", "height"].map((k) => Math.abs(a[k] - b[k])));
+    // Watch the opening without touching it: pausing would desync a library that keeps its own clock.
+    arm.watch = () => {
+      if (arm.done) return;
       for (const a of document.getAnimations()) {
         const t = a.effect?.target;
         if (!t || arm.before.has(a) || arm.held.has(a) || !t.closest(OVERLAY)) continue;
-        const { delay, activeDuration } = a.effect.getComputedTiming();
+        const { activeDuration } = a.effect.getComputedTiming();
         if (!Number.isFinite(activeDuration) || !activeDuration) continue;
-        a.pause();
-        a.currentTime = delay + activeDuration * 0.3;
         arm.held.set(a, t);
+        arm.duration = Math.max(arm.duration, activeDuration);
       }
-      requestAnimationFrame(arm.hold);
+      // One frame of travel: an app on its own clock may be that far ahead of the screen.
+      for (const t of new Set(arm.held.values())) {
+        const [was, now] = [arm.last.get(t), box(t)];
+        if (was && apart(was, now)) arm.step.set(t, apart(was, now));
+        arm.last.set(t, now);
+      }
+      requestAnimationFrame(arm.watch);
     };
-    // Before the app sees Escape: record where each overlay is, and stop holding so the close is left alone.
     addEventListener("keydown", () => {
       arm.done = true;
-      arm.at = new Map([...arm.held.values()].map((t) => [t, box(t)]));
+      const live = [...arm.held].filter(([a]) => a.playState === "running");
+      arm.at = geometry([...new Set(live.map(([, t]) => t))]);
+      // The same frame, after the app has handled Escape: a close that starts where it is has not moved yet.
+      arm.after = new Promise((done) => setTimeout(() => done(judge()), 0));
     }, { capture: true, once: true });
+    const fresh = () => document.getAnimations().filter((a) => arm.at.has(a.effect?.target) && !arm.held.has(a) && !arm.before.has(a));
+    const judge = () => {
+      const closing = fresh();
+      if (!closing.length) return null;
+      // Read the close at its first instant.
+      for (const a of closing) { a.pause(); a.currentTime = a.effect.getComputedTiming().delay; }
+      const out = [];
+      for (const t of new Set(closing.map((a) => a.effect.target))) {
+        if (!visible(t)) continue;
+        const px = apart(arm.at.get(t), box(t));
+        if (px > T("motion.restarts", "px") + 1.5 * (arm.step.get(t) ?? 0)) out.push({ dim: 15, hl: null, check: "restarts", where: sel(t), detail: `closing it mid-opening jumps ${Math.round(px)}px before it moves` });
+      }
+      for (const a of closing) a.play();
+      return out;
+    };
+    // A close that starts a frame or more late is compared with the frame before it.
+    arm.judgeLater = async () => {
+      for (let end = performance.now() + 300; performance.now() < end; ) {
+        const last = geometry([...arm.at.keys()]);
+        await frame();
+        if (!fresh().length) continue;
+        arm.at = last;
+        return judge();
+      }
+      return [];
+    };
     window.__toriArm = arm;
-    arm.hold();
+    arm.watch();
     return { armed: true };
   }
   if (mode === "interrupt-check") {
@@ -173,31 +209,15 @@
     delete window.__toriArm;
     if (arm) arm.done = true;
     return (async () => {
-      const targets = [...new Set(arm?.held.values())];
-      if (!targets.length || !arm.at) return { checked: false, findings: [] };
-      const out = [];
-      for (let end = performance.now() + 300; performance.now() < end; await frame()) {
-        const fresh = document.getAnimations().filter((a) => targets.includes(a.effect?.target) && !arm.held.has(a) && !arm.before.has(a));
-        if (!fresh.length) continue;
-        // Read the close at its first instant, before it has travelled.
-        for (const a of fresh) { a.pause(); a.currentTime = a.effect.getComputedTiming().delay; }
-        for (const t of new Set(fresh.map((a) => a.effect.target))) {
-          if (!visible(t)) continue;
-          const [was, now] = [arm.at.get(t), box(t)];
-          const px = Math.max(...["top", "left", "width", "height"].map((k) => Math.abs(now[k] - was[k])));
-          if (px > T("motion.restarts", "px")) out.push({ dim: 15, hl: null, check: "restarts", where: sel(t), detail: `closing it mid-opening jumps ${Math.round(px)}px before it moves` });
-        }
-        for (const a of fresh) a.play();
-        break;
-      }
-      for (const a of arm.held.keys()) if (a.playState === "paused") a.play();
-      return { checked: true, findings: out };
+      const early = await arm?.after;
+      if (!arm?.at?.size) return { checked: false, findings: [] };
+      return { checked: true, findings: early ?? (await arm.judgeLater()) };
     })();
   }
 
   // ---------- interaction recording ----------
   if (mode === "record-start") {
-    const rec = { anims: new Map(), changed: new Set(), added: new Set(), start: performance.now() };
+    const rec = { anims: new Map(), changed: new Set(), added: new Set(), start: performance.now(), settled: 0 };
     rec.sample = () => {
       for (const a of document.getAnimations()) {
         const t = a.effect && a.effect.target;
@@ -208,6 +228,9 @@
           props = [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))].filter((k) => !["offset", "easing", "composite", "computedOffset"].includes(k));
         } catch {}
         if (a.transitionProperty) props.push(a.transitionProperty);
+        // Motion the input started may keep shifting things until it ends.
+        const now = performance.now();
+        if (now - rec.start < 500) rec.settled = Math.max(rec.settled, now + a.effect.getComputedTiming().endTime - (a.currentTime || 0));
         rec.anims.set(a, { target: t, pseudo: a.effect.pseudoElement || null, props: [...new Set(props)] });
       }
     };
@@ -251,10 +274,10 @@
     const layout = [];
     for (const e of entries) {
       const props = e.props.filter((x) => /^(width|top|left|margin|padding)/.test(x));
-      if (props.length && !e.pseudo && /^(static|relative)$/.test(cs(e.target).position)) layout.push({ where: sel(e.target), props: props.join(", ") });
+      if (props.length && !e.pseudo && !e.target.ownerSVGElement && /^(static|relative)$/.test(cs(e.target).position)) layout.push({ where: sel(e.target), props: props.join(", ") });
     }
     // The observer drops shifts right after input, so whatever is left moved on its own.
-    const late = moversSince(rec.start).slice(0, 3).map((m) => ({ where: sel(m.el), detail: moved(m) }));
+    const late = moversSince(Math.max(rec.start, rec.settled + 50)).filter((m) => m.px > T("layout.late-shift", "px")).slice(0, 3).map((m) => ({ where: sel(m.el), detail: moved(m) }));
     return { animations: entries.length, stacked, missing, layout, late };
   }
 

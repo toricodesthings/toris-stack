@@ -76,7 +76,7 @@ const RUNS = opt.matrix
 // Web Vitals CLS: the largest session window (gaps < 1s, window < 5s), ignoring shifts right after input.
 // Every shift is kept with what moved, so a finding can name it.
 const CLS_OBSERVER = `window.__toriCls = 0; window.__toriShifts = []; let cur = 0, first = 0, last = 0;
-new PerformanceObserver((list) => { for (const e of list.getEntries()) { if (e.hadRecentInput) continue;
+new PerformanceObserver((list) => { for (const e of list.getEntries()) { if (e.hadRecentInput || (e.startTime >= window.__toriFlip && e.startTime < window.__toriFlip + 300)) continue;
   window.__toriShifts.push({ t: e.startTime, value: e.value, nodes: (e.sources || []).filter((s) => s.node).map((s) => ({ el: s.node, from: s.previousRect, to: s.currentRect })) });
   if (cur && e.startTime - last < 1000 && e.startTime - first < 5000) cur += e.value; else { cur = e.value; first = e.startTime; }
   last = e.startTime; window.__toriCls = Math.max(window.__toriCls, cur); } }).observe({ type: "layout-shift", buffered: true });`;
@@ -111,7 +111,10 @@ async function load(page, href, cfg, { settle = 800, timeout = 30000 } = {}) {
   await page.evaluate(() => document.fonts.ready);
   if (contract?.themeAttr && cfg.scheme !== "no-preference") await page.evaluate(([a, v]) => document.documentElement.setAttribute(a, v), [contract.themeAttr.attr, contract.themeAttr[cfg.scheme]]);
   await page.waitForTimeout(settle); // let the entrance settle so it isn't read as a loop
-  if (opt.rtl) await page.evaluate(() => { if (!document.documentElement.dir) document.documentElement.dir = "rtl"; });
+  if (!opt.rtl) return;
+  // The flip itself moves everything; the observer skips the 300ms after it.
+  await page.evaluate(() => { if (!document.documentElement.dir) { window.__toriFlip = performance.now(); document.documentElement.dir = "rtl"; } });
+  await page.waitForTimeout(300);
 }
 
 // One recorded step (open, close or hover): stacked and missing motion, plus focus state for overlays.
@@ -136,11 +139,11 @@ async function interrupt(page, run, report, selector) {
   await run(page, { mode: "interrupt-arm" });
   try {
     await page.click(selector, { timeout: 3000 });
-  } catch {
-    return;
-  }
-  await page.waitForTimeout(100);
-  await page.keyboard.press("Escape");
+    // Press Escape about 30% into whatever started moving.
+    const ms = await page.waitForFunction(() => window.__toriArm?.duration, null, { timeout: 400 }).then((h) => h.jsonValue(), () => 0);
+    await page.waitForTimeout(ms * 0.3);
+    await page.keyboard.press("Escape");
+  } catch {}
   const res = await run(page, { mode: "interrupt-check" });
   if (res.checked) report.findings.push(...res.findings);
   else report.uninterrupted.push(selector);
@@ -181,7 +184,7 @@ async function interactions(page, run, report, cfg) {
     if (opened.closes > 1) report.findings.push({ dim: 3, hl: null, check: "double-close", where: selector, detail: `${opened.closes} close controls (✕, Close, Cancel) in one dialog` });
     await step(page, run, report, "click", selector, "close");
     const closed = await run(page, { mode: "focus-state", selector });
-    const interruptible = kind === "overlay" && opened.overlay && cfg.scheme !== "dark";
+    const interruptible = kind === "overlay" && opened.overlay && !(opt.matrix && cfg.scheme === "dark"); // one theme is enough in a matrix
     // Tabs and <details> keep focus where it is; only an overlay that took focus must hand it back.
     if (kind === "overlay" && opened.overlayFocused && !closed.onTrigger) report.findings.push({ dim: 16, hl: 11, check: "focus-not-restored", where: selector, detail: `after Escape, focus is on ${closed.active}, not the trigger` });
     if (isolate || page.url() !== target) await load(page, target, cfg);
@@ -293,7 +296,7 @@ function print(report) {
   for (const selector of report.uninterrupted) console.log(`not checked: interruption ${selector} (nothing CSS or WAAPI to pause)`);
   const hardLines = findings.filter((f) => f.hl).length;
   console.log(`\n${findings.length} findings, ${hardLines} on hard lines. Evidence, not verdicts: judge each in context.`);
-  const keyOf = (f) => `${f.id} ${f.where} ${f.detail}`;
+  const keyOf = (f) => `${f.id} ${f.where} ${f.detail.replace(/ at [\d.]+s/g, "")}`; // load timing differs per view
   const fresh = findings.filter((f) => !printed.has(keyOf(f)));
   if (fresh.length < findings.length) console.log(`${findings.length - fresh.length} already printed for an earlier view; ${fresh.length} new here:`);
   for (const f of fresh) printed.add(keyOf(f));

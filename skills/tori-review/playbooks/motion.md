@@ -45,7 +45,7 @@ For every surface `measure` lists as not checked, and every one that opens with 
 
 Take the earliest that works:
 
-1. **Delete** the movement. A visible change still needs a fade or color change (hard line 7).
+1. **Delete** the movement. A visible change still needs a fade or color change (hard line 7), except a `100+/day` keyboard action, which snaps.
 2. **Shorten** it.
 3. **Rebuild** it: another property, driver, origin or curve.
 4. **Add** motion where a change is silent.

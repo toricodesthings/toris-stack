@@ -452,3 +452,39 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") sheet.dataset.state
   assert.ok(!res.ids.has("motion.restarts"), res.stdout);
   assert.doesNotMatch(res.stdout, /not checked: interruption/);
 });
+
+test("backbone.css sheets stay hidden when the app hides them, and follow a drag with no lag", async () => {
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage();
+    await page.setContent('<style>.gone[data-state="closed"] { visibility: hidden; }</style><div class="sheet-up gone" data-state="closed">Closed</div><div id="d" class="sheet-up" data-state="open" data-dragging>Drag</div>');
+    await page.addStyleTag({ path: BACKBONE });
+    await page.waitForTimeout(500);
+    const seen = await page.evaluate(() => {
+      const [shut, drag] = [document.querySelector(".gone"), document.getElementById("d")];
+      const top = drag.getBoundingClientRect().top;
+      drag.style.translate = "0 100px";
+      return { visibility: getComputedStyle(shut).visibility, moved: drag.getBoundingClientRect().top - top };
+    });
+    assert.deepEqual(seen, { visibility: "hidden", moved: 100 });
+  } finally {
+    await browser.close();
+  }
+});
+
+test("motion.restarts passes a close computed from the app's own clock, and is checked under --dark", () => {
+  const page = `<style>#sheet { position: fixed; inset: auto 0 0; height: 400px; }</style><button id="b" type="button">Open</button><div id="sheet" role="dialog" hidden></div>
+<script>let start;
+const run = (from, to) => sheet.animate({ translate: ["0 " + from + "px", "0 " + to + "px"] }, { duration: 400, fill: "forwards" });
+b.onclick = () => { sheet.hidden = false; start = performance.now(); run(400, 0); };
+addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const done = Math.min(1, (document.timeline.currentTime - sheet.getAnimations()[0].startTime) / 400); sheet.getAnimations()[0].cancel(); run(400 * (1 - done), 400); });</script>`;
+  assert.ok(!ids(page, ["--click", "#b"]).has("motion.restarts"));
+  const restart = page.replace("run(400 * (1 - done), 400)", "run(0, 400)");
+  assert.ok(ids(restart, ["--click", "#b", "--dark"]).has("motion.restarts"));
+});
+
+test("layout.late-shift leaves a slow reveal the click started alone, and --rtl reports no moved control", () => {
+  const reveal = `<style>#box { height: 0; overflow: hidden; transition: height 900ms linear; } #box.on { height: 200px; }</style><button id="b" type="button">More</button><div id="box">Box</div><p>Rest of the page</p><script>b.onclick = () => box.classList.add("on");</script>`;
+  assert.ok(!ids(reveal, ["--click", "#b"]).has("layout.late-shift"));
+  assert.ok(!ids(`<main><button type="button">Save</button></main>`, ["--rtl", "--no-discover"]).has("layout.control-moved"));
+});

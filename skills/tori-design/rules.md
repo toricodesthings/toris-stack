@@ -134,7 +134,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `motion.travel-under-reduced-motion` | 15 | | measure | `s=0.2` | No long transition under reduced motion. | motion §6 |
 | `motion.no-press-feedback` | 15 | | measure | `ms=100` | A button or nav link changes visibly within `ms` of pointer-down, before release. | motion §7 |
 | `motion.raw-spring` | 15 | | scan | `bounce=0.15` | Springs come from the `SNAP` and `GLIDE` presets: no raw `stiffness`, no `bounce` above the cap, and no `duration` on a spring given a `velocity`. | motion §2 |
-| `motion.restarts` | 15 | | measure | `px=8` | An overlay closed mid-opening continues from where it is. | motion §1 |
+| `motion.restarts` | 15 | | measure | `px=8` | An overlay closed mid-opening continues from where it is, within `px` plus a frame of travel. | motion §1 |
 | `motion.layout-property` | 15 | | measure |  | An interaction never animates `width`, `top`, `left`, `margin` or `padding` on an element in the page flow. | motion §5 |
 | `motion.swipe-event` | 15 | | scan |  | No recognizer that only reports a finished swipe (`swipeleft`, `onSwipedRight`): the surface follows the finger. | motion §7 |
 | `motion.drag-lost` | 15 | | scan |  | A file that calls `setPointerCapture` also handles `pointercancel` or `lostpointercapture`. | motion §7 |
@@ -165,7 +165,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `layout.cls` | 16 | | measure | `max=0.05` | Cumulative Layout Shift during load and settle stays ≤ `max` (shifts right after input excluded). | flows §3 |
 | `layout.skeleton-shift` | 16 | | measure | `tol=1` | With `--compare-skeleton`, each matched region (`data-skeleton-for`, `data-slot`, landmarks) keeps its top and height within `tol` px from skeleton to loaded. | flows §3 |
 | `layout.control-moved` | 16 | | measure | `px=8` | While a page loads, no button, link or field moves more than `px`. | flows §3 |
-| `layout.late-shift` | 16 | | measure |  | After a click, nothing moves once the response to it is over. | flows §3 |
+| `layout.late-shift` | 16 | | measure | `px=8` | After a click, nothing moves more than `px` once the response to it is over. | flows §3 |
 | `layout.img-no-size` | 16 | | scan |  | An `<img>` with no class or style, in a file with no `<style>`, has `width` and `height`. | flows §3 |
 | `shell.missing-safe-area` | 16 | | scan |  | A `position: fixed` bar or dock at `bottom: 0` pads with `env(safe-area-inset-bottom)`. | shell §5 |
 | `access.zoom-disabled` | 16 | 11 | scan |  | The viewport never blocks pinch zoom (`user-scalable=no`, `maximum-scale=1`) (WCAG 1.4.4). | type §2 |
