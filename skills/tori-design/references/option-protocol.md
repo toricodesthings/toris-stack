@@ -40,6 +40,12 @@ Name three distinct axes before building and state each option's bet in its capt
 - **World / atmosphere:** ground temperature or scene framing within [`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §1 and the app's contract.
 - **Motion personality:** calm vs crisp response within the app's spring ladder ([`motion-and-physics.md`](./motion-and-physics.md)).
 
+Hold every option to these:
+- **Different, or replaced:** when two options could share one bet, or differ only in copy or color, rebuild one. Check again after building, because options drift together.
+- **Say the cost:** each caption adds when the option is right and what it costs.
+- **One piece at a time:** when the request spans several, take the one that matters most and list the rest.
+- **Everything shown works:** no dead control, no "imagine this part".
+
 **Out-of-bounds axes (rule breaks, never directions):**
 Different token files, different font families, off-grid spacing, invented colours or radii, a second accent hue, or option-local primitives. Any variation on these is a `tori-design` violation, not a direction.
 
