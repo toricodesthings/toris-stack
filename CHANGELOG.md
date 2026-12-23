@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- `tori-repo` commits `developer-docs/`, so clones and cloud agents get its contracts; plans and run logs stay private.
+- The repo scan fails when git would commit a plan, already tracks one, or hides a contract.
+- Antigravity opened at the repo root now loads each area's `AGENTS.md`, through generated `.agents/rules/` files.
+- The repo scan fails an area with no Antigravity rule.
+- Aligning an older repo lists what its docs would make public, and asks before the first commit.
+
 ## [1.3.3] - 2026-12-23
 
 - `tori-repo` puts `MANIFESTO.md` at the repo root, committed, for the app's core vision; rules stay in `AGENTS.md`.

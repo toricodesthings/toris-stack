@@ -15,6 +15,7 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 1 | No link between any `AGENTS.md` and any `README.md`, either way | scan `cross-link` |
 | 1 | `MANIFESTO.md` is at the root, committed and imported by the root `CLAUDE.md`, with no second copy in `developer-docs/` | scan `manifesto` |
 | 1 | The manifesto holds only the app's core vision, at a high level; guidance, commands and gotchas sit in `AGENTS.md` | read |
+| 2 | Every `AGENTS.md` below the root has its generated Antigravity rule in `.agents/rules/`, committed, under 24,000 bytes with its include, and no other rule file is there | scan `rule-pointer` |
 | 2 | No orphan `CLAUDE.md`/`GEMINI.md`, no `CONTEXT.md` | scan `orphan-pointer`, `context-md` |
 | 2 | Each workflow folder's `AGENTS.md` has Inputs (with `Skip:`), Process, Outputs and Check | scan `contract` |
 | 2 | Each contract is true: its inputs are what the work needs and no more, its steps are followed, and its Check is one a person or script can do | read |
@@ -22,8 +23,8 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 4 | Root `AGENTS.md` exists, has every template section, shared sections word for word, ≤ 900 words | scan `root`, `root-sections`, `shared`, `budget`, `pointer` |
 | 4 | Root has ≤ 5 principles | scan `principles` |
 | 4 | Root covers who, where to go, terms (with `_Avoid_` synonyms on ambiguous terms), gotchas passing the 3-part bar (no superseded traps), commands and gates; no area rule sits in it | read |
-| 6 | `developer-docs/` exists, is git-ignored, has `AGENTS.md`, `updates/`, `archive/`; starters only in `_templates/` | scan `dev-docs` |
-| 6 | No doc outside `developer-docs/`; committed files name its paths in backticks, never links | scan `stray-docs`, `dev-docs-link` |
+| 6 | `developer-docs/` exists, is committed except plans and run logs, has `AGENTS.md`, `updates/`, `archive/`; starters only in `_templates/` | scan `dev-docs` |
+| 6 | No doc outside `developer-docs/`; no committed file links to a private plan or run log | scan `stray-docs`, `dev-docs-link` |
 | 6 | Every link and Inputs path in `developer-docs/` resolves | scan `doc-links` |
 | 6 | **Code map** (when `map/` exists): no stale card, every `_index.md` current | scan `map` |
 | 6 | **Code map**: passes the walk test in `tori-repo/references/map.md` | read |

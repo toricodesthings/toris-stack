@@ -1,6 +1,6 @@
-# developer-docs — private docs, plans and releasing
+# developer-docs — docs, plans and releasing
 
-Git-ignored and local only. Plans, design work and notes live here and nowhere else; the vision is `../MANIFESTO.md`. `README.md` here is for the human; it is not a source of rules.
+Committed, except the plans in `updates/` and `archive/` and the run logs in `trails/`: git ignores those, so they exist only on the machine that wrote them. Plans, design work and notes live here and nowhere else; the vision is `../MANIFESTO.md`. `README.md` here is for the human; it is not a source of rules.
 
 ## Where to go
 

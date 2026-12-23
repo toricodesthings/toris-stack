@@ -7,6 +7,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpat
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HOOK_CONFIG, formatCommand, globRe, loadHookConfig } from "./hook-config.mjs";
+import { RULES_DIR, RULE_MAX_BYTES, isPointer, ruleFor } from "./antigravity.mjs";
 import { DIRECTION_WORDS } from "../../tori-design/scripts/lexicon.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -22,7 +23,7 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 // Severity of each finding id, shared by the report in tori-review/playbooks/repo.md (never copy this table).
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans", "manifesto"],
-  Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives", "contract", "doc-links", "map", "placeholder"],
+  Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives", "contract", "doc-links", "map", "placeholder", "rule-pointer"],
   Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files", "hook-config"],
 };
 // A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings and a broken hook config are Major, wireframe-kit warnings are Minor;
@@ -492,6 +493,49 @@ function checkManifesto(has, read, ignoredSet, add) {
   if (has(OLD_MANIFESTO)) add("warn", "manifesto", OLD_MANIFESTO, "a second manifesto beside the root one: keep it only as developer-docs/archive/MANIFESTO.md");
 }
 
+// Repos aligned before developer-docs/ was committed ignore all of it. Until they are realigned their root keeps the earlier wording.
+const EARLIER_WORDING = [
+  ["because not every agent loads them all.", "because only Claude Code loads them all."],
+  ["- **Pointers:** each `AGENTS.md` has a `CLAUDE.md` holding `@AGENTS.md`; below the root, also a `.agents/rules/` file.", "- **Pointers:** each `AGENTS.md` has a `CLAUDE.md` beside it holding `@AGENTS.md`."],
+  ["- **Docs:** `developer-docs/` is committed except plans and logs (`updates/`, `archive/`, `trails/`): open by path, never link.", "- **Private docs:** `developer-docs/` is git-ignored, so search skips it: open `developer-docs/AGENTS.md` by path. Cite its files in backticks, never as links."],
+];
+const earlier = (body) => EARLIER_WORDING.reduce((text, [now, before]) => text.replace(now, () => before), body);
+
+// [dev-docs] [dev-docs-link] developer-docs/ is committed; plans, shipped plans and run logs never are
+const isPrivateDoc = (rel) => /^developer-docs\/(updates\/(?!(AGENTS|CLAUDE)\.md$)|archive\/(?!\.gitkeep$)|trails\/)/.test(rel);
+const PRIVATE_PROBES = ["developer-docs/updates/0.0.0.md", "developer-docs/archive/0.0.0/0.0.0.md", "developer-docs/trails/0.0.0.tsv"];
+function checkDocPrivacy({ earlierLayout, files, tracked, read, ignoredSet, add }) {
+  for (const f of tracked.filter(isPrivateDoc)) add("error", "dev-docs", f, "a private plan or run log is tracked by git: git rm --cached it, and tell the user if it was already pushed");
+  if (earlierLayout) {
+    add("warn", "dev-docs", ".gitignore", "all of developer-docs/ is git-ignored, so a clone has no contracts: ignore only plans and run logs (tori-repo convention 10; it can publish private text)", "Minor");
+    for (const f of tracked.filter((f) => f.endsWith(".md") && !f.startsWith("developer-docs/"))) if (/\]\((?!.*assets\/templates\/developer-docs\/)[^)]*developer-docs\//.test(read(f))) add("error", "dev-docs-link", f, "links into developer-docs/; name the path in backticks instead");
+    return;
+  }
+  const ignored = ignoredSet(PRIVATE_PROBES);
+  for (const p of PRIVATE_PROBES) if (!ignored.has(p)) add("error", "dev-docs", ".gitignore", `git would commit ${dirname(p).replace(/\/0\.0\.0$/, "")}/: copy the lines from the tori-repo .gitignore template`);
+  for (const f of ignoredSet(files.filter((f) => f.startsWith("developer-docs/") && f.endsWith(".md") && !isPrivateDoc(f)))) add("error", "dev-docs", f, "git-ignored, so a clone never gets it: only plans and run logs stay private");
+  for (const f of tracked.filter((f) => f.endsWith(".md"))) {
+    const target = [...stripFences(read(f)).matchAll(/\]\(([^)#\s]+)/g)].map(([, t]) => posix(join(dirname(f), t))).find(isPrivateDoc);
+    if (target) add("error", "dev-docs-link", f, `links to ${target}, which git ignores: name the path in backticks instead`);
+  }
+}
+
+// [rule-pointer] Antigravity loads a nested AGENTS.md only through a glob rule that includes it
+function checkRulePointers({ earlierLayout, root, ruleDirs, has, read, ignoredSet, add }) {
+  const report = (where, msg) => add("warn", "rule-pointer", where, msg, earlierLayout ? "Minor" : "Major");
+  const rules = ruleDirs.map((dir) => ({ ...ruleFor(dir), agents: `${dir}/AGENTS.md` }));
+  const ignored = ignoredSet(rules.map((r) => r.path));
+  for (const { path, text, agents } of rules) {
+    if (!has(path) || read(path) !== text) report(agents, `Antigravity never loads it from the root: ${path} is ${has(path) ? "out of date" : "missing"}, run tori-repo scripts/antigravity.mjs`);
+    else if (Buffer.byteLength(text + read(agents)) > RULE_MAX_BYTES) report(agents, `over ${RULE_MAX_BYTES} bytes with its rule, so Antigravity cuts the end off: split it downward`);
+    if (ignored.has(path)) report(path, "git-ignored, so a clone never gets it");
+  }
+  const known = new Set(rules.map((r) => r.path));
+  for (const path of has(RULES_DIR) ? readdirSync(join(root, RULES_DIR)).filter((f) => f.endsWith(".md")).map((f) => `${RULES_DIR}/${f}`) : []) {
+    if (!known.has(path)) report(path, isPointer(read(path)) ? "points at a folder with no AGENTS.md: delete it" : "holds its own instructions: move them into the nearest AGENTS.md, then delete it");
+  }
+}
+
 // [contract] a workflow folder's AGENTS.md is its ICM contract; links.py resolves paths only under a real "## Inputs"
 const CONTRACT = ["Inputs", "Process", "Outputs", "Check"];
 function checkContracts(has, read, add) {
@@ -525,7 +569,7 @@ function checkDocScripts(root, has, files, add) {
 export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   const root = resolve(rootArg);
   const findings = [];
-  const add = (level, id, where, msg) => findings.push({ level, severity: severityOf(id, msg, level), id, where, msg });
+  const add = (level, id, where, msg, severity = severityOf(id, msg, level)) => findings.push({ level, severity, id, where, msg });
   const git = (args, input) => {
     try { return execFileSync("git", ["-C", root, ...args], { input, encoding: "utf8", stdio: ["pipe", "pipe", "ignore"] }); }
     catch (e) { return e.stdout ?? ""; } // check-ignore exits 1 when nothing matches
@@ -550,6 +594,8 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   const named = (n) => files.filter((f) => basename(f) === n && !frozen(f));
   const dirOf = (f) => posix(dirname(f));
   const agents = named("AGENTS.md");
+  const earlierLayout = ignoredSet(["developer-docs/AGENTS.md"]).size > 0;
+  const ruleDirs = agents.map(dirOf).filter((d) => d !== "." && !d.includes("_templates") && !(earlierLayout && d.startsWith("developer-docs")));
 
   // [pointer] [orphan-pointer] [context-md]
   for (const a of agents) {
@@ -595,7 +641,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     const mine = sections(read("AGENTS.md"));
     for (const [head, body] of SHARED) {
       if (!mine.has(head)) { add("error", "shared", "AGENTS.md", `missing shared section "## ${head}" (copy it from the tori-repo template)`); continue; }
-      const a = mine.get(head).split("\n"), b = body.split("\n");
+      const a = mine.get(head).split("\n"), b = (earlierLayout ? earlier(body) : body).split("\n");
       const i = b.findIndex((l, k) => l !== a[k]);
       if (i >= 0 || a.length !== b.length) add("error", "shared", "AGENTS.md", `"## ${head}" differs from the template at its line ${i >= 0 ? i + 1 : b.length + 1}: "${(a[i >= 0 ? i : b.length] ?? "").slice(0, 70)}"`);
     }
@@ -621,18 +667,16 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   for (const r of named("README.md")) if (/\]\([^)]*AGENTS\.md/.test(read(r))) add("error", "cross-link", r, "links an AGENTS.md; humans don't read those");
 
   // [dev-docs] [dev-docs-link] [stray-docs]
-  const ciNoDevDocs = ci && !has("developer-docs");
+  const ciNoDevDocs = ci && earlierLayout && !has("developer-docs");
+  const tracked = git(["ls-files"]).split("\n").filter((f) => f && has(f));
+  if (has("developer-docs") || earlierLayout) checkDocPrivacy({ earlierLayout, files, tracked, read, ignoredSet, add });
   if (!has("developer-docs")) {
     if (!ciNoDevDocs) add("error", "dev-docs", ".", "no developer-docs/");
-    else if (!ignoredSet(["developer-docs/"]).size) add("error", "dev-docs", "developer-docs/", "not git-ignored: it must never be committed");
   } else {
-    if (!ignoredSet(["developer-docs/"]).size) add("error", "dev-docs", "developer-docs/", "not git-ignored: it must never be committed");
     for (const req of ["AGENTS.md", "updates", "archive"]) if (!has(`developer-docs/${req}`)) add("error", "dev-docs", `developer-docs/${req}`, "missing");
     for (const t of files.filter((f) => f.startsWith("developer-docs/") && basename(f) === "TEMPLATE.md" && !frozen(f))) add("warn", "dev-docs", t, "blank starters live in developer-docs/_templates/");
   }
   if (has("docs")) add(ignoredSet(["docs/"]).size ? "error" : "warn", "stray-docs", "docs/", "docs live only in developer-docs/");
-  const committedMd = git(["ls-files", "*.md"]).split("\n").filter((f) => f && has(f) && !f.startsWith("developer-docs/"));
-  for (const f of committedMd) if (/\]\((?!.*assets\/templates\/developer-docs\/)[^)]*developer-docs\//.test(readFileSync(join(root, f), "utf8"))) add("error", "dev-docs-link", f, "links into developer-docs/; name the path in backticks instead");
   const areaRoots = new Set(agents.map(dirOf));
   const strays = files.filter((f) => f.endsWith(".md") && f !== "MANIFESTO.md" && !f.startsWith("developer-docs/") && !ALLOWED_MD.has(basename(f)) && (areaRoots.has(dirOf(f)) || /(^|\/)docs\//.test(f)));
   const straysIgnored = ignoredSet(strays);
@@ -787,6 +831,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   checkDirectives(root, has, read, files, ignoredSet, add);
   checkWireframeKit(root, has, read, files, add);
   checkContracts(has, read, add);
+  checkRulePointers({ earlierLayout, root, ruleDirs, has, read, ignoredSet, add });
   checkManifesto(has, read, ignoredSet, add);
   checkPlaceholders(has, read, agents, add);
   checkDocScripts(root, has, files, add);
@@ -828,7 +873,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     }
   }
   const waterfall = agents.map(dirOf).sort();
-  return { root, findings, waterfall, workspace };
+  return { root, findings, waterfall, workspace, ruleDirs };
 }
 
 const MAX_MINOR = 5; // printed per check; Blockers and Majors always print in full

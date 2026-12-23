@@ -57,6 +57,15 @@ test("modifying an archive file blocks the commit", () => {
   assert.match(res.stderr, /archive is frozen/);
 });
 
+test("a committed design archive is frozen too, and design drafts skip the app's design scan", () => {
+  const dir = repo({ "developer-docs/design/logo/archive/a/notes.md": "# A\n", "developer-docs/design/logo/drafts/a.html": "<p>Ship \u{1F680}</p>\n" });
+  assert.equal(run(dir).status, 0);
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "design"], { cwd: dir });
+  writeFileSync(join(dir, "developer-docs/design/logo/archive/a/notes.md"), "# B\n");
+  execFileSync("git", ["add", "-A"], { cwd: dir });
+  assert.match(run(dir).stderr, /archive is frozen/);
+});
+
 test("package.json without pnpm exits 1 instead of skipping", () => {
   const bin = mkdtempSync(join(tmpdir(), "tori-nopnpm-"));
   const res = run(repo({ "package.json": "{}\n" }), { PATH: bin });
