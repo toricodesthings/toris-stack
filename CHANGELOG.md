@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-23
+
 - `tori-repo` puts `MANIFESTO.md` at the repo root, committed, for the app's core vision; rules stay in `AGENTS.md`.
 - Aligning a repo moves an old manifesto there, and shows you the text before it can become public.
 - Repos that still keep it in `developer-docs/` load it as before until you align them.
