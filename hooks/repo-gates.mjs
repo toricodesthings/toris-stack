@@ -1,9 +1,7 @@
-// Runs a repo's own format, lint and typecheck scripts, so package.json stays the one place that defines them.
+// Runs the commands a repo declares in .tori-hooks.json, so this file names no language or tool.
 import { spawnSync } from "node:child_process";
 import {
-  accessSync,
   closeSync,
-  constants,
   existsSync,
   mkdtempSync,
   openSync,
@@ -12,15 +10,16 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join, relative, resolve, sep } from "node:path";
-import { globRe } from "../skills/tori-repo/scripts/scan.mjs";
+import { delimiter, join, relative, resolve, sep } from "node:path";
+import {
+  HOOK_CONFIG,
+  formatCommand,
+  loadHookConfig,
+} from "../skills/tori-repo/scripts/hook-config.mjs";
 
-const FORMATTERS = new Set(["oxfmt", "prettier"]);
-const SAFE_FLAG = /^(?:--write|-w|--ignore-unknown|-u|--[\w-]+=.+)$/;
+// Both limits must stay under the timeouts in hooks/hooks.json: a hook the client stops lets the push through.
 const FORMAT_LIMIT_MS = 8_000;
-// Must stay under the PreToolUse timeout in hooks/hooks.json: a hook the client stops lets the push through.
 const PUSH_LIMIT_MS = 240_000;
-const PUSH_SCRIPTS = ["lint", "typecheck"];
 const GIT_OPTS_WITH_ARG = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace"]);
 const SHELL_WORD = /(?:"(?:\\[^]|[^"\\])*"|'[^']*'|\\[^]|[^\s"'\\;|&])+|[;|&\n]/g;
 const SHELL_PREFIX = /^(?:\w+=.*|[({!]|then|do|else|time|command|env)$/s;
@@ -66,101 +65,84 @@ export function gitCalls(command, cwd = process.cwd()) {
 export const isRealPush = ({ sub, args }) =>
   sub === "push" && !args.some((a) => ["--dry-run", "-n", "--delete", "-d"].includes(a));
 
-function scriptsOf(root) {
-  try {
-    return JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts ?? {};
-  } catch {
-    return {};
-  }
-}
-
-// shortcut: one plain oxfmt or prettier command, read a chained script when a repo needs it (its lint still fails at push)
-export function parseFormatScript(script = "") {
-  const [tool, ...rest] = script
-    .trim()
-    .replace(/^pnpm (?:exec )?/, "")
-    .split(/\s+/)
-    .map(unquote);
-  const flags = rest.filter((w) => w.startsWith("-"));
-  const scope = rest.filter((w) => !w.startsWith("-")).map((p) => p.replace(/^\.\/|\/$/g, ""));
-  const plain = !/[;&|<>$`!]/.test(script) && flags.every((f) => SAFE_FLAG.test(f));
-  return FORMATTERS.has(tool) && plain ? { tool, flags, scope } : null;
-}
-
-const inScope = (rel, scope) =>
-  !scope.length ||
-  scope.some(
-    (p) => p === "." || p === "" || rel === p || rel.startsWith(`${p}/`) || globRe(p).test(rel),
-  );
-
-// Formats only files the repo's own `format` script covers; returns the ones it changed.
-export function formatFiles(files, root) {
-  const format = parseFormatScript(scriptsOf(root).format);
-  const bin = format && join(root, "node_modules/.bin", format.tool);
-  if (!bin || !existsSync(bin)) return [];
-  return files.filter((file) => {
-    const rel = relative(root, file).split(sep).join("/");
-    if (rel.startsWith("../") || !inScope(rel, format.scope)) return false;
-    const before = readFileSync(file);
-    spawnSync(bin, [...format.flags, file], { cwd: root, timeout: FORMAT_LIMIT_MS });
-    return !before.equals(readFileSync(file));
+function run(command, extra, root, options) {
+  const [bin, ...args] = command.trim().split(/\s+/);
+  const path = [join(root, "node_modules/.bin"), process.env.PATH].join(delimiter);
+  return spawnSync(bin, [...args, ...extra], {
+    cwd: root,
+    env: { ...process.env, PATH: path },
+    ...options,
   });
+}
+
+// Runs the declared formatter on each file. A syntax error mid-edit stays quiet; a missing formatter does not.
+export function formatFiles(files, root) {
+  const config = loadHookConfig(root);
+  if (!config) return { changed: [], problem: null };
+  if (config.error) return { changed: [], problem: `${HOOK_CONFIG} ${config.error}` };
+  const deadline = Date.now() + FORMAT_LIMIT_MS;
+  const changed = [];
+  const missing = new Set();
+  for (const file of files) {
+    const command = formatCommand(config, relative(root, file).split(sep).join("/"));
+    if (!command) continue;
+    const before = readFileSync(file);
+    const res = run(command, [file], root, { timeout: Math.max(1, deadline - Date.now()) });
+    if (res.error?.code === "ENOENT") missing.add(command);
+    else if (!before.equals(readFileSync(file))) changed.push(file);
+  }
+  const problem = missing.size
+    ? `Not installed, so nothing was formatted: ${[...missing].join(", ")}`
+    : null;
+  return { changed, problem };
 }
 
 const gitOut = (root, ...args) =>
   spawnSync("git", args, { cwd: root, encoding: "utf8" }).stdout.trim();
 
 // Output goes to a file: with a pipe, a grandchild that outlives the timeout would keep spawnSync waiting.
-function runScript(name, root, timeout) {
+function runCheck(command, root, timeout) {
   const dir = mkdtempSync(join(tmpdir(), "tori-gate-"));
   const log = join(dir, "out.txt");
   const fd = openSync(log, "w");
-  const res = spawnSync("pnpm", ["run", name], { cwd: root, timeout, stdio: ["ignore", fd, fd] });
+  const res = run(command, [], root, { timeout, stdio: ["ignore", fd, fd] });
   closeSync(fd);
   const output = readFileSync(log, "utf8").trim().split("\n").slice(-24).join("\n");
   rmSync(dir, { recursive: true, force: true });
   if (res.status === 0) return null;
   if (res.error?.code === "ETIMEDOUT")
     return [
-      `pnpm ${name} ran past the push limit`,
+      `${command} ran past the push limit`,
       "Run it yourself, make it faster, or ask the user to push.",
     ];
-  return [`pnpm ${name} failed, so nothing was pushed`, output || String(res.error ?? "no output")];
+  return [`${command} failed, so nothing was pushed`, output || String(res.error ?? "no output")];
 }
 
-// A repo whose own git hook lints already decides which pushes to check, and `--no-verify` is blocked.
-// Anything else there, such as the Git LFS hook, does not count.
-function hasOwnPushGate(root) {
-  const hook = resolve(root, gitOut(root, "rev-parse", "--git-path", "hooks/pre-push"));
-  try {
-    accessSync(hook, constants.X_OK);
-    return /^[^#\n]*\blint\b/m.test(readFileSync(hook, "utf8"));
-  } catch {
-    return false;
+function firstFailure(commands, root, limit) {
+  const deadline = Date.now() + limit;
+  for (const command of commands) {
+    const failure = runCheck(command, root, Math.max(1, deadline - Date.now()));
+    if (failure) return failure;
   }
+  return null;
 }
 
 // Returns [label, detail] when the push must not happen, else null.
 export function pushFailure(root, limit = PUSH_LIMIT_MS) {
-  const scripts = scriptsOf(root);
-  const names = PUSH_SCRIPTS.filter((n) => scripts[n]);
-  if (!names.length || hasOwnPushGate(root)) return null;
+  const config = loadHookConfig(root);
+  if (config?.error) return ["the push checks could not be read", `${HOOK_CONFIG} ${config.error}`];
+  if (!config?.push.length) return null;
   const head = gitOut(root, "rev-parse", "HEAD");
   const stamp = resolve(root, gitOut(root, "rev-parse", "--git-path", "tori-push-failed"));
   const failedHead = existsSync(stamp) ? readFileSync(stamp, "utf8") : "";
-  // The scripts read the working tree, so a fix that is not committed would pass here and still push the broken commit.
+  // The checks read the working tree, so a fix that is not committed would pass here and still push the broken commit.
   if (failedHead === head && gitOut(root, "status", "--porcelain", "-uno"))
     return [
       "this commit already failed its checks",
       "Commit the fix in its own command, then push again.",
     ];
-  const deadline = Date.now() + limit;
-  for (const name of names) {
-    const failure = runScript(name, root, Math.max(1, deadline - Date.now()));
-    if (!failure) continue;
-    writeFileSync(stamp, head);
-    return failure;
-  }
-  rmSync(stamp, { force: true });
-  return null;
+  const failure = firstFailure(config.push, root, limit);
+  if (failure) writeFileSync(stamp, head);
+  else rmSync(stamp, { force: true });
+  return failure;
 }

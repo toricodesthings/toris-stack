@@ -33,6 +33,8 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 8 | Each skill's `SKILL.md` is at most 500 lines and names every support file; a support file over 100 lines has a `## Contents` list | scan `skill-files` |
 | 8 | Skill `description` trigger quality (distinct branches, front-loaded leading words, standalone triggers) per `tori-agents-writing` | read |
 | 9 | Linter, formatter, `jscpd` (≤ 0.7, run by `lint`), and wired guardrails (CI or git/agent hooks) for **every** stack | scan `gates` + read |
+| 9 | `.tori-hooks.json` declares a formatter, or `null`, for every text file type, and the push checks | scan `hook-config` |
+| 9 | Each declared format and push command runs here, and suits its language (convention 9) | run |
 | 9 | JS/TS uses pnpm: no `package-lock.json`, no `npm`/`npx` in scripts | scan `pnpm` |
 | 9 | No `npm`/`npx` command in any `AGENTS.md`, README or doc | scan `npm-prose` |
 | 9 | One repo lint plugin `tools/oxlint-<repo>.mjs`, loaded in `jsPlugins` with a rule enabled | scan `lint-plugin` |

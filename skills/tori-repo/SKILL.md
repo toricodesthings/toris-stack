@@ -50,7 +50,7 @@ Full detail lives in `references/conventions.md` under the matching number.
 6. **`developer-docs/` holds every doc.** Git-ignored, uniform layout (`AGENTS.md`, `MANIFESTO.md`, `updates/`, `archive/`, optional `design/` and `map/`).
 7. **`tests/` mirrors the source.** Area `tests/` mirrors source paths; helpers in `support/`, data in `fixtures/`, never beside source.
 8. **Skills live at the repo root.** `.agents/skills/` with `.claude/skills/` symlinks; plugin skills git-ignored with no Claude entry.
-9. **Deterministic first.** Linter, formatter, `jscpd` ≤ 0.7%, repo lint plugin, wired CI/hooks, and deny rules for what can't be undone; strongest rung wins.
+9. **Deterministic first.** Linter, formatter, `jscpd` ≤ 0.7%, repo lint plugin, `.tori-hooks.json`, wired CI/hooks, and deny rules for what can't be undone; strongest rung wins.
 10. **Change by map.** Inventory, find referrers, show the migration map, then migrate and verify (`SKILL.md` §5).
 11. **Build once, inherit everywhere.** One primitive per shared look or behaviour; deep modules at the seam (`references/codebase-design.md`).
 12. **One job per function.** Small functions inside deep modules (`references/codebase-design.md`); lint enforces complexity, depth, and params.
@@ -63,8 +63,8 @@ The first matching row wins.
 
 | Mode | When | Does |
 | --- | --- | --- |
-| **Align** | the request asks to change, fix, move or align a repo | Start from the plan of a `tori-review` repo review. With none, run `scan.mjs` and open `references/conventions.md` and `../tori-review/references/repo-checklist.md` in the same call, then work through the checklist. Then follow `SKILL.md` §5: the map comes first, each concern lands in its own commit, and the scan runs again. |
-| **Set up** | a new repo | Explore existing files and configs first. Never overwrite: add what is missing, keep what exists, and list the differences in the reply. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `developer-docs/`), fill placeholders, scan. |
+| **Align** | the request asks to change, fix, move or align a repo | Start from the plan of a `tori-review` repo review. With none, run `scan.mjs` and open `references/conventions.md` and `../tori-review/references/repo-checklist.md` in the same call, then work through the checklist. Then follow `SKILL.md` §5: the map comes first, each concern lands in its own commit, and the scan runs again. Finish the tooling too: install and declare a formatter and linter for every language (convention 9). |
+| **Set up** | a new repo | Explore existing files and configs first. Never overwrite: add what is missing, keep what exists, and list the differences in the reply. Copy `assets/templates/` (root and area `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `developer-docs/`), fill placeholders, install and declare a formatter and linter for every language (convention 9), scan. |
 | **Add** | a new area, skill or `developer-docs/` folder | Explore existing files first and never overwrite one: list the differences instead. Place by `SKILL.md` §4, copy its template, update the parent's "Where to go", scan. |
 | **Follow** | otherwise (loaded mid-task) | Apply the conventions above to the change in hand: place files, tests and rules where they belong, compose primitives, keep functions to one goal, keep the gates green. No report. Moving or renaming existing files still goes through `SKILL.md` §5. |
 
@@ -75,7 +75,7 @@ Follow loads only the `references/conventions.md` sections the change touches:
 | adds or moves a file or folder | 3, 6, 7, 8 |
 | writes or splits a function | 12 |
 | adds a shared component, client or primitive | 11 |
-| changes lint, format or CI | 9 |
+| changes lint, format or CI, or adds a language | 9 |
 | edits an agent file, doc, guide, PR or commit | 1, 2, 4, 5, 6 (plus read `../tori-agents-writing/SKILL.md` for prose and anti-slop) |
 | adds a `.env` file, a publish, deploy or delete command, or edits `.claude/settings*.json` | 9 |
 
@@ -102,6 +102,7 @@ Follow loads only the `references/conventions.md` sections the change touches:
 | `assets/templates/` | Set up or Add | |
 | `assets/templates/developer-docs/design/AGENTS.md` | adding `developer-docs/design/` or a wireframe kit | |
 | `scripts/scan.mjs` | Set up, Add, Align, and Follow on structure/docs/gates/skills | `node <tori-repo>/scripts/scan.mjs [--json] [--fail-on error\|major\|warn] <repo>…` |
+| `scripts/hook-config.mjs` | never by hand: the scan and the plugin hooks read `.tori-hooks.json` through it | |
 | `scripts/links.py` | a doc changed | `python3 -I <tori-repo>/scripts/links.py <dir> --skip archive` |
 | `scripts/index.py` | map cards changed (`--check` in CI/hooks) | `python3 -I <tori-repo>/scripts/index.py [--check] <folder>…` |
 | `scripts/stale.py` | map cards or cited source changed (`--check` in CI/hooks) | `python3 -I <tori-repo>/scripts/stale.py [--check \| --stamp F] --map … --repo …` |

@@ -2,10 +2,11 @@
 
 ## [Unreleased]
 
-- Hooks format each file an agent writes, using the repo's own `format` script and only the folders it covers.
-- Hooks stop an agent's `git push` until the repo's `lint` and `typecheck` pass, unless its own pre-push hook lints.
+- Hooks format each file an agent writes and run your checks before its `git push`, in any language.
+- Each repo names those commands in `.tori-hooks.json`; without that file, neither hook does anything.
+- `tori-repo` picks, installs and declares a formatter and linter for every language it finds in a repo.
+- `tori-review` `repo` lists file types that have no formatter declared.
 - Hooks block `git push --no-verify` and bundled forms such as `git commit -anm`.
-- The format and push hooks also work in worktrees and fresh clones, where `developer-docs/` is missing.
 
 ## [1.3.1] - 2026-12-22
 

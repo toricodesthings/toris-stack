@@ -202,7 +202,7 @@ Some jobs take more than one command. These chains work well:
 - **They wait to be called.** Seven of the eight run only when you name them.
 - **The builder doesn't grade its own work.** `tori-dev` and `tori-review` start fresh agents to check things. That takes longer and uses more of your plan, so a one-line tweak may not need them.
 - **`tori-dev` commits as it goes.** After a check passes it also pushes to your current branch, unless that push would deploy, and it never opens a pull request. Say `don't push` if you would rather do that yourself.
-- **Safety hooks come with the plugin install,** not with linked skill folders. They block commits that skip your checks and stop agents reading secret files such as `.env`. They also catch design and repo problems before the agent finishes. In a Tori repo they format each file the agent writes with your `format` script, and stop a push until `lint` and `typecheck` pass, unless the repo has its own pre-push hook that lints. Set `TORI_HOOKS=0` to turn them off.
+- **Safety hooks come with the plugin install,** not with linked skill folders. They block commits that skip your checks and stop agents reading secret files such as `.env`. They also catch design and repo problems before the agent finishes. They also format each file the agent writes and run your checks before it pushes, using the commands in the repo's `.tori-hooks.json`. `tori-repo` writes that file for the languages it finds. Set `TORI_HOOKS=0` to turn them off.
 
 ## Meet the skills
 

@@ -1,0 +1,8 @@
+{
+  "format": {
+    "hooks/*.mjs": "oxfmt",
+    "tools/*.mjs": "oxfmt",
+    "*": null
+  },
+  "push": ["pnpm lint"]
+}

@@ -171,21 +171,36 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 ## 9. Deterministic first
 
 - Every repo has a linter, a formatter, a duplicate gate, and wired CI and/or git/agent hooks running them [`gates`]. The rule exists before the first feature does.
+- **Pick the tools from the languages in the repo**, never from a fixed list. For each language in `git ls-files`:
+  1. Keep the formatter and linter the repo already uses.
+  2. Otherwise take the one the language ships or officially recommends, then the most widely used maintained one. Check its current docs, because the standard tool changes.
+  3. Install it as a pinned dev dependency or toolchain component, and set the convention 12 limits: complexity 10, nesting 3, arguments 7. Where a linter lacks one of them, say so.
+- The scan holds house configs for some stacks. Its `gates` findings name the exact config they want, so run it instead of guessing.
+- **Declare them in `.tori-hooks.json`** [`hook-config`] at the root, committed. The plugin hooks run what it says in every agent, so never write a formatting or lint hook script per repo.
 
-| Stack | Linter | Formatter | Duplicates | Complexity (convention 12) |
-| --- | --- | --- | --- | --- |
-| JS / TS | `oxlint` (+ the repo plugin) | `oxfmt` | `jscpd` | `eslint/complexity` max 10, `eslint/max-depth` max 3, `eslint/max-params` max 7 |
-| Rust | `cargo clippy -- -D warnings` | `cargo fmt --check` | `jscpd` | `clippy::cognitive_complexity`, `cognitive-complexity-threshold = 10`, `too-many-arguments-threshold = 7` in `clippy.toml` |
-| Python | `ruff check` | `ruff format --check` | `jscpd` | `C901` `max-complexity = 10`, `PLR0913` `max-args = 7` |
-| Go | `golangci-lint` | `gofmt -l` | `jscpd` | `gocyclo` `min-complexity: 10`, `revive` `argument-limit: 7` |
+```json
+{
+  "format": {
+    "**/migrations/**": null,
+    "*.{ts,tsx,css,json}": "<formatter that rewrites one file>",
+    "*.go": "gofmt -w",
+    "*.md": null
+  },
+  "push": ["<lint command>", "<typecheck command>"]
+}
+```
 
+- `format` runs after an agent writes a file. The first matching pattern wins, the file path is added at the end, and `null` leaves files alone. A pattern with no slash matches a file name in any folder. Give every text file type an entry; the scan lists the ones without.
+- `push` runs before an agent's `git push`, in order, within 4 minutes together. Use the lint and typecheck commands from "Commands and gates", and leave out checks that need system libraries most machines lack. Use `[]` when the repo's own `pre-push` git hook decides.
+- Commands run from the root without a shell, with `node_modules/.bin` on the path. They read no project defaults they are not given: `rustfmt`, for one, needs `--edition`.
+- **Prove both:** write a badly formatted file through the edit tool for each language and see it fixed, then run each push command once. Without the plugin installed, run each format command by hand instead.
 - The duplicate gate is `jscpd` with `.jscpd.json` at the root: `threshold` ≤ `0.7` (percent), `minTokens` 35, `mode` `weak`, tests and generated code ignored. `lint` runs it on every change. 0.7% is the ceiling, never a budget: lower `threshold` whenever duplication drops, never raise it, and never add an `ignore` to pass. Fix failures by extracting to the nearest shared home (convention 11).
 - **pnpm, never npm** [`pnpm`]: every JS/TS repo uses `pnpm` (`pnpm-lock.yaml`, `pnpm-workspace.yaml` for a monorepo). No `package-lock.json`, and no `npm`/`npx` in scripts [`pnpm`], docs or `AGENTS.md` [`npm-prose`]: write `pnpm add`, `pnpm exec`, `pnpm dlx`.
 - **Strongest rung wins:** put each rule as high as it fits: a type that cannot represent the bad state → a rule in `tools/oxlint-<repo>.mjs` [`lint-plugin`] with a failing fixture (`tests/fixtures/lint-bad.*`) → a primitive or prop (convention 11) → a `scan.mjs` check → one `AGENTS.md` line. An agent action that can't be undone gets a deny or ask rule as well (below). `AGENTS.md` holds only what no script can check (plus a 1-line reminder of an enforced rule so agents write it right the first time); delete prose duplicated by lint.
 - **What can't be undone** [`deny`]: `.claude/settings.json` holds the template's deny rules (copy `assets/templates/.claude/settings.json`). A `Read` rule covers every `.env` file, because one read puts its secrets in the transcript. `Bash` rules block discarding uncommitted work, force-push and merging. `ask` rules prompt before push, tag and release, even in auto mode. A repo may drop the push prompt only when no push there deploys. Bash rules match only the command text, so `AGENTS.md` keeps one plain sentence for each. No allow rule pre-approves a push, reset, clean, delete, publish or deploy: it skips auto mode's classifier.
 - **Module boundaries** [`arch-boundaries`]: enforce acyclic imports with `import/no-cycle` (`ignoreTypes`) or `dependency-cruiser` `no-circular`, giant barrels with `oxc/no-barrel-file`, and hidden internals with `no-restricted-imports` blocking `**/internal/**` in `tests/**`.
 - **Starters:** `assets/templates/oxlintrc.json` (root `.oxlintrc.json` with every gate above), `assets/templates/tools/oxlint-repo.mjs` (the repo plugin with two advisory rules) and `assets/templates/tests/fixtures/lint-bad.ts` (its failing fixture). A UI repo adds `tori-design/lint/tori.mjs` to `jsPlugins` [`lint-plugin`].
-- **Guardrail wiring** [`gates`]: gates must be wired into CI (`.github/workflows/*.yml`, `.gitlab-ci.yml`, `.circleci/config.yml`) and/or git/agent hooks (`.husky/`, `.githooks/`, `lefthook.*`, `.pre-commit-config.yaml`, `.claude/settings*.json` `hooks`, root `hooks.json` for Agent Plugins 1.1, plugin `hooks/hooks.json`) with real runnable commands invoking `lint`, `test`, and `typecheck` (empty stubs fail `scan.mjs`). Copy `assets/templates/githooks/pre-commit` for cross-harness local gating. The plugin hooks run the root `package.json` scripts: `format` on each file an agent writes, `lint` and `typecheck` before its `git push`, unless the repo's own `pre-push` hook runs `lint`. Keep `format` one plain `oxfmt` or `prettier --write` command, because the hook skips a chained one.
+- **Guardrail wiring** [`gates`]: gates must be wired into CI (`.github/workflows/*.yml`, `.gitlab-ci.yml`, `.circleci/config.yml`) and/or git/agent hooks (`.husky/`, `.githooks/`, `lefthook.*`, `.pre-commit-config.yaml`, `.claude/settings*.json` `hooks`, root `hooks.json` for Agent Plugins 1.1, plugin `hooks/hooks.json`) with real runnable commands invoking `lint`, `test`, and `typecheck` (empty stubs fail `scan.mjs`). Copy `assets/templates/githooks/pre-commit` for cross-harness local gating.
 - Gates that must pass before a change is done: `typecheck`, `lint` (including format check and `jscpd`), `test`, and per stack `lint:rust` and any repo checks (`check:time`). Name them in the root's "Commands and gates".
 - Agent review covers what scripts can't: wrong placement, wrong depth, prose posing as rules, missing gotchas.
 

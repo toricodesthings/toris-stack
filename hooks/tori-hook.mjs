@@ -31,7 +31,7 @@ const isScannable = (file, dir, root) =>
   UI_ONLY_EXT.has(extname(file)) || (SCRIPT_EXT.has(extname(file)) && hasDesignContract(dir, root));
 
 const REPO_TOUCHED =
-  /(^|\/)(AGENTS|CLAUDE)\.md$|^developer-docs\/|^\.github\/|^\.claude\/|^\.oxlintrc|^\.jscpd\.json|^package\.json|^plugin\.json|^hooks\.json|^skills\//;
+  /(^|\/)(AGENTS|CLAUDE)\.md$|^developer-docs\/|^\.github\/|^\.claude\/|^\.oxlintrc|^\.jscpd\.json|^package\.json|^plugin\.json|^hooks\.json|^\.tori-hooks\.json|^skills\//;
 
 const posix = (p) => p.split(sep).join("/");
 const runCmd = (cmd, args, cwd) =>
@@ -61,15 +61,6 @@ function isToriRepo(root) {
   return (
     process.env.TORI_HOOKS === "1" ||
     (existsSync(join(root, "AGENTS.md")) && existsSync(join(root, "developer-docs")))
-  );
-}
-
-// developer-docs/ is git-ignored, so a worktree or fresh clone has only the mention of it. The doc scans need the folder; format and push gates do not.
-function hasToriGates(root) {
-  const agents = join(root, "AGENTS.md");
-  return (
-    isToriRepo(root) ||
-    (existsSync(agents) && readFileSync(agents, "utf8").includes("developer-docs/"))
   );
 }
 
@@ -266,7 +257,7 @@ function checkPush(cmd, cwd, portable) {
     .filter(isRealPush)
     .map(({ dir }) => gitRoot(existsSync(dir) ? dir : cwd));
   for (const root of new Set(roots)) {
-    const failure = root && hasToriGates(root) ? pushFailure(root) : null;
+    const failure = root ? pushFailure(root) : null;
     if (failure) emitDeny(failure[0], failure[1], portable);
   }
 }
@@ -289,17 +280,13 @@ function designScanFailure(files, root, since = "HEAD") {
   return res.status === 0 ? null : res.stdout + res.stderr;
 }
 
-function handlePostToolUse(payload, portable, dataDir) {
-  writeStopCount(dataDir, payload?.session_id, 0);
-  const paths = extractModifiedPaths(payload)
-    .map((p) => resolve(p))
-    .filter(existsSync);
-  if (!paths.length) return;
-  const root = gitRoot(dirname(paths[0]));
-  if (!root) return;
-  writeSessionBase(dataDir, payload?.session_id, root);
-  const formatted = hasToriGates(root) ? formatFiles(paths, root) : [];
+// An agent may edit a file in a repo it only cloned to read; that repo's commands must not run.
+function formatInSession(paths, root, cwd) {
+  const sessionRoot = gitRoot(cwd ? resolve(cwd) : process.cwd());
+  return sessionRoot === root ? formatFiles(paths, root) : { changed: [], problem: null };
+}
 
+function checkDesign(paths, root, portable) {
   const uiFiles = paths.filter((p) => isScannable(p, dirname(p), root));
   const scanFailure = uiFiles.length ? designScanFailure(uiFiles, root) : null;
   if (scanFailure) {
@@ -309,15 +296,29 @@ function handlePostToolUse(payload, portable, dataDir) {
       portable,
     );
   }
+}
 
+// Claude Code reports files a hook changed; other clients may still hold the old text.
+function reportFormat({ changed, problem }, root, portable) {
+  if (problem) emitContext("could not format", problem, portable);
+  if (!portable || !changed.length) return;
+  const names = changed.map((f) => posix(relative(root, f))).join(", ");
+  emitContext("formatted after your edit", `Read again before editing: ${names}`, portable);
+}
+
+function handlePostToolUse(payload, portable, dataDir) {
+  writeStopCount(dataDir, payload?.session_id, 0);
+  const paths = extractModifiedPaths(payload)
+    .map((p) => resolve(p))
+    .filter(existsSync);
+  if (!paths.length) return;
+  const root = gitRoot(dirname(paths[0]));
+  if (!root) return;
+  writeSessionBase(dataDir, payload?.session_id, root);
+  const format = formatInSession(paths, root, payload?.cwd);
+  checkDesign(paths, root, portable);
   checkDocLinks(paths, root, portable);
-  // Claude Code reports files a hook changed; other clients may still hold the old text.
-  if (portable && formatted.length)
-    emitContext(
-      "formatted after your edit",
-      `Read again before editing: ${formatted.map((f) => posix(relative(root, f))).join(", ")}`,
-      portable,
-    );
+  reportFormat(format, root, portable);
 }
 
 function checkDocLinks(paths, root, portable) {
@@ -337,8 +338,9 @@ function checkDocLinks(paths, root, portable) {
 }
 
 // A change to these files can cause a finding the scan reports against another path.
-const GATE_CONFIG = /^\.claude\/|^\.github\/|^package\.json$|^\.oxlintrc|^\.jscpd\.json$/;
-const GATE_IDS = new Set(["deny", "gates", "lint-plugin"]);
+const GATE_CONFIG =
+  /^\.claude\/|^\.github\/|^package\.json$|^\.oxlintrc|^\.jscpd\.json$|^\.tori-hooks\.json$/;
+const GATE_IDS = new Set(["deny", "gates", "lint-plugin", "hook-config"]);
 
 // Only what this session changed blocks Stop: the repo's older gaps belong to pre-commit and CI.
 function repoScanFailure(changed, root) {

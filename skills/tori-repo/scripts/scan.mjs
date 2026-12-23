@@ -4,8 +4,9 @@
 // Evidence, not verdicts: confirm each flag in the file before it becomes a finding.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync } from "node:fs";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { HOOK_CONFIG, formatCommand, globRe, loadHookConfig } from "./hook-config.mjs";
 import { DIRECTION_WORDS } from "../../tori-design/scripts/lexicon.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -22,14 +23,15 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans"],
   Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives", "contract", "doc-links", "map"],
-  Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files"],
+  Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files", "hook-config"],
 };
-// A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings are Major, wireframe-kit warnings are Minor;
+// A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings and a broken hook config are Major, wireframe-kit warnings are Minor;
 // an unprotected .env is a Blocker (secret leaks into the transcript); a git-ignored directive file is Minor (local only).
 const severityOf = (id, msg, level) => (id === "wireframe-kit" && level === "warn" ? "Minor"
   : id === "deny" && /\.env/.test(msg) ? "Blocker"
   : id === "directives" && /git-ignored/.test(msg) ? "Minor"
   : id === "gates" && level === "warn" ? "Major"
+  : id === "hook-config" && /^broken/.test(msg) ? "Major"
   : id === "budget" ? (/^\d+ words \(root/.test(msg) ? "Major" : "Minor")
   : id === "pnpm" ? (/lockfile/.test(msg) ? "Blocker" : "Minor")
   : Object.keys(SEVERITY).find((k) => SEVERITY[k].includes(id)) ?? "Minor");
@@ -350,7 +352,7 @@ function collectGuardrailCommands(root, has, read) {
 }
 
 function checkGuardrails(root, has, read, add) {
-  if (!has(".git") || !["package.json", "Cargo.toml", "pyproject.toml", "go.mod", "go.work"].some(has)) return;
+  if (!has(".git") || !["package.json", "Cargo.toml", "pyproject.toml", "go.mod", "go.work", HOOK_CONFIG].some(has)) return;
   const cmds = collectGuardrailCommands(root, has, read);
   if (!cmds.length) {
     add("warn", "gates", ".", "no CI workflow or git/agent hook wired with runnable gate commands");
@@ -379,10 +381,26 @@ function checkGuardrails(root, has, read, add) {
   }
   if (missing.length) add("warn", "gates", ".", `CI/hooks wired but do not run: ${missing.join(", ")}`);
 }
+
+// [hook-config] the repo declares its formatters and push checks, so the plugin hooks need no list of languages
+function checkHookConfig(root, has, git, add) {
+  if (!has(".git")) return;
+  const config = loadHookConfig(root);
+  if (!config) return add("warn", "hook-config", HOOK_CONFIG, "missing: the plugin hooks format nothing and check no push here; declare each language's formatter and the push commands");
+  if (config.error) return add("warn", "hook-config", HOOK_CONFIG, `broken, so every push is blocked: ${config.error}`);
+  const undecided = new Map();
+  for (const line of git(["ls-files", "--eol"]).split("\n")) {
+    const [info, rel] = line.split("\t");
+    const ext = rel && !info.startsWith("i/-text") ? extname(rel) : "";
+    if (ext && formatCommand(config, rel) === undefined) undecided.set(ext, (undecided.get(ext) ?? 0) + 1);
+  }
+  const list = [...undecided].sort((a, b) => b[1] - a[1]).map(([ext, n]) => `${ext} (${n})`).join(", ");
+  if (list) add("warn", "hook-config", HOOK_CONFIG, `no "format" entry covers ${list}: name the language's formatter, or null to leave the files alone`);
+}
+
 // [deny] what can't be undone is a deny rule in .claude/settings.json, not a sentence (template: assets/templates/.claude/settings.json)
 export const DENY_BASELINE = JSON.parse(readFileSync(join(HERE, "../assets/templates/.claude/settings.json"), "utf8")).permissions.deny;
 const RISKY_ALLOW = /^(?:\*|git (?:push|reset|checkout|clean|restore|stash|rebase)\b|rm\b|gh pr merge\b|\S+ (?:publish|deploy|release)\b)/;
-export const globRe = (g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\uE000").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]").replace(/\uE000/g, "(?:.*/)?")}$`);
 // gitignore semantics: a pattern with no inner slash matches the name at any depth; otherwise it matches from the project root.
 export const readRuleCovers = (rule, rel) => {
   const p = rule.match(/^Read\((.+)\)$/)?.[1]?.replace(/^\.\//, "");
@@ -720,6 +738,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     if (!cfg || !/gocyclo/.test(read(cfg)) || !/argument-limit/.test(read(cfg))) add("error", "gates", cfg ?? ".golangci.yml", "needs golangci-lint with gocyclo (min-complexity 10) and revive argument-limit 7");
   }
   checkGuardrails(root, has, read, add);
+  checkHookConfig(root, has, git, add);
   checkArchitectureBoundaries(has, read, files, dirs, add);
   checkDeny(has, read, files, add);
   checkDirectives(root, has, read, files, ignoredSet, add);
