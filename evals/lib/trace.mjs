@@ -111,12 +111,12 @@ const against = (row, plain) => (row.cost || !plain ? times(row.cost, plain?.cos
 /** One Markdown table, so an agent or a person can read or paste it as is. */
 export function report(rows, baseline) {
   const now = Object.fromEntries(rows.map((row) => [keyOf(row), row]));
-  const lines = ["| Case | Model | Checks | With skill | Without | Skill cost vs none | Context vs baseline | Baseline from |", "| --- | --- | --- | --- | --- | --- | --- | --- |"];
+  const lines = ["| Case | Model | Checks | With skill | Without | Skill cost vs none | Time vs none | Context vs baseline | Baseline from |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"];
   for (const row of rows.filter((r) => r.arm === "skill").toSorted((a, b) => keyOf(a).localeCompare(keyOf(b)))) {
     const plainKey = keyOf({ ...row, arm: "plain" });
     const plain = now[plainKey] ?? baseline[plainKey];
     const size = row.route ? `${Math.round(row.context / 1000)}k` : k(row);
-    lines.push(`| ${row.name} | ${row.model} | ${row.passed}/${row.total} | ${size} | ${k(plain)} | ${row.route ? "-" : against(row, plain)} | ${times(row.context, baseline[keyOf(row)]?.context)} | ${baseline[keyOf(row)]?.date ?? "-"} |`);
+    lines.push(`| ${row.name} | ${row.model} | ${row.passed}/${row.total} | ${size} | ${k(plain)} | ${row.route ? "-" : against(row, plain)} | ${row.route ? "-" : times(row.seconds, plain?.seconds)} | ${times(row.context, baseline[keyOf(row)]?.context)} | ${baseline[keyOf(row)]?.date ?? "-"} |`);
   }
   return lines.join("\n");
 }

@@ -32,7 +32,7 @@ test("a usage limit is not scored as a failure of the skill", () => {
   assert.equal(parseTrace([limit]).limited, true);
 });
 
-const row = (name, context, failed = []) => ({ date: "2026-12-22", harness: "claude-code", name, model: "opus", arm: "skill", context: context * 1000, cost: context / 1000, failed, passed: 1, total: 1 });
+const row = (name, context, failed = []) => ({ date: "2026-12-22", harness: "claude-code", name, model: "opus", arm: "skill", context: context * 1000, seconds: context, cost: context / 1000, failed, passed: 1, total: 1 });
 const saved = { "claude-code.opus.skill.x": row("x", 100, ["old"]), "claude-code.opus.skill.y": row("y", 100), "claude-code.opus.plain.x": { ...row("x", 50), arm: "plain" } };
 
 test("only new failures and a summed token rise past the limit are regressions", () => {
@@ -51,12 +51,12 @@ test("a task over its own ceiling fails even when the baseline was as heavy", ()
 });
 
 test("the report compares with the saved run without the plugin", () => {
-  assert.match(report([row("x", 200)], saved), /\| x \| opus \| 1\/1 \| 200k \$0\.20 \| 50k \$0\.05 \| 4\.00x \| 2\.00x \| 2026-12-22 \|/);
+  assert.match(report([row("x", 200)], saved), /\| x \| opus \| 1\/1 \| 200k \$0\.20 \| 50k \$0\.05 \| 4\.00x \| 4\.00x \| 2\.00x \| 2026-12-22 \|/);
 });
 
 test("a run with no price compares tokens instead", () => {
   const free = { ...row("x", 200), model: "gemini-4", cost: 0 };
   const plain = { ...free, arm: "plain", context: 100_000 };
-  assert.match(report([free, plain], {}), /\| 200k \| 100k \| 2\.00x tokens \| - \|/);
+  assert.match(report([free, plain], {}), /\| 200k \| 100k \| 2\.00x tokens \| 1\.00x \| - \|/);
   assert.deepEqual(regressions([free], { "claude-code.gemini-4.skill.x": free }), []);
 });
