@@ -41,7 +41,7 @@ When the request is vague, write the likeliest goal as `Assumed: …` and go on.
 | [`implement`](./playbooks/implement.md) | An approved plan, or a small change whose shape is already known |
 | [`fix`](./playbooks/fix.md) | A bug, however large, including content that jumps or a gesture that misbehaves; it never gets a plan |
 | [`refine`](./playbooks/refine.md) | Structure changes and behavior stays the same |
-| [`perf`](./playbooks/perf.md) | A one-off speedup tied to a measurement |
+| [`perf`](./playbooks/perf.md) | A one-off speedup tied to a measurement, or motion that stutters (read [`frame-drops.md`](./references/frame-drops.md)) |
 | [`forensics`](./playbooks/forensics.md) | A failure or slowdown the source cannot explain; diagnose it from a live process or captured artifact |
 | [`prototype`](./playbooks/prototype.md) | A non-UI fork to settle by running throwaway variants |
 | [`harness`](./playbooks/harness.md) | Create or maintain the project's `verify-<app>` harness |

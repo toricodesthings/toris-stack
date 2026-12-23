@@ -6,6 +6,7 @@
 
 - `measure.mjs` checks slow cold loads (`--slow`), late shifts, restarting overlays and layout animation.
 - `--fail-on` accepts rule IDs.
+- `tori-dev` `perf` covers motion that stutters.
 - Phone guidance for field keyboards, `theme-color`, touch surfaces and what only a real phone shows.
 - Loading-without-jumps guidance, and `tori-dev` `fix` proves a jumping page with `measure.mjs`.
 - `tori-review` has a `motion` review: what should not move, what moves badly and what changes in silence.
