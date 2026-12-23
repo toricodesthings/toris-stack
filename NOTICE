@@ -40,5 +40,12 @@ skills/tori-design (motion, phone shell, materials and type references, rules.md
 matching checks and rubric in skills/tori-review adapt apple-design from emilkowalski/skills,
 Copyright (c) 2026 Emil Kowalski, MIT License; see skills/tori-design/KOWALSKI-LICENSE.
 
+skills/tori-review/playbooks/motion.md, skills/tori-dev/references/frame-drops.md,
+skills/you-get-me/references/motion-words.md, the loading, phone, gesture and option rules in
+skills/tori-design, the taste signals in skills/tori-dev/playbooks/correct.md and the matching
+measure.mjs checks adapt review-animations, improve-animations, find-animation-opportunities,
+remove-animations, interrupt-ui, fix-layout-shift, animation-performance, mobile-native, gestures,
+prototype, animation-vocabulary and learn-taste from emilkowalski/skills, under the same license.
+
 skills/tori-review/references/code-checklist.md adapts the diff types and Pass 1 classes of gstack
 (/review), MIT License.

@@ -65,6 +65,7 @@ Find your situation, copy the line, and swap in your own words. You never need t
 | --- | --- |
 | You found a bug | `/tori-dev fix: two people can book the same room at once` |
 | It fails now and then, and nobody knows why | `/tori-dev checkout hangs about once a day, find out why` |
+| It jumps while loading | `/tori-dev the page jumps as it loads and I tap the wrong button` |
 | You have a log, trace or profile to dig through | `/tori-dev work out what went wrong from logs/crash.txt` |
 | A button looks off or sits crooked | `/tori-design the Cancel button sits too low, line it up` |
 
@@ -109,6 +110,8 @@ New screens get three working options. You pick one, it adds the best parts of t
 | Situation | Say this |
 | --- | --- |
 | "Does this screen look good?" | `/tori-review the settings screen` |
+| Check every screen at once | `/tori-review all the design` |
+| The motion feels off, or there is too much of it | `/tori-review do the animations in the sidebar feel right?` |
 | Check code before you ship | `/tori-review my uncommitted changes` |
 | Check a pull request or branch | `/tori-review PR 42` |
 | Click through the running app | `/tori-review qa the signup flow on localhost:3000` |
@@ -140,6 +143,7 @@ Setup adds the agent instructions, a docs folder (your plans in it stay off GitH
 | Compare several repos | `/tori-review ../app-one and ../app-two` |
 | Clean up code without changing what it does | `/tori-dev refactor the billing module, same behavior` |
 | Agents keep making the same mistake | `/tori-dev correct: agents keep adding API calls inside components` |
+| You keep changing the same thing by hand | `/tori-dev I keep swapping your shadows for borders, make it stick` |
 
 Aligning shows you every planned move, then makes it, one commit per concern. Files with uncommitted work stay untouched.
 
