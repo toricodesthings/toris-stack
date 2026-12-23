@@ -43,6 +43,7 @@ test("root plugin.json and hooks.json conform to Agent Plugins 1.1.0 and stay al
   assert.equal(hooks.$schema, "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json");
   assert.equal(plugin.name, claudePlugin.name);
   assert.equal(plugin.version, claudePlugin.version);
+  assert.equal(plugin.version, JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")).version, "release with `pnpm release`, which sets every version");
   const marketplace = JSON.parse(readFileSync(join(REPO_ROOT, ".claude-plugin/marketplace.json"), "utf8"));
   assert.equal(claudePlugin.description, plugin.description);
   assert.equal(marketplace.plugins[0].description, plugin.description);

@@ -25,7 +25,7 @@ Cross-harness Agent Skills bundle and deterministic verification scripts for Tor
 
 ## Gotchas
 
-- `hooks.json` + `plugin.json` at root serve Agent Plugins 1.1 (Codex, Antigravity, Copilot, Kiro); `hooks/hooks.json` is auto-discovered by Claude Code plugins; never duplicate a `"hooks"` entry in `.claude-plugin/plugin.json`, and keep `plugin.json` and `.claude-plugin/plugin.json` versions aligned.
+- `hooks.json` + `plugin.json` at root serve Agent Plugins 1.1 (Codex, Antigravity, Copilot, Kiro); `hooks/hooks.json` is auto-discovered by Claude Code plugins; never duplicate a `"hooks"` entry in `.claude-plugin/plugin.json`, and let `pnpm release` set every version.
 - `skills/tori-design/resources/backbone.css` is copied into greenfield apps and must stay at 0 `scan.mjs` and 0 `[HL]` `measure.mjs` findings.
 
 ## Commands and gates
@@ -33,7 +33,7 @@ Cross-harness Agent Skills bundle and deterministic verification scripts for Tor
 - Install tools: `pnpm install` (plus `pnpm exec playwright install chromium` for browser tests).
 - Gates: `pnpm lint`, `pnpm test`, `pnpm check:repo`, `pnpm check:backbone` (or `pnpm check` for all).
 - Evals: `node evals/run.mjs` after a major change to a router or playbook; paid, local only, never in CI. `--dry` is free.
-- Version file: `.claude-plugin/plugin.json` (a release is a version bump plus push, only when the user asks; no tag script yet).
+- Version: root `package.json`. Release only when the user asks, with `pnpm release patch` (or `minor`, `major`, `1.4.0`; preview with `--dry-run`). It runs `pnpm check`, sets the version in all three manifests, dates the changelog, commits, tags and pushes. Never edit a version by hand.
 
 ## Working rules
 

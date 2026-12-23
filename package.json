@@ -10,13 +10,16 @@
     "format": "pnpm exec oxfmt hooks tools",
     "check:repo": "node skills/tori-repo/scripts/scan.mjs --fail-on major . && python3 -I skills/tori-repo/scripts/links.py skills --skip archive --skip templates",
     "check:backbone": "node skills/tori-review/scripts/scan.mjs skills/tori-design/resources/backbone.css --fail-on any",
+    "release": "release-it --ci",
     "check": "pnpm lint && pnpm test && pnpm check:repo && pnpm check:backbone"
   },
   "devDependencies": {
+    "@release-it/keep-a-changelog": "^8.0.1",
     "jscpd": "^4.3.0",
     "oxfmt": "0.80.0",
     "oxlint": "^1.95.0",
     "playwright": "^1.65.1",
+    "release-it": "^21.3.0",
     "svelte": "^5.56.3"
   }
 }

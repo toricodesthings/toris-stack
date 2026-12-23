@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Skill evals name the exact model they ran on, and no longer fail an agent for following the app's changelog rule.
+
 ## [1.3.0] - 2026-12-22
 
 - `tori-dev` `fix` no longer starts a fresh agent for every bug: a script proves an ordinary fix.
