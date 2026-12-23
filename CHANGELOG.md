@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
+- `tori-dev` `fix` no longer starts a fresh agent for every bug: a script proves an ordinary fix.
+- New `prove.mjs` runs your check without the fix (must fail) and with it (must pass) before anything is committed.
+- A fresh agent still checks a fix that is risky, came back, cannot be scripted, or that you ask to have proven.
+- Risky fixes use one fresh agent, which also tries to break the fix, instead of two.
+
 ## [1.2.2] - 2026-12-22
 
 - Skills are shorter: the TypeScript rules load 30% less text, and every house rule stays.
