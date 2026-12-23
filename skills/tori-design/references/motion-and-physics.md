@@ -25,6 +25,8 @@ Pass every candidate animation through this frequency filter before writing a si
 | **Occasional spatial transitions** (island unfold/fold, sheets, side panels, column swipes, toasts) | **Physical & interruptible (`200ms–450ms`).** Damped springs with real mass; exits finish faster than entrances. |
 | **Ambient / Environmental** (precipitation drift, sky light, active progress sheen, companion blink) | **Calm, compositor-only, tied to live state, paused automatically when hidden/stale, disabled under reduced motion.** |
 
+**Name the purpose:** feedback, where something came from, a change of state, a jump softened, or how a feature works. Delight counts only for something seen rarely, such as a first run or a finished goal. Motion with no purpose loses its travel and keeps a fade or color change.
+
 ### Motion Coverage & The One-Owner Rule
 - **Almost everything moves.** Every element that enters or leaves, changes state, value or selection, responds to hover, press or pointer focus, or expands, collapses or travels gets a motion response sized by the gate above. A state that snaps with no motion reads as broken. Exempt: `100+/day` keyboard actions (`0ms` above), typing, and static text that never changes.
 - **Each transition animates once, at its owner.** A sliding menu slides; its items ride along inside it. A sheet rises; its rows do not also fade in. A child animates only when it changes on its own (its own hover or press). The single page-load entrance may stagger up to `6` independent siblings; never stagger the children of a container that is already animating.
@@ -35,7 +37,7 @@ Pass every candidate animation through this frequency filter before writing a si
 - **No multi-directional load circus:** At most **one** calm entrance on initial page load (`6px–12px` rise + fade over `300ms–450ms`, `40ms–60ms` stagger across `≤ 6` items), never cards flying in from four directions.
 - **No split units (common fate):** Shared motion reads as shared identity. Parts of one unit (a card's image, title and action; an island and its contents) move on one spring and one origin; unrelated elements never animate in lockstep.
 - **Never start from `scale(0)`:** Nothing physical materializes from zero volume (`scale: 0.95–0.96` minimum).
-- **Never lock input:** every transition stays clickable and interruptible mid-flight.
+- **Never lock input:** every transition stays clickable and interruptible mid-flight. State changes on the click, not when the animation ends. An opening overlay that is closed turns around from where it is (`motion.restarts`), so nothing reversible runs on `@keyframes`.
 - **Same way in, same way out:** a surface leaves along the path it arrived on and returns to the control that opened it. In from the right and out through the bottom breaks the user's map.
 
 ---
@@ -106,12 +108,14 @@ A desktop mouse is a `1px` cursor that leaves the button visible; a human thumb 
 5. **Zero Idle Drain (Automatic Lifecycle Pausing):**
    - Run `requestAnimationFrame` loops **only** while their view is mounted, visible, and actively running (for example, an active stopwatch or visible canvas), cancelling immediately on pause/unmount.
    - Pause CSS ambient loops behind modal scrims (`body:has(.layer-system-dialog, .layer-route-backdrop, .layer-stacked-backdrop) .ambient-loop`), during cold boot (`[data-startup-hidden]`), when the window/tab is unfocused (`:root[data-away]`), or when data is stale.
+6. **Budget:** a 120Hz phone gives each frame `8ms`. A fast laptop hides most dropped frames.
+7. **Busy moments:** motion that plays during navigation, fetching or hydration runs in CSS or the Web Animations API. A shared-layout animation runs on the main thread and stalls with it. Never update framework state on each frame.
 
 ---
 
 ## 6. Four-Signal Accessibility Adaptation
 
-1. **Reduced Motion (`prefers-reduced-motion: reduce`, `[data-motion="reduced"]`, or `:root[data-calm="true"]`):** Gentler, never silent. Sheets and menus cross-fade in place over `150ms`; springs, slides and scale presses drop to `1ms`; ambient loops freeze in a calm pose; colour and opacity feedback stays.
+1. **Reduced Motion (`prefers-reduced-motion: reduce`, `[data-motion="reduced"]`, or `:root[data-calm="true"]`):** Gentler, never silent. Sheets and menus cross-fade in place over `150ms`; springs, slides and scale presses drop to `1ms`; ambient loops freeze in a calm pose; colour and opacity feedback stays. A drag still follows the finger; the throw settles without overshoot.
 2. **Reduced Transparency (`prefers-reduced-transparency: reduce`, `[data-transparency="reduced"]`):** Fills go near-opaque (`92%–100%`) and `backdrop-filter` goes off. Safari doesn't support the query, so an app that runs on iPhone offers its own switch that sets the attribute.
 3. **Increased Contrast (`prefers-contrast: more`):** Same solid fills, plus edges and muted ink stepped up until every surface has a defined border (`surface.no-increased-contrast`).
 4. **Forced Colors (`@media (forced-colors: active)`):** Preserve explicit `1px–2px` `CanvasText` / `Highlight` borders on active indicators, toggles, and focus rings so state never depends on fills alone.
@@ -122,6 +126,8 @@ A desktop mouse is a `1px` cursor that leaves the button visible; a human thumb 
 
 A dragged surface feels alive when it moves from where it is, at the speed the finger gave it, toward where it was heading, and can be caught at any instant. Write each gesture once as a shared hook.
 
+Use the app's own hook first, then the drawer in its headless library. Write a gesture only when neither covers it.
+
 | Phase | Contract |
 | --- | --- |
 | **Press** | Feedback shows on pointer-down, within `100ms` (`motion.no-press-feedback`); the action commits on release. Sliding off cancels, sliding back re-arms. No debounce, timer or double-tap wait on a control that doesn't need one. |
@@ -130,6 +136,8 @@ A dragged surface feels alive when it moves from where it is, at the speed the f
 | **Edge** | Resist, never stop dead: `offset = 0.55·d·h / (h + 0.55·d)` for a pull of `d` past the limit of a surface `h` long. |
 | **Throw** | Project where the finger was heading, rest at the nearest allowed point to that, and hand the spring the release velocity. Distance or speed alone misreads a drag the user flicked back. |
 | **Catch** | A new touch takes over mid-flight from the on-screen position and speed, even while the surface is closing. Give 2D motion separate X and Y springs. |
+| **Linked** | Scrim, parent scale and progress are computed from the dragged value, never animated beside it, so they stay in step when the finger turns back. |
+| **Hold** | A hold-to-confirm fill is `linear`, because it shows time passing. Letting go early snaps back in `200ms`. |
 
 ```js
 const project = (v, rate = 0.998) => ((v / 1000) * rate) / (1 - rate); // px/s in, px still to travel out
