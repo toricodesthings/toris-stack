@@ -30,7 +30,7 @@ function app(contract, extra = {}) {
   const dir = mkdtempSync(join(tmpdir(), "tori-scan-"));
   const files = {
     "design-contract.md": contract,
-    "src/app.css": ":root { --t-body: 16px; --ink-primary: #eee; --accent: #fa0; }\n",
+    "src/app.css": ":root { --t-body: 1rem; --ink-primary: #eee; --accent: #fa0; }\n",
     "src/other.css": ":root { --sneaky: 1; --radix-x: 2; }\np {\n  font-size: 13px;\n  color: #abcdef;\n}\n.g {\n  color: #4285f4;\n}\n",
     ...extra,
   };
@@ -267,4 +267,37 @@ test("a narrow scan reads tokens and motion support from the whole app, and repo
   assert.match(out, /· 1 files ·/);
   assert.match(out, /--ghost is declared nowhere/);
   assert.doesNotMatch(out, /--lamp is declared|no-reduced-motion|base\.css/);
+});
+
+test("motion.raw-spring, motion.swipe-event and motion.drag-lost flag broken gestures; preset springs and a cancelled drag pass", () => {
+  const bad = run(app(CONTRACT(), {
+    "src/Row.tsx": 'const a = { type: "spring", stiffness: 420, damping: 40 };\nconst b = { type: "spring", visualDuration: 0.3, bounce: 0.4 };\nanimate(y, 0, { type: "spring", duration: 0.4, bounce: 0, velocity: v });\n',
+    "src/Swipe.tsx": "const s = useSwipeable({ onSwipedLeft: close });\n",
+    "src/Drag.tsx": "const down = (e) => el.setPointerCapture(e.pointerId);\nexport const D = () => <div onPointerDown={down} onPointerUp={end} />;\n",
+  }));
+  assert.match(bad, /motion\.raw-spring x3/);
+  assert.match(bad, /motion\.swipe-event x1/);
+  assert.match(bad, /motion\.drag-lost x1/);
+  const good = run(app(CONTRACT(), {
+    "src/Row.tsx": 'const GLIDE = { type: "spring", visualDuration: 0.32, bounce: 0.06 };\nanimate(y, rest, { ...GLIDE, velocity });\n',
+    "src/Drag.tsx": "const down = (e) => el.setPointerCapture(e.pointerId);\nexport const D = () => <div onPointerDown={down} onPointerUp={end} onPointerCancel={end} />;\n",
+    "src/Tip.tsx": "export const T = () => <span onPointerDown={hide} onPointerMove={show} />;\n",
+  }));
+  assert.doesNotMatch(good, /motion\.(raw-spring|swipe-event|drag-lost)/);
+});
+
+test("surface.no-increased-contrast flags blur with no prefers-contrast block, and passes with one", () => {
+  const css = ".glass { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }\n";
+  assert.match(run(app(CONTRACT(), { "src/glass.css": css })), /surface\.no-increased-contrast x1/);
+  const solid = "@media (prefers-contrast: more) { .glass { backdrop-filter: none; } }\n";
+  assert.doesNotMatch(run(app(CONTRACT(), { "src/glass.css": css + solid })), /surface\.no-increased-contrast/);
+});
+
+test("type.px-ladder and access.zoom-disabled flag text a reader can't enlarge; rem and a free viewport pass", () => {
+  const meta = (extra) => `export const M = () => <meta name="viewport" content="width=device-width, initial-scale=1${extra}" />;\n`;
+  const bad = run(app(CONTRACT(), { "src/app.css": ":root { --t-body: 16px; --ink-primary: #eee; --accent: #fa0; }\n", "src/Head.tsx": meta(", maximum-scale=1"), "src/layout.tsx": "export const viewport = { userScalable: false };\n" }));
+  assert.match(bad, /type\.px-ladder x1/);
+  assert.match(bad, /access\.zoom-disabled x2/);
+  const good = run(app(CONTRACT(), { "src/Head.tsx": meta(", maximum-scale=5") }));
+  assert.doesNotMatch(good, /type\.px-ladder|access\.zoom-disabled/);
 });

@@ -203,7 +203,9 @@
     const found = [...new Set(root.querySelectorAll('[aria-haspopup]:not([aria-haspopup="false"]),[aria-expanded],details > summary,[role="tab"],[popovertarget],[aria-controls]'))].filter((el) => visible(el) && !el.matches(SAFE));
     const triggers = found.map((el) => ({ selector: pathOf(el), kind: el.matches('[role="tab"], summary') ? "disclosure" : "overlay" }));
     const hovers = ["button", "a[href]", '[role="tab"]', "summary"].map((q) => [...root.querySelectorAll(q)].find((el) => visible(el) && !el.matches(SAFE))).filter(Boolean).map(pathOf);
-    return { triggers, hovers: [...new Set(hovers)] };
+    // Pressed and released outside, so nothing is activated; popup triggers may open on press and are left out.
+    const presses = ["button", "nav a[href]", '[role="tab"]'].map((q) => [...root.querySelectorAll(q)].find((el) => visible(el) && !el.matches(`${SAFE},[aria-haspopup],[aria-expanded],[popovertarget]`))).filter(Boolean).map(pathOf);
+    return { triggers, hovers: [...new Set(hovers)], presses: [...new Set(presses)], pressMs: T("motion.no-press-feedback", "ms") };
   }
   // After a click: did an overlay open with focus inside it? After Escape: is focus back on the trigger?
   if (mode === "focus-state") {
@@ -223,6 +225,12 @@
     const factor = T("surface.hover-faint", "alpha");
     const faint = rest && rest.alpha > 0 && rest.alpha < 0.5 && now.alpha > rest.alpha && now.alpha < rest.alpha * factor && !(now.ring && !rest.ring);
     return { ...now, findings: faint ? [{ dim: 14, hl: null, check: "hover-faint", where: sel(el), detail: `hover fill ${now.alpha.toFixed(3)} vs ${rest.alpha.toFixed(3)} at rest: under ${factor}x` }] : [] };
+  }
+  // What a press can change on a control or its label and icon; compared at rest and while the pointer is down.
+  if (mode === "press-state") {
+    const el = document.querySelector(opts.selector);
+    if (!el) return { look: "" };
+    return { look: [el, ...[...el.querySelectorAll("*")].slice(0, 6)].flatMap((e) => ["", "::before", "::after"].map((p) => { const s = cs(e, p); return [s.scale, s.translate, s.transform, s.filter, s.opacity, s.color, s.backgroundColor, s.backgroundImage, s.boxShadow].join("|"); })).join("\n") };
   }
   if (mode === "cls") {
     const cls = window.__toriCls || 0;
@@ -744,6 +752,14 @@
   if (!fams.length) add(4, 6, "no-accent", null, `no colour on screen reaches accent chroma (oklch C >= ${T("color.no-accent", "chroma")})`);
   else if (fams[1] && fams[1].area >= fams[0].area * T("color.competing-accents", "ratio")) add(4, 6, "competing-accents", null, `${fams[0].hue} ${fams[0].share}% vs ${fams[1].hue} ${fams[1].share}% of the view: is one the primary and the other a supporting hue with a named job?`);
   if (fams[0] && fams[0].share > T("color.accent-not-scarce", "share")) add(4, null, "accent-not-scarce", null, `${fams[0].hue} covers ${fams[0].share}% of the view`);
+
+  // ---------- 16 Phone dock ----------
+  if (touch) for (const el of els.filter((e) => e.matches("nav,[role=navigation],[role=tablist]"))) {
+    const r = el.getBoundingClientRect();
+    if (r.top < vh * 0.7 || r.bottom < vh - 48 || r.bottom > vh + 1) continue; // pinned along the bottom edge, not merely low on the page
+    const places = [...el.querySelectorAll("a[href],[role=tab]")].filter(visible);
+    if (places.length > T("shell.dock-overflow", "max")) add(16, null, "dock-overflow", el, `${places.length} destinations in the dock, ${T("shell.dock-overflow", "max")} at most`);
+  }
 
   // ---------- 16 Targets, names, overflow ----------
   for (const el of interactive) {

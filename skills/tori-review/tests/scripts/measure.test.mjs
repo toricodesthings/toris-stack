@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { launchBrowser } from "../../../tori-design/scripts/browser.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MEASURE = join(HERE, "../../scripts/measure.mjs");
@@ -308,4 +309,66 @@ test("surface.hover-faint flags a 3% to 4% hover and passes one that doubles the
   const run = (hover) => measureIds(page(hover), { args: ["--no-discover", "--hover", "#b"] }).ids;
   assert.ok(run(0.04).has("surface.hover-faint"));
   assert.ok(!run(0.08).has("surface.hover-faint"));
+});
+
+test("motion.no-press-feedback flags a button that only reacts on release, and passes one that reacts on press without firing it", () => {
+  const button = (style) => `<style>button { width: 120px; height: 48px; background: #24324a; color: #fff; border: 0; } button:hover { background: #2c3c58; } ${style}</style><button type="button" onclick="document.title='fired'; this.remove()">Save draft</button>`;
+  for (const args of [[], ["--touch", "--width", "390", "--height", "844"]]) {
+    assert.ok(measureIds(button(""), { args }).ids.has("motion.no-press-feedback"), args.join(" "));
+    assert.ok(!measureIds(button("button:active { transform: scale(0.97); }"), { args }).ids.has("motion.no-press-feedback"), args.join(" "));
+  }
+});
+
+test("shell.dock-overflow flags six destinations in a phone dock, and passes five or a desktop nav", () => {
+  const dock = (n) => `<nav aria-label="Primary" style="position:fixed;inset:auto 8px 8px;display:flex">${Array.from({ length: n }, (_, i) => `<a href="#${i}" style="width:56px;height:48px">Tab</a>`).join("")}</nav>`;
+  const phone = ["--touch", "--width", "390", "--height", "844"];
+  assert.ok(measureIds(dock(6), { args: phone }).ids.has("shell.dock-overflow"));
+  assert.ok(!measureIds(dock(5), { args: phone }).ids.has("shell.dock-overflow"));
+  assert.ok(!measureIds(dock(6)).ids.has("shell.dock-overflow"));
+});
+
+test("backbone.css: sheets cross-fade under reduced motion, glass goes solid for the app switch and more contrast, sizes hold in compact", async () => {
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage();
+    await page.setContent('<div class="glass">Dock</div><div class="surface-dialog sheet-up" data-state="open">Sheet</div>');
+    await page.addStyleTag({ path: BACKBONE });
+    const read = () => page.evaluate(() => {
+      const [glass, sheet] = [".glass", ".sheet-up"].map((q) => getComputedStyle(document.querySelector(q)));
+      const sizes = ["title", "body", "label", "fine"].map((name) => {
+        const el = Object.assign(document.createElement("i"), { style: `font-size: var(--t-${name})` });
+        document.body.append(el);
+        const size = Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10;
+        el.remove();
+        return size;
+      });
+      return { blur: glass.backdropFilter, fill: glass.backgroundColor, animation: sheet.animationName, duration: sheet.animationDuration, sizes };
+    });
+    const attr = (name, value) => page.evaluate(([n, v]) => (v === null ? document.documentElement.removeAttribute(n) : document.documentElement.setAttribute(n, v)), [name, value]);
+
+    const plain = await read();
+    assert.match(plain.blur, /blur/);
+    assert.notEqual(plain.animation, "calm-in");
+    assert.deepEqual(plain.sizes, [27, 16, 14, 12]);
+
+    await attr("data-density", "compact");
+    assert.deepEqual((await read()).sizes, [27, 16, 14, 12]);
+    await attr("data-density", null);
+
+    await attr("data-transparency", "reduced");
+    assert.equal((await read()).blur, "none");
+    await attr("data-transparency", null);
+
+    await attr("data-motion", "reduced");
+    assert.equal((await read()).animation, "calm-in");
+    await attr("data-motion", null);
+
+    await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    const calm = await read();
+    assert.equal(calm.blur, "none");
+    assert.doesNotMatch(calm.fill, /\/ 0?\.\d|rgba\(.*, 0?\.\d+\)/);
+    assert.deepEqual([calm.animation, calm.duration], ["calm-in", "0.15s"]);
+  } finally {
+    await browser.close();
+  }
 });
