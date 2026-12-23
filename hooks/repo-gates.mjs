@@ -16,6 +16,7 @@ import {
   formatCommand,
   loadHookConfig,
 } from "../skills/tori-repo/scripts/hook-config.mjs";
+import { approvalRequest, firstRequest, isApproved } from "./approve.mjs";
 
 // Both limits must stay under the timeouts in hooks/hooks.json: a hook the client stops lets the push through.
 const FORMAT_LIMIT_MS = 8_000;
@@ -51,6 +52,15 @@ function parseGit(words, cwd) {
   return { sub: words[i], args: words.slice(i + 1).map((a) => a.replace(/\)+$/, "")), dir };
 }
 
+// The repo an approval command names, so the client can show the user what they are approving.
+export function approvalTarget(command) {
+  for (const words of shellCommands(command)) {
+    const i = words.findIndex((w) => /(?:^|[/\\])approve\.mjs$/.test(w));
+    if (i >= 0 && words[i + 1]) return words[i + 1];
+  }
+  return null;
+}
+
 // Every git call in a shell command, with the folder it runs in after any `cd` or `-C`.
 export function gitCalls(command, cwd = process.cwd()) {
   const calls = [];
@@ -80,6 +90,7 @@ export function formatFiles(files, root) {
   const config = loadHookConfig(root);
   if (!config) return { changed: [], problem: null };
   if (config.error) return { changed: [], problem: `${HOOK_CONFIG} ${config.error}` };
+  if (!isApproved(root)) return { changed: [], problem: firstRequest(root) };
   const deadline = Date.now() + FORMAT_LIMIT_MS;
   const changed = [];
   const missing = new Set();
@@ -132,6 +143,11 @@ export function pushFailure(root, limit = PUSH_LIMIT_MS) {
   const config = loadHookConfig(root);
   if (config?.error) return ["the push checks could not be read", `${HOOK_CONFIG} ${config.error}`];
   if (!config?.push.length) return null;
+  if (!isApproved(root)) return ["the push checks are not approved yet", approvalRequest(root)];
+  return checkCommit(config.push, root, limit);
+}
+
+function checkCommit(commands, root, limit) {
   const head = gitOut(root, "rev-parse", "HEAD");
   const stamp = resolve(root, gitOut(root, "rev-parse", "--git-path", "tori-push-failed"));
   const failedHead = existsSync(stamp) ? readFileSync(stamp, "utf8") : "";
@@ -141,7 +157,7 @@ export function pushFailure(root, limit = PUSH_LIMIT_MS) {
       "this commit already failed its checks",
       "Commit the fix in its own command, then push again.",
     ];
-  const failure = firstFailure(config.push, root, limit);
+  const failure = firstFailure(commands, root, limit);
   if (failure) writeFileSync(stamp, head);
   else rmSync(stamp, { force: true });
   return failure;

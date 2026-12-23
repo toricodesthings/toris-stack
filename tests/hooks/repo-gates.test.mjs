@@ -1,12 +1,13 @@
 // Mirrors hooks/repo-gates.mjs. Runs the real hook, oxfmt and git; only the repo under test is a fixture.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { gitCalls, isRealPush, pushFailure } from "../../hooks/repo-gates.mjs";
+import { approvalTarget, gitCalls, isRealPush, pushFailure } from "../../hooks/repo-gates.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const HOOK = join(REPO_ROOT, "hooks/tori-hook.mjs");
@@ -18,9 +19,12 @@ if (existsSync("bad.txt")) { console.log("bad.txt is here"); process.exit(1); }
 
 const git = (dir, ...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });
 const hook = (args, payload) => spawnSync("node", [HOOK, ...args], { input: JSON.stringify(payload), encoding: "utf8" });
+const APPROVE = join(REPO_ROOT, "hooks/approve.mjs");
+const idOf = (dir) => createHash("sha256").update(readFileSync(join(dir, ".tori-hooks.json"))).digest("hex");
+const approve = (dir, id = idOf(dir)) => spawnSync("node", [APPROVE, dir, id], { encoding: "utf8" });
 const push = (dir, command = "git push") => hook(["pre-bash"], { cwd: dir, tool_input: { command } });
 
-function repo(config) {
+function repo(config, approved = true) {
   const dir = mkdtempSync(join(tmpdir(), "tori-gates-"));
   writeFileSync(join(dir, ".gitignore"), "node_modules\n");
   if (config) writeFileSync(join(dir, ".tori-hooks.json"), typeof config === "string" ? config : JSON.stringify({ format: {}, push: [], ...config }));
@@ -29,6 +33,7 @@ function repo(config) {
   git(dir, "init", "-q");
   git(dir, "add", "-A");
   git(dir, "commit", "-qm", "init");
+  if (config && approved) approve(dir);
   return dir;
 }
 
@@ -59,12 +64,44 @@ test("a formatter that is not installed is reported, never skipped in silence", 
   assert.match(res.stderr, /Not installed.*no-such-formatter -w/);
 });
 
-test("editing a file in some other repo never runs that repo's commands", () => {
-  const [mine, other] = [repo(), repo({ format: { "*.ts": "oxfmt" } })];
-  const file = join(other, "a.ts");
+test("a repo runs nothing until its exact config is approved, and asks once", () => {
+  const dir = repo({ format: { "*.ts": "oxfmt" }, push: ["node check.mjs"] }, false);
+  const file = join(dir, "a.ts");
   writeFileSync(file, UGLY);
-  assert.equal(hook(["post-edit"], { cwd: mine, tool_input: { file_path: file } }).status, 0);
+  const write = (cwd = dir) => hook(["post-edit"], { cwd, tool_input: { file_path: file } });
+  const first = write();
+  assert.equal(first.status, 2);
+  assert.ok(first.stderr.includes(`node "${APPROVE}" "${dir}" ${idOf(dir)}`), first.stderr);
+  assert.equal(write().status, 0, "asks once");
+  assert.equal(write(REPO_ROOT).status, 0);
   assert.equal(readFileSync(file, "utf8"), UGLY);
+  assert.match(push(dir).stderr, /not approved yet/, "a push never skips its checks in silence");
+
+  assert.equal(approve(dir, "wrong-id").status, 2);
+  assert.equal(push(dir).status, 2);
+  assert.match(approve(dir).stdout, /After an edit: oxfmt\nBefore a push: node check\.mjs/);
+  assert.equal(write().status, 0);
+  assert.equal(readFileSync(file, "utf8"), PRETTY);
+  assert.equal(push(dir).status, 0);
+
+  const tree = join(mkdtempSync(join(tmpdir(), "tori-tree-")), "wt");
+  git(dir, "worktree", "add", "-q", tree);
+  assert.equal(push(tree).status, 0, "a worktree shares the approval");
+  const clone = join(mkdtempSync(join(tmpdir(), "tori-clone-")), "c");
+  git(dir, "clone", "-q", dir, clone);
+  assert.equal(push(clone).status, 2, "a clone does not");
+
+  writeFileSync(join(dir, ".tori-hooks.json"), JSON.stringify({ format: { "*.ts": "node evil.mjs" }, push: [] }));
+  assert.equal(write().status, 2, "a changed config asks again");
+});
+
+test("Claude Code must ask the user before an approval runs, showing the commands", () => {
+  const dir = repo({ format: { "*.ts": "oxfmt" }, push: ["make lint"] }, false);
+  const res = hook(["pre-bash"], { cwd: dir, tool_input: { command: `cd / && node "${APPROVE}" "${dir}" abc` } });
+  const { permissionDecision, permissionDecisionReason } = JSON.parse(res.stdout).hookSpecificOutput;
+  assert.equal(permissionDecision, "ask");
+  assert.match(permissionDecisionReason, /After an edit: oxfmt\nBefore a push: make lint/);
+  assert.equal(approvalTarget("git status"), null);
 });
 
 test("portable clients are told to read a reformatted file again", () => {

@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSyn
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DENY_BASELINE, readRuleCovers } from "../skills/tori-repo/scripts/scan.mjs";
-import { formatFiles, gitCalls, isRealPush, pushFailure } from "./repo-gates.mjs";
+import { listCommands } from "./approve.mjs";
+import { approvalTarget, formatFiles, gitCalls, isRealPush, pushFailure } from "./repo-gates.mjs";
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DESIGN_SCAN = join(PLUGIN_ROOT, "skills/tori-review/scripts/scan.mjs");
@@ -249,7 +250,22 @@ function handlePreToolUse(payload, portable) {
       );
     }
     checkPush(cmd, cwd, portable);
+    if (!portable) askApproval(cmd, cwd);
   }
+}
+
+// Makes Claude Code show its permission prompt, so the model cannot approve a repo by itself.
+// Agent Plugins 1.1 has no such decision: other clients apply their own rule for shell commands.
+function askApproval(cmd, cwd) {
+  const target = approvalTarget(cmd);
+  if (!target) return;
+  const repo = resolve(cwd, target);
+  const hookSpecificOutput = {
+    hookEventName: "PreToolUse",
+    permissionDecision: "ask",
+    permissionDecisionReason: `[toris-stack hook] Let ${repo} run these without asking?\n${listCommands(repo)}`,
+  };
+  process.stdout.write(`${JSON.stringify({ hookSpecificOutput })}\n`);
 }
 
 function checkPush(cmd, cwd, portable) {
@@ -278,12 +294,6 @@ function extractModifiedPaths({ tool_profile: prof, tool_input: input = {} }) {
 function designScanFailure(files, root, since = "HEAD") {
   const res = runCmd("node", [DESIGN_SCAN, ...files, "--since", since, "--fail-on", "hl"], root);
   return res.status === 0 ? null : res.stdout + res.stderr;
-}
-
-// An agent may edit a file in a repo it only cloned to read; that repo's commands must not run.
-function formatInSession(paths, root, cwd) {
-  const sessionRoot = gitRoot(cwd ? resolve(cwd) : process.cwd());
-  return sessionRoot === root ? formatFiles(paths, root) : { changed: [], problem: null };
 }
 
 function checkDesign(paths, root, portable) {
@@ -315,7 +325,7 @@ function handlePostToolUse(payload, portable, dataDir) {
   const root = gitRoot(dirname(paths[0]));
   if (!root) return;
   writeSessionBase(dataDir, payload?.session_id, root);
-  const format = formatInSession(paths, root, payload?.cwd);
+  const format = formatFiles(paths, root);
   checkDesign(paths, root, portable);
   checkDocLinks(paths, root, portable);
   reportFormat(format, root, portable);

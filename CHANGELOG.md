@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - Hooks format each file an agent writes and run your checks before its `git push`, in any language.
-- Each repo names those commands in `.tori-hooks.json`; without that file, neither hook does anything.
+- Each repo names those commands in `.tori-hooks.json`; the hooks run them once you approve that file.
 - `tori-repo` picks, installs and declares a formatter and linter for every language it finds in a repo.
 - `tori-review` `repo` lists file types that have no formatter declared.
 - Hooks block `git push --no-verify` and bundled forms such as `git commit -anm`.
