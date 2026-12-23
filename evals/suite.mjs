@@ -103,7 +103,8 @@ export const TASKS = [
     seedEdits: [[TAKES_ROW, "flex flex-col items-end gap-1.5", "flex flex-col items-end gap-3"]],
     checks: {
       "the gap is back on the scale": (r) => /items-end gap-(1|1\.5|2)"/.test(r.file(TAKES_ROW)),
-      "only that file changed": (r) => r.changed.filter((f) => !f.startsWith("review/")).join() === TAKES_ROW,
+      "no other code changed": (r) => r.changed.filter((f) => !f.startsWith("review/") && f !== "CHANGELOG.md").join() === TAKES_ROW,
+      "the changelog has its line, as the app's AGENTS.md asks": (r) => r.changed.includes("CHANGELOG.md"),
     },
   },
 ];
