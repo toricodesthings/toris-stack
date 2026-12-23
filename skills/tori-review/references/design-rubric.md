@@ -181,7 +181,7 @@ Every container on one ladder rung; overhead catchlights; glass on floating cont
 
 **Animate once.** Each transition has one owner. A sliding menu slides; its items ride along inside it. A child animates only when it changes on its own. The single page-load entrance may stagger up to 6 independent siblings; never the children of a container that is already animating. `motion.stacked-motion` → HL 7.
 
-**Discipline:** durations per the frequency gate; springs and ease-out curves, never `motion.ease-in` on entry (the `--pop-out` exit is the one exception); no `transition: all`; compositor-only properties; interruptible, never from `scale(0)`; common fate; hover gated behind `(hover: hover)`; no gratuitous loops or `hover:scale` jumps; ambient motion tied to live state and paused when hidden, away or stale; reduced motion (a cross-fade, not silence), reduced transparency, increased contrast and forced colours honoured.
+**Discipline:** every `motion.*` flag, plus what no script sees: parts of one unit moving together, ambient motion tied to live state, and a duration that fits how often it is seen.
 
 **Gestures (judgment):** on every draggable surface, grab it off-centre, reverse it mid-flight, flick it back after a long pull, and pull past its limit. It follows 1:1, lands where the throw was heading, never ignores a touch, and resists at the edge. A surface leaves the way it came.
 
