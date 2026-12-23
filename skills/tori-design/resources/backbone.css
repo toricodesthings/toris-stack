@@ -17,10 +17,10 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Type ladder: at most five sizes on screen, none within 1.5px of another. Every text size comes from here. */
-  --t-title: 27px;
-  --t-body: 16px;
-  --t-label: 14px;
-  --t-fine: 12px;
+  --t-title: 1.6875rem;
+  --t-body: 1rem;
+  --t-label: 0.875rem;
+  --t-fine: 0.75rem;
   --scrim: color-mix(in oklab, var(--ground-void) 55%, transparent);
 
   /* Example world: Twilight (Cadence), dark default. Swap for your own world. */
@@ -254,7 +254,12 @@
 
 /* Compact Density Mode */
 [data-density="compact"] {
-  font-size: var(--t-label);
+  --root-size: 87.5%;
+  --t-title: 1.9286rem;
+  --t-body: 1.1429rem;
+  --t-label: 1rem;
+  --t-fine: 0.8572rem;
+  font-size: var(--root-size);
   --sidebar-width: 208px;
 }
 
@@ -272,20 +277,25 @@
   :root:not([data-motion="full"]) {
     --spring-snap: 1ms linear;
     --spring-glide: 1ms linear;
-    --morph-in: 1ms linear;
-    --morph-out: 1ms linear;
-    --pop-in: 1ms linear;
-    --pop-out: 1ms linear;
-    --sheet-in: 1ms linear;
-    --sheet-out: 1ms linear;
+    --morph-in: 150ms linear;
+    --morph-out: 150ms linear;
+    --pop-in: 150ms linear;
+    --pop-out: 150ms linear;
+    --sheet-in: 150ms linear;
+    --sheet-out: 150ms linear;
   }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --glass-fill: var(--ground-base);
-    --floating-tint: 98%;
-    --card-tint: 92%;
+@media (prefers-contrast: more) {
+  :root:root {
+    --ink-muted: var(--ink-soft);
+    --glass-edge-line: color-mix(in oklab, var(--ink-primary) 60%, transparent);
+    --border-subtle: var(--glass-edge-line);
+    --border-light: var(--glass-edge-line);
+    --border-interactive: var(--glass-edge-line);
+    --card-border: var(--glass-edge-line);
+    --card-border-top: var(--glass-edge-line);
+    --card-border-bottom: var(--glass-edge-line);
   }
 }
 
@@ -534,6 +544,20 @@ button:disabled,
     inset 0 -1px 0 var(--glass-rim),
     inset 0 0 0 1px var(--glass-edge-line),
     var(--shadow-ambient);
+}
+
+/* Solid glass. Safari has no prefers-reduced-transparency, so the app's own switch sets the attribute. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root :is(.surface-shell, .surface-card, .surface-dialog, .surface-floating, .glass) {
+    background: var(--ground-base);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+[data-transparency="reduced"] :is(.surface-shell, .surface-card, .surface-dialog, .surface-floating, .glass) {
+  background: var(--ground-base);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Subpixel XOR-Masked Refractive Rim */
@@ -803,6 +827,33 @@ button:disabled,
   to {
     translate: 0 100%;
   }
+}
+
+/* Reduced motion cross-fades in place instead of travelling. */
+@keyframes calm-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes calm-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.sheet-up, .morph-surface) {
+    animation-name: calm-in;
+  }
+  :root:not([data-motion="full"]) :is(.sheet-up, .morph-surface)[data-state="closed"] {
+    animation-name: calm-out;
+  }
+}
+:is([data-motion="reduced"], :root[data-calm="true"]) :is(.sheet-up, .morph-surface) {
+  animation-name: calm-in;
+  animation-duration: 150ms !important;
+}
+:is([data-motion="reduced"], :root[data-calm="true"]) :is(.sheet-up, .morph-surface)[data-state="closed"] {
+  animation-name: calm-out;
 }
 
 @property --scroll-fade-start {
