@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - Hooks format each file an agent writes, using the repo's own `format` script and only the folders it covers.
-- Hooks stop an agent's `git push` until the repo's `lint` and `typecheck` pass on a committed fix.
+- Hooks stop an agent's `git push` until the repo's `lint` and `typecheck` pass, unless its own pre-push hook lints.
 - Hooks block `git push --no-verify` and bundled forms such as `git commit -anm`.
 - The format and push hooks also work in worktrees and fresh clones, where `developer-docs/` is missing.
 

@@ -1,7 +1,7 @@
 // Mirrors hooks/repo-gates.mjs. Runs the real hook, pnpm and oxfmt; only the repo under test is a fixture.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -99,6 +99,18 @@ test("typecheck gates a push too, and portable clients get a deny decision", () 
   const { decision, reason } = JSON.parse(res.stdout);
   assert.equal(decision, "deny");
   assert.match(reason, /pnpm typecheck failed/);
+});
+
+test("a repo's own linting pre-push hook decides instead; any other pre-push hook does not", () => {
+  const dir = repo({ lint: "node -e 'process.exit(1)'" });
+  const own = join(dir, ".git/hooks/pre-push");
+  mkdirSync(dirname(own), { recursive: true });
+  writeFileSync(own, "#!/bin/sh\n# lint\ngit lfs pre-push\n", { mode: 0o755 });
+  assert.equal(push(dir).status, 2);
+  writeFileSync(own, "#!/bin/sh\npnpm lint\n");
+  assert.equal(push(dir).status, 0);
+  chmodSync(own, 0o644);
+  assert.equal(push(dir).status, 2, "git ignores a hook that is not executable");
 });
 
 test("a check that hangs blocks the push at the limit, even when its child keeps running", () => {

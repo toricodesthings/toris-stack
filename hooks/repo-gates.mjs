@@ -1,7 +1,9 @@
 // Runs a repo's own format, lint and typecheck scripts, so package.json stays the one place that defines them.
 import { spawnSync } from "node:child_process";
 import {
+  accessSync,
   closeSync,
+  constants,
   existsSync,
   mkdtempSync,
   openSync,
@@ -126,11 +128,23 @@ function runScript(name, root, timeout) {
   return [`pnpm ${name} failed, so nothing was pushed`, output || String(res.error ?? "no output")];
 }
 
+// A repo whose own git hook lints already decides which pushes to check, and `--no-verify` is blocked.
+// Anything else there, such as the Git LFS hook, does not count.
+function hasOwnPushGate(root) {
+  const hook = resolve(root, gitOut(root, "rev-parse", "--git-path", "hooks/pre-push"));
+  try {
+    accessSync(hook, constants.X_OK);
+    return /^[^#\n]*\blint\b/m.test(readFileSync(hook, "utf8"));
+  } catch {
+    return false;
+  }
+}
+
 // Returns [label, detail] when the push must not happen, else null.
 export function pushFailure(root, limit = PUSH_LIMIT_MS) {
   const scripts = scriptsOf(root);
   const names = PUSH_SCRIPTS.filter((n) => scripts[n]);
-  if (!names.length) return null;
+  if (!names.length || hasOwnPushGate(root)) return null;
   const head = gitOut(root, "rev-parse", "HEAD");
   const stamp = resolve(root, gitOut(root, "rev-parse", "--git-path", "tori-push-failed"));
   const failedHead = existsSync(stamp) ? readFileSync(stamp, "utf8") : "";
