@@ -37,7 +37,7 @@ Pass every candidate animation through this frequency filter before writing a si
 - **No multi-directional load circus:** At most **one** calm entrance on initial page load (`6px–12px` rise + fade over `300ms–450ms`, `40ms–60ms` stagger across `≤ 6` items), never cards flying in from four directions.
 - **No split units (common fate):** Shared motion reads as shared identity. Parts of one unit (a card's image, title and action; an island and its contents) move on one spring and one origin; unrelated elements never animate in lockstep.
 - **Never start from `scale(0)`:** Nothing physical materializes from zero volume (`scale: 0.95–0.96` minimum).
-- **Never lock input:** every transition stays clickable and interruptible mid-flight. State changes on the click, not when the animation ends. An opening overlay that is closed turns around from where it is (`motion.restarts`), so nothing reversible runs on `@keyframes`.
+- **Never lock input:** every transition stays clickable and interruptible mid-flight. State changes on the click, not when the animation ends. An opening overlay that is closed turns around from where it is (`motion.restarts`), so no `@keyframes` moves an overlay the user can reverse; `.morph-surface`, at `140ms`, is the one exception.
 - **Same way in, same way out:** a surface leaves along the path it arrived on and returns to the control that opened it. In from the right and out through the bottom breaks the user's map.
 
 ---
@@ -132,7 +132,7 @@ Use the app's own hook first, then the drawer in its headless library. Write a g
 | --- | --- |
 | **Press** | Feedback shows on pointer-down, within `100ms` (`motion.no-press-feedback`); the action commits on release. Sliding off cancels, sliding back re-arms. No debounce, timer or double-tap wait on a control that doesn't need one. |
 | **Intent** | Follow every plausible gesture from the first move, then past `8px` lock one and cancel the rest. A recognizer that only reports a finished swipe throws away the tracking (`motion.swipe-event`). |
-| **Track** | 1:1 with the finger from the exact point it grabbed, never snapping to the element's centre. `setPointerCapture` keeps the drag alive past the element's edge, `touch-action` leaves the browser only the other axis, and `pointercancel` settles it (`motion.drag-lost`). Keep the last `100ms` of samples for velocity. |
+| **Track** | 1:1 with the finger from the exact point it grabbed, never snapping to the element's centre. `setPointerCapture` keeps the drag alive past the element's edge, `touch-action` leaves the browser only the other axis, and `pointercancel` settles it (`motion.drag-lost`). No transition runs on the surface while the finger is down (`.sheet-up[data-dragging]`). Keep the last `100ms` of samples for velocity. |
 | **Edge** | Resist, never stop dead: `offset = 0.55·d·h / (h + 0.55·d)` for a pull of `d` past the limit of a surface `h` long. |
 | **Throw** | Project where the finger was heading, rest at the nearest allowed point to that, and hand the spring the release velocity. Distance or speed alone misreads a drag the user flicked back. |
 | **Catch** | A new touch takes over mid-flight from the on-screen position and speed, even while the surface is closing. Give 2D motion separate X and Y springs. |

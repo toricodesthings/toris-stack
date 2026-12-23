@@ -814,8 +814,11 @@ button:disabled,
    6. Sheet Trajectories, Scroll Edge Masks, Safe Areas & Z-Layers
    -------------------------------------------------------------------------- */
 /* A transition, so closing a sheet that is still opening turns around where it is. */
-.sheet-up {
+/* :where, so a sheet that centres itself with translate keeps it. */
+:where(.sheet-up) {
   translate: 0 0;
+}
+.sheet-up {
   transition: translate var(--sheet-in);
 }
 @starting-style {
@@ -829,10 +832,15 @@ button:disabled,
   transition: translate var(--sheet-out);
   animation: sheet-stay var(--sheet-out) forwards;
 }
+/* A property nothing reads: animating visibility would show a sheet the app keeps hidden. */
 @keyframes sheet-stay {
   to {
-    visibility: visible;
+    --sheet-stay: 1;
   }
+}
+/* A finger moves the sheet 1:1; set data-dragging for the length of the drag. */
+.sheet-up[data-dragging] {
+  transition: none;
 }
 
 /* Reduced motion cross-fades in place instead of travelling. */
@@ -854,16 +862,15 @@ button:disabled,
     animation-name: calm-out;
   }
   :root:not([data-motion="full"]) .sheet-up {
-    translate: 0 0;
     transition: none;
     animation: calm-in var(--sheet-in);
   }
   :root:not([data-motion="full"]) .sheet-up[data-state="closed"] {
+    translate: 0 0;
     animation: calm-out var(--sheet-out) forwards;
   }
 }
 :is([data-motion="reduced"], :root[data-calm="true"]) .sheet-up {
-  translate: 0 0;
   transition: none;
   animation: calm-in 150ms;
 }
@@ -874,6 +881,7 @@ button:disabled,
   animation-duration: 150ms !important;
 }
 :is([data-motion="reduced"], :root[data-calm="true"]) .sheet-up[data-state="closed"] {
+  translate: 0 0;
   animation: calm-out 150ms forwards;
 }
 :is([data-motion="reduced"], :root[data-calm="true"]) .morph-surface[data-state="closed"] {
