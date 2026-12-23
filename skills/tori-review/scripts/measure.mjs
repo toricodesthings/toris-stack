@@ -112,6 +112,24 @@ async function step(page, run, report, kind, selector, name) {
   return true;
 }
 
+// Feedback belongs to the press, not the release: hold each control, compare, then let go off it so nothing fires.
+async function pressFeedback(page, run, report) {
+  const { presses, pressMs: ms } = await run(page, { mode: "discover" });
+  for (const selector of presses) {
+    const box = await page.locator(selector).first().boundingBox();
+    if (!box || box.y < 0 || box.y + box.height > page.viewportSize().height) continue;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(500); // let the hover settle so it isn't read as the press
+    const rest = await run(page, { mode: "press-state", selector });
+    await page.mouse.down();
+    await page.waitForTimeout(ms);
+    const held = await run(page, { mode: "press-state", selector });
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    if (held.look === rest.look) report.findings.push({ dim: 15, hl: null, check: "no-press-feedback", where: selector, detail: `looks the same ${ms}ms after pointer-down` });
+  }
+}
+
 async function interactions(page, run, report, cfg) {
   let clicks = opt.click.map((selector) => ({ selector, kind: "overlay" }));
   let hovers = opt.hover;
@@ -185,6 +203,7 @@ async function measure(browser, cfg) {
     report.findings.push(...(await run(skel, { mode: "boxes", against: boxes })).findings);
     await skel.close();
   }
+  if (!opt["no-discover"]) await pressFeedback(page, run, report);
   await interactions(page, run, report, cfg);
   if (!opt["no-tab"] && !cfg.touch) await keyboard(page, run, report);
   await page.emulateMedia({ reducedMotion: "reduce" });

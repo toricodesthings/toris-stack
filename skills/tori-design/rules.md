@@ -96,6 +96,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `type.negative-tracking` | 13 | | scan | `display=32` | Negative tracking only on display text ≥ 32px. | type §4 |
 | `type.negative-tracking-small` | 13 | | measure | `px=16` | No negative tracking under 16px. | type §4 |
 | `type.raw-size` | 13 | | scan |  | Every `font-size`, `text-[Npx]` and `text-xs…xl` comes from a `--t-*` token; no raw size outside the token files. | type §2 |
+| `type.px-ladder` | 13 | | scan |  | A `--t-*` size is in `rem`, never `px`, so the reader's own text size applies. | type §2 |
 | `type.size-count` | 13 | | scan | `max=5` | One file uses at most `max` distinct text sizes, tokens included. | type §2 |
 | `type.uppercase` | 13 | | scan |  | Uppercase only through `.micro`. | type §2 |
 | `type.uppercase-control` | 13 | | measure |  | No uppercase control labels. | type §2 |
@@ -109,6 +110,7 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `surface.raw-z-index` | 14 | | scan+measure | `max=10` | z-index comes from a named `.layer-*`. | tokens §4 |
 | `surface.backdrop-without-webkit` | 14 | | scan |  | `backdrop-filter` carries `-webkit-backdrop-filter`. | tokens §3 |
 | `surface.no-reduced-transparency` | 14 | | scan |  | Backdrop blur is paired with a `prefers-reduced-transparency` block that makes the fills near-opaque. | motion §6 |
+| `surface.no-increased-contrast` | 14 | | scan |  | Backdrop blur is paired with a `prefers-contrast: more` block that makes fills solid and edges defined; on iPhone it is the only one of the two signals Safari sends. | motion §6 |
 | `surface.hover-faint` | 14 | | measure | `alpha=2` | A hover at least doubles a translucent control's fill alpha, or draws an inset ring. | tokens §3 |
 | `surface.backdrop-bounds` | 14 | | scan+measure | `blur=20 saturate=1.4` | `backdrop-filter` stays within `blur(≤20px)` and `saturate(≤1.4)`. | tokens §3 |
 | `surface.nested-blur` | 14 | | measure |  | No `backdrop-filter` inside another. | tokens §3 |
@@ -130,6 +132,10 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `motion.svg-animated` | 15 | | measure |  | Animate the `<svg>` wrapper, not its children. | motion §2 |
 | `motion.loop-under-reduced-motion` | 15 | | measure |  | No infinite animation under reduced motion. | motion §6 |
 | `motion.travel-under-reduced-motion` | 15 | | measure | `s=0.2` | No long transition under reduced motion. | motion §6 |
+| `motion.no-press-feedback` | 15 | | measure | `ms=100` | A button or nav link changes visibly within `ms` of pointer-down, before release. | motion §7 |
+| `motion.raw-spring` | 15 | | scan | `bounce=0.15` | Springs come from the `SNAP` and `GLIDE` presets: no raw `stiffness`, no `bounce` above the cap, and no `duration` on a spring given a `velocity`. | motion §2 |
+| `motion.swipe-event` | 15 | | scan |  | No recognizer that only reports a finished swipe (`swipeleft`, `onSwipedRight`): the surface follows the finger. | motion §7 |
+| `motion.drag-lost` | 15 | | scan |  | A file that calls `setPointerCapture` also handles `pointercancel` or `lostpointercapture`. | motion §7 |
 | `access.click-on-div` | 16 | | scan |  | A click handler sits on a `<button>` or `<a>`, not on a `div` or `span` without a `role`. | primitives §2.2 |
 | `access.anchor-no-href` | 16 | | scan |  | Every `<a>` has an `href`; an action is a `<button>`. | primitives §2.2 |
 | `access.button-no-type` | 16 | | scan |  | Every `<button>` in the primitives folder sets `type`. | primitives §2.2 |
@@ -156,4 +162,6 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 | `layout.cls` | 16 | | measure | `max=0.05` | Cumulative Layout Shift during load and settle stays ≤ `max` (shifts right after input excluded). | flows §3 |
 | `layout.skeleton-shift` | 16 | | measure | `tol=1` | With `--compare-skeleton`, each matched region (`data-skeleton-for`, `data-slot`, landmarks) keeps its top and height within `tol` px from skeleton to loaded. | flows §3 |
 | `shell.missing-safe-area` | 16 | | scan |  | A `position: fixed` bar or dock at `bottom: 0` pads with `env(safe-area-inset-bottom)`. | shell §5 |
+| `access.zoom-disabled` | 16 | 11 | scan |  | The viewport never blocks pinch zoom (`user-scalable=no`, `maximum-scale=1`) (WCAG 1.4.4). | type §2 |
+| `shell.dock-overflow` | 16 | | measure | `max=5` | A phone dock holds at most `max` destinations. | shell §3 |
 | `shell.unstable-vh` | 16 | | scan |  | Viewport heights use `svh`: never `vh`, `lvh` or `h-screen`, and `dvh` only on a fixed overlay, so nothing hides under or jumps with the phone's browser bars. | shell §5 |

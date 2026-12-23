@@ -87,7 +87,10 @@ const RULES = [
   // 16 Shell: svh heights; dvh only on a fixed overlay; a vh line followed by its svh override is a fallback
   [16, null, "unstable-vh", "all", /(?<![\w.-])\d+(?:\.\d+)?([dl]?)vh\b/, (m, line, text, file, i, lines) => { const block = blockAround(lines, i); return m[1] === "d" ? !/\bfixed\b/.test(block) : !/\dsvh\b/.test(block); }],
   [16, null, "unstable-vh", "ui", /\b(?:min-|max-)?h-(screen|dvh|lvh)\b/, (m, line) => !(m[1] === "dvh" && /\bfixed\b/.test(line))],
+  [16, 11, "zoom-disabled", "ui", /<meta\b(?=[^>]*\bviewport\b)[^>]*(?:user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0+)?(?![\d.]))|\bmaximumScale\s*:\s*1(?:\.0+)?(?![\d.])|\buserScalable\s*:\s*(?:false|["']no)/i],
   // 15 Motion
+  [15, null, "raw-spring", "ui", /\bstiffness\s*[:=]\s*\{?\d|\bbounce\s*:\s*(\d*\.?\d+)|\btype\s*:\s*["']spring["'](?=[^}]*\bduration\s*:)(?=[^}]*\bvelocity\b)/, (m) => m[1] === undefined || +m[1] > T("motion.raw-spring", "bounce")],
+  [15, null, "swipe-event", "ui", /["']swipe(?:left|right|up|down)["']|\bonSwiped?(?:Left|Right|Up|Down)\b/],
   [15, null, "transition-all", "all", /\btransition-all\b|transition(-property)?\s*:\s*all\b/],
   [15, null, "ease-in-entry", "all", /\bease-in\b(?!-out)/, (m, line) => !/pop-out|exit|leave|close/i.test(line)], // --pop-out exits are the one allowed ease-in
   [15, null, "attention-loop", "all", /\banimate-(pulse|ping|bounce)\b/],
@@ -121,6 +124,7 @@ const RULES = [
   [13, null, "heavy-weight", "all", /\bfont-(extrabold|black)\b|font-weight\s*:\s*(800|900)\b/],
   [13, null, "negative-tracking", "all", /\btracking-(tight|tighter)\b|letter-spacing\s*:\s*-/, (m, line, text, file, i, lines) => !displaySize(line, lines, i)],
   [13, null, "raw-size", "all", /\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])|\btext-\[\d+(?:\.\d+)?(?:px|rem|em)\]|font-size\s*:\s*(?!\s*(?:var\(|inherit|initial|unset|0\b|100%|1em))[^;}]+/, (m, line) => !/^\s*--/.test(line)],
+  [13, null, "px-ladder", "style", /(?<![\w-])--t-[\w-]+\s*:\s*\d*\.?\d+px/],
   [13, null, "uppercase", "all", /\buppercase\b|text-transform\s*:\s*uppercase/, (m, line, text, file, i, lines) => !/\bmicro\b/.test(line) && !(/\.micro\b/.test(lines.slice(Math.max(0, i - 4), i + 1).join("\n")))],
   // 14 Surfaces
   [14, null, "raw-z-index", "all", /\bz-(\[\d+\]|20|30|40|50)\b|z-index\s*:\s*(?!var)(\d+)/, (m) => !m[2] || +m[2] > T("surface.raw-z-index", "max")],
@@ -142,6 +146,8 @@ const RULES = [
   [7, null, "verbose-placeholder", "ui", /placeholder=["'{][^"'}]*(\.\.\.|…)["'}]/],
   [7, null, "placeholder-data", "ui", /[Ll]orem ipsum|["'`>]\s*\[X\]|\$?123,456\b/],
 ];
+// A file that captures the pointer owns a drag, so it needs a path for the browser taking that pointer away.
+const dragLost = (text) => /\bsetPointerCapture\(/.test(text) && !/pointercancel|lostpointercapture/i.test(text);
 // Negative tracking is required on display text: a size at or over the display threshold, a clamp(), or .display.
 const displaySize = (line, lines = [], i = 0) => {
   const ctx = [line];
@@ -224,10 +230,11 @@ const sizeValues = (text) => new Set([
   ...[...text.matchAll(/\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])/g)].map((m) => `text-${m[1]}`),
   ...[...text.matchAll(/\btext-\[(\d[\w.]*|length:[^\]]+)\]/g)].map((m) => m[1]),
 ]);
-const repo = { css: 0, motion: 0, reduced: false, blur: false, reducedTransparency: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), strokeNums: new Set(), sizes: new Map() };
+const repo = { css: 0, motion: 0, reduced: false, blur: false, reducedTransparency: false, moreContrast: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), strokeNums: new Set(), sizes: new Map() };
 function readDeclarations(text) {
   if (/prefers-reduced-motion|data-motion|data-calm|useReducedMotion|MotionConfig/.test(text)) repo.reduced = true;
   if (/prefers-reduced-transparency|data-transparency|useReducedTransparency/.test(text)) repo.reducedTransparency = true;
+  if (/prefers-contrast/.test(text)) repo.moreContrast = true;
   if (/corner-shape/.test(text)) repo.cornerShape = true;
   if (/\.lucide\b[^{]*\{[^}]*stroke-width/.test(text)) repo.globalStroke = true; // one stroke set app-wide counts as explicit
   for (const [, name] of text.matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
@@ -254,6 +261,7 @@ for (const file of files) {
     const sizes = sizeValues(text);
     if (sizes.size > T("type.size-count", "max")) findings.push({ dim: 13, hl: null, check: "size-count", where, detail: `${sizes.size} text sizes: ${[...sizes].join(", ")}` });
   }
+  if (kinds.has("ui") && dragLost(text)) findings.push({ dim: 15, hl: null, check: "drag-lost", where, detail: "captures the pointer but never handles pointercancel" });
   const lucideImported = /from\s*["'](lucide|@lucide\/)/.test(text);
   if (kinds.has("ui") && /^icons?\.|Icons?\.(tsx|jsx|svelte|vue)$/i.test(basename(file)) && /<path\b|\bd[=:]\s*["'`]M/.test(text) && !lucideImported) {
     flaggedIcons.add(resolve(file));
@@ -302,6 +310,7 @@ if (buttonFile && existsSync(buttonFile)) {
 if (repo.globalStroke) for (let i = findings.length - 1; i >= 0; i--) if (findings[i].check === "stroke-unset") findings.splice(i, 1);
 if (repo.motion && !repo.reduced) findings.push({ dim: 15, hl: null, check: "no-reduced-motion", where: "(project)", detail: "motion is used but nothing reads prefers-reduced-motion, data-motion or data-calm" });
 if (repo.blur && !repo.reducedTransparency) findings.push({ dim: 14, hl: null, check: "no-reduced-transparency", where: "(project)", detail: "backdrop blur is used but nothing reads prefers-reduced-transparency" });
+if (repo.blur && !repo.moreContrast) findings.push({ dim: 14, hl: null, check: "no-increased-contrast", where: "(project)", detail: "backdrop blur is used but nothing reads prefers-contrast: more" });
 if (repo.radius && !repo.cornerShape) findings.push({ dim: 10, hl: null, check: "no-squircle", where: "(project)", detail: "rounded corners but no corner-shape: superellipse(1.3) anywhere (desktop squircles)" });
 for (const w of repo.lucide.size ? repo.strokeNums : []) {
   const [lo, hi] = [T("icon.stroke-off-range", "min"), T("icon.stroke-off-range", "max")];

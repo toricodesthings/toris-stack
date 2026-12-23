@@ -9,7 +9,8 @@ Motion shows mass, where something came from, and that a touch landed. It never 
 3. Pointer-Modality Dualism (Signature Tactile Craft)
 4. Expand/Collapse (`Reveal`) & Directional View Transitions
 5. Compositor Discipline & Lifecycle Hygiene
-6. Three-Signal Accessibility Adaptation
+6. Four-Signal Accessibility Adaptation
+7. Gestures: Press, Track, Throw, Catch
 
 ---
 
@@ -33,13 +34,15 @@ Pass every candidate animation through this frequency filter before writing a si
 - **No `hover:scale` card jumps or bouncy UI:** Hovering a card or row shifts surface tint or specular rim (`140ms`), never scales cards up across neighbors or wobbles with undamped springs.
 - **No multi-directional load circus:** At most **one** calm entrance on initial page load (`6px–12px` rise + fade over `300ms–450ms`, `40ms–60ms` stagger across `≤ 6` items), never cards flying in from four directions.
 - **No split units (common fate):** Shared motion reads as shared identity. Parts of one unit (a card's image, title and action; an island and its contents) move on one spring and one origin; unrelated elements never animate in lockstep.
-- **Never start from `scale(0)` or lock input:** Nothing physical materializes from zero volume (`scale: 0.95–0.96` minimum), and every transition remains clickable/interruptible mid-flight.
+- **Never start from `scale(0)`:** Nothing physical materializes from zero volume (`scale: 0.95–0.96` minimum).
+- **Never lock input:** every transition stays clickable and interruptible mid-flight.
+- **Same way in, same way out:** a surface leaves along the path it arrived on and returns to the control that opened it. In from the right and out through the bottom breaks the user's map.
 
 ---
 
 ## 2. The Two-Engine Motion Architecture
 
-Use **CSS** for state transitions and predetermined spring morphs (compositor-driven even under main-thread load), and **JS velocity springs** strictly where live pointer velocity, drag projection, or mid-flight re-targeting is required.
+Use **CSS** for state changes and chrome that only opens and closes on a tap (compositor-driven even under main-thread load), and **JS velocity springs** for anything a finger can drag, throw or catch (§7).
 
 ### A. Canonical CSS Curves & Pre-Sampled `linear()` Springs
 ```css
@@ -57,12 +60,14 @@ Use **CSS** for state transitions and predetermined spring morphs (compositor-dr
 - **Never write `transition: all` / `transition-all`:** Name exact properties (`background-color`, `border-color`, `box-shadow`, `color`, `opacity`, `translate`, `scale`, `filter`).
 
 ### B. Velocity-Inheriting JS Springs (`SPRINGS`)
-Standardize interactive gesture physics on **two** damped presets: never invent ad-hoc stiffness/damping per component, and **keep `bounce ≤ 0.15`** on standard UI controls (ambient desktop islands morphing their outer glass shell may use a dedicated `--ease-unfold` / `--ease-fold` `linear()` spring with gentle `≤ 0.22` settle):
+Two damped presets cover every gesture: no per-component `stiffness`/`damping`, and `bounce ≤ 0.15` (`motion.raw-spring`). Ambient desktop islands morphing their outer glass shell may use a dedicated `--ease-unfold` / `--ease-fold` `linear()` spring with a gentle `≤ 0.22` settle.
 
-| Preset | Parameters (`visualDuration` + `bounce`) | Physics Equivalent | Primary Uses |
+| Preset | Parameters (`visualDuration` + `bounce`) | Apple's terms | Primary Uses |
 | --- | --- | --- | --- |
-| **`SNAP`** | `{ type: "spring", visualDuration: 0.20, bounce: 0.10 }` | `dampingRatio ≈ 0.88`, `response: 0.20s` | Lens press/release scale, quick snap-backs, tactile toggles |
-| **`GLIDE`** | `{ type: "spring", visualDuration: 0.32, bounce: 0.06 }` | `dampingRatio ≈ 0.93`, `response: 0.32s` | Sheet settle, segmented/dock glider travel, column swipe paging |
+| **`SNAP`** | `{ type: "spring", visualDuration: 0.20, bounce: 0.10 }` | damping `0.90`, response `0.24s` | Lens press/release scale, quick snap-backs, tactile toggles |
+| **`GLIDE`** | `{ type: "spring", visualDuration: 0.32, bounce: 0.06 }` | damping `0.94`, response `0.38s` | Sheet settle, segmented/dock glider travel, column swipe paging |
+
+**Overshoot comes from the throw, never from the preset.** Both presets settle flat after a tap. Pass a flick's release velocity and the same spring carries past its target by itself, so never raise `bounce` to make a throw feel lively. Use `visualDuration`: in current Motion a spring set by `duration` drops the velocity you hand it.
 
 ---
 
@@ -87,6 +92,7 @@ A desktop mouse is a `1px` cursor that leaves the button visible; a human thumb 
 ## 4. Expand/Collapse (`Reveal`) & Directional View Transitions
 
 - **Unified `Reveal`:** Animate inline accordions and trays smoothly (`height: 0 <-> auto` or `grid-template-rows: 0fr <-> 1fr` + `opacity: 0 <-> 1` over `200ms var(--ease-out-expo)`, `overflow: hidden`). For OS windows that resize to fit morphing glass (such as desktop islands), expand the host window *before* unfolding and shrink it *after* the fold spring settles so glass edges never clip.
+- **Big Moves Stay Gentle:** ease a theme switch as a `200ms` colour fade, and fade a large surface out and back in when it changes place instead of flying it across the screen.
 - **Mobile Push Transitions:** On coarse touch hierarchical drill-downs, slide the incoming view `translate: 100% 0 -> 0` (`280ms var(--ease-sheet)`) while parallaxing the outgoing view `translate: -30% 0` (`brightness(0.8)`), keeping persistent bottom chrome rock-steady via `view-transition-name: dock`.
 
 ---
@@ -103,8 +109,32 @@ A desktop mouse is a `1px` cursor that leaves the button visible; a human thumb 
 
 ---
 
-## 6. Three-Signal Accessibility Adaptation
+## 6. Four-Signal Accessibility Adaptation
 
-1. **Reduced Motion (`prefers-reduced-motion: reduce`, `[data-motion="reduced"]`, or `:root[data-calm="true"]`):** Collapse spring travel, slides, and scale presses to `1ms` (or gentle `150ms` opacity crossfades) and freeze ambient loops in a calm static pose, while keeping color/opacity state feedback clear.
-2. **Reduced Transparency (`prefers-reduced-transparency: reduce`):** Raise `--glass-fill`, `--card-tint`, and `--floating-tint` to near-opaque (`92%–98%`) and disable `backdrop-filter`.
-3. **Forced Colors (`@media (forced-colors: active)`):** Preserve explicit `1px–2px` `CanvasText` / `Highlight` borders on active indicators, toggles, and focus rings so state never depends on fills alone.
+1. **Reduced Motion (`prefers-reduced-motion: reduce`, `[data-motion="reduced"]`, or `:root[data-calm="true"]`):** Gentler, never silent. Sheets and menus cross-fade in place over `150ms`; springs, slides and scale presses drop to `1ms`; ambient loops freeze in a calm pose; colour and opacity feedback stays.
+2. **Reduced Transparency (`prefers-reduced-transparency: reduce`, `[data-transparency="reduced"]`):** Fills go near-opaque (`92%–100%`) and `backdrop-filter` goes off. Safari doesn't support the query, so an app that runs on iPhone offers its own switch that sets the attribute.
+3. **Increased Contrast (`prefers-contrast: more`):** Same solid fills, plus edges and muted ink stepped up until every surface has a defined border (`surface.no-increased-contrast`).
+4. **Forced Colors (`@media (forced-colors: active)`):** Preserve explicit `1px–2px` `CanvasText` / `Highlight` borders on active indicators, toggles, and focus rings so state never depends on fills alone.
+
+---
+
+## 7. Gestures: Press, Track, Throw, Catch
+
+A dragged surface feels alive when it moves from where it is, at the speed the finger gave it, toward where it was heading, and can be caught at any instant. Write each gesture once as a shared hook.
+
+| Phase | Contract |
+| --- | --- |
+| **Press** | Feedback shows on pointer-down, within `100ms` (`motion.no-press-feedback`); the action commits on release. Sliding off cancels, sliding back re-arms. No debounce, timer or double-tap wait on a control that doesn't need one. |
+| **Intent** | Follow every plausible gesture from the first move, then past `8px` lock one and cancel the rest. A recognizer that only reports a finished swipe throws away the tracking (`motion.swipe-event`). |
+| **Track** | 1:1 with the finger from the exact point it grabbed, never snapping to the element's centre. `setPointerCapture` keeps the drag alive past the element's edge, `touch-action` leaves the browser only the other axis, and `pointercancel` settles it (`motion.drag-lost`). Keep the last `100ms` of samples for velocity. |
+| **Edge** | Resist, never stop dead: `offset = 0.55·d·h / (h + 0.55·d)` for a pull of `d` past the limit of a surface `h` long. |
+| **Throw** | Project where the finger was heading, rest at the nearest allowed point to that, and hand the spring the release velocity. Distance or speed alone misreads a drag the user flicked back. |
+| **Catch** | A new touch takes over mid-flight from the on-screen position and speed, even while the surface is closing. Give 2D motion separate X and Y springs. |
+
+```js
+const project = (v, rate = 0.998) => ((v / 1000) * rate) / (1 - rate); // px/s in, px still to travel out
+const rest = nearest(restPoints, y.get() + project(velocity));
+animate(y, rest, { ...SPRINGS.GLIDE, velocity });
+```
+
+**Haptics and sound** mark a commit, a snap into place, success or an error, and nothing else. Fire them from the event that caused them, in the same frame as the visual, and never as the only signal. Safari has no `navigator.vibrate`, so an iPhone needs the native shell's haptics.

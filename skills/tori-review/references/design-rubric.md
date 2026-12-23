@@ -168,27 +168,29 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 ### 14. Surfaces & Light
 *Sources: tokens §1A, §2–4, §7; signs §1*
 
-Every container on one ladder rung; overhead catchlights; single-layer glass with no nested `backdrop-filter`; `.lit` / `.accent-fill` only on primary controls, passive metadata flat; hairline rims, no neon borders; every gradient eased, never a linear ramp; shadows in the hue of the ground they fall on; three ink roles; named `.layer-*` z-index; `[data-bg-image="on"]` boost over wallpapers. Lightless surfaces are judgment: check the screenshot.
+Every container on one ladder rung; overhead catchlights; glass on floating controls only, never on content, single-layer with no nested `backdrop-filter`; `.lit` / `.accent-fill` only on primary controls, passive metadata flat; hairline rims, no neon borders; every gradient eased, never a linear ramp; shadows in the hue of the ground they fall on; three ink roles; named `.layer-*` z-index; `[data-bg-image="on"]` boost over wallpapers. Lightless surfaces are judgment: check the screenshot.
 
 ---
 
 ## Lens IV. Live
 
 ### 15. Motion
-*Sources: motion §1 (incl. Coverage & One-Owner Rule), §2–6; primitives §1D–G; shell §3–4*
+*Sources: motion §1 (incl. Coverage & One-Owner Rule), §2–7; primitives §1D–G; shell §3–4*
 
 **Coverage: almost everything moves.** Every element that enters or leaves, changes state, value or selection, responds to hover, press or pointer focus, or expands, collapses or travels has a motion response. **Exempt:** `100+/day` keyboard actions (`0ms`), typing, static text, reduced-motion mode. A covered element with no motion → HL 7.
 
 **Animate once.** Each transition has one owner. A sliding menu slides; its items ride along inside it. A child animates only when it changes on its own. The single page-load entrance may stagger up to 6 independent siblings; never the children of a container that is already animating. `motion.stacked-motion` → HL 7.
 
-**Discipline:** durations per the frequency gate; springs and ease-out curves, never `motion.ease-in` on entry (the `--pop-out` exit is the one exception); no `transition: all`; compositor-only properties; interruptible, never from `scale(0)`; common fate; hover gated behind `(hover: hover)`; no gratuitous loops or `hover:scale` jumps; ambient motion tied to live state and paused when hidden, away or stale; reduced motion, reduced transparency and forced colours honoured.
+**Discipline:** durations per the frequency gate; springs and ease-out curves, never `motion.ease-in` on entry (the `--pop-out` exit is the one exception); no `transition: all`; compositor-only properties; interruptible, never from `scale(0)`; common fate; hover gated behind `(hover: hover)`; no gratuitous loops or `hover:scale` jumps; ambient motion tied to live state and paused when hidden, away or stale; reduced motion (a cross-fade, not silence), reduced transparency, increased contrast and forced colours honoured.
+
+**Gestures (judgment):** on every draggable surface, grab it off-centre, reverse it mid-flight, flick it back after a long pull, and pull past its limit. It follows 1:1, lands where the throw was heading, never ignores a touch, and resists at the edge. A surface leaves the way it came.
 
 `measure` sees only the triggers it discovers or you pass with `--click` and `--hover`; anything not exercised goes under **Not checked**.
 
 ### 16. States, Shell & Access
-*Sources: shell §1–5; flows §1, §3; primitives §1–2; philosophy §6; rtl*
+*Sources: shell §1–6; flows §1, §3; primitives §1–2; philosophy §6; rtl*
 
 - **States (judgment):** empty (medallion, title, one line, optional action), loading (view-matched skeleton: `layout.skeleton-shift`; zero CLS: `layout.cls`), error (`Couldn't <verb> <noun>` + retry, input kept), stale and offline (honest, beside the data), success without needless toasts.
-- **Shell (judgment):** `ShellMode` recomposition (sidebar ↔ dock, split rail ↔ sheet, context menu ↔ swipe + `⋮`); phone header and sheet grammar; safe areas; `svh` viewport heights; real desktop proportions.
+- **Shell (judgment):** `ShellMode` recomposition (sidebar ↔ dock, split rail ↔ sheet, context menu ↔ swipe + `⋮`); phone controls placed by role, one sheet at a time, grabber only on a resizable sheet (shell §4, §6); safe areas; `svh` viewport heights; real desktop proportions.
 - **Access:** `≥ 4.5:1` contrast over every ground (`access.contrast` pixel-samples text over gradients, images and glass, the first 50 such elements per run); a `:focus-visible` ring everywhere, `≥ 2px` and `≥ 3:1` against its ground, never hidden under sticky chrome (WCAG 2.4.7, 2.4.11, 2.4.13, 1.4.11); names and roles; zero DOM `title`; `44px` coarse targets; keyboard reaches everything; focus restored on close (`access.focus-not-restored`); colour and motion never carry meaning alone. Any break → HL 11.
 - **RTL** when localized: the `rtl` checklist.
