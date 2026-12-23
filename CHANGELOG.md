@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-23
+
 - `tori-repo` commits `developer-docs/`, so clones and cloud agents get its contracts; plans and run logs stay private.
 - The repo scan fails when git would commit a plan, already tracks one, or hides a contract.
 - Antigravity opened at the repo root now loads each area's `AGENTS.md`, through generated `.agents/rules/` files.
