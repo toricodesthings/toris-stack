@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-23
+
 - Hooks format each file an agent writes and run your checks before its `git push`, in any language.
 - Each repo names those commands in `.tori-hooks.json`; the hooks run them once you approve that file.
 - `tori-repo` picks, installs and declares a formatter and linter for every language it finds in a repo.
