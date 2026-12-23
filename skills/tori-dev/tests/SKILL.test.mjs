@@ -44,6 +44,14 @@ test("Principles Index holds exactly 24 entries and every local principle headin
   for (const h of headings) assert.ok(entries.includes(h), `${h} missing from the Principles Index`);
 });
 
+test("a bug fix is proven by script, and only four triggers start a fresh worker", () => {
+  const fix = read("playbooks/fix.md");
+  assert.ok(existsSync(join(SKILL, "scripts/prove.mjs")));
+  assert.match(fix, /set -o pipefail; node <tori-dev>\/scripts\/prove\.mjs --fix .* --expect .* -- .* && git commit/);
+  const triggers = fix.split(/^5\. /m)[1].split(/^6\. /m)[0];
+  assert.deepEqual([...triggers.matchAll(/^ {3}- \*\*(.+?):\*\*/gm)].map((m) => m[1]), ["Asked", "Came back", "Boundary", "Not provable"]);
+});
+
 test("support files carry no frontmatter and no legacy habits; files exist", () => {
   for (const rel of [...mdIn("playbooks"), ...mdIn("principles"), ...mdIn("references")]) {
     const body = read(rel);

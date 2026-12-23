@@ -11,7 +11,7 @@ Extends the root **Proof** rule with what counts as proof.
 - "It compiles", lint and typecheck never count as proof of behavior; they are gates.
 - Self-reports, file timestamps and cached screenshots are proxies; read the source of truth instead.
 - When a check fails, suspect the observation method before the system.
-- The strongest proof is a deterministic script that reruns the comparison; keep its output where a reviewer can rerun it.
+- The strongest proof is a deterministic script that reruns the comparison (`prove.mjs` for a bug fix); keep its output where a reviewer can rerun it.
 
 ## Fix Root Causes
 
