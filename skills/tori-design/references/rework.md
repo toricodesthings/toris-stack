@@ -72,6 +72,7 @@ Work **in this order**, because each pass depends on the one before it. New or r
    - Build dials, medallions or charts in code, or generate a scene or studio object ([`visuals-effects-and-refs.md`](./visuals-effects-and-refs.md)). Blend its edges into the ground.
 10. **Pass 8: Motion & Accessibility**
     - Animate only compositor properties, with `.press` and `.morph-surface`. Pause ambient motion when hidden.
+    - Play new motion once at quarter speed. Grab every draggable surface mid-flight and flick it back.
     - Honor `prefers-reduced-motion` and `[data-calm="true"]`. Show a `2px`, `3:1` `:focus-visible` ring that sticky chrome never hides.
     - Then run the `SKILL.md` §2 gate and §4 below. Render a `story.mjs` video only when asked.
 

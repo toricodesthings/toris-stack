@@ -9,6 +9,7 @@ A shell adapts to **host × viewport × pointer**. Full workspaces switch betwee
 3. Liquid-Glass Bottom Dock & Magnetic `LensScrub`
 4. Top-Bar Sheet Grammar & Rubber-Band Physics
 5. Safe Areas, Virtual Keyboard & Standalone Polish
+6. Where Controls Go on a Phone
 
 ---
 
@@ -38,8 +39,8 @@ export function getShellMode(width: number, isTouch: boolean): ShellMode {
 | Architectural Slot | Desktop (`wide` / `laptop`) | Compact Touch (`tablet` / `phone`) |
 | --- | --- | --- |
 | **Primary Navigation** | Left `Sidebar` (`240px–280px`, dense `32px–36px` rows with `2px–4px` gap owned by the rows via `.nav-list`, section headers `24px` above / `8px` below; collapsible to an icon rail on `laptop`). | Floating `.glass .glass-edge` capsule **Bottom Dock** (`FloatingDock`) above the home indicator + hub route for secondary destinations. |
-| **View Header** | `56px–72px` (`3.5rem–4.5rem`) bar, `20px` `Outfit` title + `·` inline metadata left, compact controls right. | `safe-header-top`, `min-h-[52px]`, `< Back` or micro context eyebrow above **`22px` `Outfit` title**, circular `.glass` icon buttons right. |
-| **Primary Action** | Header button, inline composer, or keyboard shortcut. | Optional bottom-right `.accent-fill` action orb (`bottom: calc(6.5rem + env(safe-area-inset-bottom))`) or docked header CTA. |
+| **View Header** | `56px–72px` (`3.5rem–4.5rem`) bar, `20px` `Outfit` title + `·` inline metadata left, compact controls right. | `safe-header-top`, `min-h-[52px]`, `< Back` or micro context eyebrow above **`22px` `Outfit` title**, circular `.glass` icon buttons right (§6). |
+| **Primary Action** | Header button, inline composer, or keyboard shortcut. | Optional bottom-right `.accent-fill` action orb (`bottom: calc(6.5rem + env(safe-area-inset-bottom))`) or the header's one prominent action (§6). |
 | **Detail / Inspector** | Resizable right split rail (`320px–420px`) on `wide`, or slide-over panel on `laptop`. | Touch-draggable bottom `Sheet` (`rounded-t-[28px]`, `min(92dvh, 50rem)`). |
 | **Row / Item Actions** | Right-click `ContextMenu` + hover controls. | Directional row swipe + tap-to-open sheet + `⋮` morph menu (suppress long-press menus where they fight scroll/drag). |
 | **Date / Time / Wheel Pickers** | Anchored themed `Popover` or inline keyboard/drag dial. | Native OS `<input type="date|time">` (`pointer: coarse`) or docked picker sheet. |
@@ -63,7 +64,9 @@ When building a desktop island, menubar utility, floating media/timer companion,
 
 On compact touch viewports (and inside `Segmented` switchers anywhere), primary selection uses a **floating refractive capsule** rather than an edge-to-edge opaque tab strip:
 
-- **Dock Geometry:** `max-w-sm`, `rounded-full`, `p-1.5`, `.glass .glass-edge`, `padding-bottom: max(0.875rem, env(safe-area-inset-bottom))`, housing `3–5` primary destinations (`min-h-11`, `rounded-full`; optional central `.accent-fill` action orb marked `data-lens-exclude`).
+- **Dock Geometry:** `max-w-sm`, `rounded-full`, `p-1.5`, `.glass .glass-edge`, `padding-bottom: max(0.875rem, env(safe-area-inset-bottom))`, housing `3–5` primary destinations (`shell.dock-overflow`; `min-h-11`, `rounded-full`), each an icon over a one-word label.
+- **Places, Never Actions:** the dock moves between sections. It stays put on every screen a modal doesn't cover, and a section with nothing in it explains itself instead of disabling its tab. It may shrink to the current tab while content scrolls down and return on scroll up.
+- **One Prominent Item:** app-wide search or the app's one action sits as its own round button beside the capsule's trailing end. An app already built around a central `.accent-fill` orb (Cadence) keeps it, marked `data-lens-exclude`.
 - **Magnetic Lens Scrubbing (`LensScrub`):**
   1. Render an absolute `.dock-lens` capsule (`rounded-full`, `color-mix(in oklab, var(--accent-primary) 14%–20%, transparent)`, `.glass-edge`) behind the items.
   2. On coarse `pointerdown`, measure `[data-lens-item]` rects and lift lens `scale` to **`1.12`** via `SPRINGS.SNAP`.
@@ -80,23 +83,30 @@ Bottom `Cancel` / `Save` bars collide with home indicators and jump over virtual
 
 ```text
 ┌──────────────────────────────────────────────┐
-│                   ───────                    │  <- 40×4px drag handle (peek sheets)
+│                   ───────                    │  <- 40×4px grabber (resizable sheets)
 │  [ ✕ ]          Sheet Title          [ ✓ ]   │  <- min-h-14 (56px) header bar
 ├──────────────────────────────────────────────┤
 │          Scrollable Sheet Content            │  <- overscroll-behavior: contain
 │          (inputs >= 16px font-size)          │
 └──────────────────────────────────────────────┘
 ```
-- **Left slot:** `44×44px` circular `✕` close button (or `<` back chevron in sub-views, moving `✕` right).
+- **Left slot:** `44×44px` circular `✕`. From a flow's second step on, `<` replaces it; `✕` may move right only when no `✓` sits there. Never all three, and never `✓` as the only way out.
 - **Center slot:** Mathematically centered `20px` `Outfit` title (`truncate`); render an `aria-hidden` `44×44px` spacer on the right whenever no confirm button is present so the title never drifts off-center.
 - **Right slot (when confirming):** `44×44px` circular `.accent-fill` `✓` button (`onmousedown={(e) => e.preventDefault()}` so tapping `✓` never blurs an active input before commit runs).
 
-### B. Sheet Drag & Velocity Thresholds (`SheetGesture`)
-1. **Disambiguation (`SLOP = 8px`):** Ignore multi-touch and touches originating inside interactive inputs/sliders/`[data-sheet-no-drag]`. Yield to horizontal scroll if `|dx| > |dy|`; capture downward pull (`dy > 0`) only when the inner scroller is at `scrollTop <= 0`.
-2. **1:1 Downward Pull + Upward Rubber-Band ($c = 0.55$):**
-   $$y_{\text{rubber}}(d, h) = -\frac{0.55 \cdot |d| \cdot h}{h + 0.55 \cdot |d|}$$
-3. **Coupled Scrim Alpha:** $\alpha_{\text{backdrop}}(y) = 1 - 0.65 \cdot \min(1, \max(0, y / h))$.
-4. **Release (`100ms` rolling velocity $v$):** Dismiss if $y > \min(120, 0.25h) \lor v > 600\text{ px/s}$; expand (`peek` → `full`) if `onExpand` exists and $y_{\text{raw}} < -80\text{ px} \lor v < -600\text{ px/s}$; otherwise settle to $y = 0$ via `SPRINGS.GLIDE`.
+### B. Heights & Layers
+- **Two rest heights:** `medium` (about half) shows what most people came for, `large` (`min(92dvh, 50rem)`) shows the rest. Open a sheet someone writes in at `large` only.
+- **Medium floats, large docks:** at `medium` the sheet sits `8px` in from the screen edges with all four corners rounded, so the page shows around it. Growing to `large` it meets the edges and turns near-opaque.
+- **Grabber means resizable.** Show it only when there is a second height, as a real button: a tap steps through the heights, so nobody has to drag.
+- **One sheet at a time.** A step inside a sheet replaces its content and gains `<`. Where a second layer can't be avoided, dim its parent and scale it back to `0.96`.
+- **Scrim means stop.** A modal task dims the page; a panel the user works beside (formatting, map results) has no scrim and leaves the page live.
+- **Swiping down never loses work:** keep the draft and close. Ask first only when it can't be kept.
+
+### C. Sheet Drag (`SheetGesture`)
+The gesture contract is [`motion-and-physics.md`](./motion-and-physics.md) §7. A sheet adds:
+1. **Who owns the touch:** ignore multi-touch and touches starting in inputs, sliders or `[data-sheet-no-drag]`. Yield to horizontal scroll if `|dx| > |dy|`; take a downward pull only when the inner scroller is at `scrollTop <= 0`.
+2. **Scrim follows the finger:** $\alpha(y) = 1 - 0.65 \cdot \min(1, \max(0, y / h))$.
+3. **Rest points are the heights plus closed.** The projected landing point picks one, so a slow pull past halfway closes, a short flick closes, and a long pull flicked back up stays open.
 
 ---
 
@@ -106,3 +116,22 @@ Bottom `Cancel` / `Save` bars collide with home indicators and jump over virtual
 - **Stable Viewport Heights (`shell.unstable-vh`):** size full-height layouts with `svh`, the viewport with the browser bars showing, so nothing hides under the phone's toolbars and nothing jumps when they slide away. Never `vh`, `lvh` or a `100vh` utility (`h-screen`); `dvh` only on a `position: fixed` overlay or sheet that must track the visible viewport (`min(92dvh, 50rem)`).
 - **Virtual Keyboard Adaptation:** Track `window.visualViewport` to pin open sheets cleanly above the software keyboard and collapse bottom safe-area padding (`padding-bottom: 0`) while an input is focused so no dead band sits above the keys.
 - **Phone Header Glass Orbs (`< 768px`):** Icon-only header controls wear `44×44px` circular frosted glass (`rounded-full`, `blur(12px) saturate(1.4)`, `1px` subtle rim, `scale: 1.08` touch swell).
+
+---
+
+## 6. Where Controls Go on a Phone
+
+People find a control where Apple's own apps keep it. Place by role; move one only when the app's contract says why.
+
+| Place | Holds |
+| --- | --- |
+| **Top, leading** | `<` back, or `✕` in a sheet: the symbol alone, never the word. |
+| **Top, centre** | The view's name in a word or two, never the app's name. The large title scrolls away with the content and its small copy fades into the bar. |
+| **Top, trailing** | One or two quiet actions, then the one prominent action last. The rest go in `⋮`. |
+| **Bottom** | The dock (§3), or on a detail view a toolbar for acting on that item. |
+| **Bottom, trailing** | The create orb, in thumb reach above the dock. |
+
+- **Group by job:** at most three groups to a bar. Icons that share a capsule do related work, and a text label never shares one with an icon, because the pair reads as a single button.
+- **Search sits low:** at the bottom when it is a main way in, rising above the keyboard on focus. It goes at the top when the bottom belongs to content, and inline above a list it only filters.
+- **Choices come from the control that asked:** a menu or a "delete or keep draft" choice grows out of the button that raised it, destructive option first and in `--feedback-error`. It never scrolls.
+- **Swipe matches menu:** a row's swipe actions are the first items of its `⋮` menu, in the same order.

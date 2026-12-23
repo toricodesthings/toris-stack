@@ -36,5 +36,9 @@ story.mjs) and the element-economy rules in skills/tori-review/playbooks/design.
 Damir Sokolovsky (https://heydamir.design/unslop), licensed under CC BY 4.0. Gestalt scoring in the
 same playbook adapts the gestalt-ui skill by wondelai, MIT License.
 
+skills/tori-design (motion, phone shell, materials and type references, rules.md and backbone.css) and the
+matching checks and rubric in skills/tori-review adapt apple-design from emilkowalski/skills,
+Copyright (c) 2026 Emil Kowalski, MIT License; see skills/tori-design/KOWALSKI-LICENSE.
+
 skills/tori-review/references/code-checklist.md adapts the diff types and Pass 1 classes of gstack
 (/review), MIT License.

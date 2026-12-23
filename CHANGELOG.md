@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- `tori-design` now covers Apple's gesture, glass and phone layout principles, so repos no longer need `apple-design`.
+- Sheets settle where the throw was heading, so one you flick back up stays open.
+- New phone guidance: where bars, search, sheet buttons and the create button go, and what a dock may hold.
+- Reduced motion cross-fades sheets and menus; glass turns solid for reduced transparency and increased contrast.
+- `backbone.css` text sizes follow the reader's own text size.
+- `tori-review` `design` checks press feedback, dropped drags, off-preset springs, blocked zoom and crowded docks.
+
 ## [1.3.3] - 2026-12-23
 
 - `tori-repo` puts `MANIFESTO.md` at the repo root, committed, for the app's core vision; rules stay in `AGENTS.md`.

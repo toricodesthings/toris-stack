@@ -73,7 +73,7 @@ Never invert this sequence when resolving design or engineering trade-offs:
 
 $$\text{Clarity} \rightarrow \text{Calm} \rightarrow \text{Confidence} \rightarrow \text{Speed} \rightarrow \text{Power}$$
 
-1. **Clarity:** Where am I? What is happening right now? What is the single obvious action?
+1. **Clarity:** Where am I? What is happening right now? What is the single obvious action? How do I get out?
 2. **Calm:** Routine status recedes quietly; only genuine changes or active states carry luminous emphasis. Zero badge spam, pulsing chrome, or competing primary buttons.
 3. **Confidence:** Honest freshness/connection state (`live`, `updated 12m ago`, `offline · Try again`), predictable spatial physics, and non-destructive Undo everywhere.
 4. **Speed:** Zero-blocking navigation, near-zero idle CPU/GPU draw, optimistic updates without intermediate flicker, and instant tactile press response.
@@ -113,6 +113,9 @@ Fewer visible controls must **never** mean fewer ways to act:
 - **Domain state is neutral, never punitive:**
   - Elapsed timers, offline connections, paused media, empty queues, or missed targets are **facts, not moral failures**; never paint routine domain states in alarmist error red (`--feedback-error` is reserved strictly for system/validation errors and destructive actions).
   - Never discard user input on validation, blur, or network failure; preserve drafts intact and offer a single clear recovery action (`Try again`, `Choose a place`).
+- **Ask at the moment of need:** request a permission or personal detail when the user reaches for the feature that uses it, say what it is for, and work without it if they refuse. Preview anything that could hurt them if wrong, and cut a feature whose risk outweighs its value.
+- **Controls sit by what they change** and are arranged like it. If a label has to explain which thing a control affects, move the control.
+- **Validate beside the field** as soon as the answer can be judged, not after submit.
 - **Interruptions spend finite trust:** Avoid notification centers, unread badge counters, and uninvited popups. Ambient surfaces speak up only for rare, high-signal transitions and dismiss themselves cleanly without stealing window focus.
 
 ---

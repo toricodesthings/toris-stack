@@ -66,8 +66,8 @@ awk '/^## /{p=/^## [56]\./}p' "<tori-design>/references/tokens-surfaces-and-mate
 | [`signs-and-redlines.md`](./references/signs-and-redlines.md) | auditing a screen for slop tells |
 | [`tokens-surfaces-and-materials.md`](./references/tokens-surfaces-and-materials.md) | §1 worlds and color, §2 washes, §3 surfaces and hover, §4 glass, gradients and lit fills, §5 spacing and alignment, §6 radii, §7 z-layers |
 | [`typography-and-copy.md`](./references/typography-and-copy.md) | §1 fonts, §2 sizes and weight, §3 icons (their size and placement: tokens file §5), §4 density, §5 microcopy and preview data |
-| [`motion-and-physics.md`](./references/motion-and-physics.md) | §1 what may move, §2 curves and springs, §3 press, menus and hover, §4 reveals and page transitions, §5 performance, §6 reduced motion |
-| [`apple-shell-and-mobile.md`](./references/apple-shell-and-mobile.md) | §1 shell modes, §2 islands, §3 bottom dock, §4 sheets, §5 safe areas and viewport height |
+| [`motion-and-physics.md`](./references/motion-and-physics.md) | §1 what may move, §2 curves and springs, §3 press, menus and hover, §4 reveals and page transitions, §5 performance, §6 reduced motion, transparency and contrast, §7 drag, swipe, flick and haptics |
+| [`apple-shell-and-mobile.md`](./references/apple-shell-and-mobile.md) | §1 shell modes, §2 islands, §3 bottom dock, §4 sheets, §5 safe areas and viewport height, §6 where phone controls go (bars, search, orb) |
 | [`page-flows-and-archetypes.md`](./references/page-flows-and-archetypes.md) | §1 width tiers, §2 page archetypes, §3 skeletons |
 | [`visuals-effects-and-refs.md`](./references/visuals-effects-and-refs.md) | focal moments, scenes, chart treatments, canvas effects ([`refs/`](./references/refs/)) |
 | [`rtl-and-bidi.md`](./references/rtl-and-bidi.md) | the app is localized to a right-to-left script; read it before Pass 1 |

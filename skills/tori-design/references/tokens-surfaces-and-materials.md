@@ -106,7 +106,11 @@ Standard `border-image` breaks `border-radius`. Render diagonal refractive rims 
 - **Passive elements** (counts, category dots, status tags, keyboard `<kbd>` caps) stay **flat** on `.surface-item` with zero drop shadow or bevel so passive metadata never impersonates a button.
 
 ### D. Backdrop-Filter Discipline
-Always pair `-webkit-backdrop-filter` before `backdrop-filter`, and **never nest a blurred translucent child inside an already-blurred parent** (use tint-only `.surface-item` / `.surface-control` inside blurred islands, sheets, and popovers).
+- **Glass is for controls, not content.** It floats above the page: docks, bars, sheets, menus, orbs. Cards, rows and reading surfaces use `.surface-card` and `.surface-row`, with no blur. The larger the glass, the stronger its blur and shadow.
+- **Text on glass** is `--ink-primary` or `--ink-soft` at `500`, never `--ink-muted`; colour goes on a solid fill, not on the glass. Over photo or video, thin the fill and put a `35%` dark layer behind bright media.
+- **Edges carry the separation:** a darker rim and a brighter top catchlight define glass on a pale ground, before any extra shadow.
+- **Scroll edges replace dividers.** Where content scrolls under a floating bar, fade and blur it at that edge, once per edge. Use a firm edge under a bar with bare text or many controls, a soft one under a few orbs, and none where nothing floats.
+- **Mechanics:** pair `-webkit-backdrop-filter` before `backdrop-filter`, and **never nest a blurred translucent child inside an already-blurred parent** (use tint-only `.surface-item` / `.surface-control` inside blurred islands, sheets, and popovers).
 
 ---
 
