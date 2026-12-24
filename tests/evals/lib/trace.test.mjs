@@ -61,7 +61,7 @@ test("a task over its own ceiling fails even when the baseline was as heavy", ()
   const over = regressions([capped(100)], saved);
   assert.equal(over.length, 2);
   assert.match(over[0], /context is 2\.00x no skill, over the 1\.5x ceiling/);
-  assert.deepEqual(regressions([capped(100)], {}), [], "no plain run to compare with");
+  assert.deepEqual(regressions([capped(100)], {}), ["claude-code.opus.skill.x: old"], "a case never saved before still reports its failures, and has no plain run to compare with");
 });
 
 test("the report compares with the saved run without the plugin", () => {

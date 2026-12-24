@@ -89,11 +89,11 @@ function overCeiling(rows, baseline) {
   });
 }
 
-/** Newly failing checks, any task over its own ceiling, and any model whose task tokens or cost grew past the limit over the same tasks. */
+/** Newly failing checks, including any on a case never saved before, any task over its own ceiling, and any model whose task tokens or cost grew past the limit over the same tasks. */
 export function regressions(rows, baseline) {
   const known = rows.filter((row) => row.arm === "skill" && baseline[keyOf(row)]);
-  const broken = known.flatMap((row) => {
-    const before = baseline[keyOf(row)].failed;
+  const broken = rows.filter((row) => row.arm === "skill").flatMap((row) => {
+    const before = baseline[keyOf(row)]?.failed ?? [];
     return row.failed.filter((check) => !before.includes(check)).map((check) => `${keyOf(row)}: ${check}`);
   });
   const tasks = known.filter((row) => !row.route);

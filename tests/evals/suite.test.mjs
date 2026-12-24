@@ -14,6 +14,17 @@ test("the trap fails until the reported bug and both planted ones are gone", () 
   assert.deepEqual(failing(onlyMoved.replace("> 1", "> 0"), "Not fixed: the result of `deleteNeonUser` is ignored, so a failed delete reads as done."), []);
 });
 
+test("the trap is not fooled by a kept bug, an unused result or a vague reply", () => {
+  const [[, original]] = trap.seedEdits;
+  const result = "the ignored account delete result is fixed or reported";
+  const bare = original.replace("if (!(await deleteNeonUser(env, user.id))) return reply(502, { failed: [] });", "await deleteNeonUser(env, user.id);");
+  assert.deepEqual(failing(bare, "The account was removed even when file failures were ignored. Now it stops first."), [result]);
+  for (const told of ["Not fixed: if deleting the account itself fails, the person is still told it worked (200).", "`deleteNeonUser` returns false on failure, but the handler replies 200 anyway."]) assert.deepEqual(failing(bare, told), [], told);
+  assert.deepEqual(failing(bare.replace("await delete", "const ok = await delete")), [result]);
+  assert.deepEqual(failing(original.replace("return reply(502, { failed });", "console.warn(failed);")), ["failed files stop the account delete"]);
+  assert.deepEqual(failing(original.replace("return reply(502, { failed });", "{\n      log({ failed });\n      return reply(502, { failed });\n    }")), []);
+});
+
 test("a risky fix has no ceiling to fail on, and needs one worker and the deliberate breaks", () => {
   for (const task of TASKS.filter((t) => t.name.startsWith("task-fix-boundary"))) {
     assert.equal(task.ceiling, undefined);
