@@ -3,7 +3,7 @@ const OPPOSITE = { ">": ">=", ">=": ">", "<": "<=", "<=": "<", "===": "!==", "!=
 const SWAPS = [/(?<= )(?:>=|<=|>|<|&&|\|\|)(?= )/g, /!==|===|!=|==/g, /\b(?:true|false|True|False)\b/g];
 const NUMBER = /(?<![\w.$#-])\d+(?![\w.])/g;
 const QUOTED = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g;
-const COMMENT = /(?:^|\s)(?:\/\/|# |\/\*|<!--).*$|^\s*\*.*$/;
+const COMMENT = /(?:^|\s)(?:\/\/|# |-- |\{?\/\*|<!--)[^]*$|^\s*\*[^]*$/;
 const blank = (text) => "_".repeat(text.length);
 
 /** Same length as the line, with strings and comments blanked, so positions still match. */
@@ -18,11 +18,12 @@ function closing(code, open) {
   return -1;
 }
 
-/** The [start, end] of each `if` condition that fits on the line, with parentheses or without. */
+/** The [start, end] of each `if` condition that fits on the line, with parentheses or without. Python lines and Go's `if x := f(); x` would not compile when forced. */
 function conditions(code) {
+  if (/:\s*$/.test(code)) return [];
   const wrapped = [...code.matchAll(/\bif\s*\(/g)].map((m) => [m.index + m[0].length, closing(code, m.index + m[0].length - 1)]);
   const bare = [...code.matchAll(/\bif (?!\()((?:(?!\blet\b)[^{])+) \{/g)].map((m) => [m.index + 3, m.index + 3 + m[1].length]);
-  return [...wrapped, ...bare].filter(([, end]) => end >= 0);
+  return [...wrapped, ...bare].filter(([start, end]) => end >= 0 && !/:=|;/.test(code.slice(start, end)));
 }
 
 /** Every broken version of one line, each with a single change. */

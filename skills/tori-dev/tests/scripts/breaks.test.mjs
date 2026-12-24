@@ -10,7 +10,7 @@ test("each break changes one comparison, joiner, flag, number or condition", () 
 });
 
 test("strings, comments, types, names and unclosed conditions are left alone", () => {
-  for (const line of ['say("if (a > 1) true");', "// if (a > 1) return true", "   * wait 30 seconds", "const seen = new Map<string, Row>();", "const f = (x) => x;", "h2.size1 = v1.5;", "if (first ||", "if let Some(x) = y {", "# wait 30"]) assert.deepEqual(breakLine(line), [], line);
+  for (const line of ['say("if (a > 1) true");', "// if (a > 1) return true", "   * wait 30 seconds", "const seen = new Map<string, Row>();", "const f = (x) => x;", "h2.size1 = v1.5;", "if (first ||", "if let Some(x) = y {", "# wait 30", "// wait 30, true if a > 1\r", "{/* 30 */}", "  -- keep 30 days", "if (n):", "if err := g(); err {"]) assert.deepEqual(breakLine(line), [], line);
   assert.deepEqual(breakLine("wait(30); // not 60"), ["wait(31); // not 60"]);
 });
 

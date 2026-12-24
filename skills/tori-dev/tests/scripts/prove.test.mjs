@@ -154,3 +154,16 @@ test("--break reports a command that passes once and then fails as flaky", () =>
   assert.equal(run.status, 2);
   assert.match(run.stdout, /NOT PROVEN: [\s\S]*flaky/);
 });
+
+test("a cached Python build never stands in for the swapped file", () => {
+  const { dir, git } = repo();
+  writeFileSync(join(dir, "m.py"), "def ok(n):\n    return n > 6\n");
+  writeFileSync(join(dir, "check.py"), "import m\nassert m.ok(5), 'bad five'\nassert not m.ok(4), 'bad four'\n");
+  git("add", ".");
+  git("commit", "-qm", "py");
+  writeFileSync(join(dir, "m.py"), "def ok(n):\n    return n > 4\n");
+  const run = prove(dir, { fix: ["m.py"], expect: "bad five", extra: ["--break"], command: ["python3", "check.py"] });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /BREAKS: the command caught 2 of 2$/m);
+  assert.equal(spawnSync("python3", ["check.py"], { cwd: dir }).status, 0);
+});

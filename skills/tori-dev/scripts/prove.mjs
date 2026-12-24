@@ -6,7 +6,7 @@
 // Your files are put back when it ends, also on Ctrl-C.
 // Exit codes: 0 proven, 1 usage error, 2 not proven.
 import { spawn, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, stripVTControlCharacters } from "node:util";
@@ -56,10 +56,18 @@ function readFixes({ fix, base }) {
   });
 }
 
+/** Python and some build tools reuse a cached file when size and whole-second time match, so every write moves the time on by a second. */
+function write(file, put) {
+  const last = existsSync(file) ? statSync(file).mtimeMs : 0;
+  put();
+  const next = Math.floor(Math.max(last, Date.now()) / 1000) + 1;
+  utimesSync(file, next, next);
+}
+
 /** Swaps in each file's `before` and returns the function that puts yours back. The copies survive a killed run. */
 function swapIn(fixes) {
   const store = join(git(["rev-parse", "--absolute-git-dir"]).toString().trim(), "tori-prove");
-  if (existsSync(store)) throw new UsageError(`an earlier run was killed and left the unfixed files in place. Your fix is in ${store}: copy it back, delete that folder, then rerun`);
+  if (existsSync(store)) throw new UsageError(`an earlier run was killed and left broken files in place. Your fix is in ${store}: copy it back, delete that folder, then rerun`);
   const saved = fixes.map(({ file, before }) => ({ file, before, copy: existsSync(file) ? join(store, resolve(file).replace(/[:\\/]+/g, "__")) : null }));
   mkdirSync(store);
   for (const { file, copy } of saved) if (copy) copyFileSync(file, copy);
@@ -67,12 +75,12 @@ function swapIn(fixes) {
     if (!before) rmSync(file);
     else {
       mkdirSync(dirname(file), { recursive: true });
-      writeFileSync(file, before);
+      write(file, () => writeFileSync(file, before));
     }
   }
   return () => {
     for (const { file, copy } of saved) {
-      if (copy) copyFileSync(copy, file);
+      if (copy) write(file, () => copyFileSync(copy, file));
       else rmSync(file, { force: true });
     }
     rmSync(store, { recursive: true });
@@ -162,7 +170,7 @@ async function tryBreaks(fixes, options, greenMs) {
 async function withBreaks(proof, fixes, options, greenMs) {
   const report = await tryBreaks(fixes, options, greenMs);
   const last = await start(options.command, Number(options.timeout)).ended;
-  if (last.status !== 0) return { proven: false, report: `the command passed with the fix, then failed on the same files, so it is flaky\n\n${tail(last.out, 30)}` };
+  if (last.status !== 0) return { proven: false, report: `the command passed with the fix, then failed on the same files after the breaks. Either it is flaky, or a break left a file, lock or process behind: clean up, then run it alone\n\n${tail(last.out, 30)}` };
   return { ...proof, report: `${proof.report}\n\n${report}` };
 }
 

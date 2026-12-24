@@ -57,7 +57,7 @@ test("a risky fix gets one short review for missed cases, never a second proof",
   assert.match(fix, /\*\*Came back\*\* or \*\*Boundary\*\* holds, add `--break`/);
   const kickoff = fix.split("\n").find((line) => line.startsWith("   > "));
   for (const part of ["<tori-dev>/references/worker-brief.md", "rerun neither", "<the BREAKS lines>", "live: not checked", "Aim for 4 turns", "drop none"]) assert.ok(kickoff.includes(part), `the kickoff lost "${part}"`);
-  assert.match(fix, /Any `not run` on a risk the worker believes is real: `INCONCLUSIVE`/);
+  assert.match(fix, /believes is real but left `not run`: `INCONCLUSIVE`/);
   assert.match(read("playbooks/proof.md"), /and changes code the first reviewer never saw/);
 });
 
