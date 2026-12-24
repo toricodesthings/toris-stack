@@ -11,7 +11,7 @@ Bugs, with no plan, however large. You do the whole fix yourself. A script prove
    - Ask the user only when no command can reach the failure, and list what you tried.
 2. Shrink the case: remove one input or step at a time while it stays red. Then trace the code and `git log`, and run [`forensics.md`](./forensics.md) when reading cannot isolate the cause, or [`research.md`](./research.md) when the trail ends inside a dependency. Revert any edit a refuted hypothesis motivated.
 3. Grep every caller and fix the root cause once, in the shared code (`Fix Root Causes`). A guard that "might help" does not ship. Two failed fixes that share one assumption trigger `Attack the Premise`. Write the fix, its regression test and any changelog line in one turn:
-   - The test crosses the path the bug took. It covers the reported case and both sides of every condition the fix adds, changes or moves, so step 4 finds no gap. When no entry point allows that, say so and recommend a `tori-review` `architecture` review.
+   - The test crosses the path the bug took. It covers the reported case and both sides of every condition the fix adds, changes or moves, so step 4 finds no gap. When a test already in the repo fails on this bug, that is the regression test: add one only for a gap `--break` or the report shows. When no entry point allows that, say so and recommend a `tori-review` `architecture` review.
    - Its expected values come from the user's report or the contract, never from running the fixed code.
 4. Prove, gate and commit in one call, so nothing unproven is committed:
 
