@@ -8,7 +8,8 @@ import { parseArgs } from "node:util";
 import { defaultModels, harnessFor } from "./lib/harnesses.mjs";
 import { clock, folderName, newestTraces, saveCase, saveRun } from "./lib/results.mjs";
 import { RESULTS, sandboxWorks } from "./lib/sandbox.mjs";
-import { destinations, hasRouted, keyOf, parseTrace, regressions, report, routeFailures, splitReport } from "./lib/trace.mjs";
+import { destinations, hasRouted, keyOf, parseTrace, regressions, report, routeFailures } from "./lib/trace.mjs";
+import { splitReport } from "./lib/split.mjs";
 import { git, grader, missingRepo, workspace } from "./lib/workspace.mjs";
 import { ROUTES, TASKS } from "./suite.mjs";
 
@@ -16,7 +17,7 @@ const USAGE = `node evals/run.mjs [--dry] [--split] [--all] [--case a,b] [--mode
 
 With no flags, runs only the cases whose skill changed since evals/baseline.json, and nothing when none did.
   --dry     list what would run and what it cost last time, without spending anything
-  --split   show how many tokens the lead and its workers used in the newest saved run, for free
+  --split   show every turn of the newest saved run, and the tokens before and after a worker starts, for free
   --all     run the whole suite: routes (stopped at the first playbook) and tasks (run to the end)
   --case    run these cases, changed or not
   --models  sonnet and opus run in Claude Code, any gemini-* slug from \`agy models\` in Antigravity;

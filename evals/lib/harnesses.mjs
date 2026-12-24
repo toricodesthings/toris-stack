@@ -17,7 +17,7 @@ const claudeCode = {
   problem: () => (CLAUDE ? "" : "claude was not found. Set CLAUDE_BIN to its path."),
   version: () => versionOf(CLAUDE).replace(" (Claude Code)", ""),
   command({ cwd, mounts, model, prompt, withSkill, budget }) {
-    const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--exclude-dynamic-system-prompt-sections"];
+    const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--exclude-dynamic-system-prompt-sections", "--forward-subagent-text"];
     args.push("--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Read,Write,Edit,Agent,Skill");
     args.push("--max-budget-usd", budget);
     if (withSkill) args.push("--plugin-dir", ROOT, "--add-dir", ROOT);

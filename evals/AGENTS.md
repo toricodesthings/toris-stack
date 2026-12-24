@@ -45,7 +45,7 @@ evals/results/
 | --- | --- |
 | `suite.mjs` | The whole suite: pinned repos, route probes, tasks |
 | `run.mjs` | The only script to run |
-| `evals/lib/` | `harnesses.mjs` starts each agent, `trace.mjs` scores it, `results.mjs` writes the folders, `workspace.mjs` and `sandbox.mjs` keep it contained |
+| `evals/lib/` | `harnesses.mjs` starts each agent, `trace.mjs` scores it, `split.mjs` shows where its tokens went, `results.mjs` writes the folders, `workspace.mjs` and `sandbox.mjs` keep it contained |
 | `evals/baseline.json` | The last accepted result per case, harness and model, written only by `--save` |
 
 ## Rules

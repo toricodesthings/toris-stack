@@ -12,11 +12,11 @@ export function readEvents(out) {
 }
 
 const contentOf = (event) => (Array.isArray(event.message?.content) ? event.message.content : []);
-const usesOf = (event) => (event.type === "assistant" ? contentOf(event).filter((c) => c.type === "tool_use") : []);
-const isAgent = (use) => use.name === "Agent" || use.name === "Task";
+export const usesOf = (event) => (event.type === "assistant" ? contentOf(event).filter((c) => c.type === "tool_use") : []);
+export const isAgent = (use) => use.name === "Agent" || use.name === "Task";
 
 /** A stopped run has no final totals, so add up each message's own usage once. */
-function usageByMessage(events) {
+export function usageByMessage(events) {
   const byId = new Map(events.filter((e) => e.type === "assistant" && e.message?.usage).map((e) => [e.message.id, e.message.usage]));
   return [...byId.values()].reduce((sum, u) => sum + (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), 0);
 }
@@ -50,16 +50,6 @@ export function parseTrace(events) {
 
 // The skill read by its full path, or bare after a `cd` into its folder.
 const OPENED_DESIGN = /tori-design\/SKILL\.md|cd [^;&|]*tori-design[^;&|/]*(?:;|&&|\\n)\s*(?:cat|head|sed)[^;&|/]* SKILL\.md/;
-
-const NOBODY = { turns: 0, context: 0 };
-
-/** Turns and context tokens of the lead and of its workers. Every turn resends its context, so turns are what cost. */
-export function split(events) {
-  const seen = new Map(events.filter((e) => e.type === "assistant" && e.message?.usage).map((e) => [e.message.id, e]));
-  const add = (total, event) => ({ turns: total.turns + 1, context: total.context + usageByMessage([event]) });
-  const byAgent = Map.groupBy(seen.values(), (e) => (e.parent_tool_use_id ? "worker" : "lead"));
-  return { lead: (byAgent.get("lead") ?? []).reduce(add, NOBODY), worker: (byAgent.get("worker") ?? []).reduce(add, NOBODY) };
-}
 
 /** Playbooks and skills the router itself opened, in order. A subagent's own reads do not count, but handing one the worker brief does. */
 export function destinations(events) {
@@ -136,13 +126,6 @@ const times = (a, b) => (b ? `${(a / b).toFixed(2)}x` : "-");
 const k = (row) => (row ? `${Math.round(row.context / 1000)}k${row.cost ? ` $${row.cost.toFixed(2)}` : ""}` : "-");
 /** Antigravity reports no price, so its runs compare tokens alone. */
 const against = (row, plain) => (plain ? [...(row.cost ? [`${times(row.cost, plain.cost)} cost`] : []), `${times(row.context, plain.context)} tokens`].join(", ") : "-");
-
-/** Where each task's tokens went, from the traces of a saved run. */
-export function splitReport(cases) {
-  const cell = ({ turns, context }) => `${turns} turns, ${Math.round(context / 1000)}k`;
-  const lines = cases.map(({ name, events }) => ({ name, ...split(events) })).map(({ name, lead, worker }) => `| ${name} | ${cell(lead)} | ${cell(worker)} |`);
-  return ["| Case | Lead | Workers |", "| --- | --- | --- |", ...lines].join("\n");
-}
 
 /** One Markdown table, so an agent or a person can read or paste it as is. */
 export function report(rows, baseline) {
