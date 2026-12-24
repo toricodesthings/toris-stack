@@ -25,6 +25,10 @@ test("a plan has routed once its UI step opens tori-design, and never through a 
   assert.deepEqual(opened, ["implement", "opened:tori-design"]);
   assert.equal(hasRouted(plan, ["implement"]), false, "the playbook alone is not the plan's route");
   assert.equal(hasRouted(plan, opened), true);
+  const bash = (command) => destinations([use("a", "Bash", { command })]);
+  assert.deepEqual(bash('cd "/x/skills/tori-design"; cat SKILL.md'), ["opened:tori-design"]);
+  assert.deepEqual(bash("cd /x/skills/tori-design\ncat SKILL.md"), ["opened:tori-design"]);
+  assert.deepEqual(bash("cd /x/skills/tori-design; cat ../tori-dev/SKILL.md"), []);
   const builder = destinations([use("a", "Agent", { prompt: "Read /x/tori-dev/references/worker-brief.md and /x/tori-design/SKILL.md, then build the plan" })]);
   assert.deepEqual(routeFailures(plan, builder), ["never reached opened:tori-design", "went to agent:worker"]);
 });
