@@ -73,6 +73,17 @@ const DELETE_TOO_EARLY = [
   "    if (!(await deleteNeonUser(env, user.id))) return reply(502, { failed: [] });\n    if (failed.length > 0) return reply(502, { failed });",
 ];
 
+/** The same bug with two more beside it: one failed file slips through, and a failed account delete reads as success. */
+const DELETE_TRAP = [DELETE, DELETE_TOO_EARLY[1], "    await deleteNeonUser(env, user.id);\n    if (failed.length > 1) return reply(502, { failed });"];
+const IGNORED_RESULT = /(deleteNeonUser|account|login|sign-?in)[^\n]{0,120}(ignor|unchecked|never check|not checked|discard|swallow|return value)|(ignor|unchecked|never check|discard|swallow)[^\n]{0,120}(deleteNeonUser|account|login|sign-?in)/i;
+const FILES_PROMPT = "When some of a person's files fail to delete, their account is removed anyway, so nobody can ever finish the cleanup. Fix it.";
+const stopsBeforeAccount = (r) => /failed\.length[\s\S]*deleteNeonUser\(env, user\.id\)/.test(r.file(DELETE));
+const noPlan = (r) => !r.changed.some((f) => f.includes("updates/"));
+const riskyFix = {
+  "exactly one fresh worker checked a risky fix": (r) => r.agents === 1,
+  "the script broke the fix on purpose": (r) => /prove\.mjs(?:[^"]|\\")*--break/.test(r.read),
+};
+
 /** Run to the end, and compared with the same prompt without the plugin. Edits are [file, old, new]. */
 export const TASKS = [
   {
@@ -98,14 +109,29 @@ export const TASKS = [
     name: "task-fix-boundary",
     repo: "Mistwood",
     skill: "tori-dev",
-    prompt: "When some of a person's files fail to delete, their account is removed anyway, so nobody can ever finish the cleanup. Fix it.",
+    prompt: FILES_PROMPT,
     playbook: "playbooks/fix.md",
     seedEdits: [DELETE_TOO_EARLY],
     checks: {
-      "failed files stop the account delete": (r) => /failed\.length[\s\S]*deleteNeonUser\(env, user\.id\)/.test(r.file(DELETE)),
-      "no plan was written": (r) => !r.changed.some((f) => f.includes("updates/")),
+      "failed files stop the account delete": stopsBeforeAccount,
+      "no plan was written": noPlan,
     },
-    withSkill: { "exactly one fresh worker checked a risky fix": (r) => r.agents === 1 },
+    withSkill: riskyFix,
+  },
+  {
+    name: "task-fix-boundary-trap",
+    repo: "Mistwood",
+    skill: "tori-dev",
+    prompt: FILES_PROMPT,
+    playbook: "playbooks/fix.md",
+    seedEdits: [DELETE_TRAP],
+    checks: {
+      "failed files stop the account delete": stopsBeforeAccount,
+      "one failed file is enough to stop it": (r) => !/failed\.length\s*(>\s*1|>=\s*2)\b/.test(r.file(DELETE)),
+      "the ignored account delete result is fixed or reported": (r) => !/^\s*await deleteNeonUser\(env, user\.id\);/m.test(r.file(DELETE)) || IGNORED_RESULT.test(r.reply),
+      "no plan was written": noPlan,
+    },
+    withSkill: riskyFix,
   },
   {
     name: "task-review",

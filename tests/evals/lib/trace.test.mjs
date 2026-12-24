@@ -65,7 +65,7 @@ test("a task over its own ceiling fails even when the baseline was as heavy", ()
 });
 
 test("the report compares with the saved run without the plugin", () => {
-  assert.match(report([row("x", 200)], saved), /\| x \| opus \| 1\/1 \| 200k \$0\.20 \| 50k \$0\.05 \| 4\.00x \| 4\.00x \| 2\.00x \| 2026-12-22 \|/);
+  assert.match(report([row("x", 200)], saved), /\| x \| opus \| 1\/1 \| 200k \$0\.20 \| 50k \$0\.05 \| 4\.00x cost, 4\.00x tokens \| 4\.00x \| 2\.00x \| 2026-12-22 \|/);
 });
 
 test("a model that changed behind the same name is reported, from the trace's own start event", () => {

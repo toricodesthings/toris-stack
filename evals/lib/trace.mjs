@@ -124,13 +124,13 @@ function modelNote(rows, baseline) {
 
 const times = (a, b) => (b ? `${(a / b).toFixed(2)}x` : "-");
 const k = (row) => (row ? `${Math.round(row.context / 1000)}k${row.cost ? ` $${row.cost.toFixed(2)}` : ""}` : "-");
-/** Antigravity reports no price, so its runs compare tokens. */
-const against = (row, plain) => (row.cost || !plain ? times(row.cost, plain?.cost) : `${times(row.context, plain.context)} tokens`);
+/** Antigravity reports no price, so its runs compare tokens alone. */
+const against = (row, plain) => (plain ? [...(row.cost ? [`${times(row.cost, plain.cost)} cost`] : []), `${times(row.context, plain.context)} tokens`].join(", ") : "-");
 
 /** One Markdown table, so an agent or a person can read or paste it as is. */
 export function report(rows, baseline) {
   const now = Object.fromEntries(rows.map((row) => [keyOf(row), row]));
-  const lines = ["| Case | Model | Checks | With skill | Without | Skill cost vs none | Time vs none | Context vs baseline | Baseline from |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"];
+  const lines = ["| Case | Model | Checks | With skill | Without | Skill vs none | Time vs none | Context vs baseline | Baseline from |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"];
   for (const row of rows.filter((r) => r.arm === "skill").toSorted((a, b) => keyOf(a).localeCompare(keyOf(b)))) {
     const plainKey = keyOf({ ...row, arm: "plain" });
     const plain = now[plainKey] ?? baseline[plainKey];

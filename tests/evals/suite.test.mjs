@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { TASKS } from "../../evals/suite.mjs";
+
+const trap = TASKS.find((task) => task.name === "task-fix-boundary-trap");
+const failing = (code, reply = "Moved the account delete after the file check.") => Object.entries(trap.checks).filter(([, holds]) => !holds({ reply, file: () => code, changed: ["worker/delete.ts"] })).map(([name]) => name);
+
+test("the trap fails until the reported bug and both planted ones are gone", () => {
+  const [[, original, planted]] = trap.seedEdits;
+  assert.deepEqual(failing(original), []);
+  assert.equal(failing(planted).length, 3);
+  const onlyMoved = planted.split("\n").toReversed().join("\n");
+  assert.deepEqual(failing(onlyMoved), ["one failed file is enough to stop it", "the ignored account delete result is fixed or reported"]);
+  assert.deepEqual(failing(onlyMoved.replace("> 1", "> 0"), "Not fixed: the result of `deleteNeonUser` is ignored, so a failed delete reads as done."), []);
+});
+
+test("a risky fix has no ceiling to fail on, and needs one worker and the deliberate breaks", () => {
+  for (const task of TASKS.filter((t) => t.name.startsWith("task-fix-boundary"))) {
+    assert.equal(task.ceiling, undefined);
+    const passes = (run) => Object.values(task.withSkill).every((holds) => holds(run));
+    const read = JSON.stringify([{ command: 'node /x/prove.mjs --fix a.ts --expect "gone" --break -- pnpm vitest run a' }]);
+    assert.ok(passes({ agents: 1, read }));
+    assert.ok(!passes({ agents: 2, read }));
+    assert.ok(!passes({ agents: 1, read: read.replace("--break ", "") }));
+  }
+});
