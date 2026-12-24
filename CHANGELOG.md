@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-24
+
 ### Added
 
 - `prove.mjs --break` breaks the fixed lines on purpose and lists each break the test missed.
