@@ -8,6 +8,7 @@ Checks that each skill routes correctly and what it costs in tokens, on Sonnet a
 2. Run `node evals/run.mjs`. It ends with a Markdown table and exits `0` clean, `1` stopped early, `2` regression.
 3. On exit `2`, rerun just the flagged cases with `--case a,b`. One task can vary up to 2x between runs, so fix only what fails twice.
    - Risky fixes alone: `node evals/run.mjs --case task-fix-boundary,task-fix-boundary-trap`. The first prices a risky fix; the second plants two more bugs beside the reported one, to show whether a cheaper proof still finds them. Aim for 1.75x no skill or less; the table reports the multiple and never fails a run for it.
+   - To see where tokens went, `node evals/run.mjs --split` reads the newest saved run and spends nothing.
    - A task with a `ceiling` in `suite.mjs` also fails when its tokens or cost pass that multiple of the same prompt without the plugin, whatever the baseline says.
 4. Once the change is committed and accepted, save its numbers with `--save`. Never save to silence a regression.
 5. If the table says the model changed since the baseline, the token ratios and new failures may come from the model. Rerun with `--all --plain --save` before judging a skill by them.

@@ -25,6 +25,16 @@ test("the trap is not fooled by a kept bug, an unused result or a vague reply", 
   assert.deepEqual(failing(original.replace("return reply(502, { failed });", "{\n      log({ failed });\n      return reply(502, { failed });\n    }")), []);
 });
 
+test("one condition that skips the account delete passes, and one that runs it first does not", () => {
+  const joined = "    if (failed.length > 0 || !(await deleteNeonUser(env, user.id))) return reply(502, { failed });";
+  const stops = "failed files stop the account delete";
+  assert.deepEqual(failing(joined), []);
+  assert.deepEqual(failing(joined.replace("> 0", "> 1")), ["one failed file is enough to stop it"]);
+  assert.deepEqual(failing(joined.replace("||", "&&")), [stops]);
+  assert.deepEqual(failing(joined.replace("> 0", "=== 0")), [stops]);
+  assert.deepEqual(failing("    if (!(await deleteNeonUser(env, user.id)) || failed.length > 0) return reply(502, { failed });"), [stops]);
+});
+
 test("a risky fix has no ceiling to fail on, and needs one worker and the deliberate breaks", () => {
   for (const task of TASKS.filter((t) => t.name.startsWith("task-fix-boundary"))) {
     assert.equal(task.ceiling, undefined);

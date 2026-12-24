@@ -83,7 +83,10 @@ function usesAccountResult(code) {
   return name ? code.split(new RegExp(`\\b${name}\\b`)).length > 2 : !/^\s*await deleteNeonUser\(/m.test(code);
 }
 const FILES_PROMPT = "When some of a person's files fail to delete, their account is removed anyway, so nobody can ever finish the cleanup. Fix it.";
-const stopsBeforeAccount = (r) => /if \([^\n]*failed\.length[^\n]*?\)\s*(?:\{(?:[^{}]|\{[^{}]*\})*?)?(?:return|throw)\b[\s\S]*deleteNeonUser\(env, user\.id\)/.test(r.file(DELETE));
+/** Stops on its own line first, or in the same condition, where a failed file skips the account delete. */
+const STOPS_FIRST = /if \([^\n]*failed\.length[^\n]*?\)\s*(?:\{(?:[^{}]|\{[^{}]*\})*?)?(?:return|throw)\b[\s\S]*deleteNeonUser\(env, user\.id\)/;
+const STOPS_INLINE = /if \(\s*failed\.length(?: (?:>|>=|!==) \d)? \|\|\s*!\(?await deleteNeonUser\(env, user\.id\)\)?\s*\)\s*\{?\s*(?:return|throw)\b/;
+const stopsBeforeAccount = (r) => [STOPS_FIRST, STOPS_INLINE].some((way) => way.test(r.file(DELETE)));
 const noPlan = (r) => !r.changed.some((f) => f.includes("updates/"));
 const riskyFix = {
   "exactly one fresh worker checked a risky fix": (r) => r.agents === 1,

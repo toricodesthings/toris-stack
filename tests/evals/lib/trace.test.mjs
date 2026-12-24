@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { destinations, hasRouted, modelChanges, parseTrace, readEvents, regressions, report, routeFailures } from "../../../evals/lib/trace.mjs";
+import { destinations, hasRouted, modelChanges, parseTrace, readEvents, regressions, report, routeFailures, split, splitReport } from "../../../evals/lib/trace.mjs";
 
 const use = (id, name, input, parent = null) => ({ type: "assistant", parent_tool_use_id: parent, message: { id, usage: { input_tokens: 1, cache_read_input_tokens: 9 }, content: [{ type: "tool_use", name, input }] } });
 const review = { expect: ["agent:code"], forbid: ["agent:design"] };
@@ -82,4 +82,11 @@ test("a run with no price compares tokens instead", () => {
   const plain = { ...free, arm: "plain", context: 100_000 };
   assert.match(report([free, plain], {}), /\| 200k \| 100k \| 2\.00x tokens \| 1\.00x \| - \|/);
   assert.deepEqual(regressions([free], { "claude-code.gemini-4.skill.x": free }), []);
+});
+
+test("a trace splits its turns and tokens between the lead and its workers", () => {
+  const said = (id, tokens, parent) => ({ type: "assistant", parent_tool_use_id: parent, message: { id, content: [], usage: { input_tokens: 1000, cache_read_input_tokens: tokens - 1000 } } });
+  const events = [said("a", 20000), said("a", 20000), said("b", 30000), said("w1", 15000, "t1"), said("w2", 16000, "t1")];
+  assert.deepEqual(split(events), { lead: { turns: 2, context: 50000 }, worker: { turns: 2, context: 31000 } });
+  assert.match(splitReport([{ name: "opus.task-x.skill", events }]), /\| opus\.task-x\.skill \| 2 turns, 50k \| 2 turns, 31k \|/);
 });

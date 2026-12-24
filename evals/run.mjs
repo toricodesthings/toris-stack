@@ -6,16 +6,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { defaultModels, harnessFor } from "./lib/harnesses.mjs";
-import { clock, folderName, saveCase, saveRun } from "./lib/results.mjs";
+import { clock, folderName, newestTraces, saveCase, saveRun } from "./lib/results.mjs";
 import { RESULTS, sandboxWorks } from "./lib/sandbox.mjs";
-import { destinations, hasRouted, keyOf, parseTrace, regressions, report, routeFailures } from "./lib/trace.mjs";
+import { destinations, hasRouted, keyOf, parseTrace, regressions, report, routeFailures, splitReport } from "./lib/trace.mjs";
 import { git, grader, missingRepo, workspace } from "./lib/workspace.mjs";
 import { ROUTES, TASKS } from "./suite.mjs";
 
-const USAGE = `node evals/run.mjs [--dry] [--all] [--case a,b] [--models sonnet,opus] [--plain] [--save] [--jobs 3] [--budget 4]
+const USAGE = `node evals/run.mjs [--dry] [--split] [--all] [--case a,b] [--models sonnet,opus] [--plain] [--save] [--jobs 3] [--budget 4]
 
 With no flags, runs only the cases whose skill changed since evals/baseline.json, and nothing when none did.
   --dry     list what would run and what it cost last time, without spending anything
+  --split   show how many tokens the lead and its workers used in the newest saved run, for free
   --all     run the whole suite: routes (stopped at the first playbook) and tasks (run to the end)
   --case    run these cases, changed or not
   --models  sonnet and opus run in Claude Code, any gemini-* slug from \`agy models\` in Antigravity;
@@ -40,7 +41,7 @@ function stop(message) {
 
 function readOptions() {
   const flag = { type: "boolean", default: false };
-  const options = { dry: flag, all: flag, plain: flag, save: flag, help: flag, case: { type: "string" }, models: { type: "string", default: defaultModels(process.env) }, jobs: { type: "string", default: "3" }, budget: { type: "string", default: "4" } };
+  const options = { dry: flag, split: flag, all: flag, plain: flag, save: flag, help: flag, case: { type: "string" }, models: { type: "string", default: defaultModels(process.env) }, jobs: { type: "string", default: "3" }, budget: { type: "string", default: "4" } };
   try {
     return parseArgs({ options }).values;
   } catch (error) {
@@ -50,6 +51,12 @@ function readOptions() {
 const opts = readOptions();
 if (opts.help) {
   console.log(USAGE);
+  process.exit(0);
+}
+if (opts.split) {
+  const newest = newestTraces(RESULTS);
+  if (!newest) stop("No saved task run in evals/results/");
+  console.log(`${newest.folder}\n\n${splitReport(newest.cases)}`);
   process.exit(0);
 }
 if (!(Number(opts.jobs) >= 1) || !(Number(opts.budget) > 0)) stop(`Bad --jobs or --budget\n${USAGE}`);

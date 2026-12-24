@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { clock, folderName, saveRun, verdict } from "../../../evals/lib/results.mjs";
+import { clock, folderName, newestTraces, saveCase, saveRun, verdict } from "../../../evals/lib/results.mjs";
 
 const row = (failed = []) => ({ date: "2026-12-22", harness: "antigravity", model: "gemini-4", name: "x", arm: "skill", context: 1000, cost: 0, passed: 1, total: 1, failed });
 const run = (when, extra) => {
@@ -36,4 +36,16 @@ test("each run writes its summary, and the history lists every run newest first"
   } finally {
     rmSync(root, { recursive: true });
   }
+});
+
+test("the newest run with a task trace is found, past route-only runs", () => {
+  const root = mkdtempSync(join(tmpdir(), "tori-results-"));
+  assert.equal(newestTraces(root), null);
+  const saved = (folder, name) => saveCase(join(root, folder, "cases", name), { out: '{"type":"result"}\n', reply: "", transcripts: {} });
+  saved("2026-01-01_x", "opus.task-fix.skill");
+  saved("2026-01-02_x", "opus.task-fix.skill");
+  saved("2026-01-03_x", "opus.dev-bug.skill");
+  mkdirSync(join(root, "2026-01-04_x"));
+  assert.deepEqual(newestTraces(root), { folder: "2026-01-02_x", cases: [{ name: "opus.task-fix.skill", events: [{ type: "result" }] }] });
+  rmSync(root, { recursive: true });
 });
