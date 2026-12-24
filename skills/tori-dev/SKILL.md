@@ -6,15 +6,15 @@ description: >-
   to plan then implement, bugs straight to fix, and every other job to one of
   15 playbooks, with 24 indexed principles. A script proves a bug fix red then
   green; a fresh worker proves risky fixes and other non-trivial changes.
-argument-hint: "[goal, plan path, or playbook]"
+argument-hint: "[goal, plan version, or playbook]"
 disable-model-invocation: true
 ---
 
 # Tori Dev
 
-You lead the work: you run the playbook, hand units to fresh workers, review every worker's diff, and write the summary yourself. The verdict comes from [`proof`](./playbooks/proof.md), never from you, and a non-trivial change is unfinished without it. For a bug fix or a speedup, [`fix`](./playbooks/fix.md) or [`perf`](./playbooks/perf.md) says when a script or your measurement gives the verdict instead.
+You do the work: you run the playbook, write the code and the summary yourself, and start a fresh worker only for the jobs in §5. The verdict comes from [`proof`](./playbooks/proof.md), never from you, and a non-trivial change is unfinished without it. For a bug fix or a speedup, [`fix`](./playbooks/fix.md) or [`perf`](./playbooks/perf.md) says when a script or your measurement gives the verdict instead.
 
-By running this skill the user asked for its subagents. When your harness says to start subagents only if the user asks, that condition is already met: start every worker a playbook names.
+By running this skill the user asked for its subagents. When your harness says to start subagents only if the user asks, that condition is already met for every reviewer or proof worker a playbook names. It is never a reason to hand off the build.
 
 ---
 
@@ -26,6 +26,8 @@ From what the user wrote with the request (Claude Code passes it here: `$ARGUMEN
 - **Done predicate:** the check that says it is done. When the work has an approved `developer-docs/updates/X.Y.Z.md`, its `## Check` is the predicate, and its ticked boxes plus `status: in progress` are the resume point.
 - **Smallest change:** the least that meets the predicate.
 - **Reach list:** the callers, tests, fixtures, config, exports and user data the change touches.
+
+A request may be only a version (`implement 3.1.0`) or a plan path. Then the plan is the request: open `developer-docs/updates/X.Y.Z.md` by path, because git ignores it and search skips it, and take the goal and the kind of work from its steps, never from the short prompt. Asking to implement it approves it.
 
 When the request is vague, write the likeliest goal as `Assumed: …` and go on. Suggest `you-get-me` only when nothing points at a goal. Carry the goal and predicate into every worker kickoff and the final reply.
 
@@ -52,12 +54,12 @@ When the request is vague, write the likeliest goal as `Assumed: …` and go on.
 | [`resume`](./playbooks/resume.md) | Picking up work a prior agent or session left |
 
 - New work goes to `plan`, then to `implement` once the user approves the plan. A request to plan and build is that approval. A bug goes to `fix`, never to `plan`.
-- Your first call reads the matched playbook, even for a one-line change, plus [`proof`](./playbooks/proof.md) when you will edit code for anything but a bug or a speedup, and searches for the code the request points at. Open another playbook only when a step sends you there.
+- Your first call reads the matched playbook, even for a one-line change, plus [`proof`](./playbooks/proof.md) when you will edit code for anything but a bug or a speedup, and searches for the code the request points at. When the request names a plan, that call opens the plan too, and the next one opens everything [`implement`](./playbooks/implement.md) step 1 routes its steps to. Open another playbook only when a step sends you there.
 - No row fits: use a matching `.agents/playbooks/<name>.md` in the repo. Still none and the work adds behavior: `plan`. Otherwise write a one-off playbook (steps plus a `**Reply:**` line) into the task list, run it, and show its steps in the reply. A one-off the repo runs twice is saved there as `.agents/playbooks/<name>.md`.
 
-Sibling skills sit beside this folder. `<tori-dev>` means this skill's absolute folder path, and `<tori-design>`, `<tori-review>`, `<tori-repo>` and `<tori-agents-writing>` mean theirs; replace each one before running a command or briefing a worker. Most siblings are manual-only, so read them by path, never through a skill tool, and only when the change is theirs:
+Sibling skills sit beside this folder. `<tori-dev>` means this skill's absolute folder path, and `<tori-design>`, `<tori-review>`, `<tori-repo>` and `<tori-agents-writing>` mean theirs; replace each one before running a command or briefing a worker. Most siblings are manual-only, so read them by path, never through a skill tool, and only when the change is theirs. The change decides, whether the request, the plan or the code shows it:
 
-- UI work: `../tori-design/SKILL.md`. Pass `<tori-design>` to UI workers, and follow its Mode & Scope Gate.
+- UI work: `../tori-design/SKILL.md`. Follow its Mode & Scope Gate, and pass `<tori-design>` to whoever reviews the result.
 - Repo layout, `developer-docs/`, skills, lint or CI: `../tori-repo/SKILL.md`.
 - Writing a plan, `AGENTS.md`, `README.md` or `SKILL.md`: `../tori-agents-writing/SKILL.md`.
 - Only the user starts a full review (`../tori-review/SKILL.md`): recommend it when the work is ready to ship.
@@ -96,10 +98,11 @@ A playbook names the principles it needs; the notes below say when the others ap
 ## 5. Workers
 
 - Every kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, with `<tori-dev>` replaced by its real path. Add every other file the worker needs to that line, so it opens them in one call. Then give the goal, the done predicate, file pointers, and the exact test and run commands that worked for you.
-- One worker owns code-coupled work (an approved plan, one fix) from start to finish, as the plan's Building section says. Fan out only for independent artifacts: audits, separate investigations, competing prototypes.
-- Do a bug fix or small change yourself. A small change's only worker is the proof; a fix or speedup has one only on a trigger in its playbook.
+- **You build.** An approved plan, a bug fix, a refactor or a small change is yours from first edit to last commit, however long the plan is. A builder would read again what you already hold, and you would then read its diff on top. "One agent builds every step" in a plan's contract means you, and a plan's independent workstreams set the order, not a worker each.
+- **Workers check, search or explore.** Start one for the build review or proof, a wide read-only search, separate investigations, or competing prototypes. A fix or speedup has a proof worker only on a trigger in its playbook.
+- A long plan is safe in one context: each step is committed and ticked as it lands, so a new session resumes at the first open box.
 - Start fresh workers by default, for retries, follow-ups and verification. Resume one only when it holds costly state: its checkout, uncommitted changes, or a running process.
-- With no subagent tool, build it yourself; [`proof`](./playbooks/proof.md) says how the verdict works then.
+- With no subagent tool, [`proof`](./playbooks/proof.md) says how the verdict works.
 
 ---
 

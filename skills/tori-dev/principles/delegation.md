@@ -8,7 +8,7 @@ The lead's context is finite for the whole session; every token in it should ear
 
 - Send large payloads (long logs, screenshots, wide sweeps) to a worker and take back a summary with paths.
 - Keep content every run needs inline in the playbook, not in a file that costs an extra read.
-- Size each unit so its diff and its check fit in one worker's context.
+- Size each unit so its diff and its check fit in one context.
 - Pass file pointers to workers, never pasted file contents.
 - When the lead's context fills, finish the current unit and commit before starting another.
 

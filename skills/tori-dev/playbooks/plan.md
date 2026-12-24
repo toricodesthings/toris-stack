@@ -10,6 +10,7 @@ New work only. A bug never gets a plan: it goes to [`fix.md`](./fix.md).
 3. Sketch the shapes as code before any step: the types, function signatures and module boundaries the work adds or changes (`Foundational Thinking`, `Type System Discipline`). The sketch goes in the plan.
 4. Write `developer-docs/updates/X.Y.Z.md` per the repo's `developer-docs/updates/AGENTS.md`. Each step names:
    - its files, symbols and exact change;
+   - its routes, from the table in [`implement.md`](./implement.md) step 1, such as `Routes: UI, TypeScript`, because the session that builds it may be told only the version;
    - its proof per the root **Proof** rule;
    - its throughput: blocking first steps, independent workstreams, and shared state per `Separate Before Serializing Shared State`. A dimension that does not apply says `n/a: <reason>`.
 5. Record every ambiguous choice as `Assumed: …` under `## Decisions`, so the plan holds no open questions.

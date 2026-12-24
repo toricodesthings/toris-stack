@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `tori-dev` builds an approved plan itself; subagents only review, search or explore.
+- `/tori-dev implement 3.1.0` reads the plan and loads design and other skills for the steps that need them.
+- New plans say what each step should read first.
+
 ## [2.0.0] - 2026-12-23
 
 ### Added

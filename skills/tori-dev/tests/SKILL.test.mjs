@@ -52,6 +52,34 @@ test("a bug fix is proven by script, and only four triggers start a fresh worker
   assert.deepEqual([...triggers.matchAll(/^ {3}- \*\*(.+?):\*\*/gm)].map((m) => m[1]), ["Asked", "Came back", "Boundary", "Not provable"]);
 });
 
+test("the lead builds an approved plan itself, and workers only check, search or explore", () => {
+  const workers = section(5);
+  assert.match(workers, /\*\*You build\.\*\* An approved plan, /);
+  assert.match(workers, /\*\*Workers check, search or explore\.\*\*/);
+  assert.match(read("playbooks/implement.md"), /You build it yourself; no worker does\./);
+  for (const body of [text, read("playbooks/implement.md")]) assert.doesNotMatch(body, /hand units to|worker owns|UI workers/);
+  const contract = readFileSync(join(SKILL, "../tori-repo/assets/templates/developer-docs/updates/AGENTS.md"), "utf8");
+  assert.match(contract, /never hands the build to a subagent/);
+});
+
+test("a bare version routes by the plan's steps, and every route opens a real file", () => {
+  assert.match(section(1), /`implement 3\.1\.0`[^\n]*`developer-docs\/updates\/X\.Y\.Z\.md`[^\n]*never from the short prompt/);
+  assert.match(section(2), /opens the plan too, and the next one opens everything \[`implement`\]/);
+  const implement = read("playbooks/implement.md");
+  const first = implement.split(/^1\. /m)[1].split(/^2\. /m)[0];
+  assert.match(first, /^\*\*Route every step before the first edit\.\*\*/);
+  const routes = Object.fromEntries([...first.matchAll(/^ {3}\| \*\*(\w+):\*\* [^|]+ \| ([^|]+) \|/gm)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(Object.keys(routes), ["UI", "TypeScript", "Bug", "Structure", "Speed", "Repo", "Writing"]);
+  assert.match(routes.UI, /<tori-design>\/SKILL\.md/);
+  for (const [name, target] of Object.entries(routes)) {
+    const path = target.match(/<(tori-[\w-]+)>\/SKILL\.md|\]\(\.\/([\w-]+\.md)\)|the `([\w-]+)` skill/);
+    assert.ok(path, `${name} names nothing to read`);
+    const file = path[2] ? `playbooks/${path[2]}` : `../${path[1] ?? path[3]}/SKILL.md`;
+    assert.ok(existsSync(join(SKILL, file)), `${name} points at missing ${file}`);
+  }
+  assert.match(read("playbooks/plan.md"), /its routes, from the table in \[`implement\.md`\]/);
+});
+
 test("a speedup is measured once, and proof work stays in one checkout with a time limit", () => {
   assert.match(read("playbooks/perf.md"), /Nobody measures it again/);
   assert.match(read("references/benchmark-checklist.md"), /^\| over 60 s \| 1 \|/m);
