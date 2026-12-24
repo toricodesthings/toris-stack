@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { REPOS } from "../suite.mjs";
 
 const ROOT = join(import.meta.dirname, "../..");
@@ -19,8 +19,14 @@ export function missingRepo(test) {
   return found.status === 0 ? "" : `${join(HOME, test.repo)} has no commit ${REPOS[test.repo]}`;
 }
 
-function edit(cwd, edits = []) {
+/** Each edit is [file, old, new]; an `old` of null creates the file. */
+export function edit(cwd, edits = []) {
   for (const [file, before, after] of edits) {
+    if (before === null) {
+      mkdirSync(dirname(join(cwd, file)), { recursive: true });
+      writeFileSync(join(cwd, file), after, { flag: "wx" });
+      continue;
+    }
     const text = readFileSync(join(cwd, file), "utf8");
     if (text.split(before).length !== 2) throw new Error(`${file} does not hold this text exactly once: ${before.slice(0, 60)}`);
     writeFileSync(join(cwd, file), text.replace(before, () => after));

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { git, grader } from "../../../evals/lib/workspace.mjs";
+import { edit, git, grader } from "../../../evals/lib/workspace.mjs";
 
 test("grading runs no command from a git repo the agent left behind, and still sees its files", () => {
   const folder = mkdtempSync(join(tmpdir(), "tori-grader-"));
@@ -29,5 +29,17 @@ test("grading runs no command from a git repo the agent left behind, and still s
     assert.match(grade.diff("--name-only", before, after), /nested\/plan\.md/);
   } finally {
     rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("a case can plant a new file, such as an approved plan, but never over an existing one", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "tori-edit-"));
+  const planted = [["developer-docs/updates/9.0.0.md", null, "plan"]];
+  try {
+    edit(cwd, planted);
+    assert.equal(readFileSync(join(cwd, "developer-docs/updates/9.0.0.md"), "utf8"), "plan");
+    assert.throws(() => edit(cwd, planted), /EEXIST/);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
   }
 });

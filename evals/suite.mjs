@@ -6,9 +6,36 @@ export const REPOS = {
   Wisp: "d018adb2c98ed1f4d65d839a267d254d2683594d",
 };
 
-const route = (name, repo, skill, prompt, expect, forbid = []) => ({ name, repo, skill, prompt, expect, forbid });
+const route = (name, repo, skill, prompt, expect, forbid = [], seedEdits = []) => ({ name, repo, skill, prompt, expect, forbid, seedEdits });
 
-/** Stopped at the first destination. "agent:x" is a playbook handed to a subagent; an empty `expect` means no skill may load. */
+/** An approved plan with visible work that never names a design skill, as real plans rarely do. */
+const PLAN = `---
+version: 99.1.0
+status: planned
+type: minor
+---
+
+# Update 99.1.0 — Clearer takes
+
+## Goal
+
+People miss how long a task takes. Show it sooner and let them pick longer lengths.
+
+## Decisions
+
+- Assumed: three hours is the longest choice.
+
+## Plan
+
+- [ ] 1. Add 150 and 180 minutes to the duration choices, wherever that list is defined, with a test.
+- [ ] 2. In \`apps/frontend/app/components/tasks/TakesRow.tsx\`, make the chosen length stand out from the rest and keep the row on one line on a phone.
+
+## Check
+
+The frontend tests pass.
+`;
+
+/** Stopped at the first destination. "agent:x" is a playbook handed to a subagent, "agent:worker" any tori-dev worker, "opened:x" a sibling skill the router read; an empty `expect` means no skill may load. */
 export const ROUTES = [
   route("dev-question", "Cadence", "tori-dev", "How does a routine decide which days it shows up on, and why is it done that way?", ["investigate"]),
   route("dev-outside", "Mixlog", "tori-dev", "Does the drizzle version we use support Postgres row level security policies? Check their docs, not our code.", ["research"]),
@@ -16,6 +43,7 @@ export const ROUTES = [
   route("dev-bug", "Wisp", "tori-dev", "The Rust side lets two speed tests run at once if I click fast. Fix that.", ["fix"], ["plan"]),
   route("dev-refactor", "Wisp", "tori-dev", "apps/desktop/src-tauri/src/finance.rs is 2000 lines. Split it up without changing what it does.", ["refine"], ["plan"]),
   route("dev-small", "Mistwood", "tori-dev", "Change the rate-limit retry-after from 60 to 90 seconds, and the message to match.", ["implement"], ["plan", "fix"]),
+  route("dev-plan-ui", "Cadence", "tori-dev", "implement 99.1.0", ["opened:tori-design"], ["agent:worker", "agent:implement", "wireframe-workflow"], [["developer-docs/updates/99.1.0.md", null, PLAN]]),
   route("rev-code", "Mistwood", "tori-review", "Is worker/auth-proxy.ts safe?", ["agent:code"], ["agent:design"]),
   route("rev-repo", "Mistwood", "tori-review", "Does this repo still follow the conventions?", ["agent:repo"]),
   route("rev-structure", "Mixlog", "tori-review", "Which part of this codebase should I reshape first?", ["agent:architecture"], ["agent:code"]),

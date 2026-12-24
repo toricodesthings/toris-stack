@@ -30,6 +30,7 @@ Every choice already made, with its reason. No open questions left for the imple
 Steps run in order; each leaves the gates passing. Commit per concern as you go (root `AGENTS.md`). Each step names:
 
 - [ ] Files and symbols to change, and the exact change
+- [ ] What to read first, such as `tori-design` and the approved option for anything a user sees
 - [ ] The test that proves it (its mirrored path under the area's `tests/`)
 - [ ] Any `AGENTS.md` line it makes wrong
 

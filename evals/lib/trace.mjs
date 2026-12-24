@@ -48,22 +48,26 @@ export function parseTrace(events) {
   };
 }
 
-/** Playbooks and skills the router itself opened, in order. A subagent's own reads do not count. */
+// The skill read by its full path, or bare after a `cd` into its folder.
+const OPENED_DESIGN = /tori-design\/SKILL\.md|cd [^;&|]*tori-design[^;&|/]*(?:;|&&|\\n)\s*(?:cat|head|sed)[^;&|/]* SKILL\.md/;
+
+/** Playbooks and skills the router itself opened, in order. A subagent's own reads do not count, but handing one the worker brief does. */
 export function destinations(events) {
   const found = events.filter((e) => !e.parent_tool_use_id).flatMap(usesOf).flatMap((use) => {
     if (use.name === "Skill") return [`skill:${String(use.input.skill).split(":").pop()}`];
     const text = JSON.stringify(use.input).replace(/playbooks\/\{([^}]+)\}/g, (_, names) => names.split(",").map((n) => `playbooks/${n}`).join(" "));
     const names = [...text.matchAll(/playbooks\/([\w-]+)|(wireframe-workflow)/g)].map((m) => m[1] ?? m[2]);
-    return names.map((name) => (isAgent(use) ? `agent:${name}` : name));
+    if (isAgent(use)) return [...names, ...(text.includes("worker-brief") ? ["worker"] : [])].map((name) => `agent:${name}`);
+    return [...names, ...(OPENED_DESIGN.test(text) ? ["opened:tori-design"] : [])];
   });
   return [...new Set(found)].filter((name) => name !== "proof");
 }
 
-/** True once the router has chosen: a review has chosen when it hands a playbook to a subagent. */
+/** True once the router has chosen: a review when it hands a playbook to a subagent, a plan when it opens the skill its steps need. */
 export function hasRouted(test, got) {
   if (!test.expect.length) return got.length > 0;
   const kind = test.expect[0].split(":")[0];
-  return got.some((name) => test.expect.includes(name) || test.forbid.includes(name) || (kind !== "agent" && !name.includes(":")) || name.startsWith(`${kind}:`));
+  return got.some((name) => test.expect.includes(name) || test.forbid.includes(name) || (!["agent", "opened"].includes(kind) && !name.includes(":")) || name.startsWith(`${kind}:`));
 }
 
 export function routeFailures(test, got) {

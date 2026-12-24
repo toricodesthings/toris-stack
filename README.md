@@ -86,7 +86,7 @@ It measures before and after, so "faster" comes with a number.
 | Situation | Say this |
 | --- | --- |
 | A new feature | `/tori-dev add a waitlist for full rooms` |
-| You approved the plan | `/tori-dev build developer-docs/updates/0.4.0.md` |
+| You approved the plan | `/tori-dev implement 0.4.0` |
 | A small change, and you know its shape | `/tori-dev add a --json flag to the export script` |
 | Two approaches, and you can't choose | `/tori-dev prototype polling versus websockets for live updates` |
 | Your idea is still a cloud | `/you-get-me I want some kind of sharing thing for teams` |

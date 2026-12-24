@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `tori-dev` builds an approved plan itself; subagents only review, search or explore.
+- `/tori-dev implement 3.1.0` reads the plan and loads design and other skills for the steps that need them.
+- The main agent fixes what a reviewer finds itself, and reruns that check instead of starting another review.
+- The main agent can dismiss a reviewer's finding only with evidence, and lists each one it dismissed.
+- New plans say what each step should read first.
+
 ## [2.0.0] - 2026-12-23
 
 ### Added
