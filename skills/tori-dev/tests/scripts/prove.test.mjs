@@ -114,3 +114,43 @@ test("usage errors exit 1 and touch nothing", () => {
   assert.equal(source(), FIXED);
   clean(dir);
 });
+
+const REMOVE_EARLY = "module.exports = (failed, remove) => {\n  if (!remove()) return 502;\n  if (failed.length > 0) return 502;\n  return 200;\n};\n";
+const REMOVE_LAST = "module.exports = (failed, remove) => {\n  if (failed.length > 0) return 502;\n  if (!remove()) return 502;\n  return 200;\n};\n";
+const KEEPS = 'const run = require("./total.js");\nlet gone = false;\nconst remove = () => (gone = true);\nrun(["a", "b"], remove);\nif (gone) { console.error("removed early"); process.exit(1); }\n';
+
+test("--break lists what a weak test misses, brings in the line a move passed, and restores the fix", () => {
+  const { dir, git, source } = repo({ now: REMOVE_EARLY, check: KEEPS });
+  git("commit", "-qam", "bug");
+  writeFileSync(join(dir, "total.js"), REMOVE_LAST);
+  const early = { expect: "removed early", extra: ["--break"] };
+  const weak = prove(dir, early);
+  assert.equal(weak.status, 0, weak.stdout + weak.stderr);
+  assert.match(weak.stdout, /^PROVEN[\s\S]*BREAKS: the command caught \d+ of 6 tried \(8 possible\)\. It still passed with:/);
+  assert.match(weak.stdout, /total\.js:2\n {4}was: if \(failed\.length > 0\) return 502;\n {4}now: if \(true \|\| \(failed\.length > 0\)\) return 502;/);
+  const strong = `${KEEPS}const is = (want, ...a) => { if (run(...a) !== want) { console.error("wrong status"); process.exit(1); } };\nis(502, ["a"], remove);\nis(200, [], remove);\nis(502, [], () => false);\n`;
+  writeFileSync(join(dir, "check.js"), strong);
+  assert.match(prove(dir, early).stdout, /BREAKS: the command caught 6 of 6 tried/);
+  assert.equal(source(), REMOVE_LAST);
+  clean(dir);
+});
+
+test("--break ends a break that never finishes, says when there is nothing to break, and reads a new file", () => {
+  const loop = "module.exports = (laps) => {\n  let sum = 0;\n  for (let i = 0; i !== laps.length; i++) sum += laps[i];\n  return sum;\n};\n";
+  const long = repo({ now: loop });
+  const run = prove(long.dir, { extra: ["--break", "--timeout", "2"] });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /BREAKS: the command caught/);
+  assert.equal(long.source(), loop);
+  assert.match(prove(repo({ now: "module.exports = (laps) => laps.reduce(require('./add.js'));\n", check: `require("fs").writeFileSync("add.js", "module.exports = (a, b) => a + b;");\n${CHECK}` }).dir, { extra: ["--break"] }).stdout, /hold no condition or number/);
+  const { dir } = repo({ now: 'module.exports = require("./sum.js");\n' });
+  writeFileSync(join(dir, "sum.js"), "module.exports = (l) => l.reduce((a, b) => a + b, 0);\n");
+  assert.match(prove(dir, { fix: ["total.js", "sum.js"], extra: ["--break"] }).stdout, /BREAKS: the command caught 1 of 1$/m);
+});
+
+test("--break reports a command that passes once and then fails as flaky", () => {
+  const flaky = `const fs = require("fs");\nconst runs = fs.existsSync("runs") ? Number(fs.readFileSync("runs")) : 0;\nfs.writeFileSync("runs", String(runs + 1));\nif (runs > 1) { console.error("late"); process.exit(1); }\n${CHECK}`;
+  const run = prove(repo({ check: flaky }).dir, { extra: ["--break"] });
+  assert.equal(run.status, 2);
+  assert.match(run.stdout, /NOT PROVEN: [\s\S]*flaky/);
+});

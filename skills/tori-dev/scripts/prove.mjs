@@ -1,6 +1,8 @@
 // Proves a bug fix: the command must fail without the fix, showing the symptom, and pass with it.
-// usage: node prove.mjs --fix <file> [--fix <file> ...] --expect <symptom text> [--base <commit>] [--timeout <seconds>] -- <command> [args]
+// usage: node prove.mjs --fix <file> [--fix <file> ...] --expect <symptom text> [--base <commit>] [--timeout <seconds>] [--break] -- <command> [args]
 //        --fix names every source file the fix changed, never the test. --base is the commit without the fix (default HEAD).
+//        --break then breaks the fixed lines in up to six small ways, one at a time, and lists each break the command misses.
+//        A miss is a lead, not a failure: some breaks change nothing a user sees.
 // Your files are put back when it ends, also on Ctrl-C.
 // Exit codes: 0 proven, 1 usage error, 2 not proven.
 import { spawn, spawnSync } from "node:child_process";
@@ -8,10 +10,11 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathS
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, stripVTControlCharacters } from "node:util";
+import { breakFile, changedLines, pickBreaks } from "./breaks.mjs";
 
 class UsageError extends Error {}
 
-const FLAGS = { fix: { type: "string", multiple: true }, expect: { type: "string" }, base: { type: "string", default: "HEAD" }, timeout: { type: "string", default: "120" } };
+const FLAGS = { fix: { type: "string", multiple: true }, expect: { type: "string" }, base: { type: "string", default: "HEAD" }, timeout: { type: "string", default: "120" }, break: { type: "boolean", default: false } };
 
 function readFlags(args) {
   try {
@@ -53,8 +56,8 @@ function readFixes({ fix, base }) {
   });
 }
 
-/** Swaps in the base files and returns the function that puts yours back. The copies survive a killed run. */
-function swapToBase(fixes) {
+/** Swaps in each file's `before` and returns the function that puts yours back. The copies survive a killed run. */
+function swapIn(fixes) {
   const store = join(git(["rev-parse", "--absolute-git-dir"]).toString().trim(), "tori-prove");
   if (existsSync(store)) throw new UsageError(`an earlier run was killed and left the unfixed files in place. Your fix is in ${store}: copy it back, delete that folder, then rerun`);
   const saved = fixes.map(({ file, before }) => ({ file, before, copy: existsSync(file) ? join(store, resolve(file).replace(/[:\\/]+/g, "__")) : null }));
@@ -99,8 +102,8 @@ function start([bin, ...args], seconds) {
   return { ended, kill };
 }
 
-async function runOnBase(fixes, options) {
-  const restore = swapToBase(fixes);
+async function runWith(fixes, command, seconds) {
+  const restore = swapIn(fixes);
   let run;
   const signals = ["SIGINT", "SIGTERM", "SIGHUP"];
   const stop = () => {
@@ -110,7 +113,7 @@ async function runOnBase(fixes, options) {
   };
   for (const signal of signals) process.once(signal, stop);
   try {
-    run = start(options.command, Number(options.timeout));
+    run = start(command, seconds);
     return await run.ended;
   } finally {
     for (const signal of signals) process.off(signal, stop);
@@ -131,17 +134,52 @@ function redIssue({ status, timedOut, out }, expect) {
   return out.includes(expect) ? "" : `without the fix the command fails, but never prints "${expect}"`;
 }
 
+/** Lines close together count as one change, so a moved line also brings the lines it moved past. */
+function breaksOf({ file, before }, base) {
+  const text = existsSync(file) ? readFileSync(file, "latin1") : "";
+  const numbers = before ? changedLines(git(["diff", "--no-ext-diff", "--no-color", "-U0", "--inter-hunk-context=3", base, "--", file]).toString("latin1")) : text.split("\n").map((_, i) => i + 1);
+  return breakFile(text, numbers).map((found) => ({ ...found, file }));
+}
+
+const readable = (latin1) => Buffer.from(latin1, "latin1").toString("utf8");
+
+/** Runs the command on each break. A break that loops forever is caught by a limit taken from the passing run. */
+async function tryBreaks(fixes, options, greenMs) {
+  const found = fixes.flatMap((fix) => breaksOf(fix, options.base));
+  const breaks = pickBreaks(found);
+  if (!breaks.length) return "BREAKS: the changed lines hold no condition or number to break";
+  const seconds = Math.min(Number(options.timeout), Math.max(5, (greenMs * 10) / 1000));
+  const missed = [];
+  for (const one of breaks) {
+    const run = await runWith([{ file: one.file, before: Buffer.from(one.text, "latin1") }], options.command, seconds);
+    if (run.status === 0) missed.push(`  ${one.file}:${one.line}\n    was: ${readable(one.was)}\n    now: ${readable(one.now)}`);
+  }
+  const head = `BREAKS: the command caught ${breaks.length - missed.length} of ${breaks.length}${found.length > breaks.length ? ` tried (${found.length} possible)` : ""}`;
+  return missed.length ? `${head}. It still passed with:\n${missed.join("\n")}` : head;
+}
+
+/** The last run is on the fixed files again, so no build keeps a broken one. */
+async function withBreaks(proof, fixes, options, greenMs) {
+  const report = await tryBreaks(fixes, options, greenMs);
+  const last = await start(options.command, Number(options.timeout)).ended;
+  if (last.status !== 0) return { proven: false, report: `the command passed with the fix, then failed on the same files, so it is flaky\n\n${tail(last.out, 30)}` };
+  return { ...proof, report: `${proof.report}\n\n${report}` };
+}
+
 /** Red first: the last run then builds and caches the fixed files, not the broken ones. */
 async function prove(options) {
   const fixes = readFixes(options);
   const same = fixes.filter((f) => !f.changed).map((f) => f.file);
   if (same.length) return { proven: false, report: `${same.join(", ")}: same as ${options.base}, so there is no fix in it to prove` };
-  const red = await runOnBase(fixes, options);
+  const red = await runWith(fixes, options.command, Number(options.timeout));
   const issue = redIssue(red, options.expect);
   if (issue) return { proven: false, report: `${issue}\n\n${tail(red.out, 20)}` };
+  const began = Date.now();
   const green = await start(options.command, Number(options.timeout)).ended;
   if (green.status !== 0) return { proven: false, report: `the command still ${green.timedOut ? "times out" : "fails"} with the fix\n\n${tail(green.out, 30)}` };
-  return { proven: true, report: `RED without the fix (exit ${red.status}):\n${around(red.out, options.expect)}\n\nGREEN with the fix (exit 0):\n${tail(green.out, 6)}` };
+  const greenMs = Date.now() - began;
+  const proof = { proven: true, report: `RED without the fix (exit ${red.status}):\n${around(red.out, options.expect)}\n\nGREEN with the fix (exit 0):\n${tail(green.out, 6)}` };
+  return options.break ? withBreaks(proof, fixes, options, greenMs) : proof;
 }
 
 async function main(argv) {
@@ -151,7 +189,7 @@ async function main(argv) {
     return proven ? 0 : 2;
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
-    console.error(`${e.message}\nusage: node prove.mjs --fix <file> --expect <symptom text> [--base <commit>] [--timeout <seconds>] -- <command>`);
+    console.error(`${e.message}\nusage: node prove.mjs --fix <file> --expect <symptom text> [--base <commit>] [--timeout <seconds>] [--break] -- <command>`);
     return 1;
   }
 }
