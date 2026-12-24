@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-24
+
 ### Changed
 
 - `tori-dev` builds an approved plan itself; subagents only review, search or explore.
