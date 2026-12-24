@@ -66,8 +66,9 @@ test("the lead fixes a reviewer's findings itself, and reruns the check instead 
   assert.match(section(5), /\*\*You fix what they find\.\*\*/);
   assert.doesNotMatch(section(5), /follow-ups/);
   const closing = read("playbooks/proof.md").split(/^5\. /m)[1].split(/^6\. /m)[0];
-  assert.match(closing, /fixes the real ones itself.*no worker is started to fix/);
+  assert.match(closing, /fixes each finding itself.*no worker is started to fix/);
   assert.match(closing, /another reviewer only when a fix meets a trigger in \[`fix\.md`\]/);
+  assert.match(closing, /never waves a finding away\. It is dismissed only by real output that disproves it.*Anything else stays open, and the verdict stays `NOT VERIFIED`/);
   assert.match(read("playbooks/implement.md"), /Fix its findings yourself/);
   assert.match(read("../tori-review/SKILL.md"), /this session does the fixing itself, never through a subagent/);
   assert.match(read("../tori-repo/assets/templates/developer-docs/updates/AGENTS.md"), /the builder fixes them itself/);
