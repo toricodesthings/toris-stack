@@ -13,7 +13,7 @@ Classify the diff first. A category that does not apply reports `n/a`, never pas
 | `application` | source code with no boundary below |
 | `boundary` | a wire format, database schema or stored data, auth or permissions, money, teardown or lifecycle order, or a public API another repo calls |
 
-A `boundary` diff also runs [`blast-radius.md`](./blast-radius.md); every risk needs certainty rung 4 or 5.
+A `boundary` diff also runs [`blast-radius.md`](./blast-radius.md); its safety fact and each confirmed risk need certainty rung 4 or 5.
 
 ## Pass 1 defect classes
 

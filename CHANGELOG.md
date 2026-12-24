@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- `prove.mjs --break` breaks the fixed lines on purpose and lists each break the test missed.
+
+### Changed
+
+- `tori-dev` checks a risky bug fix with one short review for missed cases, instead of proving it twice.
+- Once a script proves a risky fix, the live app is checked only if the repo has a `verify-<app>` skill.
+- `tori-review` runs code for the fact a boundary change relies on and each confirmed risk, not for every risk.
+
 ## [2.0.1] - 2026-12-24
 
 ### Changed

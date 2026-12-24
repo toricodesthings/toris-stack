@@ -12,7 +12,7 @@ For each fact the change's safety depends on, get it as far down this ladder as 
 4. **Ran real code.** A short script or test calls the real function and fails loudly if you are wrong.
 5. **Reproduced on the live surface.** The running app shows it.
 
-A boundary diff needs rung 4 or 5 for every risk below.
+A boundary diff needs rung 4 or 5 for the safety fact and for each risk you call confirmed. A risk you clear needs rung 2 or 3.
 
 ## Steps
 

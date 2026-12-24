@@ -1,7 +1,7 @@
 /** One dated folder per harness and run, plus a history table over all of them. */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { keyOf, report } from "./trace.mjs";
+import { keyOf, readEvents, report } from "./trace.mjs";
 
 /** Local time, as the "2026-12-22" and "14:05:33" a person would write. */
 export function clock(when) {
@@ -58,6 +58,20 @@ export function saveRun(root, run, baseline) {
   writeFileSync(join(root, run.folder, "results.json"), `${JSON.stringify(run, null, 2)}\n`);
   writeFileSync(join(root, run.folder, "summary.md"), summary(run, baseline));
   writeHistory(root);
+}
+
+/** The task traces of the newest run that has any, to see where its tokens went. */
+export function newestTraces(root) {
+  const casesIn = (folder) => {
+    const cases = join(root, folder, "cases");
+    const names = existsSync(cases) ? readdirSync(cases).filter((name) => name.includes(".task-")) : [];
+    return names.toSorted().map((name) => ({ name, events: readEvents(readFileSync(join(cases, name, "trace.jsonl"), "utf8")) }));
+  };
+  for (const folder of readdirSync(root).toSorted().toReversed()) {
+    const cases = casesIn(folder);
+    if (cases.length) return { folder, cases };
+  }
+  return null;
 }
 
 /** What the agent did in one case: its events, its last reply, and any transcripts the harness keeps. */

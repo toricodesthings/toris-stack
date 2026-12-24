@@ -12,11 +12,11 @@ export function readEvents(out) {
 }
 
 const contentOf = (event) => (Array.isArray(event.message?.content) ? event.message.content : []);
-const usesOf = (event) => (event.type === "assistant" ? contentOf(event).filter((c) => c.type === "tool_use") : []);
-const isAgent = (use) => use.name === "Agent" || use.name === "Task";
+export const usesOf = (event) => (event.type === "assistant" ? contentOf(event).filter((c) => c.type === "tool_use") : []);
+export const isAgent = (use) => use.name === "Agent" || use.name === "Task";
 
 /** A stopped run has no final totals, so add up each message's own usage once. */
-function usageByMessage(events) {
+export function usageByMessage(events) {
   const byId = new Map(events.filter((e) => e.type === "assistant" && e.message?.usage).map((e) => [e.message.id, e.message.usage]));
   return [...byId.values()].reduce((sum, u) => sum + (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), 0);
 }
@@ -89,11 +89,11 @@ function overCeiling(rows, baseline) {
   });
 }
 
-/** Newly failing checks, any task over its own ceiling, and any model whose task tokens or cost grew past the limit over the same tasks. */
+/** Newly failing checks, including any on a case never saved before, any task over its own ceiling, and any model whose task tokens or cost grew past the limit over the same tasks. */
 export function regressions(rows, baseline) {
   const known = rows.filter((row) => row.arm === "skill" && baseline[keyOf(row)]);
-  const broken = known.flatMap((row) => {
-    const before = baseline[keyOf(row)].failed;
+  const broken = rows.filter((row) => row.arm === "skill").flatMap((row) => {
+    const before = baseline[keyOf(row)]?.failed ?? [];
     return row.failed.filter((check) => !before.includes(check)).map((check) => `${keyOf(row)}: ${check}`);
   });
   const tasks = known.filter((row) => !row.route);
@@ -124,13 +124,13 @@ function modelNote(rows, baseline) {
 
 const times = (a, b) => (b ? `${(a / b).toFixed(2)}x` : "-");
 const k = (row) => (row ? `${Math.round(row.context / 1000)}k${row.cost ? ` $${row.cost.toFixed(2)}` : ""}` : "-");
-/** Antigravity reports no price, so its runs compare tokens. */
-const against = (row, plain) => (row.cost || !plain ? times(row.cost, plain?.cost) : `${times(row.context, plain.context)} tokens`);
+/** Antigravity reports no price, so its runs compare tokens alone. */
+const against = (row, plain) => (plain ? [...(row.cost ? [`${times(row.cost, plain.cost)} cost`] : []), `${times(row.context, plain.context)} tokens`].join(", ") : "-");
 
 /** One Markdown table, so an agent or a person can read or paste it as is. */
 export function report(rows, baseline) {
   const now = Object.fromEntries(rows.map((row) => [keyOf(row), row]));
-  const lines = ["| Case | Model | Checks | With skill | Without | Skill cost vs none | Time vs none | Context vs baseline | Baseline from |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"];
+  const lines = ["| Case | Model | Checks | With skill | Without | Skill vs none | Time vs none | Context vs baseline | Baseline from |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"];
   for (const row of rows.filter((r) => r.arm === "skill").toSorted((a, b) => keyOf(a).localeCompare(keyOf(b)))) {
     const plainKey = keyOf({ ...row, arm: "plain" });
     const plain = now[plainKey] ?? baseline[plainKey];
