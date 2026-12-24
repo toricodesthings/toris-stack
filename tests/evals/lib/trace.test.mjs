@@ -19,6 +19,16 @@ test("a review has routed only once a subagent holds the playbook", () => {
   assert.deepEqual(routeFailures({ expect: [], forbid: [] }, ["skill:x"]), ["went to skill:x"]);
 });
 
+test("a plan has routed once its UI step opens tori-design, and never through a builder", () => {
+  const plan = { expect: ["opened:tori-design"], forbid: ["agent:worker"] };
+  const opened = destinations([use("a", "Read", { file_path: "/x/playbooks/implement.md" }), use("b", "Bash", { command: "cat /x/skills/tori-design/SKILL.md" })]);
+  assert.deepEqual(opened, ["implement", "opened:tori-design"]);
+  assert.equal(hasRouted(plan, ["implement"]), false, "the playbook alone is not the plan's route");
+  assert.equal(hasRouted(plan, opened), true);
+  const builder = destinations([use("a", "Agent", { prompt: "Read /x/tori-dev/references/worker-brief.md and /x/tori-design/SKILL.md, then build the plan" })]);
+  assert.deepEqual(routeFailures(plan, builder), ["never reached opened:tori-design", "went to agent:worker"]);
+});
+
 test("a stopped run counts each message's tokens once", () => {
   const out = [use("a", "Bash", {}), use("a", "Read", {}), use("b", "Read", {})].map((e) => JSON.stringify(e)).join("\n");
   const trace = parseTrace(readEvents(`${out}\n{"type":"assis`));
