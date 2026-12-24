@@ -100,8 +100,9 @@ A playbook names the principles it needs; the notes below say when the others ap
 - Every kickoff's first line is `Read <tori-dev>/references/worker-brief.md before anything else.`, with `<tori-dev>` replaced by its real path. Add every other file the worker needs to that line, so it opens them in one call. Then give the goal, the done predicate, file pointers, and the exact test and run commands that worked for you.
 - **You build.** An approved plan, a bug fix, a refactor or a small change is yours from first edit to last commit, however long the plan is. A builder would read again what you already hold, and you would then read its diff on top. "One agent builds every step" in a plan's contract means you, and a plan's independent workstreams set the order, not a worker each.
 - **Workers check, search or explore.** Start one for the build review or proof, a wide read-only search, separate investigations, or competing prototypes. A fix or speedup has a proof worker only on a trigger in its playbook.
+- **You fix what they find.** Findings from a review or proof come back to you, never to a fixer: you hold the code, and a new worker would have to learn it first. [`proof`](./playbooks/proof.md) step 5 says how a finding closes.
 - A long plan is safe in one context: each step is committed and ticked as it lands, so a new session resumes at the first open box.
-- Start fresh workers by default, for retries, follow-ups and verification. Resume one only when it holds costly state: its checkout, uncommitted changes, or a running process.
+- When you do start a worker, start a fresh one, also to retry a search or repeat a check. Resume one only when it holds costly state: its checkout, uncommitted changes, or a running process.
 - With no subagent tool, [`proof`](./playbooks/proof.md) says how the verdict works.
 
 ---

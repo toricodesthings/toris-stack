@@ -20,6 +20,6 @@ Input: an approved plan (follow its repo's `developer-docs/updates/AGENTS.md` Bu
 4. Build and check one unit at a time (`Sequence Verifiable Units`), and commit each unit as it lands.
 5. When a unit improves a shared primitive, port the improvement to every consumer in the same step.
 6. Record each open choice as `Assumed: …` and keep going (`Never Block on the Human`).
-7. With a plan, its Building section sets the review and ship order. Its build review is one fresh worker, briefed per `SKILL.md` §5, whose first line also names the review playbooks your routes call for: `<tori-review>/playbooks/code.md` always, plus `qa.md` and `design.md` there for a UI step. Without a plan, run [`proof.md`](./proof.md) and push per `SKILL.md` §4 after it returns `VERIFIED`.
+7. With a plan, its Building section sets the review and ship order. Its build review is one fresh worker, briefed per `SKILL.md` §5, whose first line also names the review playbooks your routes call for: `<tori-review>/playbooks/code.md` always, plus `qa.md` and `design.md` there for a UI step. Fix its findings yourself, per [`proof.md`](./proof.md) step 5. Without a plan, run [`proof.md`](./proof.md) and push per `SKILL.md` §4 after it returns `VERIFIED`.
 
 **Reply:** what was built, the routes each plan step took, the choices made and why, the assumptions recorded, and the review or proof verdict.

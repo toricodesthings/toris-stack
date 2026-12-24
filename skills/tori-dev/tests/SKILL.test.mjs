@@ -62,6 +62,17 @@ test("the lead builds an approved plan itself, and workers only check, search or
   assert.match(contract, /never hands the build to a subagent/);
 });
 
+test("the lead fixes a reviewer's findings itself, and reruns the check instead of the review", () => {
+  assert.match(section(5), /\*\*You fix what they find\.\*\*/);
+  assert.doesNotMatch(section(5), /follow-ups/);
+  const closing = read("playbooks/proof.md").split(/^5\. /m)[1].split(/^6\. /m)[0];
+  assert.match(closing, /fixes the real ones itself.*no worker is started to fix/);
+  assert.match(closing, /another reviewer only when a fix meets a trigger in \[`fix\.md`\]/);
+  assert.match(read("playbooks/implement.md"), /Fix its findings yourself/);
+  assert.match(read("../tori-review/SKILL.md"), /this session does the fixing itself, never through a subagent/);
+  assert.match(read("../tori-repo/assets/templates/developer-docs/updates/AGENTS.md"), /the builder fixes them itself/);
+});
+
 test("a bare version routes by the plan's steps, and every route opens a real file", () => {
   assert.match(section(1), /`implement 3\.1\.0`[^\n]*`developer-docs\/updates\/X\.Y\.Z\.md`[^\n]*never from the short prompt/);
   assert.match(section(2), /opens the plan too, and the next one opens everything \[`implement`\]/);
