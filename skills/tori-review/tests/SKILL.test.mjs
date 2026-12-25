@@ -51,6 +51,15 @@ test("motion.md names its scopes and verdicts and holds no motion values, which 
   assert.doesNotMatch(body, /cubic-bezier\(|stiffness|bounce:|\d\s?ms\b/);
 });
 
+test("design and motion reviews send a landing page to its own rules", () => {
+  assert.ok(existsSync(join(SKILL, "../tori-design/references/landing-pages.md")));
+  for (const f of ["design.md", "motion.md"]) {
+    const body = readFileSync(join(SKILL, "playbooks", f), "utf8");
+    assert.match(body, /landing-pages\.md/, f);
+    assert.match(body, /`--landing`/, f);
+  }
+});
+
 const NEUTRAL = /\b(react|preact|vue|svelte|solid|next\.?js|nuxt|astro|vite|webpack|express|django|rails)\b/i;
 
 test("qa.md names its harness, drivers and scopes, and stays framework neutral", () => {

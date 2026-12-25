@@ -30,11 +30,15 @@ export const DIMS = {
   13: "Typography", 14: "Surfaces & light", 15: "Motion", 16: "States, shell & access",
 };
 
-export function suppressDeviations(findings, contract) {
+// Rules a landing page breaks on purpose, listed in the registry's "Landing pages" section: ID to what to judge by eye.
+export const LANDING = new Map([...md.split("\n## Landing pages\n")[1].split("\n## ")[0].matchAll(/^- `([a-z]+\.[a-z0-9-]+)`: (.+)$/gm)].map((m) => [m[1], m[2]]));
+
+// Takes out every finding whose ID is in `reasons`, and returns each ID with its reason and count.
+export function suppress(findings, reasons) {
   const suppressed = new Map();
-  if (!contract) return suppressed;
+  if (!reasons) return suppressed;
   for (let i = findings.length - 1; i >= 0; i--) {
-    const reason = contract.deviations.get(findings[i].id);
+    const reason = reasons.get(findings[i].id);
     if (reason === undefined) continue;
     const entry = suppressed.get(findings[i].id) ?? [reason, 0];
     entry[1]++;
@@ -42,6 +46,11 @@ export function suppressDeviations(findings, contract) {
     findings.splice(i, 1);
   }
   return suppressed;
+}
+
+export function printSuppressed(deviated, eased) {
+  for (const [id, [reason, n]] of deviated) console.log(`suppressed by contract deviation: ${id} x${n} (${reason})`);
+  for (const [id, [judge, n]] of eased) console.log(`allowed on a landing page: ${id} x${n} (judge by eye: ${judge})`);
 }
 
 function groupBy(items, key) {

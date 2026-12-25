@@ -226,6 +226,17 @@ describe("measure.mjs", { concurrency: true }, () => {
     assert.ok(faint.ids.has("access.contrast"), faint.stdout);
   });
 
+  test("--landing drops a staggered hover and prints it, but keeps accessibility findings", async () => {
+    const page = `<style>button { position: relative; padding: 16px 40px; transition: translate 200ms; } button:hover { translate: 0 -2px; }
+      i { display: inline-block; width: 8px; height: 8px; background: #e0a377; transition: scale 300ms 80ms; } button:hover i { scale: 1.4; }</style>
+      <button type="button" id="cta">Start free <i></i></button><img src="data:," />`;
+    const [app, landing] = await Promise.all([[], ["--landing"]].map((flags) => measureIds(page, { args: ["--hover", "#cta", ...flags] })));
+    assert.ok(app.ids.has("motion.stacked-motion"), app.stdout);
+    assert.ok(!landing.ids.has("motion.stacked-motion"), landing.stdout);
+    assert.match(landing.stdout, /allowed on a landing page: motion\.stacked-motion x1/);
+    assert.ok(landing.ids.has("access.img-no-alt"), landing.stdout);
+  });
+
   const OVERLAY = (restore) => `<button id="open" aria-haspopup="dialog" aria-controls="sheet">Open</button>
 <div id="sheet" role="dialog" hidden><input id="field" aria-label="Name" /></div>
 <script>

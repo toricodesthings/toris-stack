@@ -17,6 +17,8 @@ Take it from the user's words:
 | **Gaps** | "What should animate?" | At most 5 proposals |
 | **Excess** | "Too much", "feels slow" | Only delete or shorten |
 
+**Landing page:** read [`landing-pages.md`](../../tori-design/references/landing-pages.md) with §1's files and pass `--landing` to both scripts. Its opening sequence and staggered hovers are the point of the page: never delete, shorten or merge them for length, frequency or count, even in **Excess**. Judge steps 4 to 7 of the trial, and make them cheaper without changing what is seen.
+
 ## 3. Map
 
 List one row per moving surface before judging any: `Surface | Trigger | Driver | Properties | How often`. Driver is CSS transition, keyframes, Web Animations, a library spring or a frame loop. In **Gaps**, list the state changes that move nothing.

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- Landing pages get their own design rules: crafted buttons, staggered hovers and a full opening sequence are allowed.
+- `scan.mjs --landing` and `measure.mjs --landing` drop the rules a landing page may break, and print each one.
+
+### Changed
+
+- Design reviews keep deliberate, good-looking styling on any screen, and need a named defect before replacing it.
+
 ### Fixed
 
 - The contrast check reads the label itself, not the icons, gems or glow inside a button.

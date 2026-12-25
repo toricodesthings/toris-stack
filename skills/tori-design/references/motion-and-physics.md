@@ -16,7 +16,7 @@ Motion shows mass, where something came from, and that a touch landed. It never 
 
 ## 1. The Animation Decision Gate & Slop Bans
 
-Pass every candidate animation through this frequency filter before writing a single keyframe:
+Pass every candidate animation through this frequency filter before writing a single keyframe. A landing page also follows [`landing-pages.md`](./landing-pages.md), which allows a staged opening and staggered hovers:
 
 | Interaction Frequency | Rule |
 | --- | --- |

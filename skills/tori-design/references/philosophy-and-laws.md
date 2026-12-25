@@ -40,6 +40,7 @@ Inspect the rendered screen visually before planning edits, then classify honest
 - **Heavy Slop or Generic SaaS Template:** Pervasive tells across color, spacing, type, icons, and copy, or sterile `#fff`/`#09090b` admin boxes. Write the Five-Line Direction, then execute the full ordered pass sequence in [`rework.md`](./rework.md) §3.
 - **Light Slop (Surgical Polish):** A screen with sound bones and established identity, marred by a handful of tells. Keep its layout, brand palette, and structure; fix only what the redline audit found and list larger moment/visual opportunities as optional suggestions in your report.
 - **Already Strong (No Slop):** Say so plainly. Name at most two or three exact micro-refinements. Apply them when the request asked for polish; otherwise list them. **Never churn a strong screen just to make it look different.**
+- **Crafted On Purpose (any screen, any single element):** a control or detail that fits its world, matches its siblings, reads clearly and carries custom work (its own edge, material, motif or motion) is finished. Keep it. Tori's recipes (`.accent-fill`, `.surface-control`) are for building new parts and replacing slop or defaults, never for overwriting a look someone made. If one part of it fails a check, fix that part and keep the rest.
 
 ---
 

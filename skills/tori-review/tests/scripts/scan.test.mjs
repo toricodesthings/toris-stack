@@ -181,6 +181,16 @@ test("--fail-on hl|any exits 2 on policy violations, 0 when clean, 1 on bad flag
   assert.equal(runRes(clean, "--fail-on", "any").status, 0);
 });
 
+test("--landing drops a glow and prints it, but keeps the other slop bans", () => {
+  const dir = app(CONTRACT(), { "src/other.css": ".cta { box-shadow: 0 0 18px var(--accent); }\n", "src/Bad.tsx": `export const B = () => <p>Ship 🚀</p>;\n` });
+  assert.match(run(dir), /\[HL 5\] color\.neon-glow/);
+  const landing = runRes(dir, "--landing", "--fail-on", "hl");
+  assert.match(landing.stdout, /allowed on a landing page: color\.neon-glow x1/);
+  assert.doesNotMatch(landing.stdout, /\[HL 5\]/);
+  assert.match(landing.stdout, /icon\.emoji/);
+  assert.equal(landing.status, 2);
+});
+
 test("surface.backdrop-bounds catches blur > 20px and saturate > 1.4, and backbone.css passes clean", () => {
   const dir = app(CONTRACT(), {
     "src/other.css": [

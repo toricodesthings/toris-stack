@@ -13,6 +13,17 @@ Every checkable Tori rule has one ID `<area>.<name>`, one row here, and one home
 
 Search this file for the ID a script printed; you rarely need the whole table. Areas, in order: `color`, `token`, `contract`, `primitive`, `flow`, `layout`, `copy`, `space`, `shape`, `size`, `icon`, `type`, `surface`, `motion`, `access`, `rtl`, `shell`.
 
+## Landing pages
+
+Dropped by `scan.mjs --landing` and `measure.mjs --landing`, which print how often each fired. After the colon: what to judge by eye instead. The page rules: `references/landing-pages.md`.
+
+- `color.neon-glow`: the glow is in the world's own hue, on a focal control or scene
+- `color.no-accent`: the primary action is still what the eye lands on
+- `motion.stacked-motion`: the parts read as one gesture
+- `motion.slow-transition`: the control reacts at once, even if the flourish takes longer
+- `motion.hover-scale-jump`: only a call to action or hero object lifts, and nothing beside it moves
+- `motion.ambient-loops`: the loop belongs to the scene and stops when off screen
+
 ## Registry
 
 | ID | Dim | HL | Check | Threshold | Rule | Source |

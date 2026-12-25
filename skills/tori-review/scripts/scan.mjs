@@ -1,5 +1,6 @@
 // Tori Review source scan: every Tori rule that can be read straight from code.
-// usage: node scan.mjs [dir or file ...] [--rtl] [--contract file] [--since ref] [--fail-on none|hl|any] [--json out.json]
+// usage: node scan.mjs [dir or file ...] [--rtl] [--contract file] [--since ref] [--landing] [--fail-on none|hl|any] [--json out.json]
+// --landing drops the rules a landing page may break (tori-design/rules.md, Landing pages): scan that page's own files with it.
 // Exit codes: 0 clean, 1 usage error, 2 findings matched --fail-on.
 // Evidence, not verdicts: global token files may legitimately hold raw colours, and so on.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -7,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { basename, extname, join, relative, resolve } from "node:path";
 import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
 import { CLAIM_RE, GENERIC_VERBS, HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
-import { T, idOf, printGroupedFindings, suppressDeviations } from "./rules.mjs";
+import { LANDING, T, idOf, printGroupedFindings, printSuppressed, suppress } from "./rules.mjs";
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => { const at = args.indexOf(flag); return at >= 0 ? args[at + 1] ?? "" : null; };
@@ -335,7 +336,7 @@ if (contract) {
   }
 }
 for (const f of findings) f.id = idOf(f.check);
-const suppressed = suppressDeviations(findings, contract);
+const suppressed = suppress(findings, contract?.deviations);
 if (since) {
   const changed = changedLines(since);
   for (let i = findings.length - 1; i >= 0; i--) {
@@ -344,12 +345,13 @@ if (since) {
     if (!lines || (lines !== true && !lines.has(+m[2]))) findings.splice(i, 1);
   }
 }
+const landing = suppress(findings, args.includes("--landing") && LANDING);
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ files: files.length, lucide: [...repo.lucide], findings }, null, 2));
 
 const hardLines = findings.filter((f) => f.hl).length;
 console.log(`Tori scan · ${files.length} files · icon packages: ${[...repo.lucide].join(", ") || "no Lucide import found"}`);
 console.log(`${findings.length} findings, ${hardLines} on hard lines. Evidence, not verdicts: judge each in context.`);
 if (contract) console.log(`contract: ${relative(process.cwd(), contract.path)}${since ? ` · only lines changed since ${since}` : ""}`);
-for (const [id, [reason, n]] of suppressed) console.log(`suppressed by contract deviation: ${id} x${n} (${reason})`);
+printSuppressed(suppressed, landing);
 printGroupedFindings(findings, { maxPerCheck: 5, jsonOut });
 if ((failOn === "hl" && hardLines > 0) || (failOn === "any" && findings.length > 0)) process.exit(2);
