@@ -8,6 +8,10 @@
 - `design-contract.md` lists landing pages under `landing`; the scripts loosen those and refuse any other page.
 - `--landing` on `scan.mjs` and `measure.mjs` does the same for a repo without a contract.
 
+### Changed
+
+- Design reviews judge like a creative director: deliberate styling stays on every screen, and only its flaws get fixed.
+
 ### Fixed
 
 - The contrast check reads the label itself, not the icons, gems or glow inside a button.

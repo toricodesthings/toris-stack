@@ -16,7 +16,7 @@ How to rework or build a screen: triage, laws, the ordered passes, and the eyes-
 ## 1. Before Designing or Reworking a Screen
 
 1. **Look first:** render the screen or open a live screenshot. Never judge from source text alone.
-2. **Triage:** call the screen *Heavy Slop*, *Light Slop* or *Already Strong* per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C, then choose how much to change.
+2. **Triage:** call the screen *Heavy Slop*, *Light Slop* or *Already Strong* per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C, then choose how much to change. An element that is *Crafted On Purpose* (same section) stays, whatever the screen gets: no pass below may flatten it.
 3. **Write the Five-Line Direction:** Product, Character, World, Moments and Signature, per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1B.
 
 ---

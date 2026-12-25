@@ -87,7 +87,7 @@ What to check for each of the 16 dimensions, where it fails and which rule it co
 **The purpose trial (judgment), first.** Name the screen's purpose in one sentence. An important screen (landing, home, primary flow step, editor) with more than one purpose → split or cut (HL 8). A hub (settings, account) may hold several, each in its own calm group. A screen that reads as busy or overwhelming at a squint fails here, whatever its parts score.
 
 **The element trial (judgment).** For every visible element ask: *what job does this do that nothing else on screen already does?*
-- No answer → **cut** (HL 8).
+- No answer → **cut** (HL 8). Carrying the product's character is an answer when the element is *Crafted On Purpose* (philosophy §1C): gems on the main buttons, not on every row.
 - Same job as another element → **merge** (HL 8).
 
 Common defendants: eyebrows repeating the heading or tab, subtitles restating the title, units repeated in every cell when the header has them, decorative icons with no meaning, badges with no state, labels beside self-evident values, helper text repeating the placeholder, a second close button.

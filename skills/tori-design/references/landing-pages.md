@@ -10,7 +10,7 @@
 | **Which rules** | This file first. It wins wherever another file disagrees | The app rules, in full. Nothing here applies |
 
 - **Unsure means app.** If a page does a job for someone already using the product, it is not a landing page.
-- **Nothing leaks out.** Landing styling lives in the landing page's own files. Never restyle a shared primitive or token for it: build a landing-only component. Never cite this file to excuse an app screen.
+- **Nothing leaks out.** Landing styling lives in the landing page's own files. Never restyle a shared primitive or token for it: build a landing-only component. Never cite this file to excuse an app screen: deliberate work there has its own protection, *Crafted On Purpose* in [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C.
 - **Nothing leaks in.** Never pull a landing page toward "quiet chrome", the standard button fill or the app's motion limits. "Not the standard recipe" and "decorative" are not defects here.
 - **A product preview** on the page shows the real app, so the app inside the frame keeps the app rules. The frame around it is landing.
 - **Make it official.** List the page in `design-contract.md` under `## Files`: `landing: /, src/landing/` (routes start with `/`, the rest are files or folders). The scripts then loosen those and refuse anything else.

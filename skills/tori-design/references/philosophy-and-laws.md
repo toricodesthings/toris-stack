@@ -41,6 +41,16 @@ Inspect the rendered screen visually before planning edits, then classify honest
 - **Light Slop (Surgical Polish):** A screen with sound bones and established identity, marred by a handful of tells. Keep its layout, brand palette, and structure; fix only what the redline audit found and list larger moment/visual opportunities as optional suggestions in your report.
 - **Already Strong (No Slop):** Say so plainly. Name at most two or three exact micro-refinements. Apply them when the request asked for polish; otherwise list them. **Never churn a strong screen just to make it look different.**
 
+### Crafted On Purpose (every screen, every element)
+
+**Deliberate beats average best.** Tori's recipes (`.accent-fill`, `.surface-control`, the standard card) are the floor for new parts and the cure for slop. They are never the ceiling, and never a reason to overwrite a look someone meant.
+
+- **See the intent first.** Before judging an element, say in one sentence what its maker was going for and how it belongs to this product's world. If you can say it, the element is crafted: its edge, material, motif, glow and color stay.
+- **Judge it as a creative visionary would.** Ask whether it is memorable, whether it moves you, whether it could only belong here. Never ask whether it matches the recipe.
+- **Fix the flaw, keep the idea.** Low contrast on a beautiful button means better contrast on that button, not another button.
+- **Push it further, never toward the middle.** A suggestion makes the element more itself. Picture both side by side: if yours is only safer, tidier or more standard, drop it.
+- **Not everything is crafted.** A framework default, a copied trend, or a look any product could wear has no intent to protect. A crafted part repeated on every row is noise. Usability, measured spacing and the app's motion limits hold for everyone.
+
 ---
 
 ### D. Less Is More: One Screen, One Purpose

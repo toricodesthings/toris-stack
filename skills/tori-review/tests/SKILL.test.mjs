@@ -60,6 +60,13 @@ test("design and motion reviews send a landing page to its own rules", () => {
   }
 });
 
+test("design reviews protect deliberate styling on every screen, but never excuse a measured or usability break", () => {
+  assert.match(readFileSync(join(SKILL, "../tori-design/references/philosophy-and-laws.md"), "utf8"), /^### Crafted On Purpose \(every screen/m);
+  const body = readFileSync(join(SKILL, "playbooks/design.md"), "utf8");
+  assert.match(body, /5, 6, 8 and 9 never apply to a crafted element/);
+  assert.match(body, /1 to 4, 7, 10 and 11 always apply/);
+});
+
 const NEUTRAL = /\b(react|preact|vue|svelte|solid|next\.?js|nuxt|astro|vite|webpack|express|django|rails)\b/i;
 
 test("qa.md names its harness, drivers and scopes, and stays framework neutral", () => {
