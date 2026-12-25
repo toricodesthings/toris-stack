@@ -2,6 +2,8 @@
 
 Motion shows mass, where something came from, and that a touch landed. It never loops for attention, bounces on hover, or delays input.
 
+**Landing pages are the one exception:** [`landing-pages.md`](./landing-pages.md) defines them and wins there. Everywhere else this file applies in full.
+
 ## Contents
 
 1. The Animation Decision Gate & Slop Bans
@@ -16,7 +18,7 @@ Motion shows mass, where something came from, and that a touch landed. It never 
 
 ## 1. The Animation Decision Gate & Slop Bans
 
-Pass every candidate animation through this frequency filter before writing a single keyframe. A landing page also follows [`landing-pages.md`](./landing-pages.md), which allows a staged opening and staggered hovers:
+Pass every candidate animation through this frequency filter before writing a single keyframe:
 
 | Interaction Frequency | Rule |
 | --- | --- |

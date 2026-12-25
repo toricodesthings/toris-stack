@@ -11,11 +11,12 @@ const measured = names(src("measure.mjs") + src("probe.js"), [/\badd\(\d+, [^,]+
 const rows = (kind) => new Set(RULES.filter((r) => r.check.split("+").includes(kind)).map((r) => r.id.split(".")[1]));
 
 test("IDs are unique", () => assert.equal(new Set(RULES.map((r) => r.id)).size, RULES.length));
-test("a landing page only drops looks and motion rules that exist, never access, layout or spacing", () => {
+test("a landing page only drops looks and motion rules that exist, never access, layout, spacing or copy", () => {
   assert.ok(LANDING.size > 0);
   for (const id of LANDING.keys()) {
     assert.ok(RULES.some((r) => r.id === id), `${id} has no registry row`);
-    assert.match(id, /^(color|motion)\./);
+    assert.notEqual(id, "icon.emoji");
+    assert.match(id, /^(color|icon|motion|primitive|shape|type)\./);
   }
 });
 for (const [kind, emitted] of [["scan", scanned], ["measure", measured]]) {

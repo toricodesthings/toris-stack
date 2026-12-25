@@ -11,7 +11,7 @@ Use the term in the rewritten prompt. **In Tori** is where its rule lives.
 | Pulls and snaps back | Rubber-banding | Edge, motion §7 | Spring overshoot |
 | Flick it away | Momentum dismiss | Throw, motion §7 | A swipe event |
 | Follows my finger | Direct manipulation | Track, motion §7 | A swipe-triggered animation |
-| Slides as I scroll | Scroll-driven animation | `animation-timeline`, motion §5 | Parallax, banned |
+| Slides as I scroll | Scroll-driven animation | `animation-timeline`, motion §5 | Parallax, landing pages only |
 | Blends into the other | Crossfade or morph | Morph, motion §3B | Two stacked fades |
 | Numbers rolling | Number ticker | One owner, motion §1 | A width change |
 | Gray loading shapes | Skeleton | Flows §3 | A spinner |

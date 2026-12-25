@@ -237,6 +237,25 @@ describe("measure.mjs", { concurrency: true }, () => {
     assert.ok(landing.ids.has("access.img-no-alt"), landing.stdout);
   });
 
+  test("a contract's landing routes loosen that route alone, and --landing is refused on an app route", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tori-routes-"));
+    const contract = join(dir, "design-contract.md");
+    writeFileSync(contract, "# Design contract\n\n## Files\nlanding: /\n");
+    const server = createServer((_, res) => res.setHeader("content-type", "text/html").end(`<!doctype html><html lang="en"><title>x</title><body style="background:#101828"><p style="font: 16px Cinzel; color: #fff">Dawn</p></body></html>`));
+    await new Promise((done) => server.listen(0, "127.0.0.1", done));
+    const at = (route, ...args) => runMeasure(`http://127.0.0.1:${server.address().port}${route}`, "--contract", contract, "--no-discover", "--no-tab", ...args);
+    try {
+      const [home, settings, leak] = await Promise.all([at("/"), at("/settings"), at("/settings", "--landing")]);
+      assert.match(home.stdout, /allowed on a landing page: type\.off-system-font/);
+      assert.doesNotMatch(settings.stdout, /allowed on a landing page/);
+      assert.match(settings.stdout, /type\.off-system-font/);
+      assert.equal(leak.status, 1);
+      assert.match(leak.stderr, /the app rules apply/);
+    } finally {
+      server.close();
+    }
+  });
+
   const OVERLAY = (restore) => `<button id="open" aria-haspopup="dialog" aria-controls="sheet">Open</button>
 <div id="sheet" role="dialog" hidden><input id="field" aria-label="Name" /></div>
 <script>

@@ -2,6 +2,8 @@
 
 How to rework or build a screen: triage, laws, the ordered passes, and the eyes-only checklist. Read it whole for a rework, a new screen or a whole-screen polish. A single-control fix does not need it.
 
+**Landing pages are the one exception:** [`landing-pages.md`](./landing-pages.md) defines them and wins there. Everywhere else this file applies in full.
+
 ## Contents
 
 1. Before Designing or Reworking a Screen
@@ -14,9 +16,8 @@ How to rework or build a screen: triage, laws, the ordered passes, and the eyes-
 ## 1. Before Designing or Reworking a Screen
 
 1. **Look first:** render the screen or open a live screenshot. Never judge from source text alone.
-2. **Triage:** call the screen *Heavy Slop*, *Light Slop* or *Already Strong* per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C, then choose how much to change. Then do the same per element: one that is *Crafted On Purpose* (same section) stays.
-3. **Landing page?** Read [`landing-pages.md`](./landing-pages.md) now. It wins over the laws and passes below.
-4. **Write the Five-Line Direction:** Product, Character, World, Moments and Signature, per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1B.
+2. **Triage:** call the screen *Heavy Slop*, *Light Slop* or *Already Strong* per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C, then choose how much to change.
+3. **Write the Five-Line Direction:** Product, Character, World, Moments and Signature, per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1B.
 
 ---
 

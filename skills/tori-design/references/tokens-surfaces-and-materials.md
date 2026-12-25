@@ -64,7 +64,7 @@ Desktop companions, floating islands, menubar popovers and translucent widgets s
 
 - **Full-Viewport Sanctuary Ground (`.bg-sanctuary`):** Layer 2–3 ultra-low-opacity (`3%–6%`) asymmetric radial washes (`8% 0%` secondary cool light, `92% 8%` primary warm light, `50% 100%` horizon glow) over a `175deg` `--ground-deep` → `--ground-void` base.
 - **Directional Alcove & Stage Washes:** Inside focal cards, stages, or active instruments (like a running timer or live weather alcove), cast a single restrained directional radial wash (`88% 95% at 22% 50%` or `78% 50%`, `10%–12%` `oklab` mix easing to `transparent` by `73%`, §4A) anchored behind the dial/medallion side, never a centered neon blob behind body copy.
-- **Restrained Celestial Micro-Details:** Reserve 4-point star crests, `7px` rotated diamond gems, or hover-only micro-embers for editorial mastheads, focal crests and landing page calls to action, never inside dense navigation, tables, or working lists.
+- **Restrained Celestial Micro-Details:** Reserve 4-point star crests, `7px` rotated diamond gems, or hover-only micro-embers strictly for editorial mastheads or focal crests, never inside dense navigation, tables, or working lists.
 
 ---
 
@@ -102,7 +102,7 @@ Light falls gently from above:
 Standard `border-image` breaks `border-radius`. Render diagonal refractive rims (`160deg`: `38%` white top-left → `6%` mid → `transparent` → `14%` bottom-right, each span eased per §4A) on `::before` (`inset: 0; padding: 1px; border-radius: inherit; pointer-events: none`) masked with `-webkit-mask-composite: xor; mask-composite: exclude`.
 
 ### C. Lit Interactive Fills (`.accent-fill` / `.lit`) versus Flat Passive Metadata
-- **Primary interactive controls** (primary CTA, play/start button, active toggle thumb track, confirm checkmark) wear `.accent-fill` / `.lit` unless they already have a crafted look (philosophy §1C): a `180deg` `oklab` gradient (`14%–16%` white-lifted top → pure `--accent-primary` at `58%` → `6%` black-shaded base, both spans eased per §4A), `inset 0 1px 0 rgb(255 255 255 / 0.28–0.40)` top specular highlight, `inset 0 -1px 0 rgb(0 0 0 / 0.12)` bottom lip, and `0 6px 18px -6px` tone-tinted shadow (`filter: brightness(1.07)` or `--fill-lift: 20%` on `:hover`).
+- **Primary interactive controls** (primary CTA, play/start button, active toggle thumb track, confirm checkmark) wear `.accent-fill` / `.lit`: a `180deg` `oklab` gradient (`14%–16%` white-lifted top → pure `--accent-primary` at `58%` → `6%` black-shaded base, both spans eased per §4A), `inset 0 1px 0 rgb(255 255 255 / 0.28–0.40)` top specular highlight, `inset 0 -1px 0 rgb(0 0 0 / 0.12)` bottom lip, and `0 6px 18px -6px` tone-tinted shadow (`filter: brightness(1.07)` or `--fill-lift: 20%` on `:hover`).
 - **Passive elements** (counts, category dots, status tags, keyboard `<kbd>` caps) stay **flat** on `.surface-item` with zero drop shadow or bevel so passive metadata never impersonates a button.
 
 ### D. Backdrop-Filter Discipline

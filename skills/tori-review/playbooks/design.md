@@ -45,7 +45,7 @@ Pick the mode from the request and the state of the work:
 
 **Focus:** a request about one concern scores only its dimensions and marks the rest `n/a`. Phone: 11 and 16, with shell §3 to §6. Loading: 16, with flows §3 and `--slow`. Spacing, type, color or copy: that dimension alone. Skip the effort table and cut list unless the focus is copy or effort.
 
-**Landing page** (a marketing home, launch or campaign page): read `<tori-design>/references/landing-pages.md` first, and pass `--landing` to `scan.mjs` (on that page's files) and `measure.mjs`. Those rules win over the hard lines, rubric and laws they touch. Judge it by whether a stranger would remember it: a finding that makes it plainer is wrong unless it fixes something on their strict list.
+**Landing page or app?** Decide with *The boundary* in `<tori-design>/references/landing-pages.md` and write the answer in the report's first line. **App:** put that file away; everything below applies in full. **Landing page:** its rules win over the hard lines, rubric and laws they touch, and its *Reviewing one* section decides what counts as a finding. Pass `--landing <its files>` to `scan.mjs` and `--landing` to `measure.mjs`, unless the contract lists the page. A target holding both gets each part judged by its own rules.
 
 **States:** list every state the target has: first load and entrance, empty, loading, error, stale, offline, hover, focus, pressed, open and close of every overlay, reduced motion, light and dark, desktop and phone, touch, RTL if localized. A review that skips a state says so.
 
@@ -120,7 +120,6 @@ Each of these is a **Blocker**. It caps its dimension at **4** and blocks a **Sh
 ## 5. Verify Every Finding
 
 - Confirm each finding in the render **and** the code, with its measured number. Drop anything you can't point to.
-- **A look needs a defect.** Before you replace, flatten, merge or remove styling, name what it breaks: a measured value, a slop tell or a harmed task. "Not the standard recipe" and "decorative" are not defects. *Crafted On Purpose* styling (philosophy §1C) stays, and hard lines 6 and 8 never apply to it: fix only the failing part.
 - Re-check every hard-line finding against its source rule. If project rules override it, downgrade it and say so.
 - Triage the whole target as in `rework.md` §1: **Heavy**, **Light polish** or **Already strong**. Already strong → say so and give at most 2–3 micro-refinements.
 

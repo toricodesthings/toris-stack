@@ -15,13 +15,26 @@ Search this file for the ID a script printed; you rarely need the whole table. A
 
 ## Landing pages
 
-Dropped by `scan.mjs --landing` and `measure.mjs --landing`, which print how often each fired. After the colon: what to judge by eye instead. The page rules: `references/landing-pages.md`.
+The rules a landing page replaces ([`landing-pages.md`](./references/landing-pages.md)). `scan.mjs` drops them only in landing files and `measure.mjs` only on landing routes, and both print how often each fired. After the colon: what to judge by eye instead.
 
-- `color.neon-glow`: the glow is in the world's own hue, on a focal control or scene
-- `color.no-accent`: the primary action is still what the eye lands on
+- `color.neon-glow`: the glow is light from the page's world, not a neon outline
+- `color.no-accent`: the main action is still what the eye lands on
+- `color.competing-accents`: the hues belong to one painted palette
+- `color.accent-not-scarce`: the main action still stands out from the color around it
+- `color.base-chroma`: the vivid ground is the scene, and text sits on a calm part of it
+- `color.hue-gradient`: the gradient paints a sky, a scene or a metal, not a generic purple-to-pink wash
+- `color.gradient-text`: metallic lettering on a title only, readable from end to end
+- `primitive.raw-control`: a landing-only component, used nowhere in the app
+- `primitive.restyle`: a landing-only component is the better home for the look
+- `shape.mixed-corners`: the corners belong to one ornament family
+- `shape.tiny-radius`: a sharp or notched corner is part of the ornament
+- `shape.radius-under-4`: a sharp or notched corner is part of the ornament
+- `icon.non-lucide-icon`: a drawn emblem from the page's world
+- `type.off-system-font`: one display face, titles only
 - `motion.stacked-motion`: the parts read as one gesture
 - `motion.slow-transition`: the control reacts at once, even if the flourish takes longer
-- `motion.hover-scale-jump`: only a call to action or hero object lifts, and nothing beside it moves
+- `motion.hover-scale-jump`: nothing beside the lifted element moves
+- `motion.scale-from-zero`: a spark, gem or flare, never a panel or text
 - `motion.ambient-loops`: the loop belongs to the scene and stops when off screen
 
 ## Registry

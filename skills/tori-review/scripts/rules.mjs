@@ -33,13 +33,13 @@ export const DIMS = {
 // Rules a landing page breaks on purpose, listed in the registry's "Landing pages" section: ID to what to judge by eye.
 export const LANDING = new Map([...md.split("\n## Landing pages\n")[1].split("\n## ")[0].matchAll(/^- `([a-z]+\.[a-z0-9-]+)`: (.+)$/gm)].map((m) => [m[1], m[2]]));
 
-// Takes out every finding whose ID is in `reasons`, and returns each ID with its reason and count.
-export function suppress(findings, reasons) {
+// Takes out every finding whose ID is in `reasons` and that `applies` accepts, and returns each ID with its reason and count.
+export function suppress(findings, reasons, applies = () => true) {
   const suppressed = new Map();
   if (!reasons) return suppressed;
   for (let i = findings.length - 1; i >= 0; i--) {
     const reason = reasons.get(findings[i].id);
-    if (reason === undefined) continue;
+    if (reason === undefined || !applies(findings[i])) continue;
     const entry = suppressed.get(findings[i].id) ?? [reason, 0];
     entry[1]++;
     suppressed.set(findings[i].id, entry);

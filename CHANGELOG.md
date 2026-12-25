@@ -4,12 +4,9 @@
 
 ### Added
 
-- Landing pages get their own design rules: crafted buttons, staggered hovers and a full opening sequence are allowed.
-- `scan.mjs --landing` and `measure.mjs --landing` drop the rules a landing page may break, and print each one.
-
-### Changed
-
-- Design reviews keep deliberate, good-looking styling on any screen, and need a named defect before replacing it.
+- Landing pages, and only they, get their own design rules: a staged opening, living scenery, ornate frames and buttons.
+- `design-contract.md` lists landing pages under `landing`; the scripts loosen those and refuse any other page.
+- `--landing` on `scan.mjs` and `measure.mjs` does the same for a repo without a contract.
 
 ### Fixed
 

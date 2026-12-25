@@ -17,7 +17,7 @@ Take it from the user's words:
 | **Gaps** | "What should animate?" | At most 5 proposals |
 | **Excess** | "Too much", "feels slow" | Only delete or shorten |
 
-**Landing page:** read [`landing-pages.md`](../../tori-design/references/landing-pages.md) with §1's files and pass `--landing` to both scripts. Its opening sequence and staggered hovers are the point of the page: never delete, shorten or merge them for length, frequency or count, even in **Excess**. Judge steps 4 to 7 of the trial, and make them cheaper without changing what is seen.
+**Landing page or app?** Decide with *The boundary* in [`landing-pages.md`](../../tori-design/references/landing-pages.md). **App:** everything here applies in full. **Landing page:** its rules win. Never delete, shorten or merge its opening, scene motion or staggered hovers for length, frequency or count, even in **Excess**. Judge steps 4 to 7 of the trial, and make motion cheaper without changing what is seen. Pass `--landing <its files>` to `scan.mjs` and `--landing` to `measure.mjs`, unless the contract lists the page.
 
 ## 3. Map
 

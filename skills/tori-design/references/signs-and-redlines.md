@@ -5,6 +5,8 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 > **Remove slop, keep Tori:**
 > Do not fix slop by flattening the screen into grey, `Inter`, flat white buttons and no blur. Keep the world and its light: `inset 0 1px 0` catchlights, `.accent-fill` and `.lit` primary controls, `Outfit` and `Sora`, `superellipse(1.3)` squircles and damped springs. Remove only the tells below.
 
+**Landing pages are the one exception:** [`landing-pages.md`](./landing-pages.md) defines them and wins there. Everywhere else this file applies in full.
+
 ## Contents
 
 1. Surfaces, Light & Color
@@ -22,7 +24,7 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 | --- | --- |
 | Purple-to-blue, violet-to-pink, or multi-hue gradients on cards, sidebars, buttons, or active nav items | Temperature-tuned `.surface-*` or `.glass` elevation step; reserve `.accent-fill` (`oklab` single-hue top-lit vertical gradient) for the single primary action. |
 | Stark `#ffffff`, `#000000`, `#09090b`, or raw Tailwind `slate-*`/`zinc-*`/`blue-*` slabs | A world from `tokens-surfaces-and-materials.md` §1 with its light layer (catchlights, glow, washes), or adaptive translucent OS glass (`--glass-fill`). |
-| Colored outer neon glows (`shadow-[0_0_20px_rgba(139,92,246,0.5)]`), `drop-shadow` on emoji, or glowing count pills | Remove outer neon glows (a soft glow in the world's own hue on a crafted landing CTA is not one); build depth from surface tint steps, `1px` overhead specular catchlights (`inset 0 1px 0`), and shadows derived from the chosen world. |
+| Colored outer neon glows (`shadow-[0_0_20px_rgba(139,92,246,0.5)]`), `drop-shadow` on emoji, or glowing count pills | Remove outer neon glows; build depth from surface tint steps, `1px` overhead specular catchlights (`inset 0 1px 0`), and shadows derived from the chosen world. |
 | Two-stop linear ramps on washes, scrims, scroll fades or lit buttons, leaving a hard band where the ramp meets flat colour | Eased ramps: `5`+ stops on a smoothstep curve ([`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §4A). |
 | Neutral black or grey drop shadows on a tinted world or a coloured surface, reading as dirt | A shadow in the ground's own hue, darkened (umber on parchment, midnight on twilight; tokens §1A). |
 | Loud blurred color blobs or floating neon orbs competing behind text | Replace with ultra-subtle (`3%–12%`) asymmetric architectural horizon/alcove washes (`color-mix(in oklab, ...)`) or clean negative space. |
@@ -101,7 +103,7 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 | Sign of Slop | Tori Design Fix |
 | --- | --- |
 | Rainbow single-series bars, glowing pill bars, sparklines stuffed into every stat card, or two equal-sized charts | One hero chart (`≥ 2/3` width or central stage) on subtle hairlines with one semantic accent/ramp; secondary data as a compact strip/table/ribbon; stat cards hold clean figures (plus at most one authentic dial/object). |
-| Generic stacked-and-centered hero with `✨ Introducing 2.0` pill, 3+ CTAs, and floating purple blobs/robots/brains | Full-bleed world Scene Hero (text on calm open sky + real product rising from bottom) or Asymmetric Split (`≥ 50%` solid visual), with `1` primary CTA + `≤ 1` quieter secondary action. |
+| Generic stacked-and-centered hero with `✨ Introducing 2.0` pill, 3+ CTAs, and floating purple blobs/robots/brains | Full-bleed world Scene Hero (text on calm open sky + real product rising from bottom) or Asymmetric Split (`≥ 50%` solid visual), with `1` `.accent-fill` CTA + `≤ 1` quiet secondary action. |
 | Generated image with baked-in gibberish UI text or a hard rectangular border clashing against page darks | Prompt with strict text/UI exclusions, match lighting to `--ground-*`, and feather edges via `mask-image` radial/linear feathering. |
 | `animate-pulse` / `animate-ping` on static elements, `transition-all`, `ease-in` entrances, `hover:scale-105` card jumps, or scroll-jacking parallax | Follow [`motion-and-physics.md`](./motion-and-physics.md) §1 to §5. |
 | A sheet or drawer that ignores the finger until the animation ends, jumps to its centre when grabbed, closes though it was flicked back up, or stops dead at its limit | The gesture contract ([`motion-and-physics.md`](./motion-and-physics.md) §7). |

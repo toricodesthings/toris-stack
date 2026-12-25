@@ -1,11 +1,12 @@
 // Tori Review source scan: every Tori rule that can be read straight from code.
-// usage: node scan.mjs [dir or file ...] [--rtl] [--contract file] [--since ref] [--landing] [--fail-on none|hl|any] [--json out.json]
-// --landing drops the rules a landing page may break (tori-design/rules.md, Landing pages): scan that page's own files with it.
+// usage: node scan.mjs [dir or file ...] [--rtl] [--contract file] [--since ref] [--landing <file or folder>]... [--fail-on none|hl|any] [--json out.json]
+// --landing names a landing page's own files. The rules it replaces (tori-design/rules.md, Landing pages) drop there and nowhere else.
+// A contract's `landing` list does the same with no flag, and refuses any other path.
 // Exit codes: 0 clean, 1 usage error, 2 findings matched --fail-on.
 // Evidence, not verdicts: global token files may legitimately hold raw colours, and so on.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { basename, extname, join, relative, resolve } from "node:path";
+import { basename, extname, join, relative, resolve, sep } from "node:path";
 import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
 import { CLAIM_RE, GENERIC_VERBS, HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
 import { LANDING, T, idOf, printGroupedFindings, printSuppressed, suppress } from "./rules.mjs";
@@ -20,11 +21,22 @@ const failOn = valueOf("--fail-on") ?? "none";
 if (jsonOut !== null && !jsonOut.endsWith(".json")) { console.error(`--json needs an output path ending in .json, got "${jsonOut}"`); process.exit(1); }
 if (since === "") { console.error("--since needs a git ref"); process.exit(1); }
 if (!["none", "hl", "any"].includes(failOn)) { console.error(`--fail-on must be none, hl or any, got "${failOn}"`); process.exit(1); }
-const flagValues = new Set(["--json", "--contract", "--since", "--fail-on"].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
+const landingAt = args.flatMap((a, i) => (a === "--landing" ? [i + 1] : []));
+const flagValues = new Set([...landingAt, ...["--json", "--contract", "--since", "--fail-on"].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : []))]);
 const roots = args.filter((a, i) => !a.startsWith("--") && !flagValues.has(i));
 if (!roots.length) roots.push(".");
 const contractPath = contractArg ?? findContract(roots.map((r) => (statSync(r, { throwIfNoEntry: false })?.isFile() ? resolve(r, "..") : r)).find(Boolean) ?? ".") ?? findContract(".");
 const contract = contractPath ? parseContract(contractPath) : null;
+const inside = (path, dirs) => dirs.some((d) => path === d || path.startsWith(d + sep));
+const landingPaths = landingAt.map((i) => {
+  const path = args[i] && !args[i].startsWith("--") ? resolve(args[i]) : null;
+  const refuse = (why) => { console.error(`--landing ${args[i] ?? ""}: ${why}`); process.exit(1); };
+  if (!path || !existsSync(path)) refuse("needs the landing page's own file or folder");
+  if (existsSync(join(path, "package.json"))) refuse("names a whole app; name only the landing page's files");
+  if (contract?.landing && !inside(path, contract.landing.paths)) refuse("not listed under `landing` in design-contract.md, so the app rules apply");
+  return path;
+}).concat(contract?.landing?.paths ?? []);
+const onLanding = (f) => inside(resolve(f.where.replace(/:\d+$/, "")), landingPaths);
 const tokenFiles = new Set(contract?.tokenFiles);
 const rtlAll = args.includes("--rtl") || !!contract?.rtl;
 const rtlOn = (text) => rtlAll || /\bdir=["']rtl["']/.test(text);
@@ -345,7 +357,7 @@ if (since) {
     if (!lines || (lines !== true && !lines.has(+m[2]))) findings.splice(i, 1);
   }
 }
-const landing = suppress(findings, args.includes("--landing") && LANDING);
+const landing = suppress(findings, LANDING, onLanding);
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ files: files.length, lucide: [...repo.lucide], findings }, null, 2));
 
 const hardLines = findings.filter((f) => f.hl).length;
