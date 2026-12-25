@@ -15,6 +15,7 @@
 ### Fixed
 
 - The contrast check reads the label itself, not the icons, gems or glow inside a button.
+- The one-primary-button check no longer counts switches and checkboxes that are on.
 
 ## [2.1.0] - 2026-12-24
 

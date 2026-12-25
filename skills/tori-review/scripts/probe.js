@@ -850,7 +850,7 @@
   const baseGround = bgOf(document.body);
   const baseC = baseGround ? oklch(baseGround)[1] : 0;
   if (baseC > T("color.base-chroma", "max")) add(4, null, "base-chroma", document.body, `base ground oklch C ${baseC.toFixed(3)} is above ${T("color.base-chroma", "max")}`);
-  const primaries = els.filter((e) => e.matches(".lit,.accent-fill") && inView(e.getBoundingClientRect()) > 0);
+  const primaries = els.filter((e) => e.matches(".lit,.accent-fill") && !e.closest("[role=switch],[role=checkbox],[role=radio],[aria-pressed],[aria-checked]") && inView(e.getBoundingClientRect()) > 0);
   if (primaries.length > T("color.one-primary", "max")) add(4, 6, "one-primary", primaries[1], `${primaries.length} primary fills in view: ${primaries.slice(0, 3).map(sel).join(", ")}`);
   const h1 = els.find((e) => e.tagName === "H1");
   const pills = h1 ? els.filter((e) => !e.matches(INTERACTIVE) && !e.closest("nav,header,[role=banner]") && e.textContent.trim().length > 0 && e.textContent.trim().length <= 40 && e.children.length < 3 && (e.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING) && !e.contains(h1) && !h1.contains(e) && num(cs(e).borderTopLeftRadius) >= Math.min(e.getBoundingClientRect().height, e.getBoundingClientRect().width) / 2 - 0.5 && isBox(cs(e)) && e.getBoundingClientRect().bottom <= h1.getBoundingClientRect().top + 1 && h1.getBoundingClientRect().top - e.getBoundingClientRect().bottom < 120) : [];

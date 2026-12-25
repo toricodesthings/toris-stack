@@ -256,6 +256,13 @@ describe("measure.mjs", { concurrency: true }, () => {
     }
   });
 
+  test("color.one-primary counts primary actions, not toggles that are on", async () => {
+    const page = (el) => measureIds(`<style>.accent-fill { background: #ffc98a; width: 48px; height: 28px; border: 0; }</style>${el}${el}`, { args: ["--no-discover"] });
+    const [toggles, actions] = await Promise.all([page(`<button type="button" role="switch" aria-checked="true" aria-label="Sound" class="accent-fill"></button>`), page(`<button type="button" class="accent-fill">Go</button>`)]);
+    assert.ok(!toggles.ids.has("color.one-primary"), toggles.stdout);
+    assert.ok(actions.ids.has("color.one-primary"), actions.stdout);
+  });
+
   const OVERLAY = (restore) => `<button id="open" aria-haspopup="dialog" aria-controls="sheet">Open</button>
 <div id="sheet" role="dialog" hidden><input id="field" aria-label="Name" /></div>
 <script>
