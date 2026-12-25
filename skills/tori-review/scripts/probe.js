@@ -625,9 +625,11 @@
         if (ratio < (large ? T("access.contrast", "large") : T("access.contrast", "text"))) add(16, 11, "contrast", el, `${ratio.toFixed(2)}:1 "${snippet(text)}"`);
       } else if (pixelQueue.length >= PIXEL_MAX) pixelSkipped++;
       else {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const rects = [...range.getClientRects()].map((r) => ({ x: Math.max(r.left, 0), y: Math.max(r.top, 0), w: Math.min(r.right, vw) - Math.max(r.left, 0), h: Math.min(r.bottom, vh) - Math.max(r.top, 0) })).filter((r) => r.w > 2 && r.h > 2).slice(0, 3);
+        const rects = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).flatMap((n) => {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          return [...range.getClientRects()];
+        }).map((r) => ({ x: Math.max(r.left, 0), y: Math.max(r.top, 0), w: Math.min(r.right, vw) - Math.max(r.left, 0), h: Math.min(r.bottom, vh) - Math.max(r.top, 0) })).filter((r) => r.w > 2 && r.h > 2).slice(0, 3);
         if (rects.length) {
           el.setAttribute("data-tori-contrast-sample", "");
           pixelQueue.push({ fg, large, rects, where: sel(el), snippet: snippet(text) });

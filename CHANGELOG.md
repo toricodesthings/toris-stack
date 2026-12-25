@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The contrast check reads the label itself, not the icons, gems or glow inside a button.
+
 ## [2.1.0] - 2026-12-24
 
 ### Added

@@ -217,6 +217,15 @@ describe("measure.mjs", { concurrency: true }, () => {
     assert.equal(await glass("#0b1020", "#ffffff"), false);
   });
 
+  test("access.contrast samples a button's own label, not the gems and glow inside it", async () => {
+    const button = (ink) => measureIds(`<style>button { position: relative; padding: 16px 40px; border: 0; color: ${ink}; background: linear-gradient(#2a2226, #1d181c); }
+      i { position: absolute; top: 20px; width: 8px; height: 8px; background: #e0a377; } .glow { inset: 0; width: auto; height: auto; background: none; box-shadow: 0 0 18px #c98a5a; }</style>
+      <button type="button"><i class="glow"></i><i style="left: -4px"></i><i style="right: -4px"></i>Start free</button>`);
+    const [readable, faint] = await Promise.all([button("#f4ead9"), button("#4a4246")]);
+    assert.ok(!readable.ids.has("access.contrast"), readable.stdout);
+    assert.ok(faint.ids.has("access.contrast"), faint.stdout);
+  });
+
   const OVERLAY = (restore) => `<button id="open" aria-haspopup="dialog" aria-controls="sheet">Open</button>
 <div id="sheet" role="dialog" hidden><input id="field" aria-label="Name" /></div>
 <script>
