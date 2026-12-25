@@ -44,7 +44,7 @@ The rules a landing page replaces ([`landing-pages.md`](./references/landing-pag
 | `color.tailwind-palette` | 2 | 5 | scan |  | No Tailwind default palette classes (`bg-slate-800`, `text-blue-500`). | tokens §1 |
 | `color.stark-white-black` | 2 | 5 | scan |  | No `bg-white`, `text-black`, `#fff`, `#000`, `#09090b` slabs. | tokens §1E |
 | `color.stark-slab` | 2 | 5 | measure |  | A large surface that is stark white or black, or a saturated brand slab. | tokens §1E |
-| `color.gradient-text` | 2 | 5 | scan |  | No gradient-filled text (`bg-clip-text`, `background-clip: text`). | signs §1 |
+| `color.gradient-text` | 2 | 5 | scan |  | No gradient-filled text (`bg-clip-text`, `background-clip: text`). | signs §2 |
 | `color.neon-glow` | 2 | 5 | scan | `blur=4` | No neon outer glow: a zero-offset, non-inset shadow (`box-shadow: 0 0 Npx`, `shadow-[0_0_Npx…]`) with blur ≥ `blur`. | signs §1 |
 | `color.raw-colour` | 4 | | scan |  | No colour literal in markup or script (`#hex`, `rgb()`, `oklch()`); use a token. | tokens §1 |
 | `color.not-in-contract` | 4 | | scan |  | With a contract: a colour literal outside the token files is only a listed `foreign.*` colour; anything else is a breach (replaces the two raw-colour rows). | design-contract |
@@ -53,7 +53,7 @@ The rules a landing page replaces ([`landing-pages.md`](./references/landing-pag
 | `color.hue-gradient` | 2 | | scan | `hue=30` | A surface gradient stays in one hue family: its `oklch` stops differ by at most `hue` degrees. | tokens §1E |
 | `color.no-accent` | 4 | 6 | measure | `chroma=0.07` | Some colour on screen reaches accent chroma (`oklch` C ≥ 0.07). | tokens §1G |
 | `color.competing-accents` | 4 | 6 | measure | `ratio=0.5` | One primary accent: two hues of near-equal weight compete. | tokens §1G |
-| `color.one-primary` | 4 | 6 | measure | `max=1 pills=0` | One `.lit` / `.accent-fill` per view, and no pill badge above the hero `<h1>`. | primitives §1, flows §3 |
+| `color.one-primary` | 4 | 6 | measure | `max=1 pills=0` | One `.lit` / `.accent-fill` action per view (a toggle that is on is not one), and no pill badge above the hero `<h1>`. | primitives §1A, flows §2 |
 | `color.accent-not-scarce` | 4 | | measure | `share=15` | The accent covers a few percent of the view, not a wash. | tokens §1G |
 | `color.base-chroma` | 4 | | measure | `max=0.07` | Base ground chroma ≤ 0.07, tinted but never jarring; every element above the base is more vivid than it. | tokens §1A |
 | `color.world` | 4 | | judgment |  | Every hue traces to the world base, the one accent, or live content. | tokens §1D |
@@ -114,11 +114,11 @@ The rules a landing page replaces ([`landing-pages.md`](./references/landing-pag
 | `icon.icon-only-not-universal` | 12 | | measure |  | Icon-only controls only for universal glyphs, with `aria-label`. | type §3 |
 | `type.off-system-font` | 13 | | scan+measure |  | `font-family` is `--font-*` (Outfit, Sora, mono). | type §1 |
 | `type.default-font` | 13 | | scan |  | No unchosen `Inter`, `Arial`, `Roboto`. | type §1 |
-| `type.ui-italic` | 13 | | scan+measure |  | No UI italics. | type §4 |
-| `type.heavy-weight` | 13 | | scan |  | No weight 800 or 900. | type §4 |
-| `type.weight-over-650` | 13 | | measure | `max=650` | Rendered weight ≤ 650. | type §4 |
-| `type.negative-tracking` | 13 | | scan | `display=32` | Negative tracking only on display text ≥ 32px. | type §4 |
-| `type.negative-tracking-small` | 13 | | measure | `px=16` | No negative tracking under 16px. | type §4 |
+| `type.ui-italic` | 13 | | scan+measure |  | No UI italics. | type §2 |
+| `type.heavy-weight` | 13 | | scan |  | No weight 800 or 900. | type §2 |
+| `type.weight-over-650` | 13 | | measure | `max=650` | Rendered weight ≤ 650. | type §2 |
+| `type.negative-tracking` | 13 | | scan | `display=32` | Negative tracking only on `.display` text or text ≥ 32px. | type §2 |
+| `type.negative-tracking-small` | 13 | | measure | `px=16` | No negative tracking under 16px. | type §2 |
 | `type.raw-size` | 13 | | scan |  | Every `font-size`, `text-[Npx]` and `text-xs…xl` comes from a `--t-*` token; no raw size outside the token files. | type §2 |
 | `type.px-ladder` | 13 | | scan |  | A `--t-*` size is in `rem`, never `px`, so the reader's own text size applies. | type §2 |
 | `type.size-count` | 13 | | scan | `max=5` | One file uses at most `max` distinct text sizes, tokens included. | type §2 |
@@ -129,15 +129,15 @@ The rules a landing page replaces ([`landing-pages.md`](./references/landing-pag
 | `type.wrapped-control-label` | 13 | | measure |  | A button or tab label sits on one line inside its box: never wrapped to a second line, never clipped. | primitives §1A |
 | `type.too-many-sizes` | 13 | | measure | `max=5` | At most 5 text sizes in the view. | type §2 |
 | `type.crowded-sizes` | 13 | | measure | `gap=1.5` | No two text sizes within 1.5px. | type §2 |
-| `type.no-tabular-nums` | 13 | | measure |  | Figures use `tabular-nums`. | type §4 |
+| `type.no-tabular-nums` | 13 | | measure |  | Figures use `tabular-nums`. | type §2 |
 | `type.unhung-quote` | 13 | | measure |  | A start-aligned block that opens with a quote mark hangs the mark outside the text edge, so its letters sit on the alignment line. | type §2 |
-| `surface.raw-z-index` | 14 | | scan+measure | `max=10` | z-index comes from a named `.layer-*`. | tokens §4 |
-| `surface.backdrop-without-webkit` | 14 | | scan |  | `backdrop-filter` carries `-webkit-backdrop-filter`. | tokens §3 |
+| `surface.raw-z-index` | 14 | | scan+measure | `max=10` | z-index comes from a named `.layer-*`. | tokens §7 |
+| `surface.backdrop-without-webkit` | 14 | | scan |  | `backdrop-filter` carries `-webkit-backdrop-filter`. | tokens §4D |
 | `surface.no-reduced-transparency` | 14 | | scan |  | Backdrop blur is paired with a `prefers-reduced-transparency` block that makes the fills near-opaque. | motion §6 |
 | `surface.no-increased-contrast` | 14 | | scan |  | Backdrop blur is paired with a `prefers-contrast: more` block that makes fills solid and edges defined; on iPhone it is the only one of the two signals Safari sends. | motion §6 |
 | `surface.hover-faint` | 14 | | measure | `alpha=2` | A hover at least doubles a translucent control's fill alpha, or draws an inset ring. | tokens §3 |
 | `surface.backdrop-bounds` | 14 | | scan+measure | `blur=20 saturate=1.4` | `backdrop-filter` stays within `blur(≤20px)` and `saturate(≤1.4)`. | tokens §3 |
-| `surface.nested-blur` | 14 | | measure |  | No `backdrop-filter` inside another. | tokens §3 |
+| `surface.nested-blur` | 14 | | measure |  | No `backdrop-filter` inside another. | tokens §4D |
 | `surface.linear-ramp` | 14 | | scan+measure | `stops=5` | Gradients ease: at least `stops` stops (colour stops plus hints) on an ease curve, never a linear ramp between fewer. | tokens §4A |
 | `surface.untinted-shadow` | 14 | | measure | `chroma=0.02 neutral=0.01 hue=45` | A shadow on a coloured ground (oklch C ≥ `chroma`, tinted worlds included) carries the ground's hue (within `hue`°), darkened; never neutral black or grey (C < `neutral`). | tokens §1A |
 | `motion.transition-all` | 15 | | scan+measure |  | No `transition: all`. | motion §1 |
@@ -145,15 +145,15 @@ The rules a landing page replaces ([`landing-pages.md`](./references/landing-pag
 | `motion.ease-in` | 15 | | measure |  | Rendered entry curve is not `ease-in`. | motion §2 |
 | `motion.attention-loop` | 15 | | scan |  | No `animate-pulse`, `-ping`, `-bounce`. | motion §1 |
 | `motion.hover-scale-jump` | 15 | | scan |  | No `hover:scale-*` or `hover:translate-y-*` jump. | motion §1 |
-| `motion.scale-from-zero` | 15 | | scan | `min=0.95` | Nothing animates from below `scale(0.95)`: no `scale(0)`, `scale-0` or `scale-50`. | motion §2 |
+| `motion.scale-from-zero` | 15 | | scan | `min=0.95` | Nothing animates from below `scale(0.95)`: no `scale(0)`, `scale-0` or `scale-50`. | motion §1 |
 | `motion.no-reduced-motion` | 15 | | scan |  | Motion is paired with `prefers-reduced-motion` or `data-calm`. | motion §6 |
 | `motion.no-motion` | 15 | 7 | measure |  | Things that appear, leave or change must move. | motion §1 |
 | `motion.stacked-motion` | 15 | 7 | measure |  | A child does not animate inside an animating parent. | motion §1 |
 | `motion.change-without-motion` | 15 | 7 | measure |  | A state change with no animation. | motion §1 |
 | `motion.slow-transition` | 15 | | measure |  | Transition duration follows the frequency gate. | motion §1 |
 | `motion.ambient-loops` | 15 | | measure |  | Ambient loops tie to live state and pause when hidden. | motion §5 |
-| `motion.layout-loop` | 15 | | measure |  | No looping animation of a layout property. | motion §2 |
-| `motion.svg-animated` | 15 | | measure |  | Animate the `<svg>` wrapper, not its children. | motion §2 |
+| `motion.layout-loop` | 15 | | measure |  | No looping animation of a layout property. | motion §5 |
+| `motion.svg-animated` | 15 | | measure |  | Animate the `<svg>` wrapper, not its children. | motion §5 |
 | `motion.loop-under-reduced-motion` | 15 | | measure |  | No infinite animation under reduced motion. | motion §6 |
 | `motion.travel-under-reduced-motion` | 15 | | measure | `s=0.2` | No long transition under reduced motion. | motion §6 |
 | `motion.no-press-feedback` | 15 | | measure | `ms=100` | A button or nav link changes visibly within `ms` of pointer-down, before release. | motion §7 |
@@ -180,12 +180,12 @@ The rules a landing page replaces ([`landing-pages.md`](./references/landing-pag
 | `access.horizontal-overflow` | 16 | | measure |  | No horizontal page overflow. | shell §4 |
 | `access.phone-input-under-16` | 16 | | measure | `px=16` | Phone inputs are ≥ 16px. | type §2 |
 | `rtl.physical-css` | 16 | | scan |  | In an RTL app (`--rtl`, `dir="rtl"` in the file, or `rtl: true` in the contract's `## Files`), no physical sides: `margin-left`, `padding-right`, `left:`, `text-align: left`, Tailwind `ml-`, `pr-`, `left-`, `text-right`, `rounded-l-`. Use logical properties. | rtl §1 |
-| `rtl.scale-x-mirror` | 16 | | scan+measure |  | Never mirror a container holding text with `scaleX(-1)`; flip direction with `dir` and logical CSS, and mirror only directional icons. | rtl §2 |
+| `rtl.scale-x-mirror` | 16 | | scan+measure |  | Never mirror a container holding text with `scaleX(-1)`; flip direction with `dir` and logical CSS, and mirror only directional icons. | rtl §1 |
 | `rtl.dir-auto-table` | 16 | | scan+measure |  | No `dir="auto"` on `<td>`, `<th>` or `<tr>`: each cell then picks its own direction and columns stop lining up. Isolate the text inside the cell. | rtl §3 |
 | `rtl.root-attrs` | 16 | 11 | measure |  | A page rendering Arabic or Hebrew script (or run with `--rtl`) sets `dir="rtl"` and a matching `lang` on `<html>`. | rtl §1 |
 | `rtl.arabic-letter-spacing` | 13 | 4 | measure |  | Arabic, Persian and Urdu text has zero letter-spacing: tracking breaks the joined script. | rtl §5 |
 | `rtl.mixed-digits` | 13 | | measure |  | One screen uses one digit system: Western `0-9` or Arabic-Indic `٠-٩` / Persian `۰-۹`, never both. | rtl §4 |
-| `access.focus-not-restored` | 16 | 11 | measure |  | Closing an overlay (dialog, menu, popover, sheet) with Escape returns focus to the control that opened it. | shell §4 |
+| `access.focus-not-restored` | 16 | 11 | measure |  | Closing an overlay (dialog, menu, popover, sheet) with Escape returns focus to the control that opened it. | primitives §2 |
 | `layout.cls` | 16 | | measure | `max=0.05` | Cumulative Layout Shift during load and settle stays ≤ `max` (shifts right after input excluded). | flows §3 |
 | `layout.skeleton-shift` | 16 | | measure | `tol=1` | With `--compare-skeleton`, each matched region (`data-skeleton-for`, `data-slot`, landmarks) keeps its top and height within `tol` px from skeleton to loaded. | flows §3 |
 | `layout.control-moved` | 16 | | measure | `px=8` | While a page loads, no button, link or field moves more than `px`. | flows §3 |

@@ -132,7 +132,7 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 ### 10. Geometry
 *Sources: tokens §6; signs §4*
 
-- **Concentric:** $R_{\text{inner}} = \max\big(R_{\text{outer}} - (\text{padding} + \text{border}),\ R_{\text{outer}} / 2\big)$, tolerance `1px`. Off → HL 3. A flag marked *(capsule)* is a pill in a card corner: judge whether the capsule is earned (chip, compact button) or should follow the card.
+- **Concentric:** `inner = max(outer − (padding + border), outer / 2)`, tolerance `1px`. Off → HL 3. A flag marked *(capsule)* is a pill in a card corner: judge whether the capsule is earned (chip, compact button) or should follow the card.
 - **Desktop:** rounded rectangles use `corner-shape: superellipse(1.3)` inside `@supports`.
 - **Phone:** plain round corners accepted (`measure --touch` skips the squircle check). Concentric still applies.
 - Capsules, orbs, dials, toggles: `9999px`, round. No radius below `4px`; no sharp corner beside rounded siblings.
@@ -163,12 +163,24 @@ Walk the top 1–3 tasks in the browser and fill the report's effort table:
 ### 13. Typography
 *Sources: type §1–2; signs §2; rtl*
 
-`Outfit` for display, buttons and figures (`450–600`); a control label in `Outfit` is `≥ 14px`, `500–520`, `+0.005em` (`560–600` only `≥ 16px` on `.lit`), and is `Sora` below `14px`; `Sora` for UI and prose (`400–500`); **at most `5` text sizes in the view as it stands (open overlays included), none within `1.5px` of another, all from named `--t-*` tokens** (hard limit; a sixth size is always a finding); mono only for code and readouts; weights `400–650`; `tabular-nums` everywhere with one format per context; sentence case; `.micro` uppercase rare and icon-free; no negative tracking under `16px`; no UI italics; no gradient text; truncation paired with `min-width: 0`; button and tab labels on one line, never clipped; opening quote marks hung outside the text edge. RTL script overrides win.
+- **Faces:** `Outfit` for display, buttons and figures (`450–600`), `Sora` for UI and prose (`400–500`), mono only for code and dense telemetry.
+- **Control labels:** `Outfit` at `≥ 14px`, `500–520`, `+0.005em` (`560–600` only `≥ 16px` on `.lit`), and `Sora` below `14px`. One line, never clipped.
+- **At most `5` text sizes in the view as it stands** (open overlays included), none within `1.5px` of another, all from named `--t-*` tokens. A sixth size is always a finding.
+- **Weight and tracking:** weights `400–650`; no negative tracking under `16px`; no UI italics; no gradient text.
+- **Figures:** `tabular-nums` everywhere, one format per context.
+- **Case:** sentence case; `.micro` uppercase rare and icon-free.
+- **Edges:** truncation paired with `min-width: 0`; opening quote marks hung outside the text edge.
+- RTL script overrides win.
 
 ### 14. Surfaces & Light
 *Sources: tokens §1A, §2–4, §7; signs §1*
 
-Every container on one ladder rung; overhead catchlights; glass on floating controls only, never on content, single-layer with no nested `backdrop-filter`; `.lit` / `.accent-fill` only on primary controls, passive metadata flat; hairline rims, no neon borders; every gradient eased, never a linear ramp; shadows in the hue of the ground they fall on; three ink roles; named `.layer-*` z-index; `[data-bg-image="on"]` boost over wallpapers. Lightless surfaces are judgment: check the screenshot.
+- Every container on one ladder rung, with overhead catchlights and hairline rims, never neon borders.
+- Glass on floating controls only, never on content, single-layer with no nested `backdrop-filter`.
+- `.lit` / `.accent-fill` only on primary controls; passive metadata flat.
+- Every gradient eased, never a linear ramp; shadows in the hue of the ground they fall on.
+- Three ink roles; named `.layer-*` z-index; `[data-bg-image="on"]` boost over wallpapers.
+- Lightless surfaces are judgment: check the screenshot.
 
 ---
 

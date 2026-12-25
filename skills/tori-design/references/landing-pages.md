@@ -6,8 +6,8 @@
 
 | | Landing page | Everything else |
 | --- | --- | --- |
-| **What it is** | The page itself, every element on it, and components only it uses | App screens, onboarding, sign-in, dashboards, settings, docs, changelog, pricing tables, legal, and any shared component |
-| **Which rules** | This file first. It wins wherever another file disagrees | The app rules, in full. Nothing here applies |
+| **What it is** | The page itself, every element on it, and components only it uses | App screens, onboarding, sign-in, dashboards, settings, docs, changelog, separate pricing pages, legal, and any shared component |
+| **Which rules** | This file first: it wins wherever another file disagrees. Where it is silent, the app rules apply | The app rules, in full. Nothing here applies |
 
 - **Unsure means app.** If a page does a job for someone already using the product, it is not a landing page.
 - **Nothing leaks out.** Landing styling lives in the landing page's own files. Never restyle a shared primitive or token for it: build a landing-only component. Never cite this file to excuse an app screen: deliberate work there has its own protection, *Crafted On Purpose* in [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C.

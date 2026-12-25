@@ -23,7 +23,7 @@ Most broken RTL interfaces are left-to-right layouts with translated strings dro
 ## 2. Selective Icon Mirroring
 
 - **DO mirror icons representing spatial direction, sequence, or text flow:** back/forward arrows, breadcrumb and pagination chevrons, undo/redo, reply/forward arrows, send paper-planes, sidebar/drawer toggles, and indented list icons (`[dir="rtl"] .icon-directional { scale: -1 1; }`).
-- **Keep universal symbols unmirrored:** never mirror universal symbols, physical objects, or time/media transport: play/pause/scrub media controls (timeline playback stays universal unless explicitly localized), analog clock hands, checkmarks (`✓`), search magnifiers, microphones, weather glyphs, logos, or icons containing Latin characters.
+- **Never mirror** universal symbols, physical objects, or time/media transport: play/pause/scrub media controls (timeline playback stays universal unless explicitly localized), analog clock hands, checkmarks (`✓`), search magnifiers, microphones, weather glyphs, logos, or icons containing Latin characters.
 
 ---
 
@@ -58,7 +58,7 @@ Never let an Arabic or Hebrew interface fall back from `Sora` / `Outfit` to gene
 | **Literary, heritage, scripture** | `IBM Plex Sans Arabic` (UI chrome) | `Amiri` / `Noto Naskh Arabic` (`Amiri Quran` for mushaf text) | `Sora` |
 
 ### Five Non-Negotiable Typographic Overrides
-1. **Arabic `letter-spacing` Is Strictly `0` Everywhere:** Any positive or negative tracking (`-0.02em` on display headings or `+0.18em` on `.micro` labels) **tears cursive Arabic letter joins apart**! Override `:lang(ar), :lang(fa), :lang(ur), [dir="rtl"] { letter-spacing: 0 !important; }` across headings, buttons, and micro headers alike.
+1. **Arabic `letter-spacing` Is Strictly `0` Everywhere:** Any positive or negative tracking (`-0.02em` on display headings or `+0.18em` on `.micro` labels) **breaks the joins between Arabic letters**. Override `:lang(ar), :lang(fa), :lang(ur), [dir="rtl"] { letter-spacing: 0 !important; }` across headings, buttons, and micro headers alike.
 2. **No Casing Transforms:** Arabic and Hebrew have no uppercase/lowercase; `.micro` section labels establish hierarchy purely via size (`12px–13px`), `500–600` weight, and `--ink-muted` color.
 3. **No Italic (`font-style: normal`):** Arabic has no native italic; browser-slanted glyphs look broken. Use ink tone or `500–600` weight.
 4. **Larger Optical Size Floor:** Arabic x-height reads smaller than Latin at equal pixel size. Step body rows to **`15px–17px`** and never drop captions or chips below **`13px`**.

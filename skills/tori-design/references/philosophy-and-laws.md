@@ -4,7 +4,7 @@ An interface should feel like a calm instrument, never an administrative chore. 
 
 ## Contents
 
-1. Principles of Thinking (Before Touching Code)
+1. Principles of Thinking (Before Touching Code), with *Crafted On Purpose* in §1C
 2. Designing for Real Human Energy (Neurodivergent-First)
 3. The Priority Stack: Calm Before Power
 4. Prestige Atmospheric Fantasy: Without Cheapness or SaaS Sterility
@@ -51,8 +51,6 @@ Inspect the rendered screen visually before planning edits, then classify honest
 - **Push it further, never toward the middle.** A suggestion makes the element more itself. Picture both side by side: if yours is only safer, tidier or more standard, drop it.
 - **Not everything is crafted.** A framework default, a copied trend, or a look any product could wear has no intent to protect. A crafted part repeated on every row is noise. Usability, measured spacing and the app's motion limits hold for everyone.
 
----
-
 ### D. Less Is More: One Screen, One Purpose
 
 Restraint is the default, not a style. Removing is the first move; adding needs a reason the user would agree with.
@@ -61,7 +59,7 @@ Restraint is the default, not a style. Removing is the first move; adding needs 
 - **Important screens get exactly one purpose:** landing pages above all, then home/today views, each step of a primary flow, editors and focus modes. One headline, one focal point, one primary action.
 - **Hubs may hold several:** settings, account, a dashboard that links out, a help index. Each purpose sits in its own calm group (Gestalt region, generous gaps), none competing for the eye, and the page still reads as one place.
 - **Everything else earns its place or leaves.** Not every helpful thing belongs on the screen where it might help. Defer to Layer 2 (§5), move it to the screen whose purpose it serves, or drop it.
-- **Never overwhelming, never busy. Ever.** Not on a power-user screen, not with real data at full density, not in an error state. Density comes from calm rhythm and progressive layers, never from more on screen. The squint test: blur the screen; if more than one thing calls for attention, or it reads as noise, it fails.
+- **Never busy:** this holds on power-user screens, with real data at full density, and in error states. Density comes from calm rhythm and progressive layers, never from more on screen. The squint test: blur the screen; if more than one thing calls for attention, or it reads as noise, it fails.
 - **When in doubt, take it out.** A missing element can be added later on evidence; a busy screen teaches users to stop looking.
 
 ---
@@ -81,7 +79,7 @@ Most software assumes steady energy, tidy categories and patience for settings. 
 
 Never invert this sequence when resolving design or engineering trade-offs:
 
-$$\text{Clarity} \rightarrow \text{Calm} \rightarrow \text{Confidence} \rightarrow \text{Speed} \rightarrow \text{Power}$$
+**Clarity → Calm → Confidence → Speed → Power**
 
 1. **Clarity:** Where am I? What is happening right now? What is the single obvious action? How do I get out?
 2. **Calm:** Routine status recedes quietly; only genuine changes or active states carry luminous emphasis. Zero badge spam, pulsing chrome, or competing primary buttons.
@@ -97,7 +95,7 @@ Tori Design joins the **painterly light and open space (*ma*)** of Japanese anim
 
 | Channel This (Tori Prestige Craft) | Reject This (AI Slop & SaaS Monotony) |
 | --- | --- |
-| Temperature-tinted surfaces (`oklab` mixes), subtle overhead specular rims (`inset 0 1px 0`), and whisper-soft (`3%–12%`) directional horizon/alcove light washes. | Stark `#ffffff` / `#09090b` enterprise slabs, corporate `#3b82f6` buttons, OR vibecoded purple-to-pink surface gradients and neon outer glows. |
+| Temperature-tinted surfaces (`oklab` mixes), subtle overhead specular rims (`inset 0 1px 0`), and faint (`3%–12%`) directional horizon/alcove light washes. | Stark `#ffffff` / `#09090b` enterprise slabs, corporate `#3b82f6` buttons, OR vibecoded purple-to-pink surface gradients and neon outer glows. |
 | One or two bespoke focal moments (celestial arcs, tactile dials, clean data curves, painted world horizons) framed by quiet chrome. | Glossy 3D blobs, chrome liquid orbs, holographic brains, stock robots, or rainbow-bar widget clutter. |
 | Restrained micro-craft: crisp line glyphs, superellipse squircles, poised `Outfit` figures, and physical springs with mass. | Gaudy RPG bevels, gamer RGB borders, cartoon clutter, emoji-stuffed labels (`New ✨`, `Beta 🚀`), or bouncy overshoot on hover. |
 
@@ -119,7 +117,7 @@ Fewer visible controls must **never** mean fewer ways to act:
 
 ## 6. Agency, Forgiveness & Neutral State
 
-- **Reversible by default:** Prefer inline or toast **Undo** (`5–7s` window) over confirmation modals, and soft state transitions (archive, mute, snooze, dismiss with undo) over permanent destruction. Reserve blocking confirmation (`AlertDialog`) strictly for irreversible, high-consequence actions.
+- **Reversible by default:** Prefer inline or toast **Undo** (`7s`, [`primitives-and-enforcement.md`](./primitives-and-enforcement.md) §1G) over confirmation modals, and soft state transitions (archive, mute, snooze, dismiss with undo) over permanent destruction. Reserve blocking confirmation (`AlertDialog`) strictly for irreversible, high-consequence actions.
 - **Domain state is neutral, never punitive:**
   - Elapsed timers, offline connections, paused media, empty queues, or missed targets are **facts, not moral failures**; never paint routine domain states in alarmist error red (`--feedback-error` is reserved strictly for system/validation errors and destructive actions).
   - Never discard user input on validation, blur, or network failure; preserve drafts intact and offer a single clear recovery action (`Try again`, `Choose a place`).
@@ -138,7 +136,7 @@ Internal schemas, API providers, and state machines must never leak into user-fa
 - **Maintain one canonical glossary per product** (for example, *Place* instead of *GeolocationCoordinates*, *Queue* instead of *PendingJobBuffer*).
 - **State each fact once:** If the active tab, icon, or figure already establishes context, delete redundant uppercase kickers, repeated subtitles, and duplicate unit labels.
 - **Every element fights for its place:** For each element, ask what job it does that nothing else on screen already does. No job → delete it. Same job as another → merge them.
-- **Never invent features, metrics, or claims:** Build previews and copy strictly from real or plausible domain truths; look for proof of any quantitative marketing claim in the repo, and cut and list the ones without it.
+- **Never invent features, metrics, or claims:** how to check a claim and build preview data is in [`typography-and-copy.md`](./typography-and-copy.md) §5.
 
 ---
 
@@ -159,4 +157,4 @@ Whenever an interface includes generative or assistive AI:
 - **Engagement & monetization dark patterns:** Upsell nags, artificial item caps disguised as chrome, fake urgency timers, or locked `PRO` badges littered across core workflows.
 - **Celebration & gamification noise:** Confetti cannons, XP bars, sound fanfares on routine clicks, or shame-inducing streak/completion gauges.
 - **Forced onboarding walls:** Multi-step questionnaires blocking the user from touching a working product immediately.
-- **Template anonymity:** Shipping a screen where swapping the product name for a competitor's would still look right. Push the 5-line Direction until the screen could belong to **only** this product.
+- **Template anonymity:** Shipping a screen where swapping the product name for a competitor's would still look right. Push the Five-Line Direction until the screen could belong to **only** this product.

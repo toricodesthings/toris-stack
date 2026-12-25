@@ -18,7 +18,7 @@ Inspect every item below before sketching or writing option code (per `tori-desi
 | **Component catalogue** | `developer-docs/design/wireframes/app-kit/` catalogue page | Live visual reference of every primitive, shared component, and icon |
 | **Existing screens** | Real views in `src/` (and `developer-docs/design/*/final/`) | Shell chrome, header rhythm, spacing, and copy voice to stay consistent with |
 
-If an option needs a look or component absent from this inventory, add a variant or primitive in the **real frontend** (and register it on the kit catalogue) or use the nearest existing token and list the contract change you propose.
+A look or component missing from this inventory follows step 1 of [`wireframe-workflow.md`](./wireframe-workflow.md).
 
 ---
 

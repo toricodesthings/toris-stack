@@ -87,12 +87,12 @@ awk '/^## /{p=/^## [56]\./}p' "<tori-design>/references/tokens-surfaces-and-mate
 
 ## 2. Gate and Reply
 
-Run the scripts after every edit and paste their counts. Never judge by eye what they measure: symmetry, grid, near misses, radii, text sizes, touch targets, contrast and focus rings.
+Run the scripts after every edit and paste their counts. Never judge by eye what they measure, such as symmetry, radii, text sizes or contrast.
 
 - **Source gate:** `node <tori-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste `scan: N total, 0 HL`.
 - **Rendered gate (new or layout-changed screens and components):** `node <tori-review>/scripts/measure.mjs <url> --matrix --fail-on hl` exits `0` across desktop and phone, light and dark. Add `--compare-skeleton <loading-url>` when the screen has a skeleton. Paste the `matrix:` line. Its `--shot <file.png>` saves one desktop and one phone sheet in both themes, so never write a screenshot script; look at one pair before the edit and one after.
 - **Landing page:** `design-contract.md` lists it under `landing`; without that, pass `--landing <its files>` to `scan.mjs` and `--landing` to `measure.mjs`. Never on an app screen.
-- **Hard lines:** zero `[HL]` findings remain, or each one cites a declared deviation ID from `design-contract.md`, or sits on *Crafted On Purpose* styling (philosophy §1C) that was there before you or that the user asked for.
+- **Hard lines:** zero `[HL]` findings remain, or each one cites a declared deviation ID from `design-contract.md`, or is an `[HL 5]`, `6`, `8` or `9` on *Crafted On Purpose* styling (philosophy §1C) that predates you or that the user asked for. List each one, since the gate then still exits `2`.
 
 Fix a failing gate and run it again. A script that cannot run (no `playwright`, no browser, no running app) is reported as not checked, never as passed.
 

@@ -121,10 +121,10 @@ Each of these is a **Blocker**. It caps its dimension at **4** and blocks a **Sh
 ## 5. Verify Every Finding
 
 - Confirm each finding in the render **and** the code, with its measured number. Drop anything you can't point to.
-- **Protect what is deliberate, on every screen.** Read *Crafted On Purpose* in `<tori-design>/references/philosophy-and-laws.md` §1C before you write any finding that replaces, flattens, merges or removes styling. State the maker's intent in the finding, then the defect: a measured value, a usability break or a slop tell. "Decorative" and "not the standard recipe" are not defects.
+- **Protect what is deliberate, on every screen.** Read *Crafted On Purpose* in `<tori-design>/references/philosophy-and-laws.md` §1C before you write any finding that replaces, flattens, merges or removes styling. State the maker's intent in the finding, then the defect: a measured value or a usability break. A slop tell counts unless the element is crafted: you can state its intent, and no other product could wear it. "Decorative" and "not the standard recipe" are not defects.
 - **Taste hard lines yield to craft.** 5, 6, 8 and 9 never apply to a crafted element. Move its script flag to `Dismissed [HL]`, with its intent as the reason. 1 to 4, 7, 10 and 11 always apply: fix the flaw and keep the look.
 - Re-check every hard-line finding against its source rule. If project rules override it, downgrade it and say so.
-- Triage the whole target as in `rework.md` §1: **Heavy**, **Light polish** or **Already strong**. Already strong → say so and give at most 2–3 micro-refinements.
+- Triage the whole target as in `rework.md` §1: *Heavy Slop*, *Light Slop* or *Already Strong*. Already Strong → say so and give at most 2–3 micro-refinements.
 
 ---
 

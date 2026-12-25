@@ -6,7 +6,8 @@ Every screen is one composed room in the same world. Pick the archetype that mat
 
 ## 1. Universal Outer Shell Rhythm & Width Tiers
 
-In full-viewport applications, lock the outer shell to `height: 100svh; overflow: hidden;` ([`apple-shell-and-mobile.md`](./apple-shell-and-mobile.md) §5) (on marketing and editorial pages, let the document grow naturally to its content height) and scroll only the inner `.fade-scroll-y` canvas (`min-h-0 flex-1 overflow-y-auto overscroll-contain`), clearing compact floating docks via `padding-bottom: calc(6.5rem + env(safe-area-inset-bottom))`.
+- **Full-viewport apps:** lock the outer shell to `height: 100svh; overflow: hidden;` ([`apple-shell-and-mobile.md`](./apple-shell-and-mobile.md) §5) and scroll only the inner `.fade-scroll-y` canvas (`min-h-0 flex-1 overflow-y-auto overscroll-contain`). Clear a compact floating dock with `padding-bottom: calc(6.5rem + env(safe-area-inset-bottom))`.
+- **Marketing and editorial pages:** let the document grow to its content height.
 
 Never stretch prose or list rows edge-to-edge across ultrawide monitors; pick an explicit width tier:
 
@@ -50,21 +51,23 @@ Never stretch prose or list rows edge-to-edge across ultrawide monitors; pick an
 ### Archetype 5: Temporal Schedule, Timeline & Matrix
 *Job: Map events or recurring states across time with direct manipulation.*
 - **Size-Container Event Blocks:** Set `container-type: size` on timeline/calendar blocks and adapt purely via `@container` (`< 55px`: color marker only; `56px–95px`: 1-line title; `96px–149px`: title + tabular start time; `≥ 150px`: full time range, stacking to 2 lines when `≥ 40px` tall).
-- **Phone Recomposition & Roving Matrices:** Replace cramped 7-column phone week grids with `Day` (date strip + vertical agenda) ↔ `Month` ↔ `Year`. Keep matrix/grid rows in a **stable sort order** (never re-sort dynamically on toggle!) with a single roving `tabindex` stop (`Arrow` keys navigate cells, `Space` toggles) and non-punitive framing.
+- **Phone Recomposition & Roving Matrices:** Replace cramped 7-column phone week grids with `Day` (date strip + vertical agenda) ↔ `Month` ↔ `Year`. Keep matrix/grid rows in a **stable sort order** (never re-sort on toggle) with a single roving `tabindex` stop (`Arrow` keys navigate cells, `Space` toggles) and non-punitive framing.
 
 ### Archetype 6: Guided Flow & Multi-Step Wizard
 *Job: Lead a user through setup, checkout, or periodic review one calm decision at a time.*
 - **Flow (`narrow`):** Atmospheric intro card → quiet step progress indicator → single-question canvas with directional slide/fade transitions → contextual `.layer-floating-bar` batch bar when multi-selecting → calm completion summary with one `.lit` action forward.
 
 ### Archetype 7: Editorial Landing, Scene Heroes & Documentation
-**Landing pages are the one exception:** [`landing-pages.md`](./landing-pages.md) defines them and wins there. Everywhere else this file applies in full.
-*Job: Tell a product's story with unmistakable identity, or present long-form docs with effortless clarity.*
+*Job: Tell a product's story with an identity only it could have, or present long-form docs clearly.*
+
+**On a landing page, [`landing-pages.md`](./landing-pages.md) defines the look and motion and wins wherever it disagrees with this file;** this archetype gives the structure. Documentation, changelog and legal pages follow the app rules in full.
+
 - **Hero Composition (three valid structures, never generic centered slop):**
   1. **World Scene Hero (Strongest):** One full-bleed painted/rendered horizon scene from the product's world fills the viewport; the subject anchors one side while the headline, subhead (`≤ 36rem`), and actions sit on **calm open sky/space** at optical upper-center, with the **real product preview** rising from the bottom edge to invite scrolling.
   2. **Asymmetric Split Hero:** Copy block vertically centered against **one solid product visual** given `≥ 50%` width (shorten tall visuals rather than pushing copy down; avoid scattered floating micro-cards).
   3. **Product-Stage Hero:** Short centered headline + actions above a wide, interactive or code-built product stage. *(Reserve visual-free centered stacks strictly for brief announcements.)*
 - **One Purpose, Top to Bottom:** A landing page has one purpose: one promise, one audience, one action (`Download`, `Start free`). Every chapter below the hero supports that one action; anything that doesn't (a second product, a newsletter, a feature catalogue) goes to its own page. Fewer, stronger chapters beat a long scroll of equal sections.
-- **Hero & Nav Restraint:** Quiet top nav (logo + links + quiet `Log in` text link + **one** button; collapses to one menu button on mobile). Inside the hero: **one** primary `.accent-fill` CTA and **at most one** secondary button, zero pill badges (`✨ Introducing 2.0`) above the `<h1>` and zero avatar/star clutter stacked under the buttons. Compose `100svh` with no dead empty band.
+- **Hero & Nav Restraint:** Short top nav (logo + links + `Log in` text link + **one** button; collapses to one menu button on mobile). Inside the hero: **one** primary CTA (`.accent-fill`, or the landing page's own button) and **at most one** secondary button, zero pill badges (`✨ Introducing 2.0`) above the `<h1>` and zero avatar/star clutter stacked under the buttons. Compose `100svh` with no dead empty band.
 - **Mobile Hero Simplification:** Stack in reading order (visual after actions) and **simplify** dense product previews (fewer rows/columns, no text under the `size.text-below-floor` floor) instead of scaling a desktop UI down into illegible micro-text.
 - **Narrative Chapters & Structured Docs:** Apply `content-visibility: auto` + `contain-intrinsic-size` to below-the-fold chapters. On documentation, changelog, and legal pages (`wide` tier), render an atmospheric masthead (`Updated <Date> · <N> min read`), desktop sticky `tabular-nums` TOC (`01`, `02`; mobile `<details>` drawer), and an `"In short"` `.surface-card` summary before detailed sections.
 
