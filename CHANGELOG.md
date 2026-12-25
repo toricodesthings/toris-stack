@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-25
+
 ### Added
 
 - Landing pages, and only they, get their own design rules: a staged opening, living scenery, ornate frames and buttons.
