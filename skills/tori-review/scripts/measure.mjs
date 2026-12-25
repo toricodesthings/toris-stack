@@ -2,7 +2,9 @@
 // usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix]
 //        [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20]
 //        [--isolate] [--no-tab] [--compare-skeleton <loading url or file>]
-//        [--contract <file>] [--slow] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]
+//        [--contract <file>] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]
+// --landing says this URL is a landing page, dropping the rules it replaces (tori-design/rules.md, Landing pages).
+// A contract's `landing` routes do the same with no flag, and refuse any other route.
 // --slow loads cold on Slow 4G (4x CPU on touch views) and lifts both before interacting.
 // Without --click, triggers are discovered from ARIA and HTML semantics (menus, dialogs, tabs, <details>), never arbitrary buttons.
 // --matrix runs 1440x900 and 390x844 touch, each light and dark, in one browser. A finding an earlier view printed is only counted.
@@ -15,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { launchBrowser, parsePositiveInt } from "../../tori-design/scripts/browser.mjs";
 import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
 import { HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
-import { RULES, idOf, printGroupedFindings, suppressDeviations, thresholds } from "./rules.mjs";
+import { LANDING, RULES, idOf, printGroupedFindings, printSuppressed, suppress, thresholds } from "./rules.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const probe = readFileSync(join(here, "probe.js"), "utf8");
@@ -26,9 +28,9 @@ if (args.includes("--probe")) {
   process.exit(0);
 }
 
-const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>] [--slow] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]";
+const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]";
 const opt = { width: 1440, height: 900, click: [], hover: [], failOn: "none", maxTriggers: 20 };
-const FLAGS = ["touch", "dark", "light", "no-tab", "rtl", "matrix", "no-discover", "isolate", "slow"];
+const FLAGS = ["touch", "dark", "light", "no-tab", "rtl", "matrix", "no-discover", "isolate", "slow", "landing"];
 const positionals = [];
 const fail = (message) => { console.error(`${message}\n${usage}`); process.exit(1); };
 for (let i = 0; i < args.length; i++) {
@@ -68,6 +70,10 @@ const target = toUrl(url);
 const isolate = opt.isolate || target.startsWith("file:"); // a local file reloads fast; a live app reloads only when it navigated
 const contractPath = opt.contract ?? (isFile ? findContract(resolve(url, "..")) : null) ?? findContract(".");
 const contract = contractPath ? parseContract(contractPath) : null;
+const route = isFile ? null : new URL(target).pathname.replace(/(.)\/$/, "$1");
+const listed = route !== null && !!contract?.landing?.routes.includes(route);
+if (opt.landing && route !== null && contract?.landing && !listed) fail(`--landing: ${route} is not listed under \`landing\` in design-contract.md, so the app rules apply`);
+const onLanding = opt.landing || listed;
 const scheme = opt.dark ? "dark" : opt.light ? "light" : "no-preference";
 const RUNS = opt.matrix
   ? [[1440, 900, false, "light"], [1440, 900, false, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"]].map(([width, height, touch, s]) => ({ width, height, touch, scheme: s }))
@@ -260,7 +266,8 @@ async function measure(browser, cfg) {
   await context.close();
   if (contract) for (const p of validateContract(contract)) report.findings.push({ dim: 3, hl: null, check: "invalid", where: `${relative(process.cwd(), contract.path)} · ${p.field}`, detail: p.message });
   for (const f of report.findings) f.id = idOf(f.check);
-  report.suppressed = [...suppressDeviations(report.findings, contract)];
+  report.suppressed = [...suppress(report.findings, contract?.deviations)];
+  report.landing = [...suppress(report.findings, onLanding && LANDING)];
   return report;
 }
 
@@ -282,7 +289,7 @@ function print(report) {
   const { meta, stats, findings, run } = report;
   console.log(`Tori measure · ${meta.url} · ${meta.viewport}${meta.touch ? " touch" : ""}${run.scheme !== "no-preference" ? ` ${run.scheme}` : ""} · ${meta.elements} elements · root scale ${meta.rootScale}`);
   if (contract) console.log(`contract: ${relative(process.cwd(), contract.path)}`);
-  for (const [id, [reason, n]] of report.suppressed) console.log(`suppressed by contract deviation: ${id} x${n} (${reason})`);
+  printSuppressed(report.suppressed, report.landing);
   console.log(`text sizes: ${Object.entries(stats.textSizes).sort((a, b) => a[0] - b[0]).map(([k, v]) => `${k}px x${v}`).join(", ")}`);
   console.log(`fonts: ${Object.entries(stats.fonts).map(([k, v]) => `${k} x${v}`).join(", ")}`);
   console.log(`alignment lines: ${stats.alignmentLines.length} start edges at ${stats.alignmentLines.slice(0, 16).join(", ")}px${stats.alignmentLines.length > 16 ? ", ..." : ""}`);

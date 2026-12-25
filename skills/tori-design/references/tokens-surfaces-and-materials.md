@@ -43,7 +43,7 @@ Glow, `inset 0 1px 0` sheen and catchlights, directional washes, and live conten
 ### D. Harmony
 - Every hue on screen traces to one of three sources: the **world base**, the **one accent**, or **live content**.
 - Content hues (weather, finance deltas, covers) are toned in `oklab` to sit inside the world's lightness band.
-- **Light-mode pigment darkening for WCAG AA (`≥ 4.5:1`):** pastels that sing on dark (`#ffc98a` lantern, `#7eb8d4` moonlit) wash out on light grounds. Remap to rich earth/jewel pigments (`#964200` burnt amber, `#00637d` deep ocean, `#00692e` forest) with light `--accent-ink`.
+- **Light-mode pigment darkening for WCAG AA (`≥ 4.5:1`):** pastels that glow on dark (`#ffc98a` lantern, `#7eb8d4` moonlit) wash out on light grounds. Remap to rich earth/jewel pigments (`#964200` burnt amber, `#00637d` deep ocean, `#00692e` forest) with light `--accent-ink`.
 
 ### E. Banned
 - **Lightless flat grey:** a surface with no catchlight, no glow, no wash and no depth. (Hueless is fine; lightless is not.)
@@ -51,7 +51,7 @@ Glow, `inset 0 1px 0` sheen and catchlights, directional washes, and live conten
 
 ### F. Adaptive Translucent / Desktop Overlay Mode (Islands, HUDs & Mica Shells)
 Desktop companions, floating islands, menubar popovers and translucent widgets sit directly over OS Mica, Acrylic or arbitrary wallpapers (`html, body { background: transparent; }`):
-- **Clear glass derived from the chosen world:** `--glass-fill` is the world's dark/light base at roughly `70%–90%` in `oklab`, paired with an inner radial `--glass-glow` that adopts the warmth of what is live (album cover wash, solar hour, weather sky, or companion light) while keeping text contrast rock-solid over any wallpaper.
+- **Clear glass derived from the chosen world:** `--glass-fill` is the world's dark/light base at roughly `70%–90%` in `oklab`, paired with an inner radial `--glass-glow` that adopts the warmth of what is live (album cover wash, solar hour, weather sky, or companion light) while text keeps its contrast over any wallpaper.
 
 ### G. Semantic Accent Discipline & Restraint
 - Components reference **only** semantic tokens (`--accent-primary`, `--accent-ink` / `--primary-foreground`, `--accent-primary-soft`, `--accent-secondary`), never raw pigment variables, enabling `[data-palette]` or dynamic media/seasonal shifts with zero component edits.
@@ -64,7 +64,7 @@ Desktop companions, floating islands, menubar popovers and translucent widgets s
 
 - **Full-Viewport Sanctuary Ground (`.bg-sanctuary`):** Layer 2–3 ultra-low-opacity (`3%–6%`) asymmetric radial washes (`8% 0%` secondary cool light, `92% 8%` primary warm light, `50% 100%` horizon glow) over a `175deg` `--ground-deep` → `--ground-void` base.
 - **Directional Alcove & Stage Washes:** Inside focal cards, stages, or active instruments (like a running timer or live weather alcove), cast a single restrained directional radial wash (`88% 95% at 22% 50%` or `78% 50%`, `10%–12%` `oklab` mix easing to `transparent` by `73%`, §4A) anchored behind the dial/medallion side, never a centered neon blob behind body copy.
-- **Restrained Celestial Micro-Details:** Reserve 4-point star crests, `7px` rotated diamond gems, or hover-only micro-embers strictly for editorial mastheads or focal crests, never inside dense navigation, tables, or working lists.
+- **Restrained Celestial Micro-Details:** 4-point star crests, `7px` rotated diamond gems and hover-only micro-embers belong in editorial mastheads, focal crests and main buttons that are *Crafted On Purpose* (philosophy §1C), never inside dense navigation, tables, or working lists.
 
 ---
 
@@ -81,11 +81,11 @@ Every container sits on **one** explicit rung from ground to floating overlay:
 | 4 | `.surface-item` / `.orb` | Nested tiles, `<kbd>` keycaps, icon medallions (`7%–40%` raised/ink mix). |
 | 5 | `.surface-row` | Interactive list/table/lap rows (`8%` mix → `16%` on hover, stateful `--row-wash` overlay, never hardcode `background-color` per state). |
 | 6 | `.surface-control` | Neutral buttons, chips, segmented tracks (`item` / `35%` mix + `inset 0 1px 0` `8%` white catchlight + `6%–8%` ink hover lift). |
-| 7 | `.surface-dialog` / `.surface-floating` | Modals, popovers, menus, tooltips, toasts (`64%–80%` raised mix, `blur(12px–20px) saturate(≤1.4)`, `inset 0 1px 0` catchlight, deep ambient shadow). Mounted only while open, never inside another blur, opaque fallback under reduced transparency. Each blurred layer is a GPU pass on every frame it changes. |
+| 7 | `.surface-dialog` / `.surface-floating` | Modals, popovers, menus, tooltips, toasts (`64%–80%` raised mix, `blur(12px–20px) saturate(≤1.4)`, `inset 0 1px 0` catchlight, deep ambient shadow). Mounted only while open, because each blurred layer is a GPU pass on every frame it changes. |
 
-**Hover Must Read (from Mistwood):** A hovered surface at least **doubles** its resting fill alpha (`5.5%` → `12%` white) **and** gains or strengthens a `1px` inset ring (`9%` → `22%`). A `2%` tint shift alone is invisible on glass and over a busy ground. Keep both as tokens (`--hover-fill`, `--hover-ring`) so every control and row hovers the same way.
+**Hover Must Read (from Mistwood):** A hovered surface at least **doubles** its resting fill alpha (`5.5%` → `12%` white) **and** gains or strengthens a `1px` inset ring (`9%` → `22%`). A `2%` tint shift alone is invisible on glass and over a busy ground. `surface.hover-faint` fires only when both are missing, so passing it is not enough. Keep both as tokens (`--hover-fill`, `--hover-ring`) so every control and row hovers the same way.
 
-**Wallpaper / Photo Contrast Boost (`[data-bg-image="on"]`):** Globally step up `--card-tint`, `--item-tint`, `--row-tint`, `--control-tint`, and `--floating-tint` on `:root[data-bg-image="on"]` so every rung stays effortlessly legible without per-component overrides.
+**Wallpaper / Photo Contrast Boost (`[data-bg-image="on"]`):** Globally step up `--card-tint`, `--item-tint`, `--row-tint`, `--control-tint`, and `--floating-tint` on `:root[data-bg-image="on"]` so every rung stays legible without per-component overrides.
 
 ---
 
@@ -102,7 +102,11 @@ Light falls gently from above:
 Standard `border-image` breaks `border-radius`. Render diagonal refractive rims (`160deg`: `38%` white top-left → `6%` mid → `transparent` → `14%` bottom-right, each span eased per §4A) on `::before` (`inset: 0; padding: 1px; border-radius: inherit; pointer-events: none`) masked with `-webkit-mask-composite: xor; mask-composite: exclude`.
 
 ### C. Lit Interactive Fills (`.accent-fill` / `.lit`) versus Flat Passive Metadata
-- **Primary interactive controls** (primary CTA, play/start button, active toggle thumb track, confirm checkmark) wear `.accent-fill` / `.lit`: a `180deg` `oklab` gradient (`14%–16%` white-lifted top → pure `--accent-primary` at `58%` → `6%` black-shaded base, both spans eased per §4A), `inset 0 1px 0 rgb(255 255 255 / 0.28–0.40)` top specular highlight, `inset 0 -1px 0 rgb(0 0 0 / 0.12)` bottom lip, and `0 6px 18px -6px` tone-tinted shadow (`filter: brightness(1.07)` or `--fill-lift: 20%` on `:hover`).
+- **Primary interactive controls** (primary CTA, play/start button, active toggle thumb track, confirm checkmark) wear `.accent-fill` / `.lit` by default. A control that is *Crafted On Purpose* (philosophy §1C) keeps its own material. The default recipe:
+  - **Fill:** a `180deg` `oklab` gradient, `14%–16%` white-lifted top → pure `--accent-primary` at `58%` → `6%` black-shaded base, both spans eased per §4A.
+  - **Edges:** `inset 0 1px 0 rgb(255 255 255 / 0.28–0.40)` top specular highlight and `inset 0 -1px 0 rgb(0 0 0 / 0.12)` bottom lip.
+  - **Shadow:** `0 6px 18px -6px`, tone-tinted.
+  - **Hover:** `filter: brightness(1.07)` or `--fill-lift: 20%`.
 - **Passive elements** (counts, category dots, status tags, keyboard `<kbd>` caps) stay **flat** on `.surface-item` with zero drop shadow or bevel so passive metadata never impersonates a button.
 
 ### D. Backdrop-Filter Discipline
@@ -116,7 +120,7 @@ Standard `border-image` breaks `border-radius`. Render diagonal refractive rims 
 
 ## 5. The `4px` Spatial Grid, Gestalt Perception & Columnar Alignment
 
-Spacing is the first pass of every layout and audit because typography, color, and density read completely differently once rhythm and alignment lock into place:
+Spacing is the first pass of every layout and audit, because type, color and density read differently once rhythm and alignment are right:
 
 1. **The `4px` Scale:** Margins, paddings, gaps, and fixed heights snap to multiples of `4px` (`4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128`: intermediate multiples like `28px` or `104px` are valid). `2px` micro-steps are allowed **only** inside compact controls/chips or to optically center an element. Delete arbitrary one-offs (`mt-[13px]`, `py-[11px]`, `ml-[7px]`).
 2. **Equal Role = Equal Size:** Every sibling row in a list shares one height and one gap; every sibling card or alcove in a row shares one height and padding.
@@ -159,7 +163,7 @@ Cue strength when they conflict: **connectedness > common region > proximity > s
 Apply progressive `corner-shape: superellipse(1.3)` inside `@supports (corner-shape: squircle)` on all rounded rectangular surfaces (`corner-shape: inherit` on `::before`/`::after`), while keeping `9999px` capsules, orbs, and circular dials `corner-shape: round`. On phone (`ShellMode` `phone`), plain round corners are accepted on rectangles too; concentric radii still apply.
 
 **Concentric nested radii are mandatory**, in every app, on every nested element (card → row, menu → item, track → glider, island → tile):
-$$R_{\text{inner}} = \max\big(R_{\text{outer}} - (\text{padding} + \text{border}),\ R_{\text{outer}} / 2\big)$$
+`inner = max(outer − (padding + border), outer / 2)`
 
 1. **Inner = Outer − padding.** The child's corner shares the parent's centre of curvature.
 2. **Count the border.** A `1px` rim is part of the gap: `24px` outer, `8px` padding, `1px` border → `15px` inner.
@@ -169,8 +173,8 @@ $$R_{\text{inner}} = \max\big(R_{\text{outer}} - (\text{padding} + \text{border}
 | --- | --- | --- |
 | **Island / Sheet / Dialog** | `24px` – `32px` | Desktop dialogs (`28px`), bottom sheets (`rounded-t-[28px]`), focal composers, morphing island shells. |
 | **Alcove / Feature Card** | `20px` – `26px` | Instrument alcoves (`22px`), rich standalone cards (`24px–26px`; steps to `18px` in compact density). |
-| **Panel / Container / Tile** | `14px` – `18px` | Popovers, toasts (`16px–20px`), forecast day tiles (`18px`), grouped rows (`14px`), segmented outer tracks. |
-| **Control / Menu** | `10px` – `12px` | Inputs, standard rectangular controls, floating menus (`12px` outer with `4px` padding → `8px` inner menu item). |
+| **Panel / Container / Tile** | `14px` – `18px` | Toasts (`16px–20px`), forecast day tiles (`18px`), grouped rows (`14px`), segmented outer tracks. |
+| **Control / Menu** | `10px` – `12px` | Inputs, standard rectangular controls, floating menus and popovers (`12px` outer with `4px` padding → `8px` inner menu item). Buttons take theirs from their size ([`primitives-and-enforcement.md`](./primitives-and-enforcement.md) §1A). |
 | **Keycap / Micro Tag** | `6px` – `8px` | `<kbd>` shortcut keycaps (`7px`), compact inner cells, inline code tags (never `< 4px`). |
 | **Capsule / Orb** | `9999px` | Tactile pill buttons, floating docks, circular icon orbs/medallions, toggles, segmented active gliders. |
 

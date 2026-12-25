@@ -2,6 +2,8 @@
 
 How to rework or build a screen: triage, laws, the ordered passes, and the eyes-only checklist. Read it whole for a rework, a new screen or a whole-screen polish. A single-control fix does not need it.
 
+**Landing pages are the one exception:** [`landing-pages.md`](./landing-pages.md) defines them and wins there. Everywhere else this file applies in full.
+
 ## Contents
 
 1. Before Designing or Reworking a Screen
@@ -14,7 +16,7 @@ How to rework or build a screen: triage, laws, the ordered passes, and the eyes-
 ## 1. Before Designing or Reworking a Screen
 
 1. **Look first:** render the screen or open a live screenshot. Never judge from source text alone.
-2. **Triage:** call the screen *Heavy Slop*, *Light Slop* or *Already Strong* per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C, then choose how much to change.
+2. **Triage:** call the screen *Heavy Slop*, *Light Slop* or *Already Strong* per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C, then choose how much to change. An element that is *Crafted On Purpose* (same section) stays, whatever the screen gets: no pass below may flatten it.
 3. **Write the Five-Line Direction:** Product, Character, World, Moments and Signature, per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1B.
 
 ---
@@ -55,7 +57,7 @@ Work **in this order**, because each pass depends on the one before it. New or r
    - Keep `--accent-primary` for the primary action and live focus.
    - Ease every gradient, keep each in one hue, and tint each shadow with the hue of the ground under it. Remove neon glows.
 5. **Pass 3: Icons**
-   - Replace every UI emoji and `✨` badge with a Lucide icon: `16–18px`, one explicit `1.5–1.8` stroke, ink color, fixed box.
+   - Replace every UI emoji and `✨` badge with a Lucide icon: `16px` or `18px`, one explicit `1.5–1.8` stroke, ink color, fixed box.
    - Pair icons with labels by default, and delete icons that add nothing.
 6. **Pass 4: Copy & Plausible Data** (before type, because text length decides scale)
    - Write headlines in plain domain nouns. Remove `!`, trailing periods, greetings and hype words.
@@ -81,7 +83,7 @@ Present before-and-after findings in one **`Before` | `After` | `Rule / Why`** t
 ---
 
 ## 4. Judgment Checklist (Eyes Only)
-- [ ] **Wonder & Harmony:** the screen feels like a place, with its own light and one focal moment. Nothing looks borrowed from another app.
+- [ ] **Wonder & Harmony:** the screen feels like a place, with its own light and one or two focal moments. Nothing looks borrowed from another app.
 - [ ] **Swap Test:** with a competitor's name on it, the screen would look wrong. If it still fits, sharpen the copy, world, focal moment and signature detail.
 - [ ] **Tori Look Kept:** the world follows `tokens-surfaces-and-materials.md` §1, lit by catchlights, glow and live content. It is neither neon slop nor flat grey.
 - [ ] **One Striking Accent:** one primary accent across the app, clearly above the ground. Supporting hues each have a named job, with at most one rare moment light.

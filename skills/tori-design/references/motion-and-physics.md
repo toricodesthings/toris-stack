@@ -2,6 +2,8 @@
 
 Motion shows mass, where something came from, and that a touch landed. It never loops for attention, bounces on hover, or delays input.
 
+**Landing pages are the one exception:** [`landing-pages.md`](./landing-pages.md) defines them and wins there. Everywhere else this file applies in full.
+
 ## Contents
 
 1. The Animation Decision Gate & Slop Bans
@@ -21,7 +23,7 @@ Pass every candidate animation through this frequency filter before writing a si
 | Interaction Frequency | Rule |
 | --- | --- |
 | **100+ times/day** (keyboard shortcuts, command palette open, roving arrow-key focus, typing) | **Zero animation (`0ms`).** Animating keyboard-driven focus or switching makes an instrument feel laggy. |
-| **Dozens of times/day** (press states, hover highlights, toggles, gliders, menus, inline reveals) | **Crisp & sub-200ms (`80ms–200ms`).** Instant launch (`--ease-out-expo` or `--spring-snap`), zero hover overshoot. |
+| **Dozens of times/day** (press states, hover highlights, toggles, gliders, menus, inline reveals) | **Crisp & sub-200ms (`80ms–200ms`).** Instant launch (`--ease-out-expo`, or `--spring-snap`, whose `400ms` token is 99% settled by `200ms`), zero hover overshoot. |
 | **Occasional spatial transitions** (island unfold/fold, sheets, side panels, column swipes, toasts) | **Physical & interruptible (`200ms–450ms`).** Damped springs with real mass; exits finish faster than entrances. |
 | **Ambient / Environmental** (precipitation drift, sky light, active progress sheen, companion blink) | **Calm, compositor-only, tied to live state, paused automatically when hidden/stale, disabled under reduced motion.** |
 
@@ -29,12 +31,12 @@ Pass every candidate animation through this frequency filter before writing a si
 
 ### Motion Coverage & The One-Owner Rule
 - **Almost everything moves.** Every element that enters or leaves, changes state, value or selection, responds to hover, press or pointer focus, or expands, collapses or travels gets a motion response sized by the gate above. A state that snaps with no motion reads as broken. Exempt: `100+/day` keyboard actions (`0ms` above), typing, and static text that never changes.
-- **Each transition animates once, at its owner.** A sliding menu slides; its items ride along inside it. A sheet rises; its rows do not also fade in. A child animates only when it changes on its own (its own hover or press). The single page-load entrance may stagger up to `6` independent siblings; never stagger the children of a container that is already animating.
+- **Each transition animates once, at its owner.** A sliding menu slides; its items ride along inside it. A sheet rises; its rows do not also fade in. A child animates only when it changes on its own (its own hover or press). Only the page-load entrance below staggers, and never the children of a container that is already animating.
 
 ### Hard Motion Bans (AI Slop Tells)
 - **No gratuitous infinite loops:** Ban `animate-pulse`, `animate-ping`, breathing neon glows, shimmering headings, floating/bobbing cards, and scroll-jacking parallax on static content. (A live status dot or active weather sky may move subtly **only** while genuinely live, freezing immediately when paused or stale.)
-- **No `hover:scale` card jumps or bouncy UI:** Hovering a card or row shifts surface tint or specular rim (`140ms`), never scales cards up across neighbors or wobbles with undamped springs.
-- **No multi-directional load circus:** At most **one** calm entrance on initial page load (`6px–12px` rise + fade over `300ms–450ms`, `40ms–60ms` stagger across `≤ 6` items), never cards flying in from four directions.
+- **No `hover:scale` card jumps or bouncy UI:** Hovering a card or row shifts its surface tint and rim (`140ms`, tokens §3), never scales cards up across neighbors or wobbles with undamped springs.
+- **One calm entrance:** At most **one** on initial page load (`6px–12px` rise + fade over `300ms–450ms`, `40ms–60ms` stagger across `≤ 6` independent siblings), never cards flying in from several directions.
 - **No split units (common fate):** Shared motion reads as shared identity. Parts of one unit (a card's image, title and action; an island and its contents) move on one spring and one origin; unrelated elements never animate in lockstep.
 - **Never start from `scale(0)`:** Nothing physical materializes from zero volume (`scale: 0.95–0.96` minimum).
 - **Never lock input:** every transition stays clickable and interruptible mid-flight. State changes on the click, not when the animation ends. An opening overlay that is closed turns around from where it is (`motion.restarts`), so no `@keyframes` moves an overlay the user can reverse; `.morph-surface`, at `140ms`, is the one exception.
@@ -95,13 +97,13 @@ A desktop mouse is a `1px` cursor that leaves the button visible; a human thumb 
 
 - **Unified `Reveal`:** Animate inline accordions and trays smoothly (`height: 0 <-> auto` or `grid-template-rows: 0fr <-> 1fr` + `opacity: 0 <-> 1` over `200ms var(--ease-out-expo)`, `overflow: hidden`). For OS windows that resize to fit morphing glass (such as desktop islands), expand the host window *before* unfolding and shrink it *after* the fold spring settles so glass edges never clip.
 - **Big Moves Stay Gentle:** ease a theme switch as a `200ms` colour fade, and fade a large surface out and back in when it changes place instead of flying it across the screen.
-- **Mobile Push Transitions:** On coarse touch hierarchical drill-downs, slide the incoming view `translate: 100% 0 -> 0` (`280ms var(--ease-sheet)`) while parallaxing the outgoing view `translate: -30% 0` (`brightness(0.8)`), keeping persistent bottom chrome rock-steady via `view-transition-name: dock`.
+- **Mobile Push Transitions:** On coarse touch hierarchical drill-downs, slide the incoming view `translate: 100% 0 -> 0` (`280ms var(--ease-sheet)`) while parallaxing the outgoing view `translate: -30% 0` (`brightness(0.8)`), keeping persistent bottom chrome still via `view-transition-name: dock`.
 
 ---
 
 ## 5. Compositor Discipline & Lifecycle Hygiene
 
-1. **Compositor-Only Frame Loops:** Continuous or gesture-driven animations touch **only** `transform` (`translate`, `scale`, `rotate`), `opacity`, or `clip-path`, **never** `width`, `height`, `top`, `left`, `margin`, or per-frame `backdrop-filter` / `blur()`. The one exception is an island's outer shell (`.island`), whose morph is the design.
+1. **Compositor-Only Frame Loops:** Continuous or gesture-driven animations touch **only** `transform` (`translate`, `scale`, `rotate`), `opacity`, or `clip-path`, **never** `width`, `height`, `top`, `left`, `margin`, or per-frame `backdrop-filter` / `blur()`. Two exceptions: an island's outer shell (`.island`), whose morph is the design, and the `width` of an absolutely positioned glider or dock lens as it settles on its item, which moves nothing around it.
 2. **The `<svg>` Wrapper Rule:** Browsers often repaint `<svg>` transform animations on CPU. Wrap moving SVGs inside a plain `<div>` and animate `translate`/`scale`/`opacity` on the wrapper; bake static SVG glow filters once rather than animating filter primitives.
 3. **Leaf-Direct Style Writes:** Never update `--drag-y` or `--cursor-x` per frame on a high-level container (which invalidates styles across the entire subtree). Write `el.style.translate` / `el.style.transform` directly on the leaf element.
 4. **Scroll-Driven Edge Masks (`.fade-scroll-y`):** Feather top/bottom scroll edges via CSS `animation-timeline: scroll(self block)` + `@property` mask stops instead of main-thread scroll listeners or hard `1px` borders.

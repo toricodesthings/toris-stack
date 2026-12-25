@@ -31,7 +31,7 @@ export function getShellMode(width: number, isTouch: boolean): ShellMode {
 ```
 
 - **Mouse users keep desktop precision down to `768px`** (`laptop` mode preserves hover tooltips, popovers, dense `32px–36px` navigation rows, and context menus in split-screen desktop windows).
-- **Real Desktop Proportions:** Full-viewport apps fill the viewport cleanly (`240px–280px` left sidebar + fluid canvas capped at `1440px–1600px`, `24px–32px` page gutters). **Never** shrink a desktop app into a cramped narrow centered column; if rendered inside a marketing preview frame, keep window chrome explicit and preserve real desktop proportions inside.
+- **Real Desktop Proportions:** Full-viewport apps fill the viewport cleanly (`240px–280px` left sidebar + fluid canvas capped at `1440px–1600px`, `24px–32px` page gutters). **Never** shrink a desktop app into a narrow centered column. Inside a marketing preview frame, keep the window chrome and the real desktop proportions.
 - **State Continuity Across Resizes:** Branch shell chrome on `ShellMode` (`data-shell` on `<html>`), never scattering structural `sm:`/`md:` hides that unmount active inputs or lose scroll position.
 
 ### Desktop versus Compact Touch Recomposition
@@ -39,7 +39,7 @@ export function getShellMode(width: number, isTouch: boolean): ShellMode {
 | Architectural Slot | Desktop (`wide` / `laptop`) | Compact Touch (`tablet` / `phone`) |
 | --- | --- | --- |
 | **Primary Navigation** | Left `Sidebar` (`240px–280px`, dense `32px–36px` rows with `2px–4px` gap owned by the rows via `.nav-list`, section headers `24px` above / `8px` below; collapsible to an icon rail on `laptop`). | Floating `.glass .glass-edge` capsule **Bottom Dock** (`FloatingDock`) above the home indicator + hub route for secondary destinations. |
-| **View Header** | `56px–72px` (`3.5rem–4.5rem`) bar, `20px` `Outfit` title + `·` inline metadata left, compact controls right. | `safe-header-top`, `min-h-[52px]`, `< Back` or micro context eyebrow above **`22px` `Outfit` title**, circular `.glass` icon buttons right (§6). |
+| **View Header** | `56px–72px` (`3.5rem–4.5rem`) bar, `20px` `Outfit` title + `·` inline metadata left, compact controls right. | `safe-header-top`, `min-h-[52px]`, `<` or a `.micro` context eyebrow above **`22px` `Outfit` title**, circular `.glass` icon buttons right (§6). |
 | **Primary Action** | Header button, inline composer, or keyboard shortcut. | Optional bottom-right `.accent-fill` action orb (`bottom: calc(6.5rem + env(safe-area-inset-bottom))`) or the header's one prominent action (§6). |
 | **Detail / Inspector** | Resizable right split rail (`320px–420px`) on `wide`, or slide-over panel on `laptop`. | Touch-draggable bottom `Sheet` (`rounded-t-[28px]`, `min(92dvh, 50rem)`). |
 | **Row / Item Actions** | Right-click `ContextMenu` + hover controls. | Directional row swipe + tap-to-open sheet + `⋮` morph menu (suppress long-press menus where they fight scroll/drag). |
@@ -64,7 +64,7 @@ When building a desktop island, menubar utility, floating media/timer companion,
 
 On compact touch viewports (and inside `Segmented` switchers anywhere), primary selection uses a **floating refractive capsule** rather than an edge-to-edge opaque tab strip:
 
-- **Dock Geometry:** `max-w-sm`, `rounded-full`, `p-1.5`, `.glass .glass-edge`, `padding-bottom: max(0.875rem, env(safe-area-inset-bottom))`, housing `3–5` primary destinations (`shell.dock-overflow`; `min-h-11`, `rounded-full`), each an icon over a one-word label.
+- **Dock Geometry:** `max-w-sm`, `rounded-full`, `p-1`, `.glass .glass-edge`, `padding-bottom: max(0.875rem, env(safe-area-inset-bottom))`, housing `3–5` primary destinations (`shell.dock-overflow`; `min-h-11`, `rounded-full`), each an icon over a one-word label.
 - **Places, Never Actions:** the dock moves between sections. It stays put on every screen a modal doesn't cover, and a section with nothing in it explains itself instead of disabling its tab. It may shrink to the current tab while content scrolls down and return on scroll up.
 - **One Prominent Item:** app-wide search or the app's one action sits as its own round button beside the capsule's trailing end. An app already built around a central `.accent-fill` orb (Cadence) keeps it, marked `data-lens-exclude`.
 - **Magnetic Lens Scrubbing (`LensScrub`):**
@@ -105,7 +105,7 @@ Bottom `Cancel` / `Save` bars collide with home indicators and jump over virtual
 ### C. Sheet Drag (`SheetGesture`)
 The gesture contract is [`motion-and-physics.md`](./motion-and-physics.md) §7. A sheet adds:
 1. **Who owns the touch:** ignore multi-touch and touches starting in inputs, sliders or `[data-sheet-no-drag]`. Yield to horizontal scroll if `|dx| > |dy|`; take a downward pull only when the inner scroller is at `scrollTop <= 0`.
-2. **Scrim follows the finger:** $\alpha(y) = 1 - 0.65 \cdot \min(1, \max(0, y / h))$.
+2. **Scrim follows the finger:** `alpha = 1 − 0.65 · min(1, max(0, y / h))` for a drag of `y` on a sheet `h` tall.
 3. **Rest points are the heights plus closed.** The projected landing point picks one, so a slow pull past halfway closes, a short flick closes, and a long pull flicked back up stays open.
 
 ---

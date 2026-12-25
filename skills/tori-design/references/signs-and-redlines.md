@@ -4,6 +4,10 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 
 > **Remove slop, keep Tori:**
 > Do not fix slop by flattening the screen into grey, `Inter`, flat white buttons and no blur. Keep the world and its light: `inset 0 1px 0` catchlights, `.accent-fill` and `.lit` primary controls, `Outfit` and `Sora`, `superellipse(1.3)` squircles and damped springs. Remove only the tells below.
+>
+> **Crafted parts keep their look.** Before applying a fix, check *Crafted On Purpose* ([`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C). On a crafted part, fix the flaw and never swap in the standard recipe.
+
+**Landing pages are the one exception:** [`landing-pages.md`](./landing-pages.md) defines them and wins there. Everywhere else this file applies in full.
 
 ## Contents
 
@@ -27,7 +31,7 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 | Neutral black or grey drop shadows on a tinted world or a coloured surface, reading as dirt | A shadow in the ground's own hue, darkened (umber on parchment, midnight on twilight; tokens §1A). |
 | Loud blurred color blobs or floating neon orbs competing behind text | Replace with ultra-subtle (`3%–12%`) asymmetric architectural horizon/alcove washes (`color-mix(in oklab, ...)`) or clean negative space. |
 | Slop glass (thick white borders + colored outer shadow + blur stacked inside blur) | Single-layer `.glass` / `.glass-edge` (subpixel XOR perimeter rim), tint-only nested `.surface-item` children, zero nested `backdrop-filter`. |
-| Neon or high-contrast colored card borders | Hairline `1px` rim (`6%–18%` white on dark, `8%–14%` of an edge darkened from the world base on light). |
+| Neon or high-contrast colored card borders | Hairline `1px` rim in the world's own edge colour ([`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §4A). |
 | Ten near-identical tinted text hexes (for example, five lavenders) | Strictly three ink roles: `--ink-primary`, `--ink-soft`, `--ink-muted` (`≥ 0.9` opacity floor). |
 | Every card, badge, and button highlighted in accent color | One semantic accent covering a small fraction of the screen (primary CTA, active indicator, or active live readout); richness lives in 1–2 focal moments. |
 
@@ -46,7 +50,7 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 | Unchosen default `Inter` / `Arial` or 4+ competing font families | Two-voice `Outfit Variable` (`--font-display`) + `Sora Variable` (`--font-sans`), plus `--font-mono` only for code/technical tokens (or script-native pairs in RTL). |
 | Mixed number precision (`$48,210` beside `$124,860.40`) or proportional jittering digits | Uniform precision per context + `font-variant-numeric: tabular-nums` everywhere numbers appear. |
 | Negative letter-spacing (`tracking-tight`) on `< 16px` body/caption text | `0` tracking at `13px–18px` (`+0.01em` on small metadata); negative tracking (`-0.015em` to `-0.035em`) belongs only to display text. |
-| Italic used for UI emphasis, secondary numbers, or empty states | Use `--ink-soft` / `--ink-muted` color or `500–650` weight (`font-style: normal`). |
+| Italic used for UI emphasis, secondary numbers, or empty states | Use `--ink-soft` / `--ink-muted` color or `500–600` weight (`font-style: normal`). |
 
 ---
 
@@ -56,7 +60,7 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 | --- | --- |
 | Emoji used as nav icons, card headers, status markers, or inside counts (`🏠`, `🚀`, `18 👤`, `🔥`) | Crisp single-weight Lucide line icons (one stroke width in `1.5–1.8`, set explicitly), or plain text/numbers with no icon. |
 | `✨` sparkles slapped onto buttons, headings, and badges to signal "AI" | Remove; use an icon only where it clarifies a concrete tool or action. |
-| Rainbow per-row icon colors or mismatched icon sizes/strokes | Uniform size (`16px–18px`) and one stroke; icons inherit `--ink-soft` / `--ink-muted` (use a small `6–8px` flat dot if categories require color coding). |
+| Rainbow per-row icon colors or mismatched icon sizes/strokes | One size (`16px` or `18px`) and one stroke; icons inherit `--ink-soft` / `--ink-muted` (use a small `6–8px` flat dot if categories require color coding). |
 | Labels ragged horizontally because icons lack a fixed column | Fixed-width icon box + uniform `8px–12px` gap so every label aligns on one vertical axis. |
 | Slop logo (emoji/sparkle inside a glossy gradient tile or glowing orb) | Clean `Outfit` wordmark paired at most with a crisp flat geometric glyph (an existing mark the app uses everywhere stays and is flagged in the reply). |
 
@@ -77,8 +81,8 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 | Same-kind controls styled differently, or unrelated items sharing one style | Gestalt similarity: one look per role; break similarity only for the single deliberate focal point. |
 | Grouping that only labels explain (cues disagree) | Make proximity, similarity and region agree with the meaning ([`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §5). |
 | Peeking card, edge fade, or `…` with nothing beyond it | Remove the closure cue; show "more" only where more exists. |
-| Everything rounded to `rounded-full` pills indiscriminately, OR raw sharp corners fighting rounded siblings | Concentric squircle ladder (`superellipse(1.3)` on boxes, $R_{\text{inner}} = \max(R_{\text{outer}} - (\text{padding} + \text{border}),\ R_{\text{outer}} / 2)$); true `9999px` capsules reserved for docks, orbs, chips, and compact tactile buttons. |
-| Desktop web app crushed into a narrow centered column, or equal-sized widget boxes tiled endlessly | Full desktop shell proportions (`220–280px` rail + fluid width-tiered canvas) and varied visual rhythm (compact alcoves/stats paired with one hero stage or chart). |
+| Everything rounded to `rounded-full` pills indiscriminately, OR raw sharp corners fighting rounded siblings | Concentric squircle ladder ([`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §6); true `9999px` capsules reserved for docks, orbs, chips, and compact tactile buttons. |
+| Desktop web app crushed into a narrow centered column, or equal-sized widget boxes tiled endlessly | Full desktop shell proportions (`240–280px` rail + fluid width-tiered canvas) and varied visual rhythm (compact alcoves/stats paired with one hero stage or chart). |
 
 ---
 
@@ -108,4 +112,4 @@ Read this when you **audit, review or unslop** an interface, and before the fina
 | Frosted glass on content cards and list rows | Glass on floating controls only; content sits on `.surface-card` ([`tokens-surfaces-and-materials.md`](./tokens-surfaces-and-materials.md) §4D). |
 | Phone bar with actions scattered by eye, a dock holding actions, or a sheet with `Cancel` / `Save` at the bottom | Place by role ([`apple-shell-and-mobile.md`](./apple-shell-and-mobile.md) §4, §6). |
 | Left-to-right layout with Arabic/Hebrew strings pasted in, positive/negative Arabic `letter-spacing`, or broken `12%+` signs | Apply [`./rtl-and-bidi.md`](./rtl-and-bidi.md): root `dir="rtl"` + `lang`, logical properties, selective icon mirroring, `<bdi>` isolation, `letter-spacing: 0` on Arabic, and script-native typefaces. |
-| **The Template Swap Tell:** Swapping the product name for another app's still fits the screen | Push the 5-line Direction harder in copy nouns, world tint, focal moment, and the single product signature. |
+| **The Template Swap Tell:** Swapping the product name for another app's still fits the screen | Push the Five-Line Direction harder in copy nouns, world tint, focal moment, and the single product signature. |

@@ -17,6 +17,8 @@ Take it from the user's words:
 | **Gaps** | "What should animate?" | At most 5 proposals |
 | **Excess** | "Too much", "feels slow" | Only delete or shorten |
 
+**Landing page or app?** Decide with *The boundary* in [`landing-pages.md`](../../tori-design/references/landing-pages.md). **App:** everything here applies in full. **Landing page:** its rules win. Never delete, shorten or merge its opening, scene motion or staggered hovers for length, frequency or count, even in **Excess**. Judge steps 4 to 7 of the trial, and make motion cheaper without changing what is seen. Pass `--landing <its files>` to `scan.mjs` and `--landing` to `measure.mjs`, unless the contract lists the page.
+
 ## 3. Map
 
 List one row per moving surface before judging any: `Surface | Trigger | Driver | Properties | How often`. Driver is CSS transition, keyframes, Web Animations, a library spring or a frame loop. In **Gaps**, list the state changes that move nothing.

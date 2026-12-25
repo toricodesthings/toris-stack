@@ -19,6 +19,8 @@ A design system for any web framework: anime-inspired light and atmosphere, Appl
 - **Never sterile:** no stark `#fff` or `#09090b` boxes, no corporate blue. Cleaning up removes noise and keeps the light; a flat grey result has failed.
 - **Quiet chrome, bright moments:** one accent, with rich color and craft in one or two focal moments per screen.
 
+**Landing pages only** trade this quiet for fantasy-land spectacle: read [`landing-pages.md`](./references/landing-pages.md) first. No other screen does.
+
 `<tori-design>` means the absolute path of the folder holding this file, and `<tori-review>` the `tori-review` folder beside it. Replace both before running a command.
 
 ---
@@ -69,6 +71,7 @@ awk '/^## /{p=/^## [56]\./}p' "<tori-design>/references/tokens-surfaces-and-mate
 | [`motion-and-physics.md`](./references/motion-and-physics.md) | §1 what may move, §2 curves and springs, §3 press, menus and hover, §4 reveals and page transitions, §5 performance, §6 reduced motion, transparency and contrast, §7 drag, swipe, flick and haptics |
 | [`apple-shell-and-mobile.md`](./references/apple-shell-and-mobile.md) | §1 shell modes, §2 islands, §3 bottom dock, §4 sheets, §5 safe areas and viewport height, §6 where phone controls go (bars, search, orb) |
 | [`page-flows-and-archetypes.md`](./references/page-flows-and-archetypes.md) | §1 width tiers, §2 page archetypes, §3 skeletons |
+| [`landing-pages.md`](./references/landing-pages.md) | **landing pages only**: what counts as one, and the taste and rules that replace these there |
 | [`visuals-effects-and-refs.md`](./references/visuals-effects-and-refs.md) | focal moments, scenes, chart treatments, canvas effects ([`refs/`](./references/refs/)) |
 | [`rtl-and-bidi.md`](./references/rtl-and-bidi.md) | the app is localized to a right-to-left script; read it before Pass 1 |
 | [`primitives-and-enforcement.md`](./references/primitives-and-enforcement.md) | §1 the button (padding, icon spacing, sizes), dialog, menu, toast or any other primitive, §2 the a11y floor |
@@ -84,11 +87,12 @@ awk '/^## /{p=/^## [56]\./}p' "<tori-design>/references/tokens-surfaces-and-mate
 
 ## 2. Gate and Reply
 
-Run the scripts after every edit and paste their counts. Never judge by eye what they measure: symmetry, grid, near misses, radii, text sizes, touch targets, contrast and focus rings.
+Run the scripts after every edit and paste their counts. Never judge by eye what they measure, such as symmetry, radii, text sizes or contrast.
 
 - **Source gate:** `node <tori-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste `scan: N total, 0 HL`.
 - **Rendered gate (new or layout-changed screens and components):** `node <tori-review>/scripts/measure.mjs <url> --matrix --fail-on hl` exits `0` across desktop and phone, light and dark. Add `--compare-skeleton <loading-url>` when the screen has a skeleton. Paste the `matrix:` line. Its `--shot <file.png>` saves one desktop and one phone sheet in both themes, so never write a screenshot script; look at one pair before the edit and one after.
-- **Hard lines:** zero `[HL]` findings remain, or each one cites a declared deviation ID from `design-contract.md`.
+- **Landing page:** `design-contract.md` lists it under `landing`; without that, pass `--landing <its files>` to `scan.mjs` and `--landing` to `measure.mjs`. Never on an app screen.
+- **Hard lines:** zero `[HL]` findings remain, or each one cites a declared deviation ID from `design-contract.md`, or is an `[HL 5]`, `6`, `8` or `9` on *Crafted On Purpose* styling (philosophy §1C) that predates you or that the user asked for. List each one, since the gate then still exits `2`.
 
 Fix a failing gate and run it again. A script that cannot run (no `playwright`, no browser, no running app) is reported as not checked, never as passed.
 

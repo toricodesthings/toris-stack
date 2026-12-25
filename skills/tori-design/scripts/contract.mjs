@@ -41,7 +41,7 @@ export function validateContract(c, ids = registryIds()) {
     if (!COLOUR.test(lit)) bad(`Colours.${k}`, `"${lit}" is not a colour literal`);
   }
   const files = s.Files || {};
-  const paths = [...list(files.tokens).map((f) => ["Files.tokens", f]), ...(files.primitives ? [["Files.primitives", files.primitives]] : []), ...(files.icons && files.icons !== "lucide" ? [["Files.icons", files.icons]] : []), ...Object.entries(s.Primitives || {}).map(([k, f]) => [`Primitives.${k}`, f])];
+  const paths = [...list(files.tokens).map((f) => ["Files.tokens", f]), ...(files.primitives ? [["Files.primitives", files.primitives]] : []), ...(files.icons && files.icons !== "lucide" ? [["Files.icons", files.icons]] : []), ...Object.entries(s.Primitives || {}).map(([k, f]) => [`Primitives.${k}`, f]), ...list(files.landing).filter((f) => !f.startsWith("/")).map((f) => ["Files.landing", f])];
   for (const [field, f] of paths) if (!existsSync(resolve(dir, f))) bad(field, `${f} does not exist`);
   if (list(s.Type?.ladder).length > LADDER_MAX) bad("Type.ladder", `${list(s.Type.ladder).length} sizes; ${LADDER_MAX} at most`);
   if (files["theme-attribute"] !== undefined && !THEME_ATTR.test(files["theme-attribute"])) bad("Files.theme-attribute", "must look like data-theme=light|dark");
@@ -72,6 +72,10 @@ export function parseContract(path) {
     sections,
     themeAttr: theme ? { attr: theme[1], light: theme[2], dark: theme[3] } : null,
     rtl: files.rtl === "true",
+    landing: files.landing === undefined ? null : {
+      routes: list(files.landing).filter((f) => f.startsWith("/")),
+      paths: list(files.landing).filter((f) => !f.startsWith("/")).map((f) => resolve(dir, f)),
+    },
     tokenFiles: list(files.tokens).map((f) => resolve(dir, f)),
     tokenNames: [...new Set(tokenNames)],
     foreign: new Set(Object.entries(get("Colours")).filter(([k]) => k.startsWith("foreign.")).map(([, v]) => v.split("|")[0].trim().toLowerCase())),

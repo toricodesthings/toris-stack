@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- Landing pages, and only they, get their own design rules: a staged opening, living scenery, ornate frames and buttons.
+- `design-contract.md` lists landing pages under `landing`; the scripts loosen those and refuse any other page.
+- `--landing` on `scan.mjs` and `measure.mjs` does the same for a repo without a contract.
+
+### Changed
+
+- Design reviews judge like a creative director: deliberate styling stays on every screen, and only its flaws get fixed.
+
+### Fixed
+
+- The contrast check reads the label itself, not the icons, gems or glow inside a button.
+- The one-primary-button check no longer counts switches and checkboxes that are on.
+
 ## [2.1.0] - 2026-12-24
 
 ### Added

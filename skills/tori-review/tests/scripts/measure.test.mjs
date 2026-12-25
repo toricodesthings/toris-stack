@@ -217,6 +217,52 @@ describe("measure.mjs", { concurrency: true }, () => {
     assert.equal(await glass("#0b1020", "#ffffff"), false);
   });
 
+  test("access.contrast samples a button's own label, not the gems and glow inside it", async () => {
+    const button = (ink) => measureIds(`<style>button { position: relative; padding: 16px 40px; border: 0; color: ${ink}; background: linear-gradient(#2a2226, #1d181c); }
+      i { position: absolute; top: 20px; width: 8px; height: 8px; background: #e0a377; } .glow { inset: 0; width: auto; height: auto; background: none; box-shadow: 0 0 18px #c98a5a; }</style>
+      <button type="button"><i class="glow"></i><i style="left: -4px"></i><i style="right: -4px"></i>Start free</button>`);
+    const [readable, faint] = await Promise.all([button("#f4ead9"), button("#4a4246")]);
+    assert.ok(!readable.ids.has("access.contrast"), readable.stdout);
+    assert.ok(faint.ids.has("access.contrast"), faint.stdout);
+  });
+
+  test("--landing drops a staggered hover and prints it, but keeps accessibility findings", async () => {
+    const page = `<style>button { position: relative; padding: 16px 40px; transition: translate 200ms; } button:hover { translate: 0 -2px; }
+      i { display: inline-block; width: 8px; height: 8px; background: #e0a377; transition: scale 300ms 80ms; } button:hover i { scale: 1.4; }</style>
+      <button type="button" id="cta">Start free <i></i></button><img src="data:," />`;
+    const [app, landing] = await Promise.all([[], ["--landing"]].map((flags) => measureIds(page, { args: ["--hover", "#cta", ...flags] })));
+    assert.ok(app.ids.has("motion.stacked-motion"), app.stdout);
+    assert.ok(!landing.ids.has("motion.stacked-motion"), landing.stdout);
+    assert.match(landing.stdout, /allowed on a landing page: motion\.stacked-motion x1/);
+    assert.ok(landing.ids.has("access.img-no-alt"), landing.stdout);
+  });
+
+  test("a contract's landing routes loosen that route alone, and --landing is refused on an app route", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tori-routes-"));
+    const contract = join(dir, "design-contract.md");
+    writeFileSync(contract, "# Design contract\n\n## Files\nlanding: /\n");
+    const server = createServer((_, res) => res.setHeader("content-type", "text/html").end(`<!doctype html><html lang="en"><title>x</title><body style="background:#101828"><p style="font: 16px Cinzel; color: #fff">Dawn</p></body></html>`));
+    await new Promise((done) => server.listen(0, "127.0.0.1", done));
+    const at = (route, ...args) => runMeasure(`http://127.0.0.1:${server.address().port}${route}`, "--contract", contract, "--no-discover", "--no-tab", ...args);
+    try {
+      const [home, settings, leak] = await Promise.all([at("/"), at("/settings"), at("/settings", "--landing")]);
+      assert.match(home.stdout, /allowed on a landing page: type\.off-system-font/);
+      assert.doesNotMatch(settings.stdout, /allowed on a landing page/);
+      assert.match(settings.stdout, /type\.off-system-font/);
+      assert.equal(leak.status, 1);
+      assert.match(leak.stderr, /the app rules apply/);
+    } finally {
+      server.close();
+    }
+  });
+
+  test("color.one-primary counts primary actions, not toggles that are on", async () => {
+    const page = (el) => measureIds(`<style>.accent-fill { background: #ffc98a; width: 48px; height: 28px; border: 0; }</style>${el}${el}`, { args: ["--no-discover"] });
+    const [toggles, actions] = await Promise.all([page(`<button type="button" role="switch" aria-checked="true" aria-label="Sound" class="accent-fill"></button>`), page(`<button type="button" class="accent-fill">Go</button>`)]);
+    assert.ok(!toggles.ids.has("color.one-primary"), toggles.stdout);
+    assert.ok(actions.ids.has("color.one-primary"), actions.stdout);
+  });
+
   const OVERLAY = (restore) => `<button id="open" aria-haspopup="dialog" aria-controls="sheet">Open</button>
 <div id="sheet" role="dialog" hidden><input id="field" aria-label="Name" /></div>
 <script>

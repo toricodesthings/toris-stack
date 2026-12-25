@@ -27,7 +27,7 @@ Build every interactive control **once** as a shared primitive (`ui/primitives/`
 
   - `--py` is the real top/bottom padding. Sizes set it from the height token, `--py: calc((40px - 1lh) / 2)`, so heights stay on the `4px` grid and the coarse-touch `44px` floor is one variable; with no size it is `0.5em` and scales with the font.
   - `--px` adds half the empty band above the cap height, so the **visual** side inset equals the **visual** top inset at any size. With Tori's `line-height: 1` label the band is small, and the formula still holds when an app changes the leading.
-  - `gap: var(--px)` keeps icon spacing on the same rule. The icon fills the line box (`1lh`, so it scales with the label) and its negative margin pulls it in by exactly the extra side padding, leaving it `--py` from the edge and from the label. This replaces the old `+4px` trailing-pad trick.
+  - `gap: var(--px)` keeps icon spacing on the same rule. The icon fills the line box (`1lh`, so it scales with the label) and its negative margin pulls it in by exactly the extra side padding, leaving it `--py` from the edge and from the label.
   - **Exception (long and wide buttons):** full-width or layout-sized CTAs (`.w-full`, `data-press="wide"`) and long multi-word labels (Mistwood's `Send me a code`) get their width from the layout or a `min-inline-size`, with the label centred. Keep `.btn` for height and icon spacing, and never widen them by bumping `--px` or hand-padding the sides.
 - **Label Legibility (calibrated on Mistwood's `.btn`: `font: 520 16px/1 Outfit; letter-spacing: 0.005em`):** `Outfit` is geometric and tight-set, so it closes up and goes muddy when small and heavy. The primitive owns these rules, so callers never set label type:
   - **`Outfit` floor `14px`.** At `≥ 14px` the label is `font-display`, weight `500–520`, tracking `+0.005em` to `+0.01em`, `line-height: 1` (the flex box centres it; never pad the text with leading).
@@ -66,7 +66,7 @@ Build every interactive control **once** as a shared primitive (`ui/primitives/`
   5. `1px` `--border-subtle` divider + bottom `--feedback-error` destructive row
 
 ### E. Dialogs versus AlertDialogs
-- Share `.surface-dialog .layer-system-dialog` (`28px` radius, `24px` padding, `16px` gap) above a `--scrim` scrim (a world-ink mix at `55%`, never a `bg-black/*` class) (`200ms` in / `150ms` out).
+- Share `.surface-dialog .layer-system-dialog` (`28px` radius, `24px` padding, `16px` gap) above a `--scrim` scrim: a world-ink mix at `55%`, never a `bg-black/*` class. They open in `200ms` and close in `150ms`.
 - **Desktop:** Centered (`max-width: 32rem`), `scale: 0.96 -> 1` + fade.
 - **Touch Phone:** Standard `Dialog` docks as a draggable bottom sheet (`28px` top radius); destructive `AlertDialog` floats inset (`inset-inline: 16px; bottom: max(1rem, env(safe-area-inset-bottom))`) so high-consequence choices feel unmistakably distinct. A choice about an action the user just started is not an alert: it grows from its control ([`apple-shell-and-mobile.md`](./apple-shell-and-mobile.md) §6). Never render two `Cancel`/`✕` controls simultaneously (`:has([data-dialog-footer]) > [data-dialog-x] { display: none; }`).
 

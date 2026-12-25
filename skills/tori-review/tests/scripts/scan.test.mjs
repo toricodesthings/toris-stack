@@ -181,6 +181,34 @@ test("--fail-on hl|any exits 2 on policy violations, 0 when clean, 1 on bad flag
   assert.equal(runRes(clean, "--fail-on", "any").status, 0);
 });
 
+const GLOW = ".cta { box-shadow: 0 0 18px var(--accent); }\n";
+const LANDING_APP = { "src/other.css": GLOW, "src/landing/hero.css": GLOW, "src/landing/Bad.tsx": `export const B = () => <p>Ship 🚀</p>;\n` };
+const onlyAppGlow = (out) => {
+  assert.match(out, /allowed on a landing page: color\.neon-glow x1/);
+  assert.match(out, /\[HL 5\] color\.neon-glow x1\n\s+src\/other\.css/);
+  assert.match(out, /icon\.emoji/);
+};
+
+test("--landing loosens only the files it names: app files stay strict, and slop stays banned in both", () => {
+  const dir = app(CONTRACT(), LANDING_APP);
+  assert.match(run(dir), /color\.neon-glow x2/);
+  onlyAppGlow(run(dir, "--landing", "src/landing"));
+});
+
+test("a contract's landing list loosens those files with no flag, and refuses any other path", () => {
+  const dir = app(CONTRACT().replace("tokens: src/app.css", "tokens: src/app.css\nlanding: /, src/landing/"), LANDING_APP);
+  onlyAppGlow(run(dir));
+  assert.equal(runRes(dir, "--landing", "src/landing/hero.css").status, 0);
+  const leak = runRes(dir, "--landing", "src/other.css");
+  assert.equal(leak.status, 1);
+  assert.match(leak.stderr, /the app rules apply/);
+});
+
+test("--landing refuses a missing path and a whole app", () => {
+  const dir = app(CONTRACT(), { "package.json": "{}" });
+  for (const args of [["--landing"], ["--landing", "nope"], ["--landing", "."]]) assert.equal(runRes(dir, ...args).status, 1, args.join(" "));
+});
+
 test("surface.backdrop-bounds catches blur > 20px and saturate > 1.4, and backbone.css passes clean", () => {
   const dir = app(CONTRACT(), {
     "src/other.css": [

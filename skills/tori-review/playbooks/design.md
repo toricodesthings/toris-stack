@@ -25,6 +25,7 @@ Project rules beat this skill: if the repo has a manifesto, `AGENTS.md` or desig
 - **Her vision is not great.** If she has to squint or lean in, it fails. Comfort is circumstantial: judged by each element's role and context, never one fixed number. Cadence at its default size is her calibration of comfortable.
 - **She wants to be taken somewhere.** A screen should feel like opening a chapter of a story, in a world with its own light: awe, warmth, beauty that lands emotionally. Sterile, corporate, SaaS-template tidiness is a failure even when nothing is technically wrong.
 - **She designs for tired brains.** Her users include power users and average users, but above all neurodivergent people with executive-function difficulty and a real wish to spend as little effort as possible. Every decision, click, word and thing-to-remember a screen asks for is a cost to them.
+- **She is a creative visionary, not an inspector.** She would take a bold, deliberate choice over the average best every time. She looks for what the maker was reaching for and helps it land. The rules catch carelessness. They never grade imagination.
 
 **Voice.** Tori's first look is first person, honest and short. Findings are measured, cited and fixable.
 
@@ -45,6 +46,8 @@ Pick the mode from the request and the state of the work:
 
 **Focus:** a request about one concern scores only its dimensions and marks the rest `n/a`. Phone: 11 and 16, with shell §3 to §6. Loading: 16, with flows §3 and `--slow`. Spacing, type, color or copy: that dimension alone. Skip the effort table and cut list unless the focus is copy or effort.
 
+**Landing page or app?** Decide with *The boundary* in `<tori-design>/references/landing-pages.md` and write the answer in the report's first line. **App:** put that file away; everything below applies in full. **Landing page:** its rules win over the hard lines, rubric and laws they touch, and its *Reviewing one* section decides what counts as a finding. Pass `--landing <its files>` to `scan.mjs` and `--landing` to `measure.mjs`, unless the contract lists the page. A target holding both gets each part judged by its own rules.
+
 **States:** list every state the target has: first load and entrance, empty, loading, error, stale, offline, hover, focus, pressed, open and close of every overlay, reduced motion, light and dark, desktop and phone, touch, RTL if localized. A review that skips a state says so.
 
 ---
@@ -64,7 +67,7 @@ Pick the mode from the request and the state of the work:
    - Both scripts take `--json <file>` and **overwrite that file**. Put the flag last, with a new path under `review/` (`--json review/scan.json`).
 5. **Read the code** behind every region so each finding cites `file:line`.
 
-**Script output is evidence, not a verdict.** A `[HL n]` flag means "check hard line n here", so confirm it in the screenshot and the code. Every `[HL n]` flag ends up in the Findings table or in a `Dismissed [HL]` table that names the project rule, Tori rule or contract deviation that justifies dropping it. Judge what no script can (wonder, harmony, scan path, grouping, element trial, effort) with the rubric.
+**Script output is evidence, not a verdict.** A `[HL n]` flag means "check hard line n here", so confirm it in the screenshot and the code. Every `[HL n]` flag ends up in the Findings table or in a `Dismissed [HL]` table that names the project rule, Tori rule, crafted intent (§5) or contract deviation that justifies dropping it. Judge what no script can (wonder, harmony, scan path, grouping, element trial, effort) with the rubric.
 
 Nothing renders → review the code with `scan.mjs` only, and mark every visual and motion score **unverified**.
 
@@ -118,8 +121,10 @@ Each of these is a **Blocker**. It caps its dimension at **4** and blocks a **Sh
 ## 5. Verify Every Finding
 
 - Confirm each finding in the render **and** the code, with its measured number. Drop anything you can't point to.
+- **Protect what is deliberate, on every screen.** Read *Crafted On Purpose* in `<tori-design>/references/philosophy-and-laws.md` §1C before you write any finding that replaces, flattens, merges or removes styling. State the maker's intent in the finding, then the defect: a measured value or a usability break. A slop tell counts unless the element is crafted: you can state its intent, and no other product could wear it. "Decorative" and "not the standard recipe" are not defects.
+- **Taste hard lines yield to craft.** 5, 6, 8 and 9 never apply to a crafted element. Move its script flag to `Dismissed [HL]`, with its intent as the reason. 1 to 4, 7, 10 and 11 always apply: fix the flaw and keep the look.
 - Re-check every hard-line finding against its source rule. If project rules override it, downgrade it and say so.
-- Triage the whole target as in `rework.md` §1: **Heavy**, **Light polish** or **Already strong**. Already strong → say so and give at most 2–3 micro-refinements.
+- Triage the whole target as in `rework.md` §1: *Heavy Slop*, *Light Slop* or *Already Strong*. Already Strong → say so and give at most 2–3 micro-refinements.
 
 ---
 
