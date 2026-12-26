@@ -13,8 +13,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const MEASURE = join(HERE, "../../scripts/measure.mjs");
 const BACKBONE = join(HERE, "../../../tori-design/resources/backbone.css");
 
-// A run mostly waits on its page, so they overlap, one per core: more would starve the animations being timed.
-let free = availableParallelism();
+// shortcut: 3 runs per core, at most 12, since a run mostly waits on its page; lower it if a timed animation test flakes.
+let free = Math.min(12, availableParallelism() * 3);
 const queue = [];
 async function runMeasure(...args) {
   if (free > 0) free--;
