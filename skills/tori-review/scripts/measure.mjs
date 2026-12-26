@@ -2,9 +2,10 @@
 // usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix]
 //        [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20]
 //        [--isolate] [--no-tab] [--compare-skeleton <loading url or file>]
-//        [--contract <file>] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]
+//        [--contract <file>|none] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]
 // --landing says this URL is a landing page, dropping the rules it replaces (tori-design/rules.md, Landing pages).
 // A contract's `landing` routes do the same with no flag, and refuse any other route.
+// A URL names no app: with an app contract below the working directory, pass --contract <file>, or `none` for an app without one.
 // --slow loads cold on Slow 4G (4x CPU on touch views) and lifts both before interacting.
 // Without --click, triggers are discovered from ARIA and HTML semantics (menus, dialogs, tabs, <details>), never arbitrary buttons.
 // --matrix runs 1440x900 and 390x844 touch, each light and dark, in one browser. A finding an earlier view printed is only counted.
@@ -15,7 +16,7 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launchBrowser, parsePositiveInt } from "../../tori-design/scripts/browser.mjs";
-import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
+import { contractsUnder, findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
 import { HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
 import { LANDING, RULES, idOf, printGroupedFindings, printSuppressed, suppress, thresholds } from "./rules.mjs";
 
@@ -28,7 +29,7 @@ if (args.includes("--probe")) {
   process.exit(0);
 }
 
-const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]";
+const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>|none] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]";
 const opt = { width: 1440, height: 900, click: [], hover: [], failOn: "none", maxTriggers: 20 };
 const FLAGS = ["touch", "dark", "light", "no-tab", "rtl", "matrix", "no-discover", "isolate", "slow", "landing"];
 const positionals = [];
@@ -68,7 +69,13 @@ const toUrl = (u) => (statSync(u, { throwIfNoEntry: false })?.isFile() ? pathToF
 const isFile = statSync(url, { throwIfNoEntry: false })?.isFile();
 const target = toUrl(url);
 const isolate = opt.isolate || target.startsWith("file:"); // a local file reloads fast; a live app reloads only when it navigated
-const contractPath = opt.contract ?? (isFile ? findContract(resolve(url, "..")) : null) ?? findContract(".");
+const nearest = (isFile ? findContract(resolve(url, "..")) : null) ?? findContract(".");
+const otherApps = opt.contract || isFile ? [] : contractsUnder(".").filter((path) => path !== nearest);
+if (otherApps.length) {
+  const choices = [nearest, ...otherApps].filter(Boolean).map((path) => `  --contract ${relative(process.cwd(), path)}`);
+  fail(`${url} does not say which app it is. Add the one it belongs to:\n${choices.join("\n")}\n  --contract none   (an app with no contract)`);
+}
+const contractPath = opt.contract === "none" ? null : opt.contract ?? nearest;
 const contract = contractPath ? parseContract(contractPath) : null;
 const route = isFile ? null : new URL(target).pathname.replace(/(.)\/$/, "$1");
 const listed = route !== null && !!contract?.landing?.routes.includes(route);

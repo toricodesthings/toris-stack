@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `measure.mjs` asks for `--contract` when a URL could belong to several apps, instead of guessing.
+
+### Fixed
+
+- Design scans run from a monorepo root judge each app by its own `design-contract.md`.
+
 ## [2.2.0] - 2026-12-25
 
 ### Added

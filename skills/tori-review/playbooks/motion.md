@@ -25,7 +25,7 @@ List one row per moving surface before judging any: `Surface | Trigger | Driver 
 
 ## 4. Run the scripts
 
-`node <tori-review>/scripts/scan.mjs <ui dirs>`, then, with the app running, `node <tori-review>/scripts/measure.mjs <url> --matrix`. Pass `--click` for a trigger it does not discover. Script output is evidence: confirm each flag in the code or the render.
+`node <tori-review>/scripts/scan.mjs <ui dirs>`, then, with the app running, `node <tori-review>/scripts/measure.mjs <url> --matrix`. From a monorepo root, add `--contract <app>/design-contract.md` to `measure.mjs`. Pass `--click` for a trigger it does not discover. Script output is evidence: confirm each flag in the code or the render.
 
 ## 5. Trial each surface
 

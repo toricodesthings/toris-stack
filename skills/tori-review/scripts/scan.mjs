@@ -2,12 +2,13 @@
 // usage: node scan.mjs [dir or file ...] [--rtl] [--contract file] [--since ref] [--landing <file or folder>]... [--fail-on none|hl|any] [--json out.json]
 // --landing names a landing page's own files. The rules it replaces (tori-design/rules.md, Landing pages) drop there and nowhere else.
 // A contract's `landing` list does the same with no flag, and refuses any other path.
+// Each file is judged by the nearest contract above it, so one run from a monorepo root covers every app by its own rules.
 // Exit codes: 0 clean, 1 usage error, 2 findings matched --fail-on.
 // Evidence, not verdicts: global token files may legitimately hold raw colours, and so on.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { basename, extname, join, relative, resolve, sep } from "node:path";
-import { findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import { contractsUnder, findContract, parseContract, validateContract } from "../../tori-design/scripts/contract.mjs";
 import { CLAIM_RE, GENERIC_VERBS, HYPE_RE } from "../../tori-design/scripts/lexicon.mjs";
 import { LANDING, T, idOf, printGroupedFindings, printSuppressed, suppress } from "./rules.mjs";
 
@@ -25,21 +26,29 @@ const landingAt = args.flatMap((a, i) => (a === "--landing" ? [i + 1] : []));
 const flagValues = new Set([...landingAt, ...["--json", "--contract", "--since", "--fail-on"].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : []))]);
 const roots = args.filter((a, i) => !a.startsWith("--") && !flagValues.has(i));
 if (!roots.length) roots.push(".");
-const contractPath = contractArg ?? findContract(roots.map((r) => (statSync(r, { throwIfNoEntry: false })?.isFile() ? resolve(r, "..") : r)).find(Boolean) ?? ".") ?? findContract(".");
-const contract = contractPath ? parseContract(contractPath) : null;
 const inside = (path, dirs) => dirs.some((d) => path === d || path.startsWith(d + sep));
-const landingPaths = landingAt.map((i) => {
+const parsed = new Map();
+const byFolder = new Map();
+// The contract that governs a file or folder: --contract, else the nearest one above it, else the working directory's.
+function contractOf(target) {
+  const path = resolve(target);
+  const folder = statSync(path, { throwIfNoEntry: false })?.isDirectory() ? path : dirname(path);
+  if (!byFolder.has(folder)) byFolder.set(folder, contractArg ?? findContract(folder) ?? findContract("."));
+  const found = byFolder.get(folder);
+  if (found && !parsed.has(found)) parsed.set(found, parseContract(found));
+  return found ? parsed.get(found) : null;
+}
+const landingFlags = landingAt.map((i) => {
   const path = args[i] && !args[i].startsWith("--") ? resolve(args[i]) : null;
   const refuse = (why) => { console.error(`--landing ${args[i] ?? ""}: ${why}`); process.exit(1); };
   if (!path || !existsSync(path)) refuse("needs the landing page's own file or folder");
-  if (existsSync(join(path, "package.json"))) refuse("names a whole app; name only the landing page's files");
-  if (contract?.landing && !inside(path, contract.landing.paths)) refuse("not listed under `landing` in design-contract.md, so the app rules apply");
+  const holdsApps = statSync(path).isDirectory() && contractsUnder(path).some((c) => dirname(c) !== path);
+  if (holdsApps || existsSync(join(path, "package.json"))) refuse("names a whole app; name only the landing page's files");
+  const listed = contractOf(path)?.landing;
+  if (listed && !inside(path, listed.paths)) refuse("not listed under `landing` in design-contract.md, so the app rules apply");
   return path;
-}).concat(contract?.landing?.paths ?? []);
-const onLanding = (f) => inside(resolve(f.where.replace(/:\d+$/, "")), landingPaths);
-const tokenFiles = new Set(contract?.tokenFiles);
-const rtlAll = args.includes("--rtl") || !!contract?.rtl;
-const rtlOn = (text) => rtlAll || /\bdir=["']rtl["']/.test(text);
+});
+const rtlOn = (text, file) => args.includes("--rtl") || !!contractOf(file)?.rtl || /\bdir=["']rtl["']/.test(text);
 const ICONISH = /\b(icon|svg|chevron|arrow|caret|lucide)/i; // directional icons are the one thing that mirrors
 const TOKEN_DECL = /(?:^|[{;\s])(--[\w-]+)\s*:/g;
 const RUNTIME_VAR = /^--(radix-|vt\b|app\b|tw-)/; // set by libraries or at runtime, never declared by the app
@@ -94,7 +103,7 @@ const RULES = [
   [16, null, "img-no-size", "ui", /<img(?=[\s/>])(?:=>|[^>])*>/, (m, line, text) => !/<style[\s>]/.test(text) && !/\{\.\.\.|\b(class|className|style)\s*[=:]/.test(m[0]) && !(/\bwidth\b/.test(m[0]) && /\bheight\b/.test(m[0]))],
   [15, null, "drag-variable", "ui", /setProperty\(\s*["'`]--(?:drag|swipe|offset)(?:-[xy])?["'`]/],
   // 16 RTL
-  [16, null, "physical-css", "all", /\b(margin|padding)-(left|right)\s*:|(?<![\w-])(left|right)\s*:\s*[^;{]|text-align\s*:\s*(left|right)\b|(?<![\w-])(ml|mr|pl|pr|left|right|rounded-l|rounded-r)-[\w[]|\btext-(left|right)\b/, (m, line, text) => rtlOn(text)],
+  [16, null, "physical-css", "all", /\b(margin|padding)-(left|right)\s*:|(?<![\w-])(left|right)\s*:\s*[^;{]|text-align\s*:\s*(left|right)\b|(?<![\w-])(ml|mr|pl|pr|left|right|rounded-l|rounded-r)-[\w[]|\btext-(left|right)\b/, (m, line, text, file) => rtlOn(text, file)],
   [16, null, "scale-x-mirror", "all", /scaleX\(\s*-1\s*\)|scale\(\s*-1\b|(?<![\w-])-scale-x-100\b/, (m, line) => !ICONISH.test(line)],
   [16, null, "dir-auto-table", "ui", /<(td|th|tr)\b[^>]*\bdir=["']auto["']/],
   // 16 Shell: a bottom-fixed bar clears the home indicator
@@ -234,136 +243,166 @@ function changedLines(ref) {
   return out;
 }
 
-const findings = [];
-const declaredAnywhere = new Set(); // token names declared in CSS or set from script, across every scanned file
-const varUses = []; // [name, where, detail] for var(--x) with no fallback
-const flaggedIcons = new Set();
-const LUCIDE_IMPORT = /import\s*\{([^}]+)\}\s*from\s*["'](?:lucide(?:-react|-svelte|-vue-next|-solid|-preact)?|@lucide\/[\w-]+)["']/g;
-const primitiveTag = contract?.primitives.size ? new RegExp(`<(${[...contract.primitives.keys()].join("|")})(?:\\.\\w+)?\\b([^>]*)`) : null;
-const RESTYLE = /\b(?:class(?:Name)?)=[^>]*?(?:^|[\s"'`{:])(bg-[\w[\]/.#-]+|shadow(?:-[\w[\]/.-]+)?|ring(?:-[\w[\]/.-]+)?|border(?:-(?:[trblxyse]|\d|\[)[\w[\]/.-]*)?)(?=[\s"'`}])|\bstyle=[^>]*\b(background|border|box-shadow|boxShadow)\b/;
-const sizeValues = (text) => new Set([
-  ...[...text.matchAll(/font-size\s*:\s*([^;}\n]+)/g)].map((m) => m[1].trim()),
-  ...[...text.matchAll(/\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])/g)].map((m) => `text-${m[1]}`),
-  ...[...text.matchAll(/\btext-\[(\d[\w.]*|length:[^\]]+)\]/g)].map((m) => m[1]),
-]);
-const repo = { css: 0, motion: 0, reduced: false, blur: false, reducedTransparency: false, moreContrast: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), strokeNums: new Set(), sizes: new Map() };
-function readDeclarations(text) {
-  if (/prefers-reduced-motion|data-motion|data-calm|useReducedMotion|MotionConfig/.test(text)) repo.reduced = true;
-  if (/prefers-reduced-transparency|data-transparency|useReducedTransparency/.test(text)) repo.reducedTransparency = true;
-  if (/prefers-contrast/.test(text)) repo.moreContrast = true;
-  if (/corner-shape/.test(text)) repo.cornerShape = true;
-  if (/\.lucide\b[^{]*\{[^}]*stroke-width/.test(text)) repo.globalStroke = true; // one stroke set app-wide counts as explicit
-  for (const [, name] of text.matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
-  // Set from markup or script: setProperty("--x"), style={{ "--x": … }}, style:--x=, style="--x: …", `--x:${…}`
-  for (const m of text.matchAll(/["'`](--[\w-]+)["'`]|style:(--[\w-]+)|["'`;]\s*(--[\w-]+)\s*:/g)) declaredAnywhere.add(m[1] ?? m[2] ?? m[3]);
-}
-const scanned = new Set(files.map((f) => resolve(f)));
-for (const file of new Set(roots.flatMap(appAround))) if (!scanned.has(file)) readDeclarations(readFileSync(file, "utf8"));
-for (const file of files) {
-  const text = readFileSync(file, "utf8");
-  readDeclarations(text);
-  const lines = text.split("\n");
-  const kinds = new Set([STYLE.has(extname(file)) ? "style" : "ui"]);
-  if (/<style[\s>]/.test(text)) kinds.add("style"); // .html, .svelte, .vue carry CSS too
-  const where = relative(process.cwd(), file);
-  if (/(?<![\w-])backdrop-filter\s*:\s*(?!none)|\bbackdrop-blur\b/.test(text)) repo.blur = true;
-  if (/border-radius|\brounded(-|\b)/.test(text)) repo.radius = true;
-  if (/transition|animation|animate|motion/.test(text)) repo.motion++;
-  for (const m of text.matchAll(/from\s+["'](lucide(-react|-svelte|-vue-next|-solid|-preact|-static)?|@lucide\/[\w-]+)["']/g)) repo.lucide.add(m[1]);
-  for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)/g)) repo.strokes.set(m[1], (repo.strokes.get(m[1]) || 0) + 1);
-  for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)|\.lucide\b[^{}]*\{[^}]*?stroke-width\s*:\s*([\d.]+)/g)) repo.strokeNums.add(m[1] ?? m[2]);
-  const tokenHome = !contract || tokenFiles.has(resolve(file));
-  if (!tokenFiles.has(resolve(file))) {
-    const sizes = sizeValues(text);
-    if (sizes.size > T("type.size-count", "max")) findings.push({ dim: 13, hl: null, check: "size-count", where, detail: `${sizes.size} text sizes: ${[...sizes].join(", ")}` });
-  }
-  if (kinds.has("ui") && dragLost(text)) findings.push({ dim: 15, hl: null, check: "drag-lost", where, detail: "captures the pointer but never handles pointercancel" });
-  const lucideImported = /from\s*["'](lucide|@lucide\/)/.test(text);
-  if (kinds.has("ui") && /^icons?\.|Icons?\.(tsx|jsx|svelte|vue)$/i.test(basename(file)) && /<path\b|\bd[=:]\s*["'`]M/.test(text) && !lucideImported) {
-    flaggedIcons.add(resolve(file));
-    findings.push({ dim: 12, hl: null, check: "hand-rolled", where, detail: "an icon module drawing its own SVG paths, with no Lucide import" });
-  }
-  const lucideNames = [...text.matchAll(LUCIDE_IMPORT)].flatMap((m) => m[1].split(",").map((n) => n.trim().split(/\s+as\s+/).pop()).filter(Boolean));
-  const strokeless = lucideNames.length ? new RegExp(`<(${lucideNames.join("|")})\\b(?![^>]*\\b(strokeWidth|stroke-width|absoluteStrokeWidth))[^>]*>`) : null;
-  const consumer = primitiveTag && !(contract.primitivesDir && resolve(file).startsWith(contract.primitivesDir));
-  lines.forEach((line, i) => {
-    if (!tokenHome && kinds.has("style")) for (const [, name] of line.matchAll(TOKEN_DECL)) if (!RUNTIME_VAR.test(name)) findings.push({ dim: 3, hl: null, check: "undeclared", where: `${where}:${i + 1}`, detail: `${name} declared outside the contract's token files` });
-    if (line.length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(line)) return; // minified, generated or a comment
-    const at = `${where}:${i + 1}`, detail = line.trim().slice(0, 140);
-    for (const [, name] of line.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) varUses.push([name, at, detail]);
-    if (strokeless?.test(line)) findings.push({ dim: 12, hl: null, check: "stroke-unset", where: at, detail });
-    if (consumer) {
-      const tag = line.match(primitiveTag);
-      if (tag && RESTYLE.test(tag[2])) findings.push({ dim: 3, hl: 9, check: "restyle", where: at, detail });
-    }
-    for (const [dim, hl, check, scope, re, keep] of RULES) {
-      if (scope !== "all" && !kinds.has(scope)) continue;
-      const m = [...line.matchAll(new RegExp(re.source, re.flags + "g"))].find((hit) => !keep || keep(hit, line, text, file, i, lines));
-      if (!m) continue;
-      findings.push({ dim, hl, check, where: `${where}:${i + 1}`, detail: line.trim().slice(0, 140) });
-    }
-  });
-  for (const m of text.matchAll(/(?<![\w-])(?:linear|radial|conic)-gradient\(/g)) {
-    const i = (text.slice(0, m.index).match(/\n/g) ?? []).length;
-    if (lines[i].length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(lines[i])) continue;
-    const args = callArgs(text, m.index + m[0].length);
-    if (linearRamp(args)) findings.push({ dim: 14, hl: null, check: "linear-ramp", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
-    if (hueSpread(args) > T("color.hue-gradient", "hue")) findings.push({ dim: 2, hl: null, check: "hue-gradient", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
-  }
-}
-for (const f of contract?.tokenFiles ?? []) if (existsSync(f)) for (const [, name] of readFileSync(f, "utf8").matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
-for (const [name, at, detail] of varUses) if (!declaredAnywhere.has(name) && !RUNTIME_VAR.test(name)) findings.push({ dim: 3, hl: null, check: "undefined", where: at, detail: `${name} is declared nowhere · ${detail}` });
-if (contract?.icons && contract.icons !== "lucide" && !flaggedIcons.has(contract.icons)) findings.push({ dim: 12, hl: null, check: "hand-rolled", where: relative(process.cwd(), contract.path), detail: `icons: ${relative(process.cwd(), contract.icons)} is a custom icon module, not lucide` });
-// The Button primitive: the contract's, else a Button file in a primitives folder.
-const buttonFile = contract?.primitives.get("Button") ?? files.find((f) => /(^|[\\/])primitives[\\/]Button\.(tsx|jsx|svelte|vue|astro)$/.test(f));
-if (buttonFile && existsSync(buttonFile)) {
-  const text = readFileSync(buttonFile, "utf8");
-  if (!/\bbtn\b|--px\b/.test(text)) {
-    const fixed = text.match(/\b(px|py|p)-(\d+(?:\.\d+)?|\[[^\]]+\])|padding(?:-inline|-block)?\s*:\s*\d[^;]*/);
-    findings.push({ dim: 9, hl: 2, check: "button-formula", where: relative(process.cwd(), buttonFile), detail: `no .btn formula (--py, --px)${fixed ? `; fixed padding ${fixed[0]}` : ""}` });
-  }
-}
-if (repo.globalStroke) for (let i = findings.length - 1; i >= 0; i--) if (findings[i].check === "stroke-unset") findings.splice(i, 1);
-if (repo.motion && !repo.reduced) findings.push({ dim: 15, hl: null, check: "no-reduced-motion", where: "(project)", detail: "motion is used but nothing reads prefers-reduced-motion, data-motion or data-calm" });
-if (repo.blur && !repo.reducedTransparency) findings.push({ dim: 14, hl: null, check: "no-reduced-transparency", where: "(project)", detail: "backdrop blur is used but nothing reads prefers-reduced-transparency" });
-if (repo.blur && !repo.moreContrast) findings.push({ dim: 14, hl: null, check: "no-increased-contrast", where: "(project)", detail: "backdrop blur is used but nothing reads prefers-contrast: more" });
-if (repo.radius && !repo.cornerShape) findings.push({ dim: 10, hl: null, check: "no-squircle", where: "(project)", detail: "rounded corners but no corner-shape: superellipse(1.3) anywhere (desktop squircles)" });
-for (const w of repo.lucide.size ? repo.strokeNums : []) {
-  const [lo, hi] = [T("icon.stroke-off-range", "min"), T("icon.stroke-off-range", "max")];
-  if (+w < lo || +w > hi) findings.push({ dim: 12, hl: null, check: "stroke-off-range", where: "(project)", detail: `stroke width ${w} is outside ${lo}–${hi}` });
-}
-if (repo.strokes.size > 1) findings.push({ dim: 12, hl: null, check: "mixed-stroke-width", where: "(project)", detail: [...repo.strokes].map(([k, v]) => `${k} x${v}`).join(", ") });
+const texts = new Map();
+const read = (file) => {
+  const path = resolve(file);
+  if (!texts.has(path)) texts.set(path, readFileSync(path, "utf8"));
+  return texts.get(path);
+};
+const declaring = [...new Set([...files, ...roots.flatMap(appAround)].map((f) => resolve(f)))];
+// Files outside every contract, and a contract above another, are shared code. Two sibling apps never lend each other tokens.
+const shares = (a, b) => !a || !b || inside(dirname(a.path), [dirname(b.path)]) || inside(dirname(b.path), [dirname(a.path)]);
 
-if (contract) {
-  for (const p of validateContract(contract)) findings.push({ dim: 3, hl: null, check: "invalid", where: `${relative(process.cwd(), contract.path)} · ${p.field}`, detail: p.message });
-  const declared = new Set(contract.tokenFiles.flatMap((f) => (existsSync(f) ? [...readFileSync(f, "utf8").matchAll(TOKEN_DECL)].map((m) => m[1]) : [])));
-  for (const t of contract.tokenNames) if (!declared.has(t)) findings.push({ dim: 3, hl: null, check: "undeclared", where: relative(process.cwd(), contract.path), detail: `${t} is listed in the contract but declared in no token file` });
-  // A colour literal is allowed only as a listed foreign colour; the rest is a contract breach, not just a raw colour.
-  for (let i = findings.length - 1; i >= 0; i--) {
-    const f = findings[i];
-    if (f.check !== "raw-colour" && f.check !== "raw-colour-outside-token") continue;
-    const hexes = [...f.detail.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase());
-    if (hexes.length && !/\b(rgba?|hsla?|oklch|oklab)\(/i.test(f.detail) && hexes.every((h) => contract.foreign.has(h))) findings.splice(i, 1);
-    else f.check = "not-in-contract";
+// Everything one contract governs, judged by that contract alone.
+function scanApp(contract, files, project) {
+  const tokenFiles = new Set(contract?.tokenFiles);
+  const landingPaths = landingFlags.concat(contract?.landing?.paths ?? []);
+  const onLanding = (f) => inside(resolve(f.where.replace(/:\d+$/, "")), landingPaths);
+  const findings = [];
+  const declaredAnywhere = new Set(); // token names declared in CSS or set from script, across every scanned file
+  const varUses = []; // [name, where, detail] for var(--x) with no fallback
+  const flaggedIcons = new Set();
+  const LUCIDE_IMPORT = /import\s*\{([^}]+)\}\s*from\s*["'](?:lucide(?:-react|-svelte|-vue-next|-solid|-preact)?|@lucide\/[\w-]+)["']/g;
+  const primitiveTag = contract?.primitives.size ? new RegExp(`<(${[...contract.primitives.keys()].join("|")})(?:\\.\\w+)?\\b([^>]*)`) : null;
+  const RESTYLE = /\b(?:class(?:Name)?)=[^>]*?(?:^|[\s"'`{:])(bg-[\w[\]/.#-]+|shadow(?:-[\w[\]/.-]+)?|ring(?:-[\w[\]/.-]+)?|border(?:-(?:[trblxyse]|\d|\[)[\w[\]/.-]*)?)(?=[\s"'`}])|\bstyle=[^>]*\b(background|border|box-shadow|boxShadow)\b/;
+  const sizeValues = (text) => new Set([
+    ...[...text.matchAll(/font-size\s*:\s*([^;}\n]+)/g)].map((m) => m[1].trim()),
+    ...[...text.matchAll(/\btext-(xs|sm|base|lg|[2-9]?xl)(?![\w-])/g)].map((m) => `text-${m[1]}`),
+    ...[...text.matchAll(/\btext-\[(\d[\w.]*|length:[^\]]+)\]/g)].map((m) => m[1]),
+  ]);
+  const repo = { css: 0, motion: 0, reduced: false, blur: false, reducedTransparency: false, moreContrast: false, cornerShape: false, radius: false, lucide: new Set(), strokes: new Map(), strokeNums: new Set(), sizes: new Map() };
+  function readDeclarations(text) {
+    if (/prefers-reduced-motion|data-motion|data-calm|useReducedMotion|MotionConfig/.test(text)) repo.reduced = true;
+    if (/prefers-reduced-transparency|data-transparency|useReducedTransparency/.test(text)) repo.reducedTransparency = true;
+    if (/prefers-contrast/.test(text)) repo.moreContrast = true;
+    if (/corner-shape/.test(text)) repo.cornerShape = true;
+    if (/\.lucide\b[^{]*\{[^}]*stroke-width/.test(text)) repo.globalStroke = true; // one stroke set app-wide counts as explicit
+    for (const [, name] of text.matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
+    // Set from markup or script: setProperty("--x"), style={{ "--x": … }}, style:--x=, style="--x: …", `--x:${…}`
+    for (const m of text.matchAll(/["'`](--[\w-]+)["'`]|style:(--[\w-]+)|["'`;]\s*(--[\w-]+)\s*:/g)) declaredAnywhere.add(m[1] ?? m[2] ?? m[3]);
   }
-}
-for (const f of findings) f.id = idOf(f.check);
-const suppressed = suppress(findings, contract?.deviations);
-if (since) {
-  const changed = changedLines(since);
-  for (let i = findings.length - 1; i >= 0; i--) {
-    const m = findings[i].where.match(/^(.*):(\d+)$/);
-    const lines = m && changed.get(resolve(m[1]));
-    if (!lines || (lines !== true && !lines.has(+m[2]))) findings.splice(i, 1);
+  for (const file of declaring) if (shares(contract, contractOf(file))) readDeclarations(read(file));
+  for (const file of files) {
+    const text = read(file);
+    const lines = text.split("\n");
+    const kinds = new Set([STYLE.has(extname(file)) ? "style" : "ui"]);
+    if (/<style[\s>]/.test(text)) kinds.add("style"); // .html, .svelte, .vue carry CSS too
+    const where = relative(process.cwd(), file);
+    if (/(?<![\w-])backdrop-filter\s*:\s*(?!none)|\bbackdrop-blur\b/.test(text)) repo.blur = true;
+    if (/border-radius|\brounded(-|\b)/.test(text)) repo.radius = true;
+    if (/transition|animation|animate|motion/.test(text)) repo.motion++;
+    for (const m of text.matchAll(/from\s+["'](lucide(-react|-svelte|-vue-next|-solid|-preact|-static)?|@lucide\/[\w-]+)["']/g)) repo.lucide.add(m[1]);
+    for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)/g)) repo.strokes.set(m[1], (repo.strokes.get(m[1]) || 0) + 1);
+    for (const m of text.matchAll(/strokeWidth=\{?["']?([\d.]+)|\.lucide\b[^{}]*\{[^}]*?stroke-width\s*:\s*([\d.]+)/g)) repo.strokeNums.add(m[1] ?? m[2]);
+    const tokenHome = !contract || tokenFiles.has(resolve(file));
+    if (!tokenFiles.has(resolve(file))) {
+      const sizes = sizeValues(text);
+      if (sizes.size > T("type.size-count", "max")) findings.push({ dim: 13, hl: null, check: "size-count", where, detail: `${sizes.size} text sizes: ${[...sizes].join(", ")}` });
+    }
+    if (kinds.has("ui") && dragLost(text)) findings.push({ dim: 15, hl: null, check: "drag-lost", where, detail: "captures the pointer but never handles pointercancel" });
+    const lucideImported = /from\s*["'](lucide|@lucide\/)/.test(text);
+    if (kinds.has("ui") && /^icons?\.|Icons?\.(tsx|jsx|svelte|vue)$/i.test(basename(file)) && /<path\b|\bd[=:]\s*["'`]M/.test(text) && !lucideImported) {
+      flaggedIcons.add(resolve(file));
+      findings.push({ dim: 12, hl: null, check: "hand-rolled", where, detail: "an icon module drawing its own SVG paths, with no Lucide import" });
+    }
+    const lucideNames = [...text.matchAll(LUCIDE_IMPORT)].flatMap((m) => m[1].split(",").map((n) => n.trim().split(/\s+as\s+/).pop()).filter(Boolean));
+    const strokeless = lucideNames.length ? new RegExp(`<(${lucideNames.join("|")})\\b(?![^>]*\\b(strokeWidth|stroke-width|absoluteStrokeWidth))[^>]*>`) : null;
+    const consumer = primitiveTag && !(contract.primitivesDir && resolve(file).startsWith(contract.primitivesDir));
+    lines.forEach((line, i) => {
+      if (!tokenHome && kinds.has("style")) for (const [, name] of line.matchAll(TOKEN_DECL)) if (!RUNTIME_VAR.test(name)) findings.push({ dim: 3, hl: null, check: "undeclared", where: `${where}:${i + 1}`, detail: `${name} declared outside the contract's token files` });
+      if (line.length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(line)) return; // minified, generated or a comment
+      const at = `${where}:${i + 1}`, detail = line.trim().slice(0, 140);
+      for (const [, name] of line.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) varUses.push([name, at, detail]);
+      if (strokeless?.test(line)) findings.push({ dim: 12, hl: null, check: "stroke-unset", where: at, detail });
+      if (consumer) {
+        const tag = line.match(primitiveTag);
+        if (tag && RESTYLE.test(tag[2])) findings.push({ dim: 3, hl: 9, check: "restyle", where: at, detail });
+      }
+      for (const [dim, hl, check, scope, re, keep] of RULES) {
+        if (scope !== "all" && !kinds.has(scope)) continue;
+        const m = [...line.matchAll(new RegExp(re.source, re.flags + "g"))].find((hit) => !keep || keep(hit, line, text, file, i, lines));
+        if (!m) continue;
+        findings.push({ dim, hl, check, where: `${where}:${i + 1}`, detail: line.trim().slice(0, 140) });
+      }
+    });
+    for (const m of text.matchAll(/(?<![\w-])(?:linear|radial|conic)-gradient\(/g)) {
+      const i = (text.slice(0, m.index).match(/\n/g) ?? []).length;
+      if (lines[i].length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(lines[i])) continue;
+      const args = callArgs(text, m.index + m[0].length);
+      if (linearRamp(args)) findings.push({ dim: 14, hl: null, check: "linear-ramp", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
+      if (hueSpread(args) > T("color.hue-gradient", "hue")) findings.push({ dim: 2, hl: null, check: "hue-gradient", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
+    }
   }
+  for (const f of contract?.tokenFiles ?? []) if (existsSync(f)) for (const [, name] of readFileSync(f, "utf8").matchAll(TOKEN_DECL)) declaredAnywhere.add(name);
+  for (const [name, at, detail] of varUses) if (!declaredAnywhere.has(name) && !RUNTIME_VAR.test(name)) findings.push({ dim: 3, hl: null, check: "undefined", where: at, detail: `${name} is declared nowhere · ${detail}` });
+  if (contract?.icons && contract.icons !== "lucide" && !flaggedIcons.has(contract.icons)) findings.push({ dim: 12, hl: null, check: "hand-rolled", where: relative(process.cwd(), contract.path), detail: `icons: ${relative(process.cwd(), contract.icons)} is a custom icon module, not lucide` });
+  // The Button primitive: the contract's, else a Button file in a primitives folder.
+  const buttonFile = contract?.primitives.get("Button") ?? files.find((f) => /(^|[\\/])primitives[\\/]Button\.(tsx|jsx|svelte|vue|astro)$/.test(f));
+  if (buttonFile && existsSync(buttonFile)) {
+    const text = readFileSync(buttonFile, "utf8");
+    if (!/\bbtn\b|--px\b/.test(text)) {
+      const fixed = text.match(/\b(px|py|p)-(\d+(?:\.\d+)?|\[[^\]]+\])|padding(?:-inline|-block)?\s*:\s*\d[^;]*/);
+      findings.push({ dim: 9, hl: 2, check: "button-formula", where: relative(process.cwd(), buttonFile), detail: `no .btn formula (--py, --px)${fixed ? `; fixed padding ${fixed[0]}` : ""}` });
+    }
+  }
+  if (repo.globalStroke) for (let i = findings.length - 1; i >= 0; i--) if (findings[i].check === "stroke-unset") findings.splice(i, 1);
+  if (repo.motion && !repo.reduced) findings.push({ dim: 15, hl: null, check: "no-reduced-motion", where: project, detail: "motion is used but nothing reads prefers-reduced-motion, data-motion or data-calm" });
+  if (repo.blur && !repo.reducedTransparency) findings.push({ dim: 14, hl: null, check: "no-reduced-transparency", where: project, detail: "backdrop blur is used but nothing reads prefers-reduced-transparency" });
+  if (repo.blur && !repo.moreContrast) findings.push({ dim: 14, hl: null, check: "no-increased-contrast", where: project, detail: "backdrop blur is used but nothing reads prefers-contrast: more" });
+  if (repo.radius && !repo.cornerShape) findings.push({ dim: 10, hl: null, check: "no-squircle", where: project, detail: "rounded corners but no corner-shape: superellipse(1.3) anywhere (desktop squircles)" });
+  for (const w of repo.lucide.size ? repo.strokeNums : []) {
+    const [lo, hi] = [T("icon.stroke-off-range", "min"), T("icon.stroke-off-range", "max")];
+    if (+w < lo || +w > hi) findings.push({ dim: 12, hl: null, check: "stroke-off-range", where: project, detail: `stroke width ${w} is outside ${lo}–${hi}` });
+  }
+  if (repo.strokes.size > 1) findings.push({ dim: 12, hl: null, check: "mixed-stroke-width", where: project, detail: [...repo.strokes].map(([k, v]) => `${k} x${v}`).join(", ") });
+
+  if (contract) {
+    for (const p of validateContract(contract)) findings.push({ dim: 3, hl: null, check: "invalid", where: `${relative(process.cwd(), contract.path)} · ${p.field}`, detail: p.message });
+    const declared = new Set(contract.tokenFiles.flatMap((f) => (existsSync(f) ? [...readFileSync(f, "utf8").matchAll(TOKEN_DECL)].map((m) => m[1]) : [])));
+    for (const t of contract.tokenNames) if (!declared.has(t)) findings.push({ dim: 3, hl: null, check: "undeclared", where: relative(process.cwd(), contract.path), detail: `${t} is listed in the contract but declared in no token file` });
+    // A colour literal is allowed only as a listed foreign colour; the rest is a contract breach, not just a raw colour.
+    for (let i = findings.length - 1; i >= 0; i--) {
+      const f = findings[i];
+      if (f.check !== "raw-colour" && f.check !== "raw-colour-outside-token") continue;
+      const hexes = [...f.detail.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase());
+      if (hexes.length && !/\b(rgba?|hsla?|oklch|oklab)\(/i.test(f.detail) && hexes.every((h) => contract.foreign.has(h))) findings.splice(i, 1);
+      else f.check = "not-in-contract";
+    }
+  }
+  for (const f of findings) f.id = idOf(f.check);
+  const suppressed = suppress(findings, contract?.deviations);
+  if (changed) {
+    for (let i = findings.length - 1; i >= 0; i--) {
+      const m = findings[i].where.match(/^(.*):(\d+)$/);
+      const lines = m && changed.get(resolve(m[1]));
+      if (!lines || (lines !== true && !lines.has(+m[2]))) findings.splice(i, 1);
+    }
+  }
+  return { contract, files, findings, suppressed, landing: suppress(findings, LANDING, onLanding), lucide: repo.lucide };
 }
-const landing = suppress(findings, LANDING, onLanding);
-if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ files: files.length, lucide: [...repo.lucide], findings }, null, 2));
+
+const changed = since ? changedLines(since) : null;
+const governed = new Map(roots.map((root) => [contractOf(root), []]));
+for (const file of files) {
+  const contract = contractOf(file);
+  if (!governed.has(contract)) governed.set(contract, []);
+  governed.get(contract).push(file);
+}
+if (governed.size > 1 && !governed.get(null)?.length) governed.delete(null);
+const projectOf = (contract) => (governed.size === 1 ? "(project)" : contract ? `${relative(process.cwd(), dirname(contract.path)) || "."} (project)` : "(files with no contract)");
+const apps = [...governed].map(([contract, own]) => scanApp(contract, own, projectOf(contract)));
+const findings = apps.flatMap((app) => app.findings);
+const lucide = [...new Set(apps.flatMap((app) => [...app.lucide]))];
+if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ files: files.length, lucide, findings }, null, 2));
 
 const hardLines = findings.filter((f) => f.hl).length;
-console.log(`Tori scan · ${files.length} files · icon packages: ${[...repo.lucide].join(", ") || "no Lucide import found"}`);
+console.log(`Tori scan · ${files.length} files · icon packages: ${lucide.join(", ") || "no Lucide import found"}`);
 console.log(`${findings.length} findings, ${hardLines} on hard lines. Evidence, not verdicts: judge each in context.`);
-if (contract) console.log(`contract: ${relative(process.cwd(), contract.path)}${since ? ` · only lines changed since ${since}` : ""}`);
-printSuppressed(suppressed, landing);
+for (const app of apps) {
+  const count = apps.length > 1 ? ` · ${app.files.length} files` : "";
+  if (app.contract) console.log(`contract: ${relative(process.cwd(), app.contract.path)}${count}${since ? ` · only lines changed since ${since}` : ""}`);
+  else if (count) console.log(`no contract, app rules in full${count}`);
+  printSuppressed(app.suppressed, app.landing);
+}
 printGroupedFindings(findings, { maxPerCheck: 5, jsonOut });
 if ((failOn === "hl" && hardLines > 0) || (failOn === "any" && findings.length > 0)) process.exit(2);

@@ -337,3 +337,62 @@ test("layout.img-no-size and motion.drag-variable flag an unsized image and a dr
   const good = run(app(CONTRACT(), { "src/A.tsx": 'export const A = () => <><img src="/a.png" alt="" width={40} height={40} /><img className="aspect-video" alt="" /><img {...p} alt="" /></>;\nel.style.translate = `${x}px 0`;\n' }));
   assert.doesNotMatch(good, /layout\.img-no-size|motion\.drag-variable/);
 });
+
+const GEM = ".gem {\n  box-shadow: 0 0 40px red;\n}\n";
+const TOKENS = ":root { --t-body: 1rem; --ink-primary: #eee; --accent: #fa0; }\n";
+// Two apps with their own contracts, plus a shared package that has none.
+const monorepo = (extra = {}) => {
+  const dir = app("", {
+    "package.json": "{}\n",
+    "apps/web/package.json": "{}\n",
+    "apps/web/design-contract.md": CONTRACT("type.raw-size: 13px | legacy island").replace("tokens: src/app.css", "tokens: src/app.css\nlanding: /, src/landing/, ../admin/src/"),
+    "apps/web/src/app.css": `${TOKENS}:root { --web-only: 1; }\n`,
+    "apps/web/src/landing/hero.css": GEM,
+    "apps/web/src/note.css": "p {\n  font-size: 13px;\n  color: #4285f4;\n}\n",
+    "apps/admin/package.json": "{}\n",
+    "apps/admin/design-contract.md": CONTRACT().replace(/^foreign\..*\n/m, ""),
+    "apps/admin/src/app.css": TOKENS,
+    "apps/admin/src/panel.css": `${GEM}p {\n  font-size: 13px;\n  color: #4285f4;\n  opacity: var(--web-only);\n  order: var(--shared);\n}\n`,
+    "packages/ui/base.css": ":root { --shared: 1; }\n",
+    ...extra,
+  });
+  execFileSync("rm", ["-r", join(dir, "design-contract.md"), join(dir, "src")]);
+  return dir;
+};
+const scanJson = (dir, ...a) => {
+  const res = spawnSync("node", [SCAN, ...a, "--json", "out.json"], { cwd: dir, encoding: "utf8" });
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  return { out: res.stdout, at: (id) => JSON.parse(readFileSync(join(dir, "out.json"), "utf8")).findings.filter((f) => f.id === id).map((f) => f.where.replace(/:\d+$/, "")) };
+};
+
+test("from a monorepo root each app is judged by its own contract, and nothing one app loosens reaches another", () => {
+  const dir = monorepo();
+  for (const roots of [["."], [], ["apps/web", "apps/admin", "packages"], ["apps/admin", "apps/web", "packages"]]) {
+    const { out, at } = scanJson(dir, ...roots);
+    const panel = "apps/admin/src/panel.css";
+    assert.deepEqual(at("color.neon-glow"), [panel], "landing");
+    assert.deepEqual(at("type.raw-size"), [panel], "deviation");
+    assert.deepEqual(at("color.not-in-contract"), [panel], "foreign colour");
+    assert.deepEqual(at("token.undefined"), [panel], "a sibling's token; the shared package's passes");
+    assert.deepEqual(at("token.undeclared"), [], "each app's own token file");
+    assert.match(out, /contract: apps\/web\/design-contract\.md · 3 files\nsuppressed by contract deviation: type\.raw-size x1/);
+    assert.match(out, /contract: apps\/admin\/design-contract\.md · 2 files\n/);
+    assert.match(out, /no contract, app rules in full · 1 files/);
+  }
+});
+
+test("an app contract wins over the root's, and the root's shared tokens still count", () => {
+  const dir = monorepo();
+  writeFileSync(join(dir, "design-contract.md"), "# Design contract\n\n## Files\ntokens: packages/ui/base.css\nlanding: apps/admin/src/\n\n## Deviations\ncolor.neon-glow: any | root only\n");
+  const { at } = scanJson(dir, ".");
+  assert.deepEqual(at("color.neon-glow"), ["apps/admin/src/panel.css"]);
+  assert.deepEqual(at("token.undefined"), ["apps/admin/src/panel.css"]);
+});
+
+test("--landing from the root obeys the contract of the app it names, and refuses a folder of apps", () => {
+  const dir = monorepo();
+  const scan = (path) => spawnSync("node", [SCAN, ".", "--landing", path], { cwd: dir, encoding: "utf8" });
+  assert.equal(scan("apps/web/src/landing").status, 0);
+  assert.match(scan("apps/web/src/note.css").stderr, /the app rules apply/);
+  assert.match(scan("apps").stderr, /names a whole app/);
+});

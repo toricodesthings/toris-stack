@@ -45,7 +45,7 @@ Default is direct edit (0 options). Never trigger 3 wireframe options for a revi
 
 Before any UI change in an existing app, in this order:
 
-1. Read the app's `design-contract.md` (format: [`design-contract.md`](./references/design-contract.md)). It names the token file, the closed colour list, the `--t-*` type ladder, the primitives, and the **declared deviations**: the only Tori rules the app may break. If there is no contract, say so and work from the token file and primitives folder.
+1. Read the nearest `design-contract.md` (format: [`design-contract.md`](./references/design-contract.md)). It names the token file, the closed colour list, the `--t-*` type ladder, the primitives, and the **declared deviations**: the only Tori rules the app may break. If there is no contract, say so and work from the token file and primitives folder.
 2. List the primitives folder and read the parts of the token file the change uses.
 3. **Never create a token, colour, text size, radius, duration, z-value or primitive that is not already there.** A look the app lacks is a new variant on an existing primitive, or the nearest existing token now, with the contract change you propose listed in the reply. Never copy a value from another app; map Tori's *role* to this app's token.
 
