@@ -8,8 +8,21 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  checks:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: gates
+            run: pnpm lint && pnpm test && pnpm check:repo && pnpm check:backbone
+            node-options: --test-skip-pattern=^measure\.mjs$
+          - name: browser-motion
+            run: TORI_NO_SKIP=1 pnpm node --test skills/tori-review/tests/scripts/measure.test.mjs
+            node-options: --test-name-pattern=motion|layout|shell|backbone|primitive
+          - name: browser-rest
+            run: TORI_NO_SKIP=1 pnpm node --test skills/tori-review/tests/scripts/measure.test.mjs
+            node-options: --test-skip-pattern=motion|layout|shell|backbone|primitive
+    name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -18,10 +31,16 @@ jobs:
           node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm test
-      - run: pnpm check:repo
-      - run: pnpm check:backbone
+      - run: ${{ matrix.run }}
+        env:
+          NODE_OPTIONS: ${{ matrix.node-options }}
+
+  verify:
+    needs: checks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.checks.result }}" = success
 
   tag-release:
     needs: verify
