@@ -1,7 +1,7 @@
 // Mirrors scripts/measure.mjs (convention 7). Exercises probe.js and backbone.css in real Chromium.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -13,14 +13,15 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const MEASURE = join(HERE, "../../scripts/measure.mjs");
 const BACKBONE = join(HERE, "../../../tori-design/resources/backbone.css");
 
-// A run mostly waits on its page, so they overlap, one per core: more would starve the animations being timed.
-let free = availableParallelism();
+// shortcut: 3 runs per core, at most 12, since a run mostly waits on its page; lower it if a timed animation test flakes.
+let free = Math.min(12, availableParallelism() * 3);
 const queue = [];
-async function runMeasure(...args) {
+const runMeasure = (...args) => measureIn(undefined, ...args);
+async function measureIn(cwd, ...args) {
   if (free > 0) free--;
   else await new Promise((go) => queue.push(go));
   try {
-    return await new Promise((done) => execFile("node", [MEASURE, ...args], (error, stdout, stderr) => done({ status: error ? error.code : 0, stdout, stderr })));
+    return await new Promise((done) => execFile("node", [MEASURE, ...args], { cwd }, (error, stdout, stderr) => done({ status: error ? error.code : 0, stdout, stderr })));
   } finally {
     if (queue.length) queue.shift()();
     else free++;
@@ -251,6 +252,30 @@ describe("measure.mjs", { concurrency: true }, () => {
       assert.match(settings.stdout, /type\.off-system-font/);
       assert.equal(leak.status, 1);
       assert.match(leak.stderr, /the app rules apply/);
+    } finally {
+      server.close();
+    }
+  });
+
+  test("a URL from a monorepo root needs the app's contract, so no app's landing route loosens another", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tori-mono-"));
+    for (const [name, landing] of [["web", "landing: /"], ["admin", "rtl: false"]]) {
+      mkdirSync(join(dir, "apps", name), { recursive: true });
+      writeFileSync(join(dir, "apps", name, "design-contract.md"), `# Design contract\n\n## Files\n${landing}\n`);
+    }
+    const server = createServer((_, res) => res.setHeader("content-type", "text/html").end(`<!doctype html><html lang="en"><title>x</title><body style="background:#101828"><p style="font: 16px Cinzel; color: #fff">Dawn</p></body></html>`));
+    await new Promise((done) => server.listen(0, "127.0.0.1", done));
+    const at = (...args) => measureIn(dir, `http://127.0.0.1:${server.address().port}/`, "--no-discover", "--no-tab", ...args);
+    try {
+      const [unnamed, web, admin, none] = await Promise.all([at(), at("--contract", "apps/web/design-contract.md"), at("--contract", "apps/admin/design-contract.md"), at("--contract", "none")]);
+      assert.equal(unnamed.status, 1);
+      assert.match(unnamed.stderr, /--contract apps\/admin\/design-contract\.md\n {2}--contract apps\/web\/design-contract\.md\n {2}--contract none/);
+      assert.match(web.stdout, /allowed on a landing page: type\.off-system-font/);
+      for (const strict of [admin, none]) {
+        assert.equal(strict.status, 0, strict.stderr);
+        assert.match(strict.stdout, /type\.off-system-font/);
+        assert.doesNotMatch(strict.stdout, /allowed on a landing page/);
+      }
     } finally {
       server.close();
     }

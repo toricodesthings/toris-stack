@@ -1,5 +1,5 @@
 // Reads an app's design-contract.md (format: tori-design/references/design-contract.md).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 export const CONTRACT = "design-contract.md";
@@ -10,6 +10,27 @@ export function findContract(from) {
     if (existsSync(join(dir, CONTRACT))) return join(dir, CONTRACT);
     if (existsSync(join(dir, ".git")) || dirname(dir) === dir) return null;
   }
+}
+
+const NO_APPS = /^(\..*|node_modules|dist|build|coverage|out|target|gen|vendor)$/;
+const APP_DEPTH = 5;
+
+function entriesOf(dir) {
+  try {
+    return readdirSync(dir, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === "EACCES" || error.code === "EPERM") return [];
+    throw error;
+  }
+}
+
+// Every app contract in `dir` or below it. A file without a `## Files` or `## Tokens` heading is documentation, not a contract.
+export function contractsUnder(dir, depth = APP_DEPTH) {
+  const path = join(resolve(dir), CONTRACT);
+  const own = existsSync(path) && /^## (Files|Tokens)\s*$/m.test(readFileSync(path, "utf8")) ? [path] : [];
+  if (!depth) return own;
+  const folders = entriesOf(dir).filter((e) => e.isDirectory() && !NO_APPS.test(e.name)).map((e) => e.name).sort();
+  return own.concat(folders.flatMap((name) => contractsUnder(join(dir, name), depth - 1)));
 }
 
 const list = (v) => (v || "").split(",").map((s) => s.trim()).filter(Boolean);

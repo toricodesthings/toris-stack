@@ -147,6 +147,16 @@ test("SessionStart loads the root manifesto even in a clone, and the old place u
   assert.match(context(), /Planning without guilt/);
 });
 
+test("SessionStart at a monorepo root names every app's contract", () => {
+  const dir = makeUiRepo();
+  for (const name of ["web", "admin"]) {
+    mkdirSync(join(dir, "apps", name), { recursive: true });
+    writeFileSync(join(dir, "apps", name, "design-contract.md"), "# Design contract\n\n## Files\ntokens: a.css\n");
+  }
+  const { additional_context: context } = JSON.parse(runHook(["--portable"], { hook_event_name: "SessionStart", cwd: dir }).stdout);
+  assert.match(context, /one per app: design-contract\.md, apps\/admin\/design-contract\.md, apps\/web\/design-contract\.md\./);
+});
+
 test("Agent Plugins 1.1 SessionStart, PostToolUse file.modify, and Stop loop guard via PLUGIN_DATA", () => {
   const dir = makeUiRepo();
   const dataDir = mkdtempSync(join(tmpdir(), "tori-plugin-data-"));
