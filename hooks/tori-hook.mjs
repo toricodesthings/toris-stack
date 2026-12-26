@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { contractsUnder } from "../skills/tori-design/scripts/contract.mjs";
 import { DENY_BASELINE, readRuleCovers } from "../skills/tori-repo/scripts/scan.mjs";
 import { listCommands } from "./approve.mjs";
 import { approvalTarget, formatFiles, gitCalls, isRealPush, pushFailure } from "./repo-gates.mjs";
@@ -71,6 +72,12 @@ function findContractUp(dir, root) {
     if (existsSync(candidate)) return candidate;
     if (cur === root || dirname(cur) === cur) return null;
   }
+}
+
+function sessionContracts(cwd, root) {
+  const above = findContractUp(cwd, root);
+  if (!existsSync(join(root, ".git"))) return above ? [above] : [];
+  return [...new Set([...(above ? [above] : []), ...contractsUnder(cwd)])];
 }
 
 function hasDesignContract(dir, root) {
@@ -215,12 +222,13 @@ function handleSessionStart(payload, portable) {
         : `Read ${manifesto} before user-visible or breaking changes.`,
     );
   }
-  const contract = findContractUp(cwd, root);
-  if (contract) {
+  const names = sessionContracts(cwd, root).map((path) => posix(relative(root, path)));
+  if (names.length === 1)
+    parts.push(`Active design contract: ${names[0]}. Read it before any UI edit.`);
+  if (names.length > 1)
     parts.push(
-      `Active design contract: ${posix(relative(root, contract))}. Read it before any UI edit.`,
+      `Design contracts, one per app: ${names.join(", ")}. Before any UI edit, read the nearest one above the file.`,
     );
-  }
   if (parts.length) emitContext("", parts.join("\n\n"), true);
 }
 
