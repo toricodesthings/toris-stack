@@ -23,3 +23,20 @@ jobs:
       - run: pnpm test
       - run: pnpm check:repo
       - run: pnpm check:backbone
+
+  tag-release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      checks: read
+    concurrency: tag-release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node tools/tag-release.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
