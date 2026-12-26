@@ -51,6 +51,13 @@ test("leaves an existing tag alone", () => {
   assert.deepEqual(tagRelease("success\\n"), { out: "v1.1.0 already exists\n", calls: "" });
 });
 
+test("refuses a shallow clone, where the oldest commit looks like the release", () => {
+  const { git, commit, tagRelease } = repo();
+  commit("1.1.0", "release");
+  writeFileSync(git("rev-parse", "--absolute-git-dir") + "/shallow", commit("1.1.0", "later work") + "\n");
+  assert.throws(() => tagRelease("success\n"), /a shallow clone hides the release commit/);
+});
+
 for (const checks of ["", "failure\\n", "success\\nfailure\\n", "null\\n"]) {
   test(`creates nothing when the release commit's checks are ${JSON.stringify(checks)}`, () => {
     const { commit, tagRelease } = repo();

@@ -36,6 +36,8 @@ function create(commit) {
 
 function main() {
   if (run("git", "tag", "--list", tag)) return `${tag} already exists`;
+  if (run("git", "rev-parse", "--is-shallow-repository") === "true")
+    throw new Error("a shallow clone hides the release commit");
   const commit = run(
     "git",
     "log",
@@ -45,7 +47,7 @@ function main() {
     "--",
     "package.json",
   );
-  if (!commit) throw new Error(`no commit sets version ${version}; is this a shallow clone?`);
+  if (!commit) throw new Error(`no commit sets version ${version}`);
   if (!passed(commit))
     return `::warning::${tag} not created: CI has not passed on its release commit ${commit}`;
   create(commit);
