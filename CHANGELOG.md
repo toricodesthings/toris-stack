@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-26
+
 ### Changed
 
 - `measure.mjs` asks for `--contract` when a URL could belong to several apps, instead of guessing.
