@@ -15,13 +15,18 @@ Read the target repo's `.agents/skills/verify-<app>/SKILL.md` first (`Launch`, `
 
 ## 2. Pick the Driver
 
-- **Web UI:** a script, per [`browser.md`](../references/browser.md): one run per flow or charter that chains its steps and checks the console and network. Take a screenshot only as evidence of a finding, saved under `review/`.
+- **Web UI:** two passes, per [`browser.md`](../references/browser.md). **Check** the flows you can name with a script that also watches the console and network. Then **explore** in the Playwright MCP for what nobody named. Take a screenshot only as evidence of a finding, saved under `review/`.
 - **API, worker or CLI:** drive the running process with real HTTP requests or CLI calls. Capture exit codes, headers and bodies.
 
 ## 3. Probe
 
-- **Scoped sign-off:** exercise every flow the done predicate touches. Where state persists, reload and check it again. Require zero uncaught console errors and zero unexpected `4xx` or `5xx` responses (web UI), or zero error logs (service or CLI).
-- **Exploratory audit:** write 3 to 6 short charters from the target: the core journey, invalid or boundary input, reload and back-navigation persistence, empty, loading and error states, and the auth or permission boundary when touched. Run each against the live surface. On a web UI, explore in rounds, because the first script only checks what you already expect.
+- **Scoped sign-off:** exercise every flow the done predicate touches. Where state persists, reload and check it again. Require zero uncaught console errors and zero unexpected `4xx` or `5xx` responses (web UI), or zero error logs (service or CLI). When the diff touches UI code, even one that claims no behavior change, add one exploring charter on the parts it touches: leave halfway, cancel and reopen, repeat it, change the order, go back, reload, and reach it by its other entry points.
+- **Exploratory audit:** write 3 to 6 short charters from the target: the core journey, invalid or boundary input, reload and back-navigation persistence, empty, loading and error states, and the auth or permission boundary when touched. Run each against the live surface. On a web UI, explore every charter, and script only the core journey.
+
+**Exploring a web UI:**
+
+- Stay inside the charter, and aim for 15 MCP calls or fewer on each. List what you had no calls left for under **Not checked**.
+- A finding counts once a script under `review/` reproduces it, so the fix can rerun it. When no script can, report it as `unreproduced` with the exact steps. Never drop it.
 
 ## 4. Cleanup & Report
 

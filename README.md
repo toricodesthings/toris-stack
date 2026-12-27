@@ -114,7 +114,7 @@ New screens get three working options. You pick one, it adds the best parts of t
 | The motion feels off, or there is too much of it | `/tori-review do the animations in the sidebar feel right?` |
 | Check code before you ship | `/tori-review my uncommitted changes` |
 | Check a pull request or branch | `/tori-review PR 42` |
-| Test a flow in the running app | `/tori-review qa the signup flow on localhost:3000` |
+| Click through the running app | `/tori-review qa the signup flow on localhost:3000` |
 | Check the repo's structure and docs | `/tori-review this repo` |
 | Find the code most worth reshaping | `/tori-review architecture: we're adding team billing next, what should change first?` |
 | Find useless comments | `/tori-review comments in src/` |

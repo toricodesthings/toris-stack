@@ -27,7 +27,7 @@ Skip: `../archive/` unless the plan continues one; other plans in this folder.
    - A step it cannot finish holds back only the steps that depend on it. Record the reason under `## Notes`, build the rest, and report it.
    - Every other open choice is made without asking and recorded as `Assumed: …` under `## Notes`; refinements come after the build.
 3. **Build review.** The builder never reviews its own work: a second agent in a fresh context window always does.
-   - A user-visible change is checked in a real browser (`tori-review` `qa` scripts the live behavior; its `design` playbook looks through the Playwright MCP for visual changes).
+   - A user-visible change is checked in a real browser (`tori-review` `qa` scripts the flows the plan names and explores the UI the diff touches; its `design` playbook looks at visual changes).
    - Every change runs the plan's `## Check` and compares the diff with every step.
    - Findings go under `### YYYY-MM-DD — Build review` and the builder fixes them itself, each in its own commit, then reruns the check that found each one. It dismisses a finding only on output, a plan line or a declared deviation that disproves it, recorded beside the finding; otherwise the finding stays open.
 4. **Ship.** Push; when that push deploys, ask first. Then `status: shipped YYYY-MM-DD`, and move the file to `../archive/X.Y.Z/X.Y.Z.md`.

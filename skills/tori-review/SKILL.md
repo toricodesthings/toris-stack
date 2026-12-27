@@ -71,7 +71,7 @@ Add the row's Reference files to that line too, so the reviewer reads everything
 - the resolved target: paths, URL, branch or PR;
 - the absolute paths behind `<tori-review>`, `<tori-design>` and `<tori-repo>`, and that of `typescript-best-practices`. All four folders sit side by side. When one the playbook needs is not installed, the reviewer lists it under **Not checked**.
 
-`design` and `motion` look through the Playwright MCP and `qa` runs a script ([`references/browser.md`](./references/browser.md)). Reviewers that use the MCP run one after the other, never in parallel, so two subagents never race on one browser profile. `qa` starts its own browser, so it runs beside them.
+`design`, `motion` and `qa` on a web UI all explore in the Playwright MCP ([`references/browser.md`](./references/browser.md)). Run them one after the other, never in parallel, so two subagents never race on one browser profile.
 
 Pass file pointers, never your own reasons why the code is right. Do not review in this context while the subagents run.
 

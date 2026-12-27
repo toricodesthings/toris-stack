@@ -4,8 +4,9 @@
 
 ### Changed
 
-- One browser rule for every skill: design work explores in the Playwright MCP, everything else runs a script.
-- `tori-review` `qa` now scripts each flow in one run instead of clicking step by step, and can run beside `design`.
+- One browser rule for every skill: explore in the Playwright MCP, and check what you can name with a script.
+- `tori-review` `qa` scripts the known flows, then explores the changed UI for what nobody thought to check.
+- A bug found by exploring needs a script that reproduces it, or is listed as `unreproduced` with its steps.
 - A failed sign-in stops a browser check. A faked session or API never counts as proof.
 
 ## [2.2.1] - 2026-12-26
