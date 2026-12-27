@@ -34,7 +34,7 @@ Follow these steps in order; never skip a step:
 2. **Name three divergence axes** (see [`option-protocol.md`](./option-protocol.md)): pick three genuinely different directions that obey every `tori-design` rule. Give each option one sentence: `"this option bets that ___"`.
 3. **Write the Five-Line Direction** (`tori-design` [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1B) and one-sentence screen purpose (§1D) once per option.
 4. **Build three options** under `developer-docs/design/<subject>/drafts/<feature>/NN-<name>/`, each loading from `app-kit/` with only a delta `option.css`. Apply the [`rework.md`](./rework.md) §3 ordered passes to every option's code.
-5. **Render every option** across desktop (`1440px`) and phone (`390px`), light and dark themes, and every state the feature has. Inspect the renders visually.
+5. **Render every option** across desktop (`1440px`) and phone (`390px`), light and dark themes, and every state the feature has. Serve them over `http://localhost` and inspect them in the Playwright MCP, per [`browser.md`](../../tori-review/references/browser.md).
 6. **Run Check below** on all three options. Fix any failing option before showing it; never present a rule-breaking option as a bolder direction.
 7. **First stop, the pick:** show the three options with their `"bets that ___"` captions, recommend one, and ask the user to pick. They may name parts to keep from the others.
 8. **Merge and polish without asking**, per [`option-protocol.md`](./option-protocol.md) §3, then run Check again on the result.

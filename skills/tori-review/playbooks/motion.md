@@ -41,7 +41,7 @@ Stop at the first failure:
 
 ## 6. Interrupt by hand
 
-For every surface `measure` lists as not checked, and every one that opens with `clip-path`: reverse it early and late, toggle it five times fast, press Escape, click behind it while it closes, grab it while it moves. With no browser, list it under **Not checked**.
+In the Playwright MCP, per [`browser.md`](../references/browser.md). For every surface `measure` lists as not checked, and every one that opens with `clip-path`: reverse it early and late, toggle it five times fast, press Escape, click behind it while it closes, grab it while it moves. With no MCP, list it under **Not checked**.
 
 ## 7. Verdict per surface
 

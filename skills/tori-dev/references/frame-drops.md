@@ -2,7 +2,7 @@
 
 ## Measure first
 
-Use Chromium with `4×` CPU throttling. During the interaction, collect `long-animation-frame` entries and the gaps between frames, over three runs. Frame gaps cannot see motion the compositor runs, so a clean trace proves nothing about a CSS transform: watch that one.
+Measure with a script ([`browser.md`](../../tori-review/references/browser.md)): Chromium with `4×` CPU throttling. During the interaction, collect `long-animation-frame` entries and the gaps between frames, over three runs. Frame gaps cannot see motion the compositor runs, so a clean trace proves nothing about a CSS transform: watch that one.
 
 ## Find the cause
 

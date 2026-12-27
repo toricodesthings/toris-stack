@@ -5,7 +5,7 @@ Bugs, with no plan, however large. You do the whole fix yourself. A script prove
 1. Get one red command: it runs in seconds and fails on the user's exact symptom, printing only the lines that show the failure. In the call that opens the suspect code, also open its tests and run `git log --oneline -8 -- <file>`.
    - When that code already names the cause, go to step 3; step 4 supplies the red run.
    - Otherwise run the red command before forming a theory. A `tori-review` finding already carries one: rerun it.
-   - Prefer a test, then an HTTP or CLI call, a browser script, a replayed capture, or `git bisect run`. A bug in how something renders needs a browser script.
+   - Prefer a test, then an HTTP or CLI call, a browser script, a replayed capture, or `git bisect run`. A bug in how something renders needs a browser script ([`browser.md`](../../tori-review/references/browser.md)).
    - For content that jumps, the red command is `node <tori-review>/scripts/measure.mjs <url> --matrix --slow --fail-on layout.control-moved,layout.cls,layout.late-shift`. Causes are in `<tori-design>/references/page-flows-and-archetypes.md` §3.
    - For a flaky bug, loop or stress the trigger until it fails often enough to trust.
    - Ask the user only when no command can reach the failure, and list what you tried.

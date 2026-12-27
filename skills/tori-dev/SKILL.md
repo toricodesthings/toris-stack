@@ -88,6 +88,7 @@ A playbook names the principles it needs; the notes below say when the others ap
 - A push that triggers a deploy is a deploy. The repo's `AGENTS.md` or CI files say whether it does.
 - Stop for the irreversible list in [`references/worker-brief.md`](./references/worker-brief.md) and anything the repo's `.claude/settings.json` denies. Workers read that file; open it yourself only before a step that deploys, deletes, force-pushes or messages someone.
 - Never hand the human a check you could run.
+- **Browser:** design work goes through the Playwright MCP, everything else through a script. Read [`browser.md`](../tori-review/references/browser.md) before you open one.
 - Commit each concern as it lands. Push once the verdict is `VERIFIED`, or at an approved plan's Ship step, unless that push deploys. No pull requests.
 - Use git worktrees only in `achieve`.
 - **Spend few turns.** Every turn resends the whole context. Batch independent reads and commands into one call, and never reread what is already in your context.

@@ -15,7 +15,7 @@ How to rework or build a screen: triage, laws, the ordered passes, and the eyes-
 
 ## 1. Before Designing or Reworking a Screen
 
-1. **Look first:** render the screen or open a live screenshot. Never judge from source text alone.
+1. **Look first:** open the live screen in the Playwright MCP, per [`browser.md`](../../tori-review/references/browser.md). Never judge from source text alone.
 2. **Triage:** call the screen *Heavy Slop*, *Light Slop* or *Already Strong* per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1C, then choose how much to change. An element that is *Crafted On Purpose* (same section) stays, whatever the screen gets: no pass below may flatten it.
 3. **Write the Five-Line Direction:** Product, Character, World, Moments and Signature, per [`philosophy-and-laws.md`](./philosophy-and-laws.md) §1B.
 
@@ -45,7 +45,7 @@ In every framework, tokens come from the app's token file, and an inline `<head>
 
 Work **in this order**, because each pass depends on the one before it. New or reworked UI gets every pass on the whole screen; a minor fix gets only the passes it touches. When you build fresh, plan all passes first, then write the code once. Keep verification renders to `≤ 3`.
 
-1. **Inspect:** open the live screen, or capture an external URL with `node <tori-design>/scripts/snapshot.mjs`. Log every tell from [`signs-and-redlines.md`](./signs-and-redlines.md).
+1. **Inspect:** explore the live screen in the Playwright MCP, and save a copy of an external URL with `node <tori-design>/scripts/snapshot.mjs`. Log every tell from [`signs-and-redlines.md`](./signs-and-redlines.md).
 2. **Set the direction:** write the Five-Line Direction, then do the work and show before and after. In Wireframe mode the user's pick replaces this step; a minor fix skips it. Never rename the product or invent features or claims.
 3. **Pass 1: Spacing & Alignment**
    - Snap to the `4px` grid. Give siblings equal heights and padding.
