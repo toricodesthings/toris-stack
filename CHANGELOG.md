@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-27
+
 ### Changed
 
 - One browser rule for every skill: explore in the Playwright MCP, and check what you can name with a script.
