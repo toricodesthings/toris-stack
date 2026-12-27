@@ -36,9 +36,9 @@ You route the review; you never score it. The context that built the code carrie
 | Domain | Playbook | Reference | Route when |
 | --- | --- | --- | --- |
 | `code` | [`playbooks/code.md`](./playbooks/code.md) | [`references/code-checklist.md`](./references/code-checklist.md), [`references/blast-radius.md`](./references/blast-radius.md) | Code diff, branch, PR or module: correctness, boundaries, regressions, and run-proven adversarial review |
-| `qa` | [`playbooks/qa.md`](./playbooks/qa.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Live app behavior: end-to-end flows, runtime console and network health, or exploratory QA of a running UI, API, worker or CLI |
-| `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md), [`../tori-design/references/rework.md`](../tori-design/references/rework.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff that changes how a screen looks: new markup, layout, styles, visible copy or motion (motion alone goes to `motion`) |
-| `motion` | [`playbooks/motion.md`](./playbooks/motion.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md), [`../tori-design/references/motion-and-physics.md`](../tori-design/references/motion-and-physics.md) | Only about movement: does it feel right, too much of it, what should animate, or motion across the app |
+| `qa` | [`playbooks/qa.md`](./playbooks/qa.md) | [`references/browser.md`](./references/browser.md) | Live app behavior: end-to-end flows, runtime console and network health, or exploratory QA of a running UI, API, worker or CLI |
+| `design` | [`playbooks/design.md`](./playbooks/design.md) | [`references/design-rubric.md`](./references/design-rubric.md), [`references/browser.md`](./references/browser.md), [`../tori-design/references/rework.md`](../tori-design/references/rework.md) | UI: a screen, component, page, flow, URL, screenshot, design file, or a diff that changes how a screen looks: new markup, layout, styles, visible copy or motion (motion alone goes to `motion`) |
+| `motion` | [`playbooks/motion.md`](./playbooks/motion.md) | [`references/browser.md`](./references/browser.md), [`../tori-design/references/motion-and-physics.md`](../tori-design/references/motion-and-physics.md) | Only about movement: does it feel right, too much of it, what should animate, or motion across the app |
 | `repo` | [`playbooks/repo.md`](./playbooks/repo.md) | [`references/repo-checklist.md`](./references/repo-checklist.md), [`../tori-repo/SKILL.md`](../tori-repo/SKILL.md), [`../tori-repo/references/conventions.md`](../tori-repo/references/conventions.md) | Repo structure: `AGENTS.md` files, skills, docs, gates, conventions, or a whole-repo audit |
 | `comments` | [`playbooks/comments.md`](./playbooks/comments.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Code comments and lint or type suppressions in a diff or file set |
 | `state` | [`playbooks/state.md`](./playbooks/state.md) | [`references/reviewer-brief.md`](./references/reviewer-brief.md) | Implicit state machines: coupled booleans, optional-field bags, phase flags, or non-exhaustive switches in a diff or module |
@@ -71,7 +71,7 @@ Add the row's Reference files to that line too, so the reviewer reads everything
 - the resolved target: paths, URL, branch or PR;
 - the absolute paths behind `<tori-review>`, `<tori-design>` and `<tori-repo>`, and that of `typescript-best-practices`. All four folders sit side by side. When one the playbook needs is not installed, the reviewer lists it under **Not checked**.
 
-Domains that drive the browser MCP (`qa`, and `design` or `motion` when it uses Playwright MCP) run one after the other, never in parallel, so two subagents never race on one browser profile. When a reviewer has no browser MCP, it reports `Not checked (no browser MCP)` and writes no script.
+`design`, `motion` and `qa` on a web UI all explore in the Playwright MCP ([`references/browser.md`](./references/browser.md)). Run them one after the other, never in parallel, so two subagents never race on one browser profile.
 
 Pass file pointers, never your own reasons why the code is right. Do not review in this context while the subagents run.
 

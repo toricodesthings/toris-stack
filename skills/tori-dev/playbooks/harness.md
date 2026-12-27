@@ -8,7 +8,7 @@ Create or maintain the project-local verification harness at `.agents/skills/ver
 2. Write the five H2 sections, in order:
    - `Launch`: the command that starts the app, in a fenced block.
    - `Doctor`: the command that proves it is up, in a fenced block.
-   - `Drive`: the steps that exercise the change, as a fenced block or an ordered list of browser-tool steps.
+   - `Drive`: the steps that exercise the change, as a fenced block. For a web UI that is a script, per [`browser.md`](../../tori-review/references/browser.md); an ordered list of Playwright MCP steps is only for exploring.
    - `Evidence`: what to capture and where, as a fenced block or an ordered list. A UI repo's harness also runs `node <tori-review>/scripts/measure.mjs <url> --matrix --fail-on hl`, with `--contract <app>/design-contract.md` in a monorepo (`check-harness.mjs` enforces it).
    - `Cleanup`: the command that stops it, in a fenced block, and a line stating that captured evidence is kept.
 3. Run `node <tori-dev>/scripts/check-harness.mjs .agents/skills/verify-<app>/SKILL.md` until it exits `0`.

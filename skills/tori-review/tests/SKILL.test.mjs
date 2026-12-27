@@ -71,12 +71,33 @@ const NEUTRAL = /\b(react|preact|vue|svelte|solid|next\.?js|nuxt|astro|vite|webp
 
 test("qa.md names its harness, drivers and scopes, and stays framework neutral", () => {
   const body = readFileSync(join(SKILL, "playbooks/qa.md"), "utf8");
-  for (const t of ["verify-<app>", "browser_snapshot", "browser_console_messages", "browser_network_requests", "Scoped sign-off", "Exploratory audit"]) assert.ok(body.includes(t), `qa.md must name ${t}`);
+  for (const t of ["verify-<app>", "references/browser.md", "Scoped sign-off", "Exploratory audit"]) assert.ok(body.includes(t), `qa.md must name ${t}`);
   assert.doesNotMatch(body, NEUTRAL);
 });
 
-test("SKILL.md serializes browser-MCP domains", () => {
-  assert.match(text, /one after the other, never in parallel/);
+test("both qa scopes explore a web UI after the scripted checks, and a script confirms what exploring finds", () => {
+  const body = readFileSync(join(SKILL, "playbooks/qa.md"), "utf8");
+  const line = (scope) => body.split("## 3. Probe")[1].split("\n").find((l) => l.startsWith(`- **${scope}:**`));
+  assert.match(line("Scoped sign-off"), /touches UI code, even one that claims no behavior change, add one exploring charter .*cancel and reopen/);
+  assert.match(line("Exploratory audit"), /explore every charter/);
+  assert.match(body, /A finding counts once a script under `review\/` reproduces it/);
+  assert.match(body, /`unreproduced` with the exact steps\. Never drop it/);
+});
+
+test("SKILL.md serializes the reviewers that share the Playwright MCP", () => {
+  assert.match(text, /`design`, `motion` and `qa` on a web UI all explore .* Run them one after the other, never in parallel/);
+});
+
+test("browser.md is the one home of the browser rule: explore in the MCP, check with a script", () => {
+  const home = readFileSync(join(SKILL, "references/browser.md"), "utf8");
+  assert.match(home, /^\| \*\*Explore\*\*.*design work.*`qa` \| Playwright MCP/m);
+  assert.match(home, /^\| \*\*Check\*\* .*\| A script/m);
+  for (const f of readdirSync(join(SKILL, ".."), { recursive: true }).filter((p) => p.endsWith(".md") && !p.endsWith("browser.md"))) {
+    const body = readFileSync(join(SKILL, "..", f), "utf8");
+    if (/browser script|browser-tool|(?:in|through) the Playwright MCP/.test(body) && !f.includes("templates")) assert.match(body, /references\/browser\.md/, `${f} must point to browser.md`);
+    const tools = [...body.matchAll(/\bbrowser_[a-z_]+/g)].map((m) => m[0]).filter((t) => t !== "browser_evaluate");
+    assert.deepEqual(tools, [], `${f}: MCP tool names live in browser.md`);
+  }
 });
 
 test("code.md names its checklist and report sections, blast-radius lives here, and SKILL.md joins code with state and comments", () => {

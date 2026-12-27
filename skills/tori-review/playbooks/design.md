@@ -54,7 +54,7 @@ Pick the mode from the request and the state of the work:
 
 ## 2. Look, Then Measure
 
-1. **Render.** Local app: run the preview/dev command. URL or standalone HTML: `node <tori-design>/scripts/snapshot.mjs <url> review/original.html`. Step 4's `measure.mjs` with `--shot review/look.png` captures desktop (`1440`) and phone (`390`, touch) in both themes, one sheet each: run it now with its text sent to a file, look at the sheets, and read the text in step 4. Write no screenshot script of your own unless a state needs one.
+1. **Render.** Local app: run the preview/dev command. External URL or standalone HTML: also save a copy with `node <tori-design>/scripts/snapshot.mjs <url> review/original.html`. Open the target in the Playwright MCP, per [`browser.md`](../references/browser.md): screenshot the main state on desktop and phone in both themes, then explore every state you listed. Write no screenshot script.
 2. **First look (before any code, script or rubric).** Look at the main state on desktop and phone for three seconds each. Write Tori's first look: where her eye landed first, what she felt, the first thing that bugged her. Everything after confirms or overturns it.
 3. **Scan the source:** `node <tori-review>/scripts/scan.mjs <ui dirs or files>`.
    - Run it from the repo root. Each file is judged by the nearest `design-contract.md` above it, so one run covers several apps by their own rules. Never pass `--contract` for that: it forces one contract on every file. With a contract, it also reports undeclared tokens and colours, and prints each declared deviation it suppressed with its reason.
