@@ -629,6 +629,26 @@ test("wireframe-kit: clean fixture passes; (a) stray file, (b) missing app-kit, 
 
 const find = (dir, id) => scan(dir).findings.filter((f) => f.id === id);
 
+test("playwright: a web app needs it in its own package.json or one above; an API, a library and test data do not", () => {
+  const pkg = (...deps) => JSON.stringify({ devDependencies: Object.fromEntries(deps.map((d) => [d, "1.0.0"])) });
+  const flagged = (files) => find(repo(files), "playwright").map((f) => `${f.severity} ${f.where}`);
+  const page = { "index.html": "<!doctype html>" };
+  assert.deepEqual(flagged({ "package.json": pkg("vite"), ...page }), ["Minor package.json"]);
+  for (const own of ["playwright", "@playwright/test", "playwright-core"]) assert.deepEqual(flagged({ "package.json": pkg(own), ...page }), []);
+  const apps = {
+    "apps/web/package.json": pkg("@react-router/dev"),
+    "apps/desktop/package.json": pkg("@tauri-apps/api"), "apps/desktop/index.html": "",
+    "apps/shell/package.json": pkg("@tauri-apps/cli"),
+    "apps/api/package.json": pkg("hono", "wrangler"),
+    "packages/ui/package.json": pkg("react"),
+    "tests/fixtures/site/package.json": pkg("next"),
+  };
+  assert.deepEqual(flagged({ "package.json": pkg(), ...apps }).sort(), ["Minor apps/desktop/package.json", "Minor apps/web/package.json"]);
+  assert.deepEqual(flagged({ "package.json": pkg("playwright"), ...apps }), []);
+  assert.deepEqual(flagged({ "package.json": pkg(), ...apps, "apps/web/package.json": pkg("next", "playwright") }), ["Minor apps/desktop/package.json"]);
+  assert.deepEqual(flagged({ "index.html": "" }), [], "no package.json, so no pnpm project to install into");
+});
+
 test("legacy: caps, effort words and file trees in agent files; code spans and fences are exempt", () => {
   const dir = repo({
     "apps/a/AGENTS.md": `${area("apps/a")}\n- IMPORTANT: use \`NOT\` here. Think hard first.\n\n\`\`\`\nMUST in a fence\n├─ src/\n\`\`\`\n`,

@@ -38,6 +38,7 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 9 | Linter, formatter, `jscpd` (≤ 0.7, run by `lint`), and wired guardrails (CI or git/agent hooks) for **every** stack | scan `gates` + read |
 | 9 | `.tori-hooks.json` declares a formatter, or `null`, for every text file type, and the push checks | scan `hook-config` |
 | 9 | Each declared format and push command runs here, and suits its language (convention 9) | run |
+| 9 | Every web app can load Playwright, from its own `package.json` or one above it | scan `playwright` |
 | 9 | JS/TS uses pnpm: no `package-lock.json`, no `npm`/`npx` in scripts | scan `pnpm` |
 | 9 | No `npm`/`npx` command in any `AGENTS.md`, README or doc | scan `npm-prose` |
 | 9 | One repo lint plugin `tools/oxlint-<repo>.mjs`, loaded in `jsPlugins` with a rule enabled | scan `lint-plugin` |

@@ -121,7 +121,7 @@ New screens get three working options. You pick one, it adds the best parts of t
 | Untangle `isLoading && !hasError && isReady` | `/tori-review state in the upload module` |
 | You are halfway and want a sanity check | `/tori-review check where I'm at` |
 
-With no target, it reviews what you're working on now. A review only reports, and ends with one offer to fix everything. Say "review and fix" and it skips the offer.
+With no target, it reviews what you're working on now. A review only reports, and ends with one offer to fix everything. One exception: `/tori-review this repo` installs Playwright in a web app that lacks it, and leaves that change uncommitted for you. Say "review and fix" and it skips the offer.
 
 ### Starting a repo
 
