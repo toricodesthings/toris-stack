@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-29
+
 ### Changed
 
 - `you-get-me` prints each finding once, inside the prompt. Clarify and Sharpen stay as silent steps.
