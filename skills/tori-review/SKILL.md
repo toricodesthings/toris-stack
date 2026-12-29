@@ -2,10 +2,11 @@
 name: tori-review
 description: >-
   Manual only: use it only when the user asks for tori-review by name.
-  One front door for every Tori review: matches the goal to the code (diff
+  Front door for Tori reviews: matches the goal to the code (diff
   risk), qa (live behavior), design (UI), motion, repo (conventions), architecture
-  (what to reshape), comments or state (implicit state machines) playbook, runs each in a fresh-context
-  subagent that verifies findings, then merges verdicts. Never edits.
+  (what to reshape), comments or state (implicit state machines) playbook, runs each in a fresh
+  subagent that verifies findings, then merges verdicts. Edits
+  only to add missing Playwright.
 argument-hint: "[review goal, domain, or target]"
 disable-model-invocation: true
 ---
@@ -58,6 +59,8 @@ Every `code` review on source files also covers `state` and `comments`, unless t
 
 The user asked for these reviewers by running this skill, or by asking `tori-design` for a review. A harness rule against starting subagents unasked is already met, so never review inline because of it.
 
+**Before a `repo` review, install Playwright.** Run `node <tori-repo>/scripts/playwright.mjs <repo> [<repo> ...]` here, with a 10-minute limit, before any reviewer starts. It adds Playwright and its Chromium to each web app that lacks them, and changes nothing in any other repo (`tori-repo` convention 9 says what counts). A Playwright MCP does not replace it, because a script can't import an MCP. Never ask first; skip it only when the user said to change nothing. Leave the change uncommitted and open the report with what the script printed. When it exits `2`, put the reason there and review anyway.
+
 Start one fresh-context subagent per domain, except the joined `code` review above (several reviewers: start them together, except the browser domains below). The kickoff opens with this line, with `<tori-review>` replaced by this skill's absolute folder path and `<domain>` by the row's name:
 
 ```text
@@ -84,7 +87,7 @@ Pass file pointers, never your own reasons why the code is right. Do not review 
 - **One reviewer:** return its report as written.
 - **Several reviewers:** open with one **Overall Verdict**: the worst domain verdict wins, and any Blocker blocks **Ship**. `architecture` never changes the Overall Verdict, because it ranks opinions. Follow with a `Domain | Verdict | Blockers | Top Lever` table, then each full domain report, then one combined **Not checked**.
 
-Edit no file under review. A plan or an architecture report goes under `developer-docs/`, where its playbook says: leave it uncommitted.
+Beyond that Playwright install, edit no file under review. A plan or an architecture report goes under `developer-docs/`, where its playbook says: leave it uncommitted.
 
 **After an `architecture` report:** recommend one candidate. Take it when the request already said to act; otherwise end with it as the offer. Settle its shape with `../you-get-me/references/interview.md` when installed, which asks nothing when the shape is clear, then hand it to `tori-dev` `refine`. Add a candidate the user turns down for a lasting reason to `## Rejected` in `developer-docs/architecture.md`.
 

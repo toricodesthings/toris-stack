@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- `tori-review` installs Playwright before a repo review when a web app lacks it, and leaves that uncommitted.
+- The repo scan flags a web app that can't load Playwright. `tori-repo` installs it when it sets up or aligns a repo.
+
+### Fixed
+
+- Browser scripts look for Playwright in the repo, then the projects beside it, then use the MCP. Never the whole disk.
+- Browser scripts also run in a project that has only `@playwright/test`.
+
 ## [2.2.3] - 2026-12-29
 
 ### Changed

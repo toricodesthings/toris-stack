@@ -59,7 +59,7 @@ Pick the mode from the request and the state of the work:
 3. **Scan the source:** `node <tori-review>/scripts/scan.mjs <ui dirs or files>`.
    - Run it from the repo root. Each file is judged by the nearest `design-contract.md` above it, so one run covers several apps by their own rules. Never pass `--contract` for that: it forces one contract on every file. With a contract, it also reports undeclared tokens and colours, and prints each declared deviation it suppressed with its reason.
    - `--since <git ref>` reports only lines changed since that ref, so old findings in an unmigrated app don't drown the change.
-4. **Measure the render**, from a project with Playwright installed: `node <tori-review>/scripts/measure.mjs <url> --matrix`. It covers desktop and phone, light and dark.
+4. **Measure the render**, from a folder that can load Playwright ([`browser.md`](../references/browser.md), Find Playwright): `node <tori-review>/scripts/measure.mjs <url> --matrix`. It covers desktop and phone, light and dark.
    - Add `--slow` for a page that loads data, fonts or images.
    - In a monorepo, add `--contract <app>/design-contract.md` for the app the URL belongs to, or `--contract none` when it has none. Without it the script exits `1` and lists the choices. Add `--rtl` for a right-to-left app, and `--compare-skeleton <loading-url>` when the app has a loading route.
    - It discovers menu, dialog, popover, tab and `<details>` triggers from their semantics. Pass `--click <selector>` for a trigger that has none.

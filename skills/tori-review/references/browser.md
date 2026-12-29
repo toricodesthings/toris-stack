@@ -22,7 +22,18 @@ The one home for which browser tool a job gets. Every Tori skill and playbook fo
 
 ## Script
 
-- Use the repo's own browser tests or `verify-<app>` harness first. Otherwise write one Playwright script, from a project with Playwright installed, that runs the whole flow in one call. `launchBrowser` in `<tori-design>/scripts/browser.mjs` finds the install and the browser.
+- Use the repo's own browser tests or `verify-<app>` harness first. Otherwise write one Playwright script that runs the whole flow in one call, and start its browser with `launchBrowser` from `<tori-design>/scripts/browser.mjs`.
 - Check the result of each step, collect uncaught errors, console errors and failed requests, print one short line per check, and exit non-zero when one fails.
 - A reviewer keeps it under `review/`. A bug fix keeps it as the regression test when the repo can run it.
-- With no Playwright install, pass the same steps to the MCP's `browser_run_code_unsafe`. With neither, report `Not checked` with the reason.
+
+### Find Playwright
+
+`launchBrowser` looks for the package beside itself, then in the folder you run it from and every folder above. It searches nowhere else. For the browser it takes `CHROME_PATH`, then an installed Chrome or Chromium, then Playwright's own. So the folder you run from decides. Take the first of these that works, and stop there:
+
+1. **This repo:** the app's folder, which also covers the repo root. When a `package.json` lists Playwright but `node_modules` lacks it, run `pnpm install`.
+2. **The projects beside it:** one look from the repo root, `ls -d ../*/node_modules/playwright ../*/apps/*/node_modules/playwright`. Run your script from the project that has it, and change nothing there.
+3. **The MCP:** pass the same steps to `browser_run_code_unsafe`.
+4. **None of them:** report `Not checked` with the reason.
+
+- Never search the home folder or the whole disk (`find /`, `find ~`): it takes minutes and holds up everything after it.
+- A web app that got past step 1 is missing a dependency. Say so in the report: a `tori-review` repo review installs it.

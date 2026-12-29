@@ -84,6 +84,19 @@ test("both qa scopes explore a web UI after the scripted checks, and a script co
   assert.match(body, /`unreproduced` with the exact steps\. Never drop it/);
 });
 
+test("the router installs Playwright before a repo review, and that is the only edit any review makes", () => {
+  assert.match(text, /\*\*Before a `repo` review, install Playwright\.\*\* Run `node <tori-repo>\/scripts\/playwright\.mjs/);
+  assert.match(text, /Beyond that Playwright install, edit no file under review/);
+  assert.doesNotMatch(text, /Never edits/);
+  assert.match(readFileSync(join(SKILL, "playbooks/repo.md"), "utf8"), /A `playwright` finding means the install failed or was skipped\. Never install it yourself/);
+});
+
+test("browser.md bounds the hunt for Playwright and ends it in the MCP", () => {
+  const steps = readFileSync(join(SKILL, "references/browser.md"), "utf8").split("### Find Playwright")[1];
+  const order = ["**This repo:**", "**The projects beside it:**", "`browser_run_code_unsafe`", "`Not checked`", "Never search the home folder or the whole disk"].map((t) => steps.indexOf(t));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), order.join());
+});
+
 test("SKILL.md serializes the reviewers that share the Playwright MCP", () => {
   assert.match(text, /`design`, `motion` and `qa` on a web UI all explore .* Run them one after the other, never in parallel/);
 });

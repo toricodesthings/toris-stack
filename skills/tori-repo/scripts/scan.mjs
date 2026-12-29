@@ -24,7 +24,7 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans", "manifesto"],
   Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives", "contract", "doc-links", "map", "placeholder", "rule-pointer"],
-  Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files", "hook-config"],
+  Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files", "hook-config", "playwright"],
 };
 // A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings and a broken hook config are Major, wireframe-kit warnings are Minor;
 // a manifesto still in developer-docs/ is Minor, so repos aligned before the move keep passing until they are realigned;
@@ -396,6 +396,25 @@ function checkHookConfig(root, has, git, add) {
   if (list) add("warn", "hook-config", HOOK_CONFIG, `no "format" entry covers ${list}: name the language's formatter, or null to leave the files alone`);
 }
 
+// [playwright] a package that serves a page can run a browser script: Node finds the dependency in its own folder or any above it
+const PAGE_FRAMEWORK = /^(next|nuxt|astro|gatsby|vike|vitepress|@sveltejs\/kit|@react-router\/dev|@remix-run\/dev|@tanstack\/(react|solid)-start|@solidjs\/start|@docusaurus\/core)$/;
+const PLAYWRIGHT = ["playwright", "@playwright/test", "playwright-core"];
+const NOT_AN_APP = /(^|\/)(tests?|fixtures|evals|examples?|templates|developer-docs|archive)\//;
+function checkPlaywright(has, read, files, ignoredSet, add) {
+  const manifests = files.filter((f) => basename(f) === "package.json" && !NOT_AN_APP.test(f));
+  const ignored = ignoredSet(manifests);
+  const deps = (f) => { try { const p = JSON.parse(read(f)); return Object.keys({ ...p.dependencies, ...p.devDependencies }); } catch { return []; } };
+  const reaches = (dir) => {
+    const own = posix(join(dir, "package.json"));
+    return (has(own) && deps(own).some((d) => PLAYWRIGHT.includes(d))) || (dir !== "." && reaches(posix(dirname(dir))));
+  };
+  for (const f of manifests.filter((f) => !ignored.has(f))) {
+    const dir = posix(dirname(f));
+    const page = deps(f).find((d) => PAGE_FRAMEWORK.test(d)) ?? ["", "src/", "public/"].map((d) => `${d}index.html`).find((p) => has(posix(join(dir, p))));
+    if (page && !reaches(dir)) add("warn", "playwright", f, `a web app (${page}) without Playwright, so no browser script runs here: install it with tori-repo scripts/playwright.mjs`);
+  }
+}
+
 // [deny] what can't be undone is a deny rule in .claude/settings.json, not a sentence (template: assets/templates/.claude/settings.json)
 export const DENY_BASELINE = JSON.parse(readFileSync(join(HERE, "../assets/templates/.claude/settings.json"), "utf8")).permissions.deny;
 const RISKY_ALLOW = /^(?:\*|git (?:push|reset|checkout|clean|restore|stash|rebase)\b|rm\b|gh pr merge\b|\S+ (?:publish|deploy|release)\b)/;
@@ -709,6 +728,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   }
 
   checkLintPlugin(root, has, read, files, add);
+  checkPlaywright(has, read, files, ignoredSet, add);
 
   // [stale-path]
   const known = new Set();
