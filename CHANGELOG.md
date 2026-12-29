@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-29
+
 ### Added
 
 - `tori-review` installs Playwright before a repo review when a web app lacks it, and leaves that uncommitted.
