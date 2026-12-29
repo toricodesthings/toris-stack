@@ -1,33 +1,29 @@
-# Reframe: Surface Expert Domain Terms
+# Reframe: Find the Expert Words
 
-Read this when the user's draft describes a symptom or rough idea without naming the real domain problem, or when the user explicitly asks to reframe. Start from the user's own files, code, and description, not a secondhand summary.
+The right word does two jobs: it names the problem exactly, and it brings a whole practice with it. "Make the kick hit harder" gets a louder kick. "Sidechain ducking" gets the bass moving out of its way.
 
-## 1. Disambiguate First
+## 1. Find the Real Problem
 
-When the draft could describe more than one problem:
+Start from the user's own code, screen and description. When the draft could mean two or three different problems, find the sign that tells them apart and look for it. Take the problem that fits. When nothing settles it and each would lead to different work, treat it as an interview question.
 
-- List the 2 or 3 problems it could be.
-- Give each the single term that names it and the concrete sign that tells it apart from the others.
-- Pick the likeliest problem, state why, and run the steps below for that one.
+## 2. Find the Field
 
-## 2. Teach Ranked Expert Terms
+Ask who fixes this for a living. It is often not a programmer: a painter for a flat scene, a typographer for a crowded table, a stage lighter for a glow, a traffic engineer for a slow queue. Take that field's words first. Then try two or three neighbouring fields that solved the same shape of problem under other names. Take a word from them when it is sharper, and leave behind the part that does not carry over here.
 
-Give 5 to 12 expert terms (aim for 8 to 12 on broad design or architecture problems), ranked by how much each term would change what gets built. For each term, include:
+## 3. Choose the Terms
 
-- **Term and meaning:** the exact name and one plain-English sentence defining it.
-- **Anchor:** the exact part of the user's description or code it names.
-- **Real example:** one real project, paper, or system that uses the term that way (verify any link you cite before keeping it; drop any citation you cannot confirm).
-- **Unlock:** what that word lets the user ask an agent to do.
+List more than you need, rank them by how much each changes what gets built, and keep every one that passes all three:
 
-## 3. Borrow from Neighboring Fields
+- **Exact:** specialists use it, and it means what you think. Look it up when unsure.
+- **Anchored:** you can point to the part of the user's code, screen or description it names.
+- **Steers:** swap it for the user's plain word. When the agent would build the same thing, drop it.
 
-Pick 2 or 3 neighboring fields that solved the same shape of problem under other names. For each field, state:
+Prefer a word that brings a practice with it (`sidechain ducking`, `backpressure`, `optical alignment`) over a number that fixes one detail. Use a number only when the user gave it, or when crossing it breaks something. Words that fit everything (`clean`, `modern`, `robust`) steer nothing.
 
-- What carries over.
-- Where the analogy breaks.
-- Which useful terms come back.
+## 4. Find the Blind Spot
 
-## 4. Surface Blind Spots & Feed the Rewrite
+Name what an expert would raise that the user did not: the failure mode, the edge case, the quality bar. Keep it only when it changes the result. It becomes a term line, an `Assumed`, or rarely a question, and never a new feature.
 
-- Name what the user did not mention that materially affects the outcome.
-- Fold the chosen terms into Section 4's rewritten prompt in `../SKILL.md`. Keep every line concrete with zero padding.
+## 5. Write It as an Instruction
+
+In the prompt, a term says what to do here: `**Optical alignment:** move the play icon right until it looks centred, even if it measures off-centre`. Its dictionary meaning goes under **New words**, for the user.

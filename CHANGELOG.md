@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `you-get-me` prints each finding once, inside the prompt. Clarify and Sharpen stay as silent steps.
+- `you-get-me` leaves out what the next skill already brings and checks its choices against the repo's bans.
+
 ## [2.2.2] - 2026-12-27
 
 ### Changed
