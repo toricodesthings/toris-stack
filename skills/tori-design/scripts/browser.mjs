@@ -14,7 +14,7 @@ export function parsePositiveInt(name, value) {
 
 export async function launchBrowser(launchOpts = {}) {
   let kit = null;
-  for (const name of ["playwright", "playwright-core"]) {
+  for (const name of ["playwright", "@playwright/test", "playwright-core"]) {
     try {
       kit = await import(name);
       break;
@@ -25,7 +25,7 @@ export async function launchBrowser(launchOpts = {}) {
     } catch {}
   }
   if (!kit) {
-    console.error("Playwright is not installed. In your project, run `pnpm add -D playwright` followed by `pnpm exec playwright install chromium`.");
+    console.error(`Playwright was not found from ${process.cwd()} upward. Follow "Find Playwright" in tori-review/references/browser.md, and never search the whole disk.`);
     process.exit(1);
   }
   const chrome = [
