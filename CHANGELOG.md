@@ -7,15 +7,17 @@
 - `tori-review` installs Playwright before a repo review when a web app lacks it, and leaves that uncommitted.
 - The repo scan flags a web app that can't load Playwright. `tori-repo` installs it when it sets up or aligns a repo.
 
-### Changed
-
-- `you-get-me` prints each finding once, inside the prompt. Clarify and Sharpen stay as silent steps.
-- `you-get-me` leaves out what the next skill already brings and checks its choices against the repo's bans.
-
 ### Fixed
 
 - Browser scripts look for Playwright in the repo, then the projects beside it, then use the MCP. Never the whole disk.
 - Browser scripts also run in a project that has only `@playwright/test`.
+
+## [2.2.3] - 2026-12-29
+
+### Changed
+
+- `you-get-me` prints each finding once, inside the prompt. Clarify and Sharpen stay as silent steps.
+- `you-get-me` leaves out what the next skill already brings and checks its choices against the repo's bans.
 
 ## [2.2.2] - 2026-12-27
 
