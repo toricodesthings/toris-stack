@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The design scan, repo scan, link check and map check fail on a wrong path or option instead of reporting it clean.
+
 ## [2.3.0] - 2026-12-29
 
 ### Added

@@ -60,6 +60,8 @@ def option(argv, name, default):
     if name not in argv:
         return Path(default).resolve(), argv
     i = argv.index(name)
+    if i + 1 == len(argv):
+        sys.exit(f"{name} needs a value")
     return Path(argv[i + 1]).resolve(), argv[:i] + argv[i + 2:]
 
 
@@ -71,6 +73,11 @@ def main(argv):
         argv = [a for a in argv if a != "--check"]
     stamping = argv[:1] == ["--stamp"]
     targets = [Path(a).resolve() for a in argv[1:]] if stamping else [map_dir / "objects", map_dir / "processes"]
+    if argv and not (stamping and targets):
+        sys.exit(f"cannot use {' '.join(argv)}: see the usage at the top of stale.py")
+    for needed in targets if stamping else [map_dir]:
+        if not needed.exists():
+            sys.exit(f"no such file or folder: {needed}")
     stale_count = 0
     for t in targets:
         for card in cards(t):

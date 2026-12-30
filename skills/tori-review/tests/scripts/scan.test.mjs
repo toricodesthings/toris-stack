@@ -168,6 +168,18 @@ test("a contract whose icons is a custom module is a hand-rolled set", () => {
 
 const runRes = (dir, ...a) => spawnSync("node", [SCAN, "src", ...a], { cwd: dir, encoding: "utf8" });
 
+test("a path that does not exist or an unknown option exits 1, so a typo never reads as a clean scan", () => {
+  const dir = app(CONTRACT(), { "src/a.tsx": '<b className="bg-white">x</b>;\n' });
+  const scan = (...a) => spawnSync("node", [SCAN, ...a], { cwd: dir, encoding: "utf8" });
+  assert.equal(scan("src", "--fail-on", "hl").status, 2);
+  for (const [args, message] of [[["src/gone.tsx", "--fail-on", "hl"], /^src\/gone\.tsx not found/], [["src", "--fail-on=hl"], /^unknown option --fail-on=hl/]]) {
+    const { status, stdout, stderr } = scan(...args);
+    assert.equal(status, 1, args.join(" "));
+    assert.equal(stdout, "");
+    assert.match(stderr, message);
+  }
+});
+
 test("--fail-on hl|any exits 2 on policy violations, 0 when clean, 1 on bad flag", () => {
   const nonHl = app(CONTRACT(), { "src/other.css": "p { font-size: 13px; }\n" });
   assert.equal(runRes(nonHl, "--fail-on", "hl").status, 0);

@@ -25,6 +25,11 @@ if (!["none", "hl", "any"].includes(failOn)) { console.error(`--fail-on must be 
 const landingAt = args.flatMap((a, i) => (a === "--landing" ? [i + 1] : []));
 const flagValues = new Set([...landingAt, ...["--json", "--contract", "--since", "--fail-on"].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : []))]);
 const roots = args.filter((a, i) => !a.startsWith("--") && !flagValues.has(i));
+const refuseRun = (why) => { console.error(`${why}\nusage: node scan.mjs [dir or file ...] [--rtl] [--contract file] [--since ref] [--landing <file or folder>]... [--fail-on none|hl|any] [--json out.json]`); process.exit(1); };
+const unknown = args.find((a) => a.startsWith("--") && !["--rtl", "--contract", "--since", "--landing", "--fail-on", "--json"].includes(a));
+if (unknown) refuseRun(`unknown option ${unknown}`);
+const absent = roots.find((r) => !existsSync(r));
+if (absent !== undefined) refuseRun(`${absent} not found`);
 if (!roots.length) roots.push(".");
 const inside = (path, dirs) => dirs.some((d) => path === d || path.startsWith(d + sep));
 const parsed = new Map();

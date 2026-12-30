@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""List every relative link and input path that does not resolve. Exit 1 if there are any.
+"""List every relative link and input path that does not resolve. Exit 1 if there are any, or if ROOT is not a folder.
 
-Run it from the tori-repo skill folder; ROOT is the folder to check (default: the current folder):
+Run it from the tori-repo skill folder; ROOT is the folder to check (default: the one above scripts/):
     python3 -I <tori-repo>/scripts/links.py [ROOT] [--skip FOLDER ...] [--graph FILE]
 Standard library only.
 
@@ -17,7 +17,6 @@ Fenced code blocks are skipped.
 
 --graph FILE also writes the graph it walked, one JSON object per line: first the root (relative
 to FILE), then each file (path, type, title, description, tags) and each link between .md files.
-viz.py draws it.
 """
 import json
 import os
@@ -82,6 +81,8 @@ def looks_like_path(s):
 
 def main():
     args, skip, graph_out = sys.argv[1:], set(SKIP), None
+    if args and args[-1] in ("--skip", "--graph"):
+        sys.exit(f"{args[-1]} needs a value")
     while "--skip" in args:
         i = args.index("--skip")
         skip.add(args[i + 1])
@@ -91,6 +92,8 @@ def main():
         graph_out = Path(args[i + 1]).resolve()
         del args[i:i + 2]
     root = Path(args[0]).resolve() if args else Path(__file__).resolve().parent.parent
+    if not root.is_dir():
+        sys.exit(f"no such folder: {args[0]}")
 
     files = sorted(f for f in root.rglob("*.md")
                    if not any(p.startswith(".") or p in skip for p in f.relative_to(root).parts[:-1]))
