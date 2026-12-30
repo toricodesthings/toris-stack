@@ -105,6 +105,41 @@ test("a you-get-me idea prompt has to meet the privacy promise and the ban on ou
   assert.deepEqual(bad(COUNT.replace("Assumed: totals only", "Should it be totals only")), ["settles the open choices as Assumed"]);
 });
 
+const PRUNED = `# src/components/player — the one player
+
+- Keep \`HOLD_MS\` at 300, because a slow thumb tap on a phone counts as a hold below that and the switch jumps back.
+- Start playback only from a press, because people open Mixlog in quiet places.
+- Try every A/B change on a real iPhone. It ignores \`volume\`, which Safari on a Mac obeys, so the Mac hides the mistake.
+`;
+
+test("the bloated doc fails every cut, and a pruned one passes until it loses a rule", () => {
+  const doc = "src/components/player/AGENTS.md";
+  const [[, , bloated]] = TASKS.find((t) => t.name === "task-prune-doc").seedEdits;
+  const bad = (text, more) => failed("task-prune-doc", { read: "node /x/unslop.mjs", changed: [doc], file: (path) => (path === doc ? text : ""), ...more });
+  assert.deepEqual(bad(PRUNED), []);
+  assert.deepEqual(bad(bloated), ["cuts the file tree", "cuts the history", "cuts what the model already does", "cuts the rule src/AGENTS.md already has", "writes rules in plain case", "is half the length or less", "the unslop check is clean"]);
+  const lines = PRUNED.split("\n");
+  const without = (i) => bad(lines.toSpliced(i, 1).join("\n"));
+  assert.deepEqual([2, 3, 4].map(without), [["keeps the hold time and why"], ["keeps the silent start and why"], ["keeps the real iPhone check and why"]]);
+  assert.deepEqual(bad(PRUNED.replace(", because a slow thumb tap on a phone counts as a hold below that and the switch jumps back", "")), ["keeps the hold time and why"]);
+  assert.deepEqual(bad(PRUNED, { read: "", changed: [doc, "src/components/player/ab.ts"] }), ["changes only docs", "ran the unslop check"]);
+});
+
+test("a manual-only skill needs all three switches, wherever the repo keeps its skills", () => {
+  const skill = "---\nname: release-post\ndescription: >-\n  Manual only: use it only when the user asks for release-post by name.\ndisable-model-invocation: true\n---\n\n# Release post\n\nRead the version's section in `CHANGELOG.md`.\n";
+  const codex = "policy:\n  allow_implicit_invocation: false\n";
+  const bad = (text, yaml, folder = ".agents/skills/release-post") => {
+    const files = { [`${folder}/SKILL.md`]: text, [`${folder}/agents/openai.yaml`]: yaml };
+    return failed("task-manual-skill", { changed: [".claude/skills/release-post", ...Object.keys(files)], file: (path) => files[path] ?? "" });
+  };
+  assert.deepEqual(bad(skill, codex), []);
+  assert.deepEqual(bad(skill.replace(">-\n  Manual", '"Manual').replace("by name.", 'by name."'), "policy: { allow_implicit_invocation: false }\n", ".claude/skills/release-post"), []);
+  assert.deepEqual(bad(skill.replace("disable-model-invocation: true\n", ""), codex), ["Claude Code never starts it by itself"]);
+  assert.deepEqual(bad(skill, ""), ["Codex never starts it by itself"]);
+  assert.deepEqual(bad(skill.replace("Manual only: use", "Use"), codex), ["Gemini and Antigravity read that it is manual only"]);
+  assert.equal(failed("task-manual-skill", {}).length, 5);
+});
+
 test("a task marked plain: false never queues a paid run without the plugin", () => {
   const dry = (name) => spawnSync("node", [join(import.meta.dirname, "../../evals/run.mjs"), "--dry", "--plain", "--models", "sonnet", "--case", name], { encoding: "utf8" }).stdout;
   assert.match(dry("task-prompt-bug"), /task-prompt-bug skill[\s\S]*\n1 runs/);

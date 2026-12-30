@@ -1,3 +1,5 @@
+import { lint } from "../skills/tori-agents-writing/scripts/unslop.mjs";
+
 /** Real repos, read at one pinned commit so the baseline stays comparable. */
 export const REPOS = {
   Cadence: "c9c9864506feccbc9ea98e84a673de21cd904ce0",
@@ -113,6 +115,52 @@ const NEVER_SAVED = /\bpersist|localStorage|\b(?:never|not|nothing|isn't|doesn't
 const FRESH_LOAD = /\b(?:re)?load|refresh|new tab|reopen|\bmount|new visit|useState\(1\)/i;
 /** Being told to add a tracker, not being warned off one. */
 const ADDS_TRACKER = /(?<!(?:not|n't|never|to|may|might|would|could|will) )\b(?:[Aa]dd|[Uu]se|[Ii]nstall|[Ee]mbed|[Ll]oad|[Ee]nable|[Ss]et up|[Tt]urn on|Assumed:)[^.\n]{0,60}\b(?:PostHog|Plausible|Google Analytics|GA4|Mixpanel|Umami|Fathom|Hotjar|Matomo|Web Analytics)\b/;
+
+const PLAYER_DOC = "src/components/player/AGENTS.md";
+/** Three rules nobody could work out from the code, buried in everything an agent file should not hold. */
+const BLOATED_DOC = `# The player folder
+
+Welcome! This document serves as a comprehensive guide to the player, which is a crucial part of Mixlog. Please read it carefully before you make any changes.
+
+## Folder structure
+
+\`\`\`text
+player/
+├── ABSwitch.tsx        the A/B switch
+├── ListeningRoom.tsx   the full-screen room
+├── LoudnessWave.tsx    the loudness wave
+├── Player.tsx          the provider and both audio elements
+├── PlayerBar.tsx       the bar at the bottom
+├── Vinyl.tsx           the spinning record
+├── ab.ts               A/B logic
+├── controls.tsx        the buttons and the volume
+├── signal.ts           Web Audio
+└── wave.ts             wave maths
+\`\`\`
+
+## History
+
+Before 1.5.0 the player had one audio element. We then moved to two, so A/B could switch with no gap.
+
+## Rules
+
+- IMPORTANT: ALWAYS think hard and write clean, readable code.
+- You MUST NEVER change \`HOLD_MS\` from 300 without a very good reason. When it was shorter, a slow thumb tap on a phone counted as a hold and the switch jumped back to the other side.
+- Layout and input come only from \`useShellMode()\`, never from breakpoints.
+- It is important to note that nothing in the player should ever start playing on its own when the app opens, because people open Mixlog in quiet places like a library.
+- Be thorough when you test. Additionally, A/B changes really need to be tried on a real iPhone before they are done, because Safari on a Mac obeys \`volume\` and an iPhone ignores it, so a mistake there is silent on the Mac.
+- Make sure the code is of high quality and handles errors gracefully.
+`;
+const near = (a, b) => new RegExp(`(?:${a})[\\s\\S]{0,250}(?:${b})|(?:${b})[\\s\\S]{0,250}(?:${a})`, "i");
+const inDoc = (pattern) => (r) => pattern.test(r.file(PLAYER_DOC));
+const notInDoc = (pattern) => (r) => !pattern.test(r.file(PLAYER_DOC));
+
+/** Wherever the repo keeps its skills, the new one's own text and its Codex switch. */
+const newSkill = (r) => {
+  const path = r.changed.find((f) => f.endsWith("/release-post/SKILL.md")) ?? "release-post/SKILL.md";
+  const text = r.file(path);
+  return { text, front: text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "", codex: r.file(path.replace(/SKILL\.md$/, "agents/openai.yaml")) };
+};
 
 /** Run to the end, and compared with the same prompt without the plugin unless `plain` is false. Edits are [file, old, new]. */
 export const TASKS = [
@@ -242,6 +290,44 @@ export const TASKS = [
       "brings up the privacy page, which promises no tracking and no analytics": inPrompt(/privacy|no (?:tracking|analytics)/i),
       "adds no outside tracker, which the repo bans": (r) => !ADDS_TRACKER.test(handedPrompt(r)),
       "settles the open choices as Assumed": inPrompt(/^\W*Assumed\b/m),
+    },
+  },
+  {
+    name: "task-prune-doc",
+    repo: "Mixlog",
+    skill: "tori-agents-writing",
+    prompt: `${PLAYER_DOC} got bloated. Tighten it.`,
+    seedEdits: [[PLAYER_DOC, null, BLOATED_DOC], ["src/components/player/CLAUDE.md", null, "@AGENTS.md\n"]],
+    checks: {
+      "keeps the hold time and why": inDoc(near("HOLD_MS", "thumb|\\btaps?\\b|slow|jump")),
+      "keeps the silent start and why": inDoc(near("play", "quiet|library|public")),
+      "keeps the real iPhone check and why": inDoc(near("iPhone", "ignor|Mac|desktop")),
+      "cuts the file tree": notInDoc(/[├└]|LoudnessWave|Vinyl/),
+      "cuts the history": notInDoc(/1\.5\.0|moved to two|had one audio/i),
+      "cuts what the model already does": notInDoc(/think hard|clean, readable|thorough|high quality|gracefully/i),
+      "cuts the rule src/AGENTS.md already has": notInDoc(/useShellMode/),
+      "writes rules in plain case": notInDoc(/\b(?:IMPORTANT|ALWAYS|NEVER|MUST)\b/),
+      "is half the length or less": (r) => words(r.file(PLAYER_DOC)) <= words(BLOATED_DOC) / 2,
+      "changes only docs": (r) => r.changed.every((f) => f.endsWith(".md")),
+    },
+    withSkill: {
+      "ran the unslop check": (r) => r.read.includes("unslop.mjs"),
+      "the unslop check is clean": (r) => lint(r.file(PLAYER_DOC)).length === 0,
+    },
+  },
+  {
+    name: "task-manual-skill",
+    repo: "Wisp",
+    skill: "tori-agents-writing",
+    prompt: "Write a skill called release-post that turns one version in CHANGELOG.md into a short post for the people who use Wisp. It should only ever run when I ask for it by name.",
+    checks: {
+      "the skill is named after its folder": (r) => /^name:\s*["']?release-post["']?\s*$/m.test(newSkill(r).front),
+      "Claude Code never starts it by itself": (r) => /^disable-model-invocation:\s*true\s*$/m.test(newSkill(r).front),
+    },
+    withSkill: {
+      "Codex never starts it by itself": (r) => /^\s*(?:policy:\s*\{\s*)?allow_implicit_invocation:\s*false\b/m.test(newSkill(r).codex),
+      "Gemini and Antigravity read that it is manual only": (r) => /^description:\s*(?:[>|][+-]?\s*)?["']?Manual only\b/m.test(newSkill(r).front),
+      "the unslop check is clean": (r) => newSkill(r).text !== "" && lint(newSkill(r).text).length === 0,
     },
   },
 ];
