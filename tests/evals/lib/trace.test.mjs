@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { destinations, hasRouted, modelChanges, parseTrace, readEvents, regressions, report, routeFailures } from "../../../evals/lib/trace.mjs";
+import { ROUTES } from "../../../evals/suite.mjs";
 
 const use = (id, name, input, parent = null) => ({ type: "assistant", parent_tool_use_id: parent, message: { id, usage: { input_tokens: 1, cache_read_input_tokens: 9 }, content: [{ type: "tool_use", name, input }] } });
 const review = { expect: ["agent:code"], forbid: ["agent:design"] };
@@ -9,6 +10,13 @@ test("a router's destination is what it opened, never what its subagent opened",
   const events = [use("a", "Bash", { command: "cat /x/playbooks/{fix,proof}.md" }), use("b", "Read", { file_path: "/x/playbooks/plan.md" }, "sub")];
   assert.deepEqual(destinations(events), ["fix"]);
   assert.deepEqual(destinations([use("a", "Skill", { skill: "toris-stack:typescript-best-practices" })]), ["skill:typescript-best-practices"]);
+});
+
+test("the motion glossary counts as a destination, so you-get-me's word probe can pass", () => {
+  const probe = ROUTES.find((route) => route.name === "gm-words");
+  const got = destinations([use("a", "Read", { file_path: "/x/you-get-me/references/reframe.md" }), use("b", "Read", { file_path: "/x/you-get-me/references/motion-words.md" })]);
+  assert.equal(hasRouted(probe, got), true);
+  assert.deepEqual(routeFailures(probe, got), []);
 });
 
 test("a review has routed only once a subagent holds the playbook", () => {
