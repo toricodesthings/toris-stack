@@ -56,7 +56,7 @@ export function destinations(events) {
   const found = events.filter((e) => !e.parent_tool_use_id).flatMap(usesOf).flatMap((use) => {
     if (use.name === "Skill") return [`skill:${String(use.input.skill).split(":").pop()}`];
     const text = JSON.stringify(use.input).replace(/playbooks\/\{([^}]+)\}/g, (_, names) => names.split(",").map((n) => `playbooks/${n}`).join(" "));
-    const names = [...text.matchAll(/playbooks\/([\w-]+)|(wireframe-workflow)/g)].map((m) => m[1] ?? m[2]);
+    const names = [...text.matchAll(/playbooks\/([\w-]+)|(wireframe-workflow|motion-words)/g)].map((m) => m[1] ?? m[2]);
     if (isAgent(use)) return [...names, ...(text.includes("worker-brief") ? ["worker"] : [])].map((name) => `agent:${name}`);
     return [...names, ...(OPENED_DESIGN.test(text) ? ["opened:tori-design"] : [])];
   });
