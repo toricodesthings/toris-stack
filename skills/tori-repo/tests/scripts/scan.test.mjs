@@ -254,6 +254,29 @@ test("stale.py flips a verified card to stale, and --check exits 2 without mutat
   assert.equal(spawnSync("python3", [...baseArgs, "--check"], { encoding: "utf8" }).status, 2);
 });
 
+test("scan.mjs, links.py and stale.py exit 1 on a missing path or a bad option, never 0", () => {
+  const dir = repo({ "developer-docs/map/objects/card.md": "# card\n" });
+  const run = (script, ...args) => spawnSync(script.endsWith(".py") ? "python3" : "node", [...(script.endsWith(".py") ? ["-I"] : []), join(SKILL, "scripts", script), ...args], { cwd: dir, encoding: "utf8" });
+  const refused = [
+    ["scan.mjs", ["gone"], /^no such folder: gone$/m],
+    ["links.py", ["gone"], /^no such folder: gone$/m],
+    ["links.py", ["developer-docs", "--skip"], /^--skip needs a value$/m],
+    ["stale.py", ["--check", "--map", "gone"], /^no such file or folder: .*gone$/m],
+    ["stale.py", ["--stamp", "gone.md"], /^no such file or folder: .*gone\.md$/m],
+    ["stale.py", ["--stamp"], /^cannot use --stamp/m],
+    ["stale.py", ["--chekc"], /^cannot use --chekc/m],
+    ["stale.py", ["--check", "--map"], /^--map needs a value$/m],
+  ];
+  for (const [script, args, message] of refused) {
+    const { status, stderr } = run(script, ...args);
+    assert.equal(status, 1, `${script} ${args.join(" ")}`);
+    assert.match(stderr, message);
+    assert.doesNotMatch(stderr, /Traceback|node:internal/);
+  }
+  assert.equal(run("links.py", "developer-docs").status, 0);
+  assert.equal(run("stale.py", "--check").status, 0);
+});
+
 test("index.py --check exits 2 on missing or drifted _index.md and 0 when current", () => {
   const dir = repo({ "developer-docs/map/objects/card.md": "---\ntitle: Card\ndescription: One\n---\n# Card\n" });
   const idx = join(SKILL, "scripts/index.py");

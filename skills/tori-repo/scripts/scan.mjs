@@ -911,7 +911,12 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   const flagValues = new Set(failIdx >= 0 ? [failIdx + 1] : []);
-  const roots = args.filter((a, i) => !a.startsWith("--") && !flagValues.has(i)), results = (roots.length ? roots : ["."]).map((r) => scan(r, { ci: ciMode }));
+  const roots = args.filter((a, i) => !a.startsWith("--") && !flagValues.has(i)), absent = roots.find((r) => !existsSync(r));
+  if (absent !== undefined) {
+    console.error(`no such folder: ${absent}`);
+    process.exit(1);
+  }
+  const results = (roots.length ? roots : ["."]).map((r) => scan(r, { ci: ciMode }));
   const fails = (f) => (failOn === "warn" ? true : failOn === "major" ? f.level === "error" || f.severity === "Blocker" || f.severity === "Major" : f.level === "error");
   const failedCount = results.reduce((n, r) => n + r.findings.filter(fails).length, 0);
   if (asJson) console.log(JSON.stringify(results, null, 2));
