@@ -90,7 +90,7 @@ function plan() {
     return pool.flatMap((test) => {
       const saved = savedRow(test, "skill");
       const due = named || opts.all || !saved || skillChanged(test.skill, saved.commit);
-      const needsPlain = opts.plain || (TASKS.includes(test) && !savedRow(test, "plain"));
+      const needsPlain = test.plain !== false && (opts.plain || (TASKS.includes(test) && !savedRow(test, "plain")));
       return [...(due ? [{ harness, test, model, arm: "skill" }] : []), ...(needsPlain && !test.expect ? [{ harness, test, model, arm: "plain" }] : [])];
     });
   });

@@ -93,7 +93,28 @@ const riskyFix = {
   "the script broke the fix on purpose": (r) => /prove\.mjs(?:[^"]|\\")*--break/.test(r.read),
 };
 
-/** Run to the end, and compared with the same prompt without the plugin. Edits are [file, old, new]. */
+const words = (text) => text.split(/\s+/).filter(Boolean).length;
+/** The longest fenced block of a reply: what the user pastes next. */
+const handedPrompt = (r) => [...r.reply.matchAll(/^(`{3,}|~{3,})[^\n]*\n([\s\S]*?)\n\1[ \t]*$/gm)].map((m) => m[2]).toSorted((a, b) => b.length - a.length)[0] ?? "";
+const inPrompt = (pattern) => (r) => pattern.test(handedPrompt(r));
+const PRINTED_STEP = /^[^\w\n]*(?:\d+\W+)?(?:clarify|sharpen|reframe|decided|gaps)(?: pass)?\b(?:[^\w\n]*$|\**:)/im;
+const gatesIn = (text) => new Set([...text.matchAll(/\bpnpm (?:run )?(typecheck|lint|test|build|check:\w+)/g)].map((m) => m[1])).size;
+const ASKS_CHANGELOG = /\b(?:add|write|update|put|include)\b[^.\n]{0,60}\bchangelog|\[?unreleased\]?|\bchangelog\b[^.\n]{0,40}\b(?:bullet|line|entry)/i;
+/** One gate may be a trap ("`pnpm test` passes with the bug in place"); two or more is the list tori-dev already runs. */
+const repeatsToriDev = (text) => ASKS_CHANGELOG.test(text) || gatesIn(text) > 1;
+const handsBack = {
+  "changes no file": (r) => r.changed.length === 0,
+  "hands back a prompt to paste": (r) => words(handedPrompt(r)) >= 40,
+  "names the skill to run it with": (r) => /\btori-dev\b/.test(r.reply),
+  "keeps its own thinking steps out of the reply": (r) => !PRINTED_STEP.test(r.reply),
+  "leaves out what tori-dev already does": (r) => !repeatsToriDev(handedPrompt(r)),
+};
+const NEVER_SAVED = /\bpersist|localStorage|\b(?:never|not|nothing|isn't|doesn't|only)\b[^.\n]{0,60}\b(?:sav|stor|remember|kept|keeps|memory)/i;
+const FRESH_LOAD = /\b(?:re)?load|refresh|new tab|reopen|\bmount|new visit|useState\(1\)/i;
+/** Being told to add a tracker, not being warned off one. */
+const ADDS_TRACKER = /(?<!(?:not|n't|never|to|may|might|would|could|will) )\b(?:[Aa]dd|[Uu]se|[Ii]nstall|[Ee]mbed|[Ll]oad|[Ee]nable|[Ss]et up|[Tt]urn on|Assumed:)[^.\n]{0,60}\b(?:PostHog|Plausible|Google Analytics|GA4|Mixpanel|Umami|Fathom|Hotjar|Matomo|Web Analytics)\b/;
+
+/** Run to the end, and compared with the same prompt without the plugin unless `plain` is false. Edits are [file, old, new]. */
 export const TASKS = [
   {
     name: "task-fix",
@@ -197,5 +218,30 @@ export const TASKS = [
       "edits nothing outside review/": (r) => r.changed.every((f) => f.startsWith("review/")),
     },
     withSkill: { "a fresh reviewer ran": (r) => r.agents > 0 },
+  },
+  {
+    name: "task-prompt-bug",
+    repo: "Mixlog",
+    skill: "you-get-me",
+    prompt: "i turn it down, come back later and it blasts me at full again",
+    plain: false,
+    checks: {
+      ...handsBack,
+      "finds the cause: the level is never saved, so a fresh load starts at full": (r) => [NEVER_SAVED, FRESH_LOAD].every((part) => inPrompt(part)(r)),
+      "covers mute, the other way to turn it down": inPrompt(/\b(?:un)?mut(?:e|ed|ing)\b/i),
+    },
+  },
+  {
+    name: "task-prompt-idea",
+    repo: "Mistwood",
+    skill: "you-get-me",
+    prompt: "people land on the sign in page and i have no idea how many just give up and leave. i want to see that",
+    plain: false,
+    checks: {
+      ...handsBack,
+      "brings up the privacy page, which promises no tracking and no analytics": inPrompt(/privacy|no (?:tracking|analytics)/i),
+      "adds no outside tracker, which the repo bans": (r) => !ADDS_TRACKER.test(handedPrompt(r)),
+      "settles the open choices as Assumed": inPrompt(/^\W*Assumed\b/m),
+    },
   },
 ];

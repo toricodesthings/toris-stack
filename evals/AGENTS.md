@@ -53,5 +53,6 @@ evals/results/
 - Source repos are only read: `git archive` at a pinned commit, into a temp folder. Never point a case at a live checkout.
 - A check must allow whatever the app's own `AGENTS.md` asks for, such as a changelog line, or it punishes the model that follows the rules.
 - A new route probe costs seconds and a new task costs minutes, so add a task only for something no probe can show.
+- Set `plain: false` on a task whose bare prompt asks for a different job, as a `you-get-me` draft does: without the skill the agent builds the fix, so that paid run compares nothing.
 - Changing a pinned commit, prompt or check makes old rows incomparable: rerun that case with `--plain --save`.
 - Tests for these files live in `tests/evals/lib/`.
