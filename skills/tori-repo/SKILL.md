@@ -94,6 +94,8 @@ Follow loads only the `references/conventions.md` sections the change touches:
 
 ## Files
 
+The `.mjs` scripts need Node and git, the `.py` scripts need Python 3 and no packages, and `playwright.mjs` also needs pnpm. A script that cannot run is reported as not checked, never as passed.
+
 | Path | Load or run when | Command |
 | --- | --- | --- |
 | `references/conventions.md` | the sections in Follow's table; all of it in the other modes | |
