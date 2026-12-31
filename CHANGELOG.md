@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The repo scan accepts `design-contract.md` at the repo root and at each app root instead of calling it a stray doc.
+
 ## [2.3.2] - 2026-12-30
 
 ### Added

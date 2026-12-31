@@ -109,6 +109,12 @@ test("dev-docs-link: a committed file may link to a contract, never to a private
   assert.equal(link("../updates/9.0.0.md"), 1);
 });
 
+test("stray-docs: a design contract is allowed at the repo root and at an app root; a plan beside it is not", () => {
+  const app = { "apps/web/AGENTS.md": area("Web"), "apps/web/CLAUDE.md": "@AGENTS.md\n", "apps/web/PLAN.md": "# Plan\n" };
+  const contracts = { "design-contract.md": "# Design contract\n", "apps/web/design-contract.md": "# Design contract\n" };
+  assert.deepEqual(find(repo({ ...app, ...contracts }), "stray-docs").map((f) => f.where), ["apps/web/PLAN.md"]);
+});
+
 test("a repo aligned before developer-docs/ was committed gets only Minor findings, in a checkout and in a CI clone", () => {
   const files = { ".gitignore": "/developer-docs/\n", "apps/a/AGENTS.md": area("apps/a"), "apps/a/CLAUDE.md": "@AGENTS.md\n", ".agents": null };
   const dir = repo(files), root = join(dir, "AGENTS.md");
