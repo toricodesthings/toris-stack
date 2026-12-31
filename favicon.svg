@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Toris Stack">
+<defs>
+  <linearGradient id="ts-pillar" gradientUnits="userSpaceOnUse" x1="256" y1="150" x2="256" y2="420">
+    <stop offset="0" stop-color="#be123c"/>
+    <stop offset=".48" stop-color="#9333ea"/>
+    <stop offset="1" stop-color="#4c1d95"/>
+  </linearGradient>
+  <linearGradient id="ts-purple" gradientUnits="userSpaceOnUse" x1="88" y1="360" x2="424" y2="440">
+    <stop offset="0" stop-color="#4c1d95"/>
+    <stop offset=".5" stop-color="#6d28d9"/>
+    <stop offset="1" stop-color="#8b5cf6"/>
+  </linearGradient>
+  <linearGradient id="ts-violet" gradientUnits="userSpaceOnUse" x1="68" y1="250" x2="444" y2="335">
+    <stop offset="0" stop-color="#7e22ce"/>
+    <stop offset=".5" stop-color="#a855f7"/>
+    <stop offset="1" stop-color="#d946ef"/>
+  </linearGradient>
+  <linearGradient id="ts-red" gradientUnits="userSpaceOnUse" x1="36" y1="115" x2="476" y2="215">
+    <stop offset="0" stop-color="#be123c"/>
+    <stop offset=".5" stop-color="#e11d48"/>
+    <stop offset="1" stop-color="#ff4d6d"/>
+  </linearGradient>
+  <linearGradient id="ts-spark" gradientUnits="userSpaceOnUse" x1="256" y1="34" x2="256" y2="124">
+    <stop offset="0" stop-color="#ff4d6d"/>
+    <stop offset=".55" stop-color="#c026d3"/>
+    <stop offset="1" stop-color="#7c3aed"/>
+  </linearGradient>
+  <linearGradient id="ts-rim" gradientUnits="userSpaceOnUse" x1="90" y1="120" x2="422" y2="195">
+    <stop offset="0" stop-color="#fda4af" stop-opacity=".55"/>
+    <stop offset=".5" stop-color="#fff1f2" stop-opacity=".9"/>
+    <stop offset="1" stop-color="#fda4af" stop-opacity=".55"/>
+  </linearGradient>
+  <filter id="ts-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+    <feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#19052e" flood-opacity=".38"/>
+  </filter>
+</defs>
+<path d="M148,176 C148,162 190,162 190,176 L182,406 C182,420 142,420 142,406 Z" fill="url(#ts-pillar)"/>
+<path d="M322,176 C322,162 364,162 364,176 L370,406 C370,420 330,420 330,406 Z" fill="url(#ts-pillar)"/>
+<g filter="url(#ts-shadow)">
+  <path d="M98,376 C172,404 340,404 414,376 C432,369 442,389 428,403 C368,460 144,460 84,403 C70,389 80,369 98,376 Z" fill="url(#ts-purple)"/>
+  <path d="M118,399 C184,422 328,422 394,399" fill="none" stroke="#c4b5fd" stroke-opacity=".4" stroke-width="6" stroke-linecap="round"/>
+</g>
+<g filter="url(#ts-shadow)">
+  <path d="M72,262 C160,296 352,296 440,262 C458,255 468,277 452,292 C386,350 126,350 60,292 C44,277 54,255 72,262 Z" fill="url(#ts-violet)"/>
+  <path d="M98,286 C176,314 336,314 414,286" fill="none" stroke="#f5d0fe" stroke-opacity=".48" stroke-width="6" stroke-linecap="round"/>
+</g>
+<g filter="url(#ts-shadow)">
+  <path d="M40,126 C124,182 388,182 472,126 C486,117 498,136 484,154 C446,204 366,232 256,232 C146,232 66,204 28,154 C14,136 26,117 40,126 Z" fill="url(#ts-red)"/>
+  <path d="M60,145 C138,192 374,192 452,145" fill="none" stroke="url(#ts-rim)" stroke-width="7" stroke-linecap="round"/>
+</g>
+<rect x="234" y="210" width="44" height="72" rx="14" fill="url(#ts-red)" filter="url(#ts-shadow)"/>
+<rect x="247" y="224" width="18" height="44" rx="9" fill="#ffe4ec" opacity=".88"/>
+<path d="M256,28 Q256,78 306,78 Q256,78 256,128 Q256,78 206,78 Q256,78 256,28 Z" fill="url(#ts-spark)"/>
+<circle cx="256" cy="78" r="10" fill="#fff1f2"/>
+</svg>

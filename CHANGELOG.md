@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added the Toris Stack SVG icon (`favicon.svg`) and displayed it in `README.md`.
+
 ## [2.3.1] - 2026-12-30
 
 ### Fixed

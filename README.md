@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./favicon.svg" alt="Toris Stack logo" width="96" />
+</p>
+
 # Toris Stack
 
 Eight skills that teach your AI coding agent some manners: plan before building, fix the cause and not the symptom, get a second opinion, and never ship a purple gradient.
