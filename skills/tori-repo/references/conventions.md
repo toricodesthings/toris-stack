@@ -141,7 +141,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - A plan already tracked stays tracked whatever `.gitignore` says: `git rm --cached` it. If it was pushed, it is still in the history, so tell the user.
 - Search tools that respect `.gitignore` skip the private files, so read them by explicit path. No committed file links to one: the link breaks in every clone [`dev-docs-link`].
 - Its code is drafts, never shipped: exclude `developer-docs/**` from the linter, the formatter and `jscpd`. This is the one `ignore` that convention 9 allows.
-- Docs never live anywhere else: no `docs/`, no `apps/*/docs/`, no `PLAN.md` beside code [`stray-docs`]. The root `MANIFESTO.md` is the one exception. Under source folders, the only Markdown files are `AGENTS.md`, `CLAUDE.md`, `README.md`, and product data such as prompt files.
+- Docs never live anywhere else: no `docs/`, no `apps/*/docs/`, no `PLAN.md` beside code [`stray-docs`]. The exceptions are the root `MANIFESTO.md` and each app's `design-contract.md`, at the app root. Under source folders, the only other Markdown files are `AGENTS.md`, `CLAUDE.md`, `README.md`, and product data such as prompt files.
 - Required: `AGENTS.md`, `updates/`, `archive/` [`dev-docs`]. Add `design/` with the first design iteration and `map/` with the first card. Never create either one empty. `architecture.md` holds the latest `tori-review` architecture report.
 - Every link and Inputs path inside it resolves [`doc-links`]. In `map/`, no card is stale and every `_index.md` matches its cards [`map`]. `scan.mjs` runs `links.py`, `stale.py` and `index.py` for both.
 - Blank starters live in `_templates/`, never as a `TEMPLATE.md` inside the shelf they fill [`dev-docs`].
