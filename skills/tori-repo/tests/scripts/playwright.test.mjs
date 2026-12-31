@@ -8,8 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "../../scripts/playwright.mjs");
-const PNPM = `#!${process.execPath}
-const fs = require("node:fs"), args = process.argv.slice(2);
+const PNPM = `const fs = require("node:fs"), args = process.argv.slice(2);
 fs.appendFileSync(process.env.PNPM_LOG, process.cwd() + " " + args.join(" ") + "\\n");
 if (args[0] === process.env.PNPM_BREAK) { console.error("ERR_PNPM_FETCH offline"); process.exit(1); }
 if (args[0] === "add") {
@@ -36,7 +35,10 @@ function repo(files) {
 function install(targets, broken = "") {
   const bin = mkdtempSync(join(tmpdir(), "tori-pnpm-"));
   const log = join(bin, "log");
-  writeFileSync(join(bin, "pnpm"), PNPM);
+  const shim = join(bin, "pnpm.cjs");
+  const shQuote = (s) => "'" + s.replaceAll("'", "'\\''") + "'";
+  writeFileSync(shim, PNPM);
+  writeFileSync(join(bin, "pnpm"), `#!/bin/sh\nexec ${shQuote(process.execPath)} ${shQuote(shim)} "$@"\n`);
   chmodSync(join(bin, "pnpm"), 0o755);
   const env = { ...process.env, PATH: [bin, process.env.PATH].join(delimiter), PNPM_LOG: log, PNPM_BREAK: broken };
   const { status, stdout, stderr } = spawnSync(process.execPath, [CLI, ...targets], { encoding: "utf8", env });
