@@ -90,7 +90,7 @@ A playbook names the principles it needs; the notes below say when the others ap
 - Never hand the human a check you could run.
 - **Browser:** explore in the Playwright MCP (design work, exploratory QA), and check what you can already name with a script. Read [`browser.md`](../tori-review/references/browser.md) before you open one.
 - Commit each concern as it lands. Push once the verdict is `VERIFIED`, or at an approved plan's Ship step, unless that push deploys. No pull requests.
-- Use git worktrees only in `achieve`.
+- Work in the checkout you were started in, a worktree included. Create worktrees only in `achieve`.
 - **Spend few turns.** Every turn resends the whole context. Batch independent reads and commands into one call, and never reread what is already in your context.
 - **Spend few runs.** Run the touched tests after each unit and the full gates once, after the last edit, piped through `tail`. A result stands until a file it covers changes, so never rerun a pass to confirm it.
 

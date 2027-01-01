@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- `tori-repo` templates start T3 threads in a worktree whose plans link to the main checkout.
+- The repo scan flags, as Minor, a repo whose worktrees would start without their plans.
+
+### Changed
+
+- `tori-dev` works in the worktree it was started in, and still creates its own only in `achieve`.
+
 ## [2.3.4] - 2027-01-01
 
 ### Changed
