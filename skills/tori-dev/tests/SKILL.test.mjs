@@ -68,7 +68,7 @@ test("the lead builds an approved plan itself, and workers only check, search or
   assert.match(read("playbooks/implement.md"), /You build it yourself; no worker does\./);
   for (const body of [text, read("playbooks/implement.md")]) assert.doesNotMatch(body, /hand units to|worker owns|UI workers/);
   const contract = readFileSync(join(SKILL, "../tori-repo/assets/templates/developer-docs/updates/AGENTS.md"), "utf8");
-  assert.match(contract, /never hands the build to a subagent/);
+  assert.match(contract, /Build every step in order, start to finish/);
 });
 
 test("the lead fixes a reviewer's findings itself, and reruns the check instead of the review", () => {
