@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.4.0] - 2027-01-01
+
 ### Added
 
 - `tori-repo` templates start T3 threads in a worktree whose plans link to the main checkout.
