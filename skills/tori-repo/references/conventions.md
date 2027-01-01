@@ -51,7 +51,8 @@ These conventions adapt ICM (Interpretable Context Methodology: folder structure
 ├─ .agents/rules/       one generated Antigravity pointer per AGENTS.md below the root
 ├─ .agents/playbooks/   repo-local tori-dev playbooks, committed
 ├─ .claude/skills/      symlinks to ../../.agents/skills/<name>
-├─ tools/               oxlint-<repo>.mjs and repo scripts
+├─ t3.json              new T3 threads start in a worktree with its plans linked
+├─ tools/               oxlint-<repo>.mjs, link-plans.mjs and repo scripts
 ├─ apps/<area>/         AGENTS.md, CLAUDE.md, README.md, src/ (or app/), tests/
 ├─ packages/            AGENTS.md, tests/ mirroring packages/
 └─ developer-docs/      committed, except plans and run logs
@@ -145,6 +146,14 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - Required: `AGENTS.md`, `updates/`, `archive/` [`dev-docs`]. Add `design/` with the first design iteration and `map/` with the first card. Never create either one empty. `architecture.md` holds the latest `tori-review` architecture report.
 - Every link and Inputs path inside it resolves [`doc-links`]. In `map/`, no card is stale and every `_index.md` matches its cards [`map`]. `scan.mjs` runs `links.py`, `stale.py` and `index.py` for both.
 - Blank starters live in `_templates/`, never as a `TEMPLATE.md` inside the shelf they fill [`dev-docs`].
+
+**Plans in worktrees** [`worktree`]: plans are git-ignored, so a new worktree starts without them. The main checkout holds the only real copy.
+
+- Copy `assets/templates/tools/link-plans.mjs` and `assets/templates/t3.json`. T3 then links each plan before the agent starts, and again when the thread settles, so a plan written in a worktree moves to the main checkout instead of dying with it. The script needs only Node and git, never overwrites a plan, and does nothing in the main checkout.
+- After the link command, add what a checkout needs before its first build: `&& pnpm install --frozen-lockfile` in a pnpm repo, or the stack's own install. With a `package.json`, also add a `link:plans` script and call that.
+- T3 runs one create action and one settle action per project. Where a repo already has one, put the link command in front of its command instead of adding a second.
+- While a repo still git-ignores all of `developer-docs/`, a worktree gets the files in `updates/` and no other doc, so open the folder first (convention 10).
+- A worktree also lacks every other git-ignored file. When a build needs one, its script copies it from the main checkout.
 
 **The plan line:** request → design options when UI changes → plan → approval → build → build review → ship → `archive/`. The contract is `developer-docs/updates/AGENTS.md`.
 

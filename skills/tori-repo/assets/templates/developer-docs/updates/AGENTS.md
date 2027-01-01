@@ -2,6 +2,8 @@
 
 One job: hold the implementation-ready plan for each upcoming release, one file per release: `X.Y.Z.md`. Every plan an agent writes, including plan-mode output, is saved here. Git ignores the plans and commits only this contract.
 
+In a worktree, plans here are links to the main checkout's. Edit the file a link points to, because `sed -i` and `mv` replace links with copies. After creating a plan, run `node tools/link-plans.mjs`, which moves it to the main checkout. Ship from there, after the merge.
+
 ## Inputs
 
 - Reference (every plan): `../_templates/update.md`, `../../MANIFESTO.md`, the root `AGENTS.md`, and every area `AGENTS.md` the plan touches.

@@ -28,6 +28,7 @@ function repo(files = {}) {
   writeFileSync(join(dir, "README.md"), "# Demo\n");
   writeFileSync(join(dir, "CHANGELOG.md"), "# Changelog\n\n## [Unreleased]\n");
   cpSync(join(TEMPLATES, ".claude"), join(dir, ".claude"), { recursive: true });
+  for (const f of ["t3.json", "tools/link-plans.mjs"]) cpSync(join(TEMPLATES, f), join(dir, f));
   writeFileSync(join(dir, ".jscpd.json"), '{"threshold":0.7}\n');
   execFileSync("git", ["init", "-q", dir]);
   for (const [rel, text] of Object.entries(files)) {
@@ -657,6 +658,21 @@ test("wireframe-kit: clean fixture passes; (a) stray file, (b) missing app-kit, 
 });
 
 const find = (dir, id) => scan(dir).findings.filter((f) => f.id === id);
+
+test("worktree: a repo whose new worktrees would start without their plans is Minor", () => {
+  const found = (files) => find(repo(files), "worktree").map((f) => `${f.severity} ${f.where}`);
+  const t3 = (create, settle = true) => JSON.stringify({ scripts: [create && { runOnWorktreeCreate: true, async: false, ...create }, settle && { runOnSettle: true, command: "pnpm link:plans" }].filter(Boolean) });
+  assert.deepEqual(found({}), [], "the templates pass");
+  assert.deepEqual(found({ "t3.json": null, "tools/link-plans.mjs": null }), ["Minor tools/"]);
+  assert.deepEqual(found({ "t3.json": null }), ["Minor t3.json", "Minor t3.json"]);
+  assert.deepEqual(found({ "t3.json": t3({ command: "pnpm link:plans" }, false) }), ["Minor t3.json"]);
+  assert.deepEqual(found({ "t3.json": t3({ command: "pnpm link:plans", async: true }) }), ["Minor t3.json"], "the agent would start before its plans are there");
+  assert.deepEqual(found({ "t3.json": t3({ command: "pnpm install" }) }), ["Minor t3.json"]);
+  const lock = { "pnpm-lock.yaml": "lockfileVersion: '9.0'\n" };
+  assert.deepEqual(found({ ...lock }), ["Minor t3.json"], "a pnpm repo also installs its packages");
+  assert.deepEqual(found({ ...lock, "t3.json": t3({ command: "pnpm link:plans && pnpm install --frozen-lockfile" }) }), []);
+  assert.deepEqual(found({ "t3.json": null, "tools/link-plans.mjs": null, ".gitignore": "/developer-docs/\n" }), [], "an earlier layout opens developer-docs/ first");
+});
 
 test("playwright: a web app needs it in its own package.json or one above; an API, a library and test data do not", () => {
   const pkg = (...deps) => JSON.stringify({ devDependencies: Object.fromEntries(deps.map((d) => [d, "1.0.0"])) });

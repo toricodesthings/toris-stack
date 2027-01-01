@@ -31,6 +31,7 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 6 | Each `[Unreleased]` bullet in `CHANGELOG.md` is ≤ 120 chars | scan `changelog` |
 | 6 | Plans are named `X.Y.Z.md` with valid `status:` and `type:`, in flight in `updates/`, shipped in `archive/X.Y.Z/` | scan `plans` |
 | 6 | One file per release, and each `status:` line is true | read |
+| 6 | `t3.json` and `tools/link-plans.mjs` give a new worktree links to the main checkout's plans | scan `worktree` |
 | 6 | **Wireframe kit** (when `developer-docs/design/` exists): `design/wireframes/` has `app-kit/`, every design option lives under `<subject>/{drafts,final,archive}/` and loads from `app-kit/`, and a kit test exists (structure only; kit contents and design judgment belong to the repo's kit test and `tori-review` (design playbook)) | scan `wireframe-kit` |
 | 8 | Skills only at root `.agents/skills/`, each with a `.claude/skills/` symlink; plugin skills git-ignored with no Claude entry; one folder per skill; valid YAML frontmatter, `name` = folder, `description` ≤ 1,024 chars, 3-switch manual-only parity, bare skill names, guarded `$ARGUMENTS` | scan `skills` |
 | 8 | Each skill's `SKILL.md` names every support file; its length is never a finding | scan `skill-files` |

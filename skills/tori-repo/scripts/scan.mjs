@@ -24,7 +24,7 @@ const LOOSE_HELPERS = new Set(["helpers", "utils", "setup"]);
 export const SEVERITY = {
   Blocker: ["pointer", "orphan-pointer", "root", "root-sections", "shared", "cross-link", "dev-docs", "dev-docs-link", "skills", "gates", "pnpm", "plans", "manifesto"],
   Major: ["changelog", "stale-path", "budget", "area", "tests-beside-source", "tests-mirror", "stray-docs", "context-md", "context-cost", "principles", "lint-plugin", "arch-boundaries", "wireframe-kit", "deny", "legacy", "directives", "contract", "doc-links", "map", "placeholder", "rule-pointer"],
-  Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files", "hook-config", "playwright"],
+  Minor: ["heading", "npm-prose", "where-to-go", "area-intro", "skill-files", "hook-config", "playwright", "worktree"],
 };
 // A few ids split by case: a root over budget is Major but a long line is Minor; an npm lockfile is a Blocker but npm in scripts is Minor; gates warnings and a broken hook config are Major, wireframe-kit warnings are Minor;
 // a manifesto still in developer-docs/ is Minor, so repos aligned before the move keep passing until they are realigned;
@@ -415,6 +415,20 @@ function checkPlaywright(has, read, files, ignoredSet, add) {
   }
 }
 
+// [worktree] plans are git-ignored, so a new worktree has none until t3.json links them to the main checkout
+function checkWorktrees(has, read, add) {
+  if (!has("developer-docs/updates")) return;
+  const report = (where, msg) => add("warn", "worktree", where, `${msg} (tori-repo convention 6)`);
+  if (!has("tools/link-plans.mjs")) return report("tools/", "no link-plans.mjs, so a new worktree starts without the git-ignored plans: copy it and t3.json from the tori-repo template");
+  let scripts = [];
+  try { scripts = JSON.parse(read("t3.json")).scripts ?? []; } catch {}
+  const command = (role) => scripts.find((s) => s?.[role])?.command ?? "";
+  const links = (role) => /link[-:]plans/.test(command(role));
+  if (!links("runOnWorktreeCreate") || !scripts.some((s) => s?.runOnWorktreeCreate && s.async === false)) report("t3.json", "no runOnWorktreeCreate action with async false links the plans before the agent starts");
+  if (!links("runOnSettle")) report("t3.json", "no runOnSettle action links the plans, so one written in a worktree is lost with it");
+  if (has("pnpm-lock.yaml") && links("runOnWorktreeCreate") && !/\bpnpm (i|install)\b/.test(command("runOnWorktreeCreate"))) report("t3.json", "a new worktree gets no packages: add `&& pnpm install --frozen-lockfile` to the create action");
+}
+
 // [deny] what can't be undone is a deny rule in .claude/settings.json, not a sentence (template: assets/templates/.claude/settings.json)
 export const DENY_BASELINE = JSON.parse(readFileSync(join(HERE, "../assets/templates/.claude/settings.json"), "utf8")).permissions.deny;
 const RISKY_ALLOW = /^(?:\*|git (?:push|reset|checkout|clean|restore|stash|rebase)\b|rm\b|gh pr merge\b|\S+ (?:publish|deploy|release)\b)/;
@@ -526,7 +540,7 @@ const PRIVATE_PROBES = ["developer-docs/updates/0.0.0.md", "developer-docs/archi
 function checkDocPrivacy({ earlierLayout, files, tracked, read, ignoredSet, add }) {
   for (const f of tracked.filter(isPrivateDoc)) add("error", "dev-docs", f, "a private plan or run log is tracked by git: git rm --cached it, and tell the user if it was already pushed");
   if (earlierLayout) {
-    add("warn", "dev-docs", ".gitignore", "all of developer-docs/ is git-ignored, so a clone has no contracts: ignore only plans and run logs (tori-repo convention 10; it can publish private text)", "Minor");
+    add("warn", "dev-docs", ".gitignore", "all of developer-docs/ is git-ignored, so a clone or a worktree has no contracts: ignore only plans and run logs (tori-repo convention 10; it can publish private text)", "Minor");
     for (const f of tracked.filter((f) => f.endsWith(".md") && !f.startsWith("developer-docs/"))) if (/\]\((?!.*assets\/templates\/developer-docs\/)[^)]*developer-docs\//.test(read(f))) add("error", "dev-docs-link", f, "links into developer-docs/; name the path in backticks instead");
     return;
   }
@@ -729,6 +743,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
 
   checkLintPlugin(root, has, read, files, add);
   checkPlaywright(has, read, files, ignoredSet, add);
+  if (!earlierLayout) checkWorktrees(has, read, add);
 
   // [stale-path]
   const known = new Set();
