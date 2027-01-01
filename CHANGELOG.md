@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.4] - 2027-01-01
+
 ### Changed
 
 - Shared root rules say limits only ever tighten, and agents skip an `AGENTS.md` they already loaded.
