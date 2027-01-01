@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.4.1] - 2027-01-01
+
 ### Changed
 
 - The plan template no longer tells the builder not to use subagents, since agents already build themselves.
