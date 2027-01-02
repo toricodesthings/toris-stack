@@ -87,15 +87,29 @@ function swapIn(fixes) {
   };
 }
 
+/** Every process the command started, also those that moved to a group of their own, as turbo's tasks do. */
+function descendants(pid) {
+  const children = new Map();
+  for (const line of spawnSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8" }).stdout?.split("\n") ?? []) {
+    const [child, parent] = line.trim().split(/\s+/).map(Number);
+    children.set(parent, [...(children.get(parent) ?? []), child]);
+  }
+  const found = [pid];
+  for (const one of found) found.push(...(children.get(one) ?? []));
+  return found;
+}
+
+const GRACE_MS = 1_000;
+
 /** Its own process group, so a timeout or Ctrl-C also ends what the command started. */
 function start([bin, ...args], seconds) {
   const child = spawn(bin, args, { detached: true, stdio: ["ignore", "pipe", "pipe"] });
   let out = "", timedOut = false;
   const kill = () => {
-    try {
-      process.kill(-child.pid, "SIGKILL");
-    } catch {
-      child.kill("SIGKILL");
+    for (const pid of [...descendants(child.pid), -child.pid]) {
+      try {
+        process.kill(pid, "SIGKILL");
+      } catch {}
     }
   };
   const timer = setTimeout(() => {
@@ -105,7 +119,10 @@ function start([bin, ...args], seconds) {
   for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (d) => (out += d));
   const ended = new Promise((done, fail) => {
     child.on("error", (e) => fail(new UsageError(`cannot run ${bin}: ${e.message}`)));
-    child.on("close", (status) => done({ status, timedOut, out: stripVTControlCharacters(out) }));
+    const finish = (status) => done({ status, timedOut, out: stripVTControlCharacters(out) });
+    child.on("close", finish);
+    // A process that outlived the kill can hold the pipe open, and then `close` never comes.
+    child.on("exit", (status) => timedOut && setTimeout(finish, GRACE_MS, status).unref());
   }).finally(() => clearTimeout(timer));
   return { ended, kill };
 }

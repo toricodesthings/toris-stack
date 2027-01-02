@@ -29,6 +29,32 @@ async function measureIn(cwd, ...args) {
 }
 
 describe("measure.mjs", { concurrency: true }, () => {
+  test("a page behind a login is refused, and measured with a saved session", async () => {
+    const page = (text) => `<!doctype html><html lang="en"><title>x</title><body><p>${text}</p></body></html>`;
+    const server = createServer((req, res) => {
+      const signedIn = /session=1/.test(req.headers.cookie ?? "");
+      if (req.url === "/app" && !signedIn) return res.writeHead(302, { location: "/login" }).end();
+      if (req.url === "/") return res.writeHead(302, { location: "/today" }).end();
+      res.setHeader("content-type", "text/html").end(page(req.url));
+    });
+    await new Promise((go) => server.listen(0, "127.0.0.1", go));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const state = join(mkdtempSync(join(tmpdir(), "tori-state-")), "state.json");
+    writeFileSync(state, JSON.stringify({ cookies: [{ name: "session", value: "1", domain: "127.0.0.1", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }], origins: [] }));
+    const quick = ["--contract", "none", "--no-discover", "--no-tab"];
+    try {
+      const out = await runMeasure(`${base}/app`, ...quick);
+      assert.equal(out.status, 1);
+      assert.match(out.stderr, /not checked: .*\/app sent the browser to .*\/login/);
+      const signedIn = await runMeasure(`${base}/app`, ...quick, "--storage-state", state);
+      assert.equal(signedIn.status, 0, signedIn.stderr);
+      assert.match(signedIn.stdout.trim().split("\n").at(-1), /^measure: \d+ total, \d+ HL, exit 0$/);
+      assert.equal((await runMeasure(`${base}/`, ...quick)).status, 0, "an ordinary redirect is fine");
+    } finally {
+      server.close();
+    }
+  });
+
   test("backbone.css showcase renders with zero hard-line and zero backdrop-bounds findings on desktop and phone", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tori-backbone-"));
     const html = join(dir, "index.html");

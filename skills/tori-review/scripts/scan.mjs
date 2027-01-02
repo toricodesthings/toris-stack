@@ -164,7 +164,7 @@ const RULES = [
   // 16 Access
   [16, null, "dom-title", "ui", /<(?!iframe\b)[a-z][\w-]*\b[^>]*\stitle=/],
   [16, 11, "img-no-alt", "ui", /<img\b(?![^>]*\balt=)[^>]*>/],
-  [16, 11, "outline-removed", "all", /\boutline-none\b|outline\s*:\s*(none|0)\b/, (m, line, text, file, i, lines) => !/focus-visible|focus-within|data-focus-container|\bring\b|ring-/.test(lines.slice(Math.max(0, i - 8), i + 9).join("\n"))],
+  [16, 11, "outline-removed", "all", /\boutline-none\b|outline\s*:\s*(none|0)\b/, (m, line, text, file, i, lines) => !/focus-visible|focus-within|data-focus-container|\bring\b|ring-/.test(styleAround(lines, i))],
   // 7 Copy
   [7, null, "hype-word", "ui", HYPE_RE, (m, line) => /["'`>]/.test(line)],
   // shortcut: single-line elements with literal text only, proper nouns in a label read as title case; upgrade with a parser.
@@ -228,6 +228,14 @@ const insideFontFace = (lines, i) => {
   for (let j = i; j >= Math.max(0, i - 12); j--) if (lines[j].includes("{")) return /@font-face/.test(lines[j]);
   return false;
 };
+// Where a control's own focus ring may sit: a whole <style> block, since the ring is often on its wrapper, else the lines beside it.
+const styleAround = (lines, i) => {
+  let from = i, to = i;
+  while (from > 0 && !/<\/?style\b/.test(lines[from])) from--;
+  while (to < lines.length - 1 && !/<\/?style\b/.test(lines[to])) to++;
+  const inStyle = /<style\b/.test(lines[from]) && /<\/style/.test(lines[to]);
+  return (inStyle ? lines.slice(from, to) : lines.slice(Math.max(0, i - 8), i + 9)).join("\n");
+};
 const toPx = (m) => {
   const [n, unit] = m[1] ? [m[1], m[2]] : [m[3], m[4]];
   return unit === "rem" ? +n * 16 : +n;
@@ -239,7 +247,7 @@ function changedLines(ref) {
   const top = git("rev-parse", "--show-toplevel").trim();
   const out = new Map(git("ls-files", "--others", "--exclude-standard", "--full-name").split("\n").filter(Boolean).map((f) => [join(top, f), true]));
   let cur = null;
-  for (const l of git("diff", "-U0", "--no-color", "--no-ext-diff", ref).split("\n")) {
+  for (const l of git("diff", "-w", "-U0", "--no-color", "--no-ext-diff", ref).split("\n")) {
     const file = l.replace(/\t$/, "").match(/^\+\+\+ b\/(.+)$/); // git adds a tab after names with spaces
     if (file) { cur = new Set(); out.set(join(top, file[1]), cur); continue; }
     const hunk = cur && l.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/);
@@ -333,6 +341,7 @@ function scanApp(contract, files, project) {
     for (const m of text.matchAll(/(?<![\w-])(?:linear|radial|conic)-gradient\(/g)) {
       const i = (text.slice(0, m.index).match(/\n/g) ?? []).length;
       if (lines[i].length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(lines[i])) continue;
+      if (/(?<![\w-])(?:-webkit-)?mask(?:-image)?\s*:[^;{}]*$/.test(text.slice(0, m.index))) continue; // a fade mask paints nothing
       const args = callArgs(text, m.index + m[0].length);
       if (linearRamp(args)) findings.push({ dim: 14, hl: null, check: "linear-ramp", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
       if (hueSpread(args) > T("color.hue-gradient", "hue")) findings.push({ dim: 2, hl: null, check: "hue-gradient", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
@@ -410,4 +419,5 @@ for (const app of apps) {
   printSuppressed(app.suppressed, app.landing);
 }
 printGroupedFindings(findings, { maxPerCheck: 5, jsonOut });
+console.log(`\nscan: ${findings.length} total, ${hardLines} HL`); // last, so a pipe through tail keeps it
 if ((failOn === "hl" && hardLines > 0) || (failOn === "any" && findings.length > 0)) process.exit(2);

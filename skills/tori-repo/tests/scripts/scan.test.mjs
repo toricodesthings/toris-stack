@@ -849,3 +849,28 @@ test("the doc checks never run a python3 planted in the scanned repo, even with 
   execFileSync(process.execPath, [join(SKILL, "scripts/scan.mjs"), dir], { cwd: tmpdir(), env: { ...process.env, PATH: `.:${process.env.PATH}` } });
   assert.ok(!existsSync(join(dir, "pwned")));
 });
+
+test("a script of Toris Stack named as a gate is not a stale path; a missing file still is", () => {
+  const dir = repo();
+  const file = join(dir, "AGENTS.md");
+  writeFileSync(file, `${readFileSync(file, "utf8")}\n- Gates: \`measure.mjs\` and \`no-such.mjs\`.\n`);
+  assert.deepEqual(find(dir, "stale-path").map((f) => f.msg).filter((m) => /measure|no-such/.test(m)), ["`no-such.mjs` matches no file or folder"]);
+});
+
+test("a worktree of a repo that ignores developer-docs/ is not blamed for the missing folder", () => {
+  const dir = repo({ ".gitignore": "developer-docs/\n" });
+  const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-C", dir, ...a]);
+  git("add", "-A");
+  git("commit", "-qm", "init");
+  const tree = join(mkdtempSync(join(tmpdir(), "tori-wt-")), "wt");
+  git("worktree", "add", "-q", tree);
+  assert.ok(!said(tree, "dev-docs").some((m) => /no developer-docs/.test(m)), said(tree, "dev-docs").join("\n"));
+});
+
+test("the report names the plugin version it came from, and --help is no error", () => {
+  const scanBin = fileURLToPath(new URL("../../scripts/scan.mjs", import.meta.url));
+  const { version } = JSON.parse(readFileSync(new URL("../../../../plugin.json", import.meta.url), "utf8"));
+  const out = spawnSync("node", [scanBin, repo()], { encoding: "utf8" }).stdout;
+  assert.ok(out.startsWith(`tori-repo scan · Toris Stack ${version} · `), out.slice(0, 200));
+  assert.equal(spawnSync("node", [scanBin, "--help"]).status, 0);
+});

@@ -121,6 +121,31 @@ test("--since reports only lines changed since the ref", () => {
   assert.doesNotMatch(out, /abcdef/);
 });
 
+test("--since ignores a line that was only re-indented, and the count is the last line", () => {
+  const dir = app(CONTRACT(), { "src/a.css": ".a {\n  box-shadow: 0 0 40px #0ff;\n}\n" });
+  const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir });
+  git("init", "-q");
+  git("add", "-A");
+  git("commit", "-qm", "init");
+  const before = run(dir).trim().split("\n").at(-1);
+  assert.match(before, /^scan: [1-9]\d* total, \d+ HL$/);
+  writeFileSync(join(dir, "src/a.css"), "@media (width > 1px) {\n  .a {\n    box-shadow: 0 0 40px #0ff;\n  }\n}\n");
+  assert.match(run(dir, "--since", "HEAD").trim(), /scan: 0 total, 0 HL$/);
+});
+
+test("a fade mask is not a painted ramp, and a focus ring counts anywhere in the component's style", () => {
+  const far = ".x { color: inherit; }\n".repeat(15);
+  const dir = app(CONTRACT(), {
+    "src/mask.css": ".m { mask-image: linear-gradient(to top, transparent, black 24px); }\n",
+    "src/Field.svelte": `<input />\n<style>\ninput { outline: none; }\n${far}.wrap:focus-within { box-shadow: var(--ring); }\n</style>\n`,
+    "src/Bad.svelte": `<input />\n<style>\ninput { outline: none; }\n</style>\n`,
+  });
+  const out = run(dir);
+  assert.doesNotMatch(out, /mask\.css/);
+  assert.doesNotMatch(out, /Field\.svelte:3/);
+  assert.match(out, /Bad\.svelte:3/);
+});
+
 test("no contract: raw colours keep their own ID", () => {
   const dir = app(CONTRACT());
   execFileSync("rm", [join(dir, "design-contract.md")]);
