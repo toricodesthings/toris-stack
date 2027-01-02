@@ -84,16 +84,20 @@ function hasDesignContract(dir, root) {
   return process.env.TORI_HOOKS === "1" || Boolean(findContractUp(dir, root));
 }
 
-function loadDenyRules(root) {
-  const rules = new Set(DENY_BASELINE);
-  const settings = root && join(root, ".claude/settings.json");
-  if (!settings || !existsSync(settings)) return [...rules];
+function repoPermissions(root) {
   try {
-    for (const r of JSON.parse(readFileSync(settings, "utf8"))?.permissions?.deny ?? []) {
-      if (typeof r === "string") rules.add(r);
-    }
-  } catch {}
-  return [...rules];
+    return JSON.parse(readFileSync(join(root, ".claude/settings.json"), "utf8"))?.permissions ?? {};
+  } catch {
+    return {};
+  }
+}
+
+// A repo may ask before a baseline command instead of denying it. Only Claude Code can ask, so other clients still deny it.
+function loadDenyRules(root, portable) {
+  const { deny = [], ask = [] } = root ? repoPermissions(root) : {};
+  const asked = new Set(portable ? [] : ask.filter((r) => String(r).startsWith("Bash(")));
+  const baseline = DENY_BASELINE.filter((r) => !asked.has(r));
+  return [...new Set([...baseline, ...deny.filter((r) => typeof r === "string")])];
 }
 
 // `-n` skips hooks on commit, alone or bundled (`-anm`); on push it only means dry run.
@@ -246,7 +250,7 @@ function extractReadPath({ tool_profile: prof, tool_name: tool, tool_input: inpu
 function handlePreToolUse(payload, portable) {
   const cwd = payload?.cwd ? resolve(payload.cwd) : process.cwd();
   const root = gitRoot(cwd);
-  const denyRules = loadDenyRules(root);
+  const denyRules = loadDenyRules(root, portable);
 
   const readPath = extractReadPath(payload);
   if (readPath) {

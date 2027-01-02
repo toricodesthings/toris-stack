@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Agents ask before merging a pull request, like a push, instead of being blocked.
+- The Claude Code hook no longer blocks a `Bash` rule that the repo's settings moved from `deny` to `ask`.
+
 ## [2.4.2] - 2027-01-02
 
 ### Changed
