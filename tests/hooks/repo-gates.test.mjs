@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { approvalTarget, gitCalls, isRealPush, pushFailure } from "../../hooks/repo-gates.mjs";
+import { approvalTarget, gitCalls, isRealPush, pushDirs, pushFailure } from "../../hooks/repo-gates.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const HOOK = join(REPO_ROOT, "hooks/tori-hook.mjs");
@@ -111,6 +111,32 @@ test("portable clients are told to read a reformatted file again", () => {
   writeFileSync(file, UGLY);
   assert.match(JSON.parse(hook(["--portable"], payload).stdout).additional_context, /Read again before editing: a\.ts/);
   assert.equal(hook(["--portable"], payload).stdout.trim(), "", "silent when nothing changed");
+});
+
+test("a release script is a push, a dry run is not", () => {
+  const at = (command) => pushDirs(command, "/r");
+  for (const command of ["pnpm release patch --ci", "npm run release -- minor", "pnpm exec release-it --ci", "git push", "rtk git push", "CI=1 pnpm release 1.4.0 2>&1 | tail -5"]) assert.deepEqual(at(command), ["/r"], command);
+  assert.deepEqual(at("cd web && pnpm release patch"), ["/r/web"]);
+  assert.deepEqual(at("pnpm -C web release patch && git push"), ["/r", "/r/web"]);
+  for (const command of ["pnpm release patch --dry-run", "pnpm run build", "pnpm add release-it", "gh release view", "cat <<E\ngit push\nE", "echo release"]) assert.deepEqual(at(command), [], command);
+
+  const dir = repo({ push: ["node check.mjs"] });
+  const passed = push(dir, "pnpm release patch --ci");
+  assert.match(JSON.parse(passed.stdout).hookSpecificOutput.additionalContext, /push checks passed: node check\.mjs/);
+  writeFileSync(join(dir, "bad.txt"), "x");
+  assert.equal(push(dir, "pnpm release patch --ci").status, 2);
+  assert.equal(push(dir, "pnpm release patch --dry-run").status, 0);
+});
+
+test("a file edited through Bash is formatted, and the agent is told to read it again", () => {
+  const dir = repo({ format: { "*.ts": "oxfmt" } });
+  const file = join(dir, "my file.ts");
+  writeFileSync(file, UGLY);
+  const ran = (duration_ms) => hook(["post-edit"], { cwd: dir, tool_name: "Bash", tool_input: { command: "x" }, duration_ms });
+  const res = ran(50);
+  assert.equal(readFileSync(file, "utf8"), PRETTY);
+  assert.match(JSON.parse(res.stdout).hookSpecificOutput.additionalContext, /Read again before editing: my file\.ts/);
+  assert.equal(ran(50).stdout, "");
 });
 
 test("a push is blocked until lint passes on a committed fix", () => {

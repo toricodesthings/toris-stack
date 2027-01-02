@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tori-hook.mjs\" pre-bash",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tori-hook.mjs\" pre-bash --data \"${CLAUDE_PLUGIN_DATA}\"",
             "timeout": 300
           }
         ]
@@ -14,11 +14,11 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Bash|Edit|Write|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tori-hook.mjs\" post-edit",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tori-hook.mjs\" post-edit --data \"${CLAUDE_PLUGIN_DATA}\"",
             "timeout": 15
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tori-hook.mjs\" stop",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tori-hook.mjs\" stop --data \"${CLAUDE_PLUGIN_DATA}\"",
             "timeout": 30
           }
         ]

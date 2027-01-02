@@ -2,20 +2,39 @@
 // Dual-protocol hooks for Toris Stack: Agent Plugins 1.1 (root hooks.json, --portable) and Claude Code (hooks/hooks.json).
 // Set TORI_HOOKS=0 to bypass; TORI_HOOKS=1 to force checks outside Tori repos.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { contractsUnder } from "../skills/tori-design/scripts/contract.mjs";
 import { DENY_BASELINE, readRuleCovers } from "../skills/tori-repo/scripts/scan.mjs";
 import { listCommands } from "./approve.mjs";
-import { approvalTarget, formatFiles, gitCalls, isRealPush, pushFailure } from "./repo-gates.mjs";
+import {
+  approvalTarget,
+  commandLines,
+  formatFiles,
+  gitCalls,
+  pushChecks,
+  pushDirs,
+  pushFailure,
+} from "./repo-gates.mjs";
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DESIGN_SCAN = join(PLUGIN_ROOT, "skills/tori-review/scripts/scan.mjs");
 const REPO_SCAN = join(PLUGIN_ROOT, "skills/tori-repo/scripts/scan.mjs");
 const LINKS_PY = join(PLUGIN_ROOT, "skills/tori-repo/scripts/links.py");
-const STALE_PY = join(PLUGIN_ROOT, "skills/tori-repo/scripts/stale.py");
-const MAX_STOP_BLOCKS = 2;
+const MAX_LINES = 25;
 const UI_ONLY_EXT = new Set([
   ".tsx",
   ".jsx",
@@ -38,12 +57,7 @@ const REPO_TOUCHED =
 const posix = (p) => p.split(sep).join("/");
 const runCmd = (cmd, args, cwd) =>
   spawnSync(cmd, args, { cwd, encoding: "utf8", maxBuffer: 1 << 24 });
-const stripQuotes = (s) => s.replace(/(["'])(?:\\.|(?!\1).)*\1/g, "");
-const shellSegments = (command) =>
-  stripQuotes(command)
-    .split(/(?:&&|\|\||[;|\n])/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+const hash = (text) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
 function readPayload() {
   try {
@@ -122,7 +136,7 @@ function bashRuleCovers(rule, segment) {
 export function matchDeniedShell(command, denyRules = DENY_BASELINE) {
   const bypass = findBypass(command);
   if (bypass) return bypass;
-  const segments = shellSegments(command);
+  const segments = commandLines(command);
   const bashRules = denyRules.filter((r) => r.startsWith("Bash("));
   for (const seg of segments) {
     const hit = bashRules.find((r) => bashRuleCovers(r, seg));
@@ -140,7 +154,11 @@ export function matchDeniedRead(filePath, root, denyRules = DENY_BASELINE) {
 }
 
 function compact(output) {
-  return output.trim().split("\n").slice(0, 25).join("\n");
+  const lines = output.trim().split("\n");
+  const more = lines.length - MAX_LINES;
+  return [...lines.slice(0, MAX_LINES), ...(more > 0 ? [`… and ${more} more lines`] : [])].join(
+    "\n",
+  );
 }
 
 function emitDeny(label, detail, portable) {
@@ -171,39 +189,45 @@ function sessionFilePath(dataDir, sessionId, prefix) {
   return join(dataDir, `${prefix}-${safe}.txt`);
 }
 
-function readStopCount(dataDir, sessionId) {
-  const file = sessionFilePath(dataDir, sessionId, "stop-count");
-  if (!file || !existsSync(file)) return 0;
-  return Number.parseInt(readFileSync(file, "utf8").trim(), 10) || 0;
+// A session may work in several repos, and the base commit belongs to one of them.
+const baseFile = (dataDir, sessionId, root) =>
+  sessionFilePath(dataDir, sessionId, `session-base-${hash(root)}`);
+
+const reflogLength = (root) =>
+  Number(runCmd("git", ["rev-list", "-g", "--count", "HEAD"], root).stdout) || 0;
+
+// { sha, moves }: where HEAD was when the session began, and how many times it had moved before that.
+function readSessionBase(dataDir, sessionId, root) {
+  const file = baseFile(dataDir, sessionId, root);
+  if (!file || !existsSync(file)) return null;
+  const [sha, moves] = readFileSync(file, "utf8").trim().split(" ");
+  return { sha, moves: Number(moves) };
 }
 
-function writeStopCount(dataDir, sessionId, count) {
-  const file = sessionFilePath(dataDir, sessionId, "stop-count");
-  if (!file) return;
-  try {
-    if (count === 0) rmSync(file, { force: true });
-    else {
-      mkdirSync(dataDir, { recursive: true });
-      writeFileSync(file, `${count}\n`);
-    }
-  } catch {}
-}
-
-function readSessionBase(dataDir, sessionId) {
-  const file = sessionFilePath(dataDir, sessionId, "session-base");
-  return file && existsSync(file) ? readFileSync(file, "utf8").trim() : "";
-}
-
-// First post-edit of a session records HEAD; later edits keep it.
+// The first command or edit of a session records it; later ones keep it.
 function writeSessionBase(dataDir, sessionId, root) {
-  const file = sessionFilePath(dataDir, sessionId, "session-base");
+  const file = root && baseFile(dataDir, sessionId, root);
   if (!file || existsSync(file)) return;
   const head = runCmd("git", ["rev-parse", "HEAD"], root);
   if (head.status !== 0) return;
   try {
     mkdirSync(dataDir, { recursive: true });
-    writeFileSync(file, `${head.stdout.trim()}\n`);
+    writeFileSync(file, `${head.stdout.trim()} ${reflogLength(root)}\n`);
   } catch {}
+}
+
+// Drops the findings this session was already shown, then remembers the rest. A line number may move, so it does not count.
+function unseen(findings, dataDir, sessionId) {
+  const file = sessionFilePath(dataDir, sessionId, "stop-seen");
+  if (!file) return findings;
+  const seen = new Set(existsSync(file) ? readFileSync(file, "utf8").split("\n") : []);
+  const fresh = findings.filter((f) => !seen.has(hash(f.replace(/:\d+/g, ""))));
+  try {
+    mkdirSync(dataDir, { recursive: true });
+    if (fresh.length)
+      appendFileSync(file, fresh.map((f) => `${hash(f.replace(/:\d+/g, ""))}\n`).join(""));
+  } catch {}
+  return fresh;
 }
 
 // Repos aligned before the manifesto moved to the root still keep it in developer-docs/.
@@ -249,9 +273,18 @@ function extractReadPath({ tool_profile: prof, tool_name: tool, tool_input: inpu
   return input.file_path || input.path || "";
 }
 
-function handlePreToolUse(payload, portable) {
+// Says who set the rule, so the agent does not go looking for it, and that the rest of the line did not run either.
+function denyDetail(rule, root) {
+  const owner = repoRules(root).deny.includes(rule)
+    ? "this repo's .claude/settings.json"
+    : "Toris Stack's own list";
+  return `The rule comes from ${owner}. Nothing in this command ran. Run the other parts again on their own, and ask the user when only the blocked part would do.`;
+}
+
+function handlePreToolUse(payload, portable, dataDir) {
   const cwd = payload?.cwd ? resolve(payload.cwd) : process.cwd();
   const root = gitRoot(cwd);
+  writeSessionBase(dataDir, payload?.session_id, root);
   const denyRules = loadDenyRules(root, portable);
 
   const readPath = extractReadPath(payload);
@@ -262,25 +295,22 @@ function handlePreToolUse(payload, portable) {
   }
 
   const cmd = extractShellCommand(payload);
-  if (cmd) {
-    const hit = matchDeniedShell(cmd, denyRules);
-    if (hit) {
-      emitDeny(
-        `blocked ${hit}`,
-        "Fix the failing gate or ask the user instead of running a denied command.",
-        portable,
-      );
-    }
-    checkPush(cmd, cwd, portable);
-    if (!portable) askApproval(cmd, cwd);
-  }
+  if (cmd) checkCommand(cmd, { cwd, root, denyRules, portable });
+}
+
+function checkCommand(cmd, { cwd, root, denyRules, portable }) {
+  const hit = matchDeniedShell(cmd, denyRules);
+  if (hit) emitDeny(`blocked ${hit}`, denyDetail(hit, root), portable);
+  const passed = checkPush(cmd, cwd, portable);
+  if (portable) return;
+  if (!askApproval(cmd, cwd) && passed) reportPushChecks(passed);
 }
 
 // Makes Claude Code show its permission prompt, so the model cannot approve a repo by itself.
 // Agent Plugins 1.1 has no such decision: other clients apply their own rule for shell commands.
 function askApproval(cmd, cwd) {
   const target = approvalTarget(cmd);
-  if (!target) return;
+  if (!target) return false;
   const repo = resolve(cwd, target);
   const hookSpecificOutput = {
     hookEventName: "PreToolUse",
@@ -288,16 +318,26 @@ function askApproval(cmd, cwd) {
     permissionDecisionReason: `[toris-stack hook] Let ${repo} run these without asking?\n${listCommands(repo)}`,
   };
   process.stdout.write(`${JSON.stringify({ hookSpecificOutput })}\n`);
+  return true;
 }
 
+// Returns the checks that passed, or null when this command pushes nothing that has checks.
 function checkPush(cmd, cwd, portable) {
-  const roots = gitCalls(cmd, cwd)
-    .filter(isRealPush)
-    .map(({ dir }) => gitRoot(existsSync(dir) ? dir : cwd));
-  for (const root of new Set(roots)) {
-    const failure = root ? pushFailure(root) : null;
+  const roots = pushDirs(cmd, cwd).map((dir) => gitRoot(existsSync(dir) ? dir : cwd));
+  const passed = [];
+  for (const root of new Set(roots.filter(Boolean))) {
+    const failure = pushFailure(root);
     if (failure) emitDeny(failure[0], failure[1], portable);
+    passed.push(...pushChecks(root));
   }
+  return passed.length ? passed : null;
+}
+
+// Silence looked the same whether the checks passed or never ran.
+function reportPushChecks(passed) {
+  const additionalContext = `[toris-stack hook] push checks passed: ${passed.join(", ")}`;
+  const hookSpecificOutput = { hookEventName: "PreToolUse", additionalContext };
+  process.stdout.write(`${JSON.stringify({ hookSpecificOutput })}\n`);
 }
 
 function extractModifiedPaths({ tool_profile: prof, tool_input: input = {} }) {
@@ -313,9 +353,30 @@ function extractModifiedPaths({ tool_profile: prof, tool_input: input = {} }) {
   return p ? [p] : [];
 }
 
+// Agents mostly edit with sed, python or heredocs, and the client names no file for those.
+function touchedByCommand(payload, root) {
+  if (!root || !(payload.duration_ms >= 0)) return [];
+  const since = Date.now() - payload.duration_ms - 1_000;
+  return dirtyFiles(root)
+    .map((f) => join(root, f))
+    .filter((f) => existsSync(f) && statSync(f).isFile() && statSync(f).mtimeMs >= since);
+}
+
+// Hard lines only, one per line: a hook is no place for advice.
 function designScanFailure(files, root, since = "HEAD") {
-  const res = runCmd("node", [DESIGN_SCAN, ...files, "--since", since, "--fail-on", "hl"], root);
-  return res.status === 0 ? null : res.stdout + res.stderr;
+  const dir = mkdtempSync(join(tmpdir(), "tori-scan-"));
+  const out = join(dir, "scan.json");
+  const args = [DESIGN_SCAN, ...files, "--since", since, "--fail-on", "hl", "--json", out];
+  const res = runCmd("node", args, root);
+  try {
+    if (res.status === 0) return null;
+    const hard = JSON.parse(readFileSync(out, "utf8")).findings.filter((f) => f.hl);
+    return hard.map((f) => `HL ${f.hl} ${f.id} ${f.where}: ${f.detail}`);
+  } catch {
+    return (res.stdout + res.stderr).trim().split("\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 function checkDesign(paths, root, portable) {
@@ -324,25 +385,30 @@ function checkDesign(paths, root, portable) {
   if (scanFailure) {
     emitContext(
       `design scan failed on ${uiFiles.map((f) => basename(f)).join(", ")}`,
-      scanFailure,
+      scanFailure.join("\n"),
       portable,
     );
   }
 }
 
-// Claude Code reports files a hook changed; other clients may still hold the old text.
-function reportFormat({ changed, problem }, root, portable) {
+// Claude Code reports files a hook changed after its own edit tools; after a command, and in other clients, nothing does.
+function reportFormat({ changed, problem }, root, portable, byCommand) {
   if (problem) emitContext("could not format", problem, portable);
-  if (!portable || !changed.length) return;
+  if (!changed.length) return;
   const names = changed.map((f) => posix(relative(root, f))).join(", ");
-  emitContext("formatted after your edit", `Read again before editing: ${names}`, portable);
+  const detail = `Read again before editing: ${names}`;
+  if (portable) emitContext("formatted after your edit", detail, portable);
+  if (!byCommand) return;
+  const additionalContext = `[toris-stack hook] formatted after your edit\n${detail}`;
+  const hookSpecificOutput = { hookEventName: "PostToolUse", additionalContext };
+  process.stdout.write(`${JSON.stringify({ hookSpecificOutput })}\n`);
 }
 
 function handlePostToolUse(payload, portable, dataDir) {
-  writeStopCount(dataDir, payload?.session_id, 0);
-  const paths = extractModifiedPaths(payload)
-    .map((p) => resolve(p))
-    .filter(existsSync);
+  const byCommand = payload?.tool_name === "Bash";
+  const cwd = payload?.cwd ? resolve(payload.cwd) : process.cwd();
+  const named = byCommand ? touchedByCommand(payload, gitRoot(cwd)) : extractModifiedPaths(payload);
+  const paths = named.map((p) => resolve(p)).filter(existsSync);
   if (!paths.length) return;
   const root = gitRoot(dirname(paths[0]));
   if (!root) return;
@@ -350,7 +416,7 @@ function handlePostToolUse(payload, portable, dataDir) {
   const format = formatFiles(paths, root);
   checkDesign(paths, root, portable);
   checkDocLinks(paths, root, portable);
-  reportFormat(format, root, portable);
+  reportFormat(format, root, portable, byCommand);
 }
 
 function checkDocLinks(paths, root, portable) {
@@ -385,64 +451,72 @@ function repoScanFailure(changed, root) {
     const own = JSON.parse(res.stdout)
       .flatMap((repo) => repo.findings)
       .filter((f) => f.severity !== "Minor" && isOwn(f));
-    return own.map((f) => `${f.severity} ${f.id} ${f.where}: ${f.msg}`).join("\n") || null;
+    return own.length ? own.map((f) => `${f.severity} ${f.id} ${f.where}: ${f.msg}`) : null;
   } catch {
-    return res.stdout + res.stderr;
+    return (res.stdout + res.stderr).trim().split("\n");
   }
 }
 
-function checkChangedRepo(dirty, root, base) {
-  const uiFiles = dirty.filter(
+// Every finding in what the session changed, as [label, findings] groups.
+function changedRepoFailures(changed, root, base) {
+  const uiFiles = changed.filter(
     (f) => existsSync(join(root, f)) && isScannable(f, dirname(join(root, f)), root),
   );
-  if (uiFiles.length) {
-    const scanFailure = designScanFailure(uiFiles, root, base || "HEAD");
-    if (scanFailure)
-      return ["design scan found hard-line violations in changed files", scanFailure];
-  }
-  if (dirty.some((f) => REPO_TOUCHED.test(f)) && isToriRepo(root)) {
-    const repoFailure = repoScanFailure(dirty, root);
-    if (repoFailure) return ["tori-repo scan failed on files this session changed", repoFailure];
-    if (existsSync(join(root, "developer-docs/map"))) {
-      const stale = runCmd(
-        "python3",
-        ["-I", STALE_PY, "--check", "--map", join(root, "developer-docs/map"), "--repo", root],
-        root,
-      );
-      if (stale.status !== 0) return ["stale map cards detected", stale.stdout + stale.stderr];
-    }
-  }
-  return null;
+  const design = uiFiles.length ? designScanFailure(uiFiles, root, base?.sha) : null;
+  const touchesRepo = changed.some((f) => REPO_TOUCHED.test(f)) && isToriRepo(root);
+  const repo = touchesRepo ? repoScanFailure(changed, root) : null;
+  return [
+    ["design scan found hard-line violations in changed files", design],
+    ["tori-repo scan failed on files this session changed", repo],
+  ].filter(([, findings]) => findings);
 }
 
 function dirtyFiles(root) {
-  const status = runCmd("git", ["status", "--porcelain", "-uall"], root);
-  if (status.status !== 0 || !status.stdout.trim()) return [];
-  return status.stdout
+  const status = runCmd("git", ["status", "--porcelain", "-z", "-uall"], root);
+  if (status.status !== 0) return [];
+  const entries = status.stdout.split("\0").filter(Boolean);
+  const files = [];
+  for (let i = 0; i < entries.length; i++) {
+    files.push(entries[i].slice(3));
+    if (/^[RC]/.test(entries[i])) i++; // the next entry is the old name
+  }
+  return files;
+}
+
+// Files in the commits made here since the base. The reflog tells them from commits a pull or merge brought in.
+function committedFiles(root, base) {
+  const moves = base ? reflogLength(root) - base.moves : 0;
+  if (moves <= 0) return [];
+  const log = runCmd("git", ["log", "-g", `-${moves}`, "--format=%H %gs", "HEAD"], root);
+  const own = log.stdout
     .split("\n")
-    .filter(Boolean)
-    .map((l) => l.slice(3).trim().split(" -> ").pop())
+    .filter((l) => /^\S+ commit(?: \((?:amend|initial)\))?:/.test(l));
+  if (!own.length) return [];
+  const shas = own.map((l) => l.split(" ")[0]);
+  const show = runCmd("git", ["show", "--format=", "--name-only", "-z", ...shas], root);
+  return show.stdout
+    .split("\0")
+    .map((f) => f.trim())
     .filter(Boolean);
 }
 
-function committedFiles(root, base) {
-  if (!base) return [];
-  const res = runCmd("git", ["diff", "--name-only", base, "HEAD"], root);
-  return res.status === 0 ? res.stdout.split("\n").filter(Boolean) : [];
-}
+const STOP_ADVICE =
+  "Fix what this session caused. Leave what was there before, and when the user only asked a question or for a review, change nothing: say so in one line. Each finding is shown once.";
 
 function handleStop(payload, portable, dataDir) {
-  const stopCount = readStopCount(dataDir, payload.session_id);
-  if (payload.stop_hook_active || stopCount >= MAX_STOP_BLOCKS) return;
+  if (payload.stop_hook_active || payload.continuation_active) return;
   const root = gitRoot(payload.cwd ? resolve(payload.cwd) : process.cwd());
   if (!root) return;
-  const base = readSessionBase(dataDir, payload.session_id);
+  const base = readSessionBase(dataDir, payload.session_id, root);
   const changed = [...new Set([...dirtyFiles(root), ...committedFiles(root, base)])];
   if (!changed.length) return;
-  const failure = checkChangedRepo(changed, root, base);
-  if (!failure) return;
-  writeStopCount(dataDir, payload.session_id, stopCount + 1);
-  emitDeny(failure[0], failure[1], portable);
+  const groups = changedRepoFailures(changed, root, base)
+    .map(([label, findings]) => [label, unseen(findings, dataDir, payload.session_id)])
+    .filter(([, findings]) => findings.length);
+  if (!groups.length) return;
+  const [first, ...rest] = groups;
+  const detail = [...first[1], ...rest.flatMap(([label, findings]) => [`${label}:`, ...findings])];
+  emitDeny(first[0], `${STOP_ADVICE}\n${detail.join("\n")}`, portable);
 }
 
 function parseCli(argv) {
@@ -468,7 +542,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const portable = cliPortable || Boolean(payload?.tool_profile);
   const event = resolveEvent(subcommand, payload);
   if (event === "SessionStart") handleSessionStart(payload, portable);
-  else if (event === "PreToolUse") handlePreToolUse(payload, portable);
+  else if (event === "PreToolUse") handlePreToolUse(payload, portable, dataDir);
   else if (event === "PostToolUse") handlePostToolUse(payload, portable, dataDir);
   else if (event === "Stop") handleStop(payload, portable, dataDir);
 }

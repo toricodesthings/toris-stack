@@ -1,7 +1,7 @@
 // Mirrors hooks/tori-hook.mjs (convention 7). Covers Claude Code and Agent Plugins 1.1 portable protocols.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -90,6 +90,37 @@ test("Claude Code pre-bash blocks bypass and destructive commands, allows normal
   assert.equal(runHook(["pre-bash"], { tool_input: { command: "git commit --no-verify -m 'x'" } }).status, 2);
   assert.equal(runHook(["pre-bash"], { tool_input: { command: "git commit -m 'x'" } }).status, 0);
   assert.equal(runHook(["pre-bash"], { tool_input: { command: "git commit --no-verify -m 'x'" } }, { TORI_HOOKS: "0" }).status, 0);
+});
+
+test("deny rules read commands the way a shell does", () => {
+  const trailer = 'git commit -m "fix: x\n\nCo-Authored-By: A <a@b>"';
+  for (const command of [
+    `${trailer} && git push --force; echo "done"`,
+    `${trailer} && git reset --hard; echo "done"`,
+    "git commit -F - <<'E'\nthe viewer's own\nE\ngit push --force; git log --format='%h'",
+    "rtk git push --force origin main",
+    "timeout 60 git push --force",
+    "git -C '/a b' push --force origin main",
+    'git push "--force"',
+    "for b in a; do git push --force; done",
+    "bash <<'E'\ngit reset --hard\nE",
+  ]) assert.ok(matchDeniedShell(command), command);
+  for (const command of [
+    "cat > notes.md <<'E'\ngit push --force is bad\ngit reset --hard\nE",
+    'git commit -m "explain\ngit checkout -- . and --hard"',
+    `git commit -m "$(cat <<'E'\ndon't run\ngit clean -fd\nE\n)"`,
+    "python3 - <<E\ngit restore x\nE",
+    "grep -rn 'git reset --hard' docs",
+  ]) assert.equal(matchDeniedShell(command), null, command);
+});
+
+test("a blocked command says who set the rule and that nothing ran", () => {
+  const dir = makeUiRepo();
+  const blocked = (command) => runHook(["pre-bash"], { cwd: dir, tool_input: { command } }).stderr;
+  assert.match(blocked("git reset --hard"), /Toris Stack's own list\. Nothing in this command ran/);
+  mkdirSync(join(dir, ".claude"));
+  writeFileSync(join(dir, ".claude/settings.json"), JSON.stringify({ permissions: { deny: ["Bash(make nuke*)"] } }));
+  assert.match(blocked("make nuke"), /this repo's \.claude\/settings\.json/);
 });
 
 test("a merge is asked, not denied, and the repo's own deny and ask rules decide the rest", () => {
@@ -218,20 +249,10 @@ test("Agent Plugins 1.1 SessionStart, PostToolUse file.modify, and Stop loop gua
   assert.equal(post.status, 0);
   assert.match(JSON.parse(post.stdout).additional_context, /icon\.emoji/);
 
-  // Stop denies up to MAX_STOP_BLOCKS (2), then allows to prevent infinite loops
-  const stopPayload = { hook_event_name: "Stop", session_id: "sess-1", cwd: dir };
-  assert.equal(JSON.parse(runHook(["--portable", "--data", dataDir], stopPayload).stdout).decision, "deny");
-  assert.equal(JSON.parse(runHook(["--portable", "--data", dataDir], stopPayload).stdout).decision, "deny");
-  assert.equal(runHook(["--portable", "--data", dataDir], stopPayload).stdout.trim(), "");
-
-  // PostToolUse resets the stop counter
-  runHook(["--portable", "--data", dataDir], {
-    hook_event_name: "PostToolUse",
-    session_id: "sess-1",
-    cwd: dir,
-    tool_profile: { name: "file.modify", input: { operations: [{ kind: "edit", path: join(dir, "src/tokens.css") }] } },
-  });
-  assert.equal(JSON.parse(runHook(["--portable", "--data", dataDir], stopPayload).stdout).decision, "deny");
+  // Each finding stops a session once
+  const stop = () => runHook(["--portable", "--data", dataDir], { hook_event_name: "Stop", session_id: "sess-1", cwd: dir }).stdout.trim();
+  assert.equal(JSON.parse(stop()).decision, "deny");
+  assert.equal(stop(), "");
 });
 
 test("Stop scans work committed since the session's first edit; a clean tree with no base is allowed", () => {
@@ -270,6 +291,74 @@ test("Stop blocks on repo findings in changed files, never on gaps the repo alre
   const { reason } = JSON.parse(runHook(["--portable"], stop).stdout);
   assert.match(reason, /AGENTS\.md/);
   assert.doesNotMatch(reason, /oxlintrc/);
+});
+
+// Runs the exact command strings Claude Code runs, so a flag missing from hooks/hooks.json fails here.
+function claudeSession(dir) {
+  const { hooks } = JSON.parse(readFileSync(join(REPO_ROOT, "hooks/hooks.json"), "utf8"));
+  const data = mkdtempSync(join(tmpdir(), "tori-claude-data-"));
+  const fire = (event, tool, payload) => {
+    const group = hooks[event].find((g) => !tool || new RegExp(`^(?:${g.matcher})$`).test(tool));
+    return group && spawnSync("bash", ["-c", group.hooks[0].command], {
+      input: JSON.stringify({ session_id: "s1", cwd: dir, hook_event_name: event, tool_name: tool, ...payload }),
+      encoding: "utf8",
+      env: { ...process.env, CLAUDE_PLUGIN_ROOT: REPO_ROOT, CLAUDE_PLUGIN_DATA: data },
+    });
+  };
+  const bash = (command) => {
+    const pre = fire("PreToolUse", "Bash", { tool_input: { command } });
+    if (pre.status !== 0) return pre;
+    const began = Date.now();
+    const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+    execFileSync("bash", ["-c", command], { cwd: dir, env });
+    return fire("PostToolUse", "Bash", { tool_input: { command }, duration_ms: Date.now() - began });
+  };
+  return { bash, stop: (payload) => fire("Stop", null, payload) };
+}
+const ROCKET = `sed -i 's/Clean/Ship 🚀/' "src/App.tsx"`;
+
+test("Claude Code: an edit made through Bash is scanned right away", () => {
+  const dir = makeUiRepo();
+  const { bash } = claudeSession(dir);
+  assert.equal(bash("ls src").status, 0);
+  const res = bash(ROCKET);
+  assert.equal(res.status, 2);
+  assert.match(res.stderr, /design scan failed on App\.tsx\nHL \d+ icon\.emoji src\/App\.tsx:1/);
+  const earlier = new Date(Date.now() - 5_000);
+  utimesSync(join(dir, "src/App.tsx"), earlier, earlier);
+  assert.equal(bash("git status").status, 0, "a later command that touches nothing stays quiet");
+});
+
+test("Claude Code: Stop scans what the session committed, shows each finding once, and skips pulled commits", () => {
+  const dir = makeUiRepo();
+  const { bash, stop } = claudeSession(dir);
+  const commit = "git add -A && git commit -qm";
+  bash("true");
+  execFileSync("git", ["checkout", "-qb", "theirs"], { cwd: dir });
+  bash(`printf '<p>Theirs 🚀</p>' > theirs.html && ${commit} theirs && git checkout -q -`);
+
+  const mine = claudeSession(dir);
+  mine.bash("git merge -q --no-edit theirs");
+  assert.equal(mine.stop().status, 0, "a merged commit is not this session's work");
+
+  mine.bash(`${ROCKET} && ${commit} mine`);
+  const first = mine.stop();
+  assert.equal(first.status, 2);
+  assert.match(first.stderr, /src\/App\.tsx/);
+  assert.doesNotMatch(first.stderr, /theirs\.html/);
+  assert.equal(mine.stop().status, 0, "the same finding never stops the session twice");
+  mine.bash("printf '\\n\\n' | cat - src/App.tsx > t && mv t src/App.tsx");
+  assert.equal(mine.stop().status, 0, "nor after its line moved");
+  mine.bash("printf '<p>New 🚀</p>' > new.html");
+  assert.match(mine.stop().stderr, /new\.html/);
+  assert.equal(stop({ stop_hook_active: true }).status, 0);
+});
+
+test("a long list of findings says how many it left out", () => {
+  const dir = makeUiRepo();
+  const { bash } = claudeSession(dir);
+  const { stderr } = bash("for i in $(seq 40); do echo '<p>🚀</p>'; done > many.html");
+  assert.match(stderr, /… and 15 more lines/);
 });
 
 test("Stop design-scans files inside a new untracked folder", () => {
