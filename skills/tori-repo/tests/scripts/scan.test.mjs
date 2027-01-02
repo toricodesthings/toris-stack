@@ -716,6 +716,13 @@ test("deny: baseline rules, .env coverage at any depth, and risky allow rules wi
   assert.ok(got.some((f) => f.where === ".env" && f.level === "error" && f.severity === "Blocker"));
   const anchored = repo({ ".claude/settings.json": JSON.stringify({ permissions: { deny: ["Read(/.env)"] } }), "apps/a/.env": "K=1" });
   assert.ok(find(anchored, "deny").some((f) => f.where === "apps/a/.env"));
+  const moved = JSON.parse(readFileSync(join(TEMPLATES, ".claude/settings.json"), "utf8"));
+  const rule = moved.permissions.deny.pop();
+  assert.ok(find(repo({ ".claude/settings.json": JSON.stringify(moved) }), "deny").some((f) => f.msg.includes(rule)));
+  moved.permissions.ask.push(rule);
+  assert.deepEqual(find(repo({ ".claude/settings.json": JSON.stringify(moved) }), "deny"), [], "a baseline rule under ask is not missing");
+  const merge = repo({ ".claude/settings.local.json": JSON.stringify({ permissions: { allow: ["Bash(gh pr merge *)"] } }) });
+  assert.equal(find(merge, "deny").length, 1);
   const risky = repo({ ".claude/settings.local.json": JSON.stringify({ permissions: { allow: ["Bash(git push origin main --token=SECRET123)", "Bash(rm:*)", "Bash(pnpm test)"] } }) });
   const allow = find(risky, "deny").filter((f) => f.where === ".claude/settings.local.json");
   assert.equal(allow.length, 2);

@@ -441,8 +441,9 @@ export const readRuleCovers = (rule, rel) => {
 };
 function checkDeny(has, read, files, add) {
   const perms = (rel) => { try { return JSON.parse(read(rel))?.permissions ?? {}; } catch { return {}; } };
-  const deny = has(".claude/settings.json") ? perms(".claude/settings.json").deny ?? [] : [];
-  const missing = DENY_BASELINE.filter((r) => r.startsWith("Bash(") && !deny.includes(r));
+  const rules = has(".claude/settings.json") ? perms(".claude/settings.json") : {};
+  const deny = rules.deny ?? [], ask = rules.ask ?? [];
+  const missing = DENY_BASELINE.filter((r) => r.startsWith("Bash(") && !deny.includes(r) && !ask.includes(r));
   if (missing.length) add("warn", "deny", ".claude/settings.json", `${missing.length} baseline deny rule(s) missing, e.g. ${missing.slice(0, 3).join(", ")}: copy them from the tori-repo template`);
   for (const env of files.filter((f) => /^\.env(\..+)?$/.test(basename(f)))) {
     if (!deny.some((r) => readRuleCovers(r, env))) add("error", "deny", env, "no Read deny rule covers this .env file: one read puts its secrets in the transcript");

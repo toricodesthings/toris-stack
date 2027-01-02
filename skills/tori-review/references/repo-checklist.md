@@ -43,7 +43,7 @@ Run this on every `tori-review` repo review. One pass covers every convention, t
 | 9 | JS/TS uses pnpm: no `package-lock.json`, no `npm`/`npx` in scripts | scan `pnpm` |
 | 9 | No `npm`/`npx` command in any `AGENTS.md`, README or doc | scan `npm-prose` |
 | 9 | One repo lint plugin `tools/oxlint-<repo>.mjs`, loaded in `jsPlugins` with a rule enabled | scan `lint-plugin` |
-| 9 | `.claude/settings.json` holds the template's deny rules, a `Read` rule covers every `.env` file, and no allow rule pre-approves push, reset, clean, delete, publish or deploy | scan `deny` |
+| 9 | `.claude/settings.json` holds the template's deny rules (a `Bash` one may be under `ask`), a `Read` rule covers every `.env` file, and no allow rule pre-approves push, merge, reset, clean, delete, publish or deploy | scan `deny` |
 | 9 | Every never or always rule in any agent file is enforced by a deny rule, hook, lint rule or CI check, and keeps one plain sentence in `AGENTS.md`; the rest are judgment and stay prose | read |
 | 9 | Every command that can't be undone here (publish, deploy, delete data, release) has a deny or ask rule; check `package.json` scripts, CI and the README | read |
 | 9 | Each lint rule has a failing fixture case | scan `lint-plugin` + read each rule |

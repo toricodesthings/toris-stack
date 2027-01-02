@@ -92,6 +92,38 @@ test("Claude Code pre-bash blocks bypass and destructive commands, allows normal
   assert.equal(runHook(["pre-bash"], { tool_input: { command: "git commit --no-verify -m 'x'" } }, { TORI_HOOKS: "0" }).status, 0);
 });
 
+test("a merge is asked, not denied, and the repo's own deny and ask rules decide the rest", () => {
+  const dir = makeUiRepo();
+  const bash = (command) => runHook(["pre-bash"], { cwd: dir, tool_input: { command } }).status;
+  const portable = (command) => runHook(["--portable"], { hook_event_name: "PreToolUse", cwd: dir, tool_profile: { name: "shell", input: { command } } }).stdout;
+  const permissions = (rules) => writeFileSync(join(dir, ".claude/settings.json"), JSON.stringify({ permissions: rules }));
+  const merges = ["gh pr merge 5 --squash", "gh api -X PUT repos/o/r/pulls/5/merge"];
+  const force = "git push --force origin main";
+  mkdirSync(join(dir, ".claude"));
+
+  assert.deepEqual(merges.map(bash), [0, 0]);
+  assert.equal(portable(merges[0]), "");
+  assert.equal(bash(force), 2);
+
+  permissions({ deny: ["Bash(gh pr merge*)"] });
+  assert.deepEqual(merges.map(bash), [2, 0], "the repo's own deny still blocks");
+
+  permissions({ ask: ["Bash(git push*)"] });
+  assert.equal(bash(force), 2, "asking before every push does not lift the force-push rule");
+
+  permissions({ ask: ["Bash(git push --force*)", "Read(.env.*)"] });
+  assert.equal(bash(force), 0);
+  assert.equal(JSON.parse(portable(force)).decision, "deny", "a client that cannot ask keeps the block");
+  assert.equal(bash("git commit --no-verify -m x"), 2);
+  assert.equal(runHook(["pre-bash"], { cwd: dir, tool_name: "Read", tool_input: { file_path: join(dir, ".env.local") } }).status, 2);
+
+  permissions({ deny: ["Bash(git push --force*)"], ask: ["Bash(git push --force*)"] });
+  assert.equal(bash(force), 2, "deny wins over ask");
+
+  permissions({ deny: null, ask: "Bash(git push --force*)" });
+  assert.equal(bash(force), 2, "broken settings keep the baseline");
+});
+
 test("Claude Code post-edit and stop block hard-line violations and respect stop_hook_active", () => {
   const dir = makeUiRepo();
   assert.equal(runHook(["stop"], { cwd: dir, stop_hook_active: false }).status, 0);
