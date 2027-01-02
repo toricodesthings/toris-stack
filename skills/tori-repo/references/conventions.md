@@ -161,6 +161,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 - Every file in `updates/` is named `X.Y.Z.md`, has `status:` `planned` or `in progress` and a `type:` of `patch`, `minor` or `major`, and sits above every archived version; every archived plan says `status: shipped YYYY-MM-DD` [`plans`].
 - Design staging (`drafts/` → `final/` → `archive/`) follows `developer-docs/design/AGENTS.md`.
 - Wireframes run the real frontend via `design/wireframes/app-kit/` (never copied tokens, primitives, components or icons); every active option lives under `<subject>/{drafts,final,archive}/` and loads from `app-kit/`, and a failing kit test keeps it honest [`wireframe-kit`].
+- An option is built to move: what ships sits in its `view/`, and the root `package.json` has `wireframe`, `wireframe:shots` and `wireframe:move` [`wireframe-kit`]. Set all of it up with the first wireframe, from `<tori-design>/references/kit-architecture.md`. An older kit gets a Minor warning until it has the three commands; after that, an old-layout option is an error.
 
 ## 7. `tests/` mirrors the source
 

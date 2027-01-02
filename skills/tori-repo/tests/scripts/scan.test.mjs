@@ -763,13 +763,46 @@ test("wireframe-kit options: count, NN, name, caption, empty words and option.cs
   const errors = (r) => scan(r).findings.filter((f) => f.id === "wireframe-kit" && f.level === "error").map((f) => f.msg);
   const three = [draft("01-a", "01 Rows", BET), draft("02-b", "02 Card", BET), draft("03-c", "03 Rail", BET)];
   assert.deepEqual(errors(set(...three)), []);
-  assert.ok(errors(set(...three.slice(0, 2))).some((m) => /2 options/.test(m)));
   assert.ok(errors(set(draft("01-a", "Rows", BET))).some((m) => /must start with NN/.test(m)));
   assert.ok(errors(set(draft("01-a", "01 Rows", "A card layout."))).some((m) => /This option bets that/.test(m)));
   assert.ok(errors(set(draft("01-a", "01 Rows", "This option bets that a clean page wins."))).some((m) => /"clean"/.test(m)));
   assert.ok(errors(set(...three.slice(0, 2), draft("01-z", "03 Rail", BET))).some((m) => /NN 01 is already used/.test(m)));
   assert.ok(errors(set(draft("01-a", "01 Rows", BET, { "developer-docs/design/wireframes/drafts/home/01-a/option.css": ".a { border-radius: 12px; }\n" }))).some((m) => /option\.css declares/.test(m)));
   assert.deepEqual(errors(set(draft("01-a", "01 Rows", BET, { "developer-docs/design/wireframes/drafts/home/01-a/option.css": ".a { margin: 8px; }\n" }))), []);
+});
+
+test("wireframe-kit layout: an older kit warns once; a kit with the three commands must use view/", () => {
+  const DRAFTS = "developer-docs/design/wireframes/drafts/home";
+  const BET = "This option bets that rows beat cards.";
+  const COMMANDS = ["wireframe", "wireframe:shots", "wireframe:move"];
+  const kit = (commands, files) => repo({
+    "package.json": JSON.stringify({ scripts: Object.fromEntries(commands.map((c) => [c, "node tools/wireframe.mjs"])) }),
+    "developer-docs/design/wireframes/app-kit/kit.css": "", "tests/kit.test.mjs": "app-kit",
+    [`${DRAFTS}/01-a/index.html`]: OPTION_HTML("01 Rows", BET),
+    ...files,
+  });
+  const found = (dir) => find(dir, "wireframe-kit").map((f) => `${f.severity} ${f.msg.split(":")[0]}`);
+  const old = { [`${DRAFTS}/01-a/option.css`]: ".a { margin: 8px; }\n" };
+  const view = { [`${DRAFTS}/01-a/view/Rows.js`]: "export default 1;\n" };
+
+  assert.deepEqual(found(kit([], old)), ["Minor package.json lacks wireframe, wireframe"]);
+  const partly = find(kit(COMMANDS.slice(0, 2), old), "wireframe-kit");
+  assert.deepEqual(partly.map((f) => f.severity), ["Minor"]);
+  assert.match(partly[0].msg, /lacks wireframe:move:/);
+
+  assert.deepEqual(found(kit(COMMANDS, view)), []);
+  assert.deepEqual(found(kit(COMMANDS, old)).map((m) => m.split(" ")[0]), ["Major", "Major"], "option.css and no view/");
+  assert.deepEqual(found(kit(COMMANDS, { ...view, [`${DRAFTS}/shared/Row.js`]: "", "developer-docs/design/wireframes/shots/home/01-a/wide.png": "" })), [], "shared/ and shots/ are not options");
+
+  const tied = find(kit(COMMANDS, { ...view, [`${DRAFTS}/01-a/view/parts/Row.js`]: 'import { frame } from "/developer-docs/design/wireframes/app-kit/mount";\n' }), "wireframe-kit");
+  assert.deepEqual(tied.map((f) => f.where), [`${DRAFTS}/01-a/view/parts/Row.js`]);
+
+  const two = find(kit(COMMANDS, { ...view, [`${DRAFTS}/02-b/index.html`]: OPTION_HTML("02 Card", BET), [`${DRAFTS}/02-b/view/Card.js`]: "" }), "wireframe-kit");
+  assert.deepEqual(two.map((f) => f.severity), ["Minor"], "the user may have named the number");
+  assert.match(two[0].msg, /^2 options/);
+
+  const docs = ["assets/templates/developer-docs/design/AGENTS.md", "references/conventions.md", "../tori-design/references/kit-architecture.md"];
+  for (const rel of docs) for (const c of COMMANDS) assert.ok(readFileSync(join(SKILL, rel), "utf8").includes(`${c}`), `${rel} lost ${c}`);
 });
 
 test("changelog: a bullet over 120 chars under [Unreleased] is a finding; 120 passes", () => {

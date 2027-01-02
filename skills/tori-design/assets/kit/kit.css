@@ -16,6 +16,15 @@
   background: var(--glass-fill);
 }
 
+/* Small or phone-fitted screens: the caption takes its own line, so it never covers the design. */
+@media (width <= 900px) {
+  .wf-caption {
+    position: static;
+    max-width: none;
+    margin: 16px;
+  }
+}
+
 .wf-caption b {
   color: var(--ink-primary);
 }
