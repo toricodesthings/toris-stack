@@ -15,7 +15,7 @@ Input: an approved plan (follow its repo's `developer-docs/updates/AGENTS.md` Bu
    | **Writing:** `AGENTS.md`, `README.md`, `SKILL.md` or a guide | `<tori-agents-writing>/SKILL.md` | its checks pass |
 
    A row lends the step its method; the plan still sets the order, review and push. When a step turns out to touch a row you did not list, open that row then. After a context reset, open the current step's routes again.
-2. For a UI step, match `tori-design`'s Mode & Scope Gate against the step, not the prompt. A look the plan spells out, or an approved option under `developer-docs/design/`, is already decided: build it with 0 options. A brand-new screen with neither goes to its Wireframe mode; build every step that does not wait on the pick first.
+2. For a UI step, match `tori-design`'s Mode & Scope Gate against the step, not the prompt. A look the plan spells out, or an approved option under `developer-docs/design/`, is already decided: build it with 0 options. An approved option is source code, not a picture: run the repo's `wireframe:move` and never retype it (`<tori-design>/references/kit-architecture.md` §6), then build the data, the backend and the cases its samples skipped: long text, empty, errors, keyboard focus and reduced motion. A brand-new screen with neither goes to its Wireframe mode; build every step that does not wait on the pick first.
 3. Trace the subsystem and name the data shapes and the organizing structure before writing logic (`Foundational Thinking`, `Model the Domain`, `Type System Discipline`).
 4. Build and check one unit at a time (`Sequence Verifiable Units`), and commit each unit as it lands.
 5. When a unit improves a shared primitive, port the improvement to every consumer in the same step.

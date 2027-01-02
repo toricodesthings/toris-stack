@@ -220,9 +220,29 @@ export function planUnready(text) {
 const OPTION_CSS_SHARED = /border-radius\s*:|(?:transition|animation)[\w-]*\s*:[^;]*\b\d*\.?\d+m?s\b|z-index\s*:\s*-?\d/;
 const DIRECTION_RE = new RegExp(`\\b(${DIRECTION_WORDS.join("|")})\\b`, "i");
 
-// One feature's drafts: 3 options (1 once a candidate is promoted), each a well-formed mount() with a unique NN.
+const KIT_IMPORT = /["'`][^"'`\n]*app-kit\//;
+const WIREFRAME_COMMANDS = ["wireframe", "wireframe:shots", "wireframe:move"];
+
+// A kit counts as movable once the root package.json has all three commands. Older kits only warn.
+function missingWireframeCommands(has, read) {
+  let scripts = {};
+  try { scripts = JSON.parse(has("package.json") ? read("package.json") : "{}")?.scripts ?? {}; } catch {}
+  return WIREFRAME_COMMANDS.filter((name) => !scripts[name]);
+}
+
+function checkMovable(root, optRel, has, read, add) {
+  if (has(`${optRel}/option.css`)) add("error", "wireframe-kit", `${optRel}/option.css`, "wireframe:move can't carry an option.css: put each style in the component it belongs to");
+  const view = `${optRel}/view`;
+  if (!has(view)) { add("error", "wireframe-kit", optRel, "no view/: keep everything the app will ship there, so wireframe:move can move it"); return; }
+  for (const ent of readdirSync(join(root, view), { recursive: true, withFileTypes: true })) {
+    const rel = posix(relative(root, join(ent.parentPath, ent.name)));
+    if (ent.isFile() && KIT_IMPORT.test(read(rel))) add("error", "wireframe-kit", rel, "view/ imports from app-kit/, which the app never ships: keep kit code in index.html or beside it");
+  }
+}
+
+// One feature's drafts: 3 options by default, each a well-formed mount() with a unique NN.
 function checkOptionSet(feat, options, wellFormed, usedNumbers, has, read, add) {
-  if (![1, 3].includes(options.length)) add("error", "wireframe-kit", feat, `${options.length} options: exactly 3, or 1 once a candidate is promoted`);
+  if (![1, 3].includes(options.length)) add("warn", "wireframe-kit", feat, `${options.length} options: 3 is the default and 1 is left after the merge; any other number only when the user named it`);
   for (const opt of wellFormed) {
     const optRel = `${feat}/${opt}`;
     const nn = opt.match(/^(\d{2})-/)?.[1];
@@ -244,7 +264,7 @@ function checkWireframeKit(root, has, read, files, add) {
   if (!has("developer-docs/design")) return;
   const designRoot = join(root, "developer-docs/design");
   const rootAllowed = new Set(["AGENTS.md", "CLAUDE.md", "README.md", "design-contract.md"]);
-  const subjectAllowedDirs = new Set(["drafts", "final", "archive", "app-kit"]);
+  const subjectAllowedDirs = new Set(["drafts", "final", "archive", "app-kit", "shots"]);
   const subjectAllowedFiles = new Set(["AGENTS.md", "CLAUDE.md", "README.md", "index.html"]);
   for (const ent of readdirSync(designRoot, { withFileTypes: true })) {
     const rel = `developer-docs/design/${ent.name}`;
@@ -263,12 +283,14 @@ function checkWireframeKit(root, has, read, files, add) {
     add("error", "wireframe-kit", "developer-docs/design/wireframes/", "missing app-kit/: wireframes must inherit from the real frontend via app-kit/");
     return;
   }
+  const missing = missingWireframeCommands(has, read);
+  if (missing.length) add("warn", "wireframe-kit", "developer-docs/design/wireframes/app-kit/", `package.json lacks ${missing.join(", ")}: agents retype approved options until the kit can move them (tori-design kit-architecture.md, Migration Recipe)`);
   const draftsDir = join(root, "developer-docs/design/wireframes/drafts");
   if (existsSync(draftsDir)) {
     for (const feat of readdirSync(draftsDir, { withFileTypes: true })) {
       if (!feat.isDirectory()) continue;
       const featRel = `developer-docs/design/wireframes/drafts/${feat.name}`;
-      const options = readdirSync(join(draftsDir, feat.name), { withFileTypes: true }).filter((o) => o.isDirectory()).map((o) => o.name);
+      const options = readdirSync(join(draftsDir, feat.name), { withFileTypes: true }).filter((o) => o.isDirectory() && o.name !== "shared").map((o) => o.name);
       const usedNumbers = new Map();
       const archived = join(root, `developer-docs/design/wireframes/archive/${feat.name}`);
       if (existsSync(archived)) for (const a of readdirSync(archived)) { const n = a.match(/^(\d{2})-/)?.[1]; if (n) usedNumbers.set(n, a); }
@@ -277,6 +299,7 @@ function checkWireframeKit(root, has, read, files, add) {
         const htmlRel = `${featRel}/${opt}/index.html`;
         if (!has(htmlRel) || !read(htmlRel).includes("app-kit/")) add("error", "wireframe-kit", `${featRel}/${opt}`, "option folder must contain index.html loading from app-kit/");
         else wellFormed.push(opt);
+        if (!missing.length) checkMovable(root, `${featRel}/${opt}`, has, read, add);
       }
       checkOptionSet(featRel, options, wellFormed, usedNumbers, has, read, add);
     }

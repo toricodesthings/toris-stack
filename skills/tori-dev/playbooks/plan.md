@@ -9,7 +9,7 @@ New work only. A bug never gets a plan: it goes to [`fix.md`](./fix.md).
    - A one-way door: compare 2 to 3 real shapes (`Exhaust the Design Space`). New UI screens, flows and feel forks go through `<tori-design>/SKILL.md` (Wireframe mode).
 3. Sketch the shapes as code before any step: the types, function signatures and module boundaries the work adds or changes (`Foundational Thinking`, `Type System Discipline`). The sketch goes in the plan.
 4. Write `developer-docs/updates/X.Y.Z.md` per the repo's `developer-docs/updates/AGENTS.md`. Each step names:
-   - its files, symbols and exact change;
+   - its files, symbols and exact change. For an approved option under `developer-docs/design/`, the first UI step is `wireframe:move`, and later steps list only what is written after it;
    - its routes, from the table in [`implement.md`](./implement.md) step 1, such as `Routes: UI, TypeScript`, because the session that builds it may be told only the version;
    - its proof per the root **Proof** rule;
    - its throughput: blocking first steps, independent workstreams, and shared state per `Separate Before Serializing Shared State`. A dimension that does not apply says `n/a: <reason>`.

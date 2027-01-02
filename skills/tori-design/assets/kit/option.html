@@ -4,16 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Wireframe — option</title>
-<!-- Copy to drafts/<feature>/NN-<name>/index.html and point the two app-kit paths below at your kit. Put only this option's delta CSS in option.css. -->
+<!-- Copy to drafts/<feature>/NN-<name>/index.html and point the app-kit paths and the view import below at your files. Everything the app will ship goes in ./view/, styles included. -->
 <link rel="stylesheet" href="/developer-docs/design/wireframes/app-kit/kit.css" />
-<link rel="stylesheet" href="./option.css" />
 </head>
 <body>
 <div id="root"></div>
 <script type="module">
   import { mount } from "/developer-docs/design/wireframes/app-kit/mount";
+  import View from "./view/Name";
   mount({
     name: "NN Option name",
+    view: View,
     options: ["01-name", "02-name", "03-name"],
     caption: "This option bets that ___.",
   });

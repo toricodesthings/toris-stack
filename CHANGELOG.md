@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- New wireframe kits come with commands to run, photograph and move an approved design into the app.
+- Agents send wireframe pictures and links that open on a phone, also from a folder with spaces in its name.
+
+### Changed
+
+- Wireframes are built as the app's own components, so an approved one is moved into the app, never retyped.
+- Wireframes fit a phone screen, and captions no longer cover the design.
+- Ask for a number of wireframe options and you get that number. Three stays the default for new screens.
+- The repo scan flags a wireframe kit without these commands as Minor, and checks the new layout once it has them.
+
 ## [2.4.3] - 2027-01-02
 
 ### Changed

@@ -53,7 +53,11 @@ test("wireframe files exist, stay neutral and hygienic, and keep their binding t
   const css = read("assets/kit/kit.css");
   assert.doesNotMatch(css, /--[\w-]+\s*:/, "kit.css declares a custom property");
   assert.doesNotMatch(css, /<path/);
+  const starter = read("assets/kit/option.html");
+  assert.match(starter, /import View from "\.\/view\//);
+  assert.doesNotMatch(starter, /href="\.\/option\.css"/);
   const flow = read("references/wireframe-workflow.md");
+  assert.match(flow, /`wireframe:move`, never a retype/);
   for (const t of ["tori-design", "design-contract.md", "scan.mjs", "Five-Line Direction", "rework.md"]) assert.ok(flow.includes(t), `wireframe-workflow.md lost ${t}`);
   assert.match(flow.split("## Inputs")[1].split("\n## ")[0], /1\. \*\*tori-design\*\*/);
 });
