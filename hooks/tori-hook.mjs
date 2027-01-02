@@ -35,6 +35,7 @@ const DESIGN_SCAN = join(PLUGIN_ROOT, "skills/tori-review/scripts/scan.mjs");
 const REPO_SCAN = join(PLUGIN_ROOT, "skills/tori-repo/scripts/scan.mjs");
 const LINKS_PY = join(PLUGIN_ROOT, "skills/tori-repo/scripts/links.py");
 const MAX_LINES = 25;
+const MAX_FINDINGS = MAX_LINES - 5;
 const UI_ONLY_EXT = new Set([
   ".tsx",
   ".jsx",
@@ -172,7 +173,7 @@ function emitDeny(label, detail, portable) {
 }
 
 function emitContext(label, detail, portable) {
-  const text = label ? `[toris-stack hook] ${label}\n${compact(detail)}` : detail.trim();
+  const text = label ? `[toris-stack hook] ${label}\n${detail}` : detail.trim();
   if (portable) {
     process.stdout.write(`${JSON.stringify({ additional_context: text })}\n`);
     process.exit(0);
@@ -196,38 +197,55 @@ const baseFile = (dataDir, sessionId, root) =>
 const reflogLength = (root) =>
   Number(runCmd("git", ["rev-list", "-g", "--count", "HEAD"], root).stdout) || 0;
 
+function readState(file) {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+// A repo with no commit yet has no HEAD, so its session starts from git's empty tree.
+const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+
 // { sha, moves }: where HEAD was when the session began, and how many times it had moved before that.
 function readSessionBase(dataDir, sessionId, root) {
   const file = baseFile(dataDir, sessionId, root);
-  if (!file || !existsSync(file)) return null;
-  const [sha, moves] = readFileSync(file, "utf8").trim().split(" ");
-  return { sha, moves: Number(moves) };
+  const [, sha, moves] = /^([0-9a-f]{40,64}) (\d+)\n$/.exec(readState(file)) ?? [];
+  return sha ? { sha, moves: Number(moves) } : null;
 }
 
 // The first command or edit of a session records it; later ones keep it.
 function writeSessionBase(dataDir, sessionId, root) {
   const file = root && baseFile(dataDir, sessionId, root);
-  if (!file || existsSync(file)) return;
-  const head = runCmd("git", ["rev-parse", "HEAD"], root);
-  if (head.status !== 0) return;
+  if (!file || readSessionBase(dataDir, sessionId, root)) return;
+  const head = runCmd("git", ["rev-parse", "--verify", "--quiet", "HEAD"], root);
   try {
     mkdirSync(dataDir, { recursive: true });
-    writeFileSync(file, `${head.stdout.trim()} ${reflogLength(root)}\n`);
+    writeFileSync(file, `${head.stdout.trim() || EMPTY_TREE} ${reflogLength(root)}\n`);
   } catch {}
 }
 
-// Drops the findings this session was already shown, then remembers the rest. A line number may move, so it does not count.
-function unseen(findings, dataDir, sessionId) {
-  const file = sessionFilePath(dataDir, sessionId, "stop-seen");
-  if (!file) return findings;
-  const seen = new Set(existsSync(file) ? readFileSync(file, "utf8").split("\n") : []);
-  const fresh = findings.filter((f) => !seen.has(hash(f.replace(/:\d+/g, ""))));
+// A finding's line number may move, so it does not count.
+const findingKey = (finding) => hash(finding.replace(/:\d+/g, ""));
+
+const seenFile = (dataDir, sessionId) => sessionFilePath(dataDir, sessionId, "stop-seen");
+
+// The groups without the findings this session was already shown.
+function unseen(groups, dataDir, sessionId) {
+  const seen = new Set(readState(seenFile(dataDir, sessionId)).split("\n"));
+  return groups
+    .map(([label, findings]) => [label, findings.filter((f) => !seen.has(findingKey(f)))])
+    .filter(([, findings]) => findings.length);
+}
+
+function rememberSeen(findings, dataDir, sessionId) {
+  const file = seenFile(dataDir, sessionId);
+  if (!file) return;
   try {
     mkdirSync(dataDir, { recursive: true });
-    if (fresh.length)
-      appendFileSync(file, fresh.map((f) => `${hash(f.replace(/:\d+/g, ""))}\n`).join(""));
+    appendFileSync(file, findings.map((f) => `${findingKey(f)}\n`).join(""));
   } catch {}
-  return fresh;
 }
 
 // Repos aligned before the manifesto moved to the root still keep it in developer-docs/.
@@ -303,7 +321,9 @@ function checkCommand(cmd, { cwd, root, denyRules, portable }) {
   if (hit) emitDeny(`blocked ${hit}`, denyDetail(hit, root), portable);
   const passed = checkPush(cmd, cwd, portable);
   if (portable) return;
-  if (!askApproval(cmd, cwd) && passed) reportPushChecks(passed);
+  // Silence looked the same whether the checks passed or never ran.
+  if (!askApproval(cmd, cwd) && passed)
+    addContext("PreToolUse", `push checks passed: ${passed.join(", ")}`);
 }
 
 // Makes Claude Code show its permission prompt, so the model cannot approve a repo by itself.
@@ -333,13 +353,6 @@ function checkPush(cmd, cwd, portable) {
   return passed.length ? passed : null;
 }
 
-// Silence looked the same whether the checks passed or never ran.
-function reportPushChecks(passed) {
-  const additionalContext = `[toris-stack hook] push checks passed: ${passed.join(", ")}`;
-  const hookSpecificOutput = { hookEventName: "PreToolUse", additionalContext };
-  process.stdout.write(`${JSON.stringify({ hookSpecificOutput })}\n`);
-}
-
 function extractModifiedPaths({ tool_profile: prof, tool_input: input = {} }) {
   if (prof) {
     if (prof.name !== "file.modify") return [];
@@ -353,9 +366,17 @@ function extractModifiedPaths({ tool_profile: prof, tool_input: input = {} }) {
   return p ? [p] : [];
 }
 
+// Mid-merge or mid-rebase, most changed files are someone else's work.
+function isMerging(root) {
+  const gitDir = runCmd("git", ["rev-parse", "--absolute-git-dir"], root).stdout.trim();
+  return ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"].some(
+    (name) => existsSync(join(gitDir, name)),
+  );
+}
+
 // Agents mostly edit with sed, python or heredocs, and the client names no file for those.
 function touchedByCommand(payload, root) {
-  if (!root || !(payload.duration_ms >= 0)) return [];
+  if (!root || !(payload.duration_ms >= 0) || isMerging(root)) return [];
   const since = Date.now() - payload.duration_ms - 1_000;
   return dirtyFiles(root)
     .map((f) => join(root, f))
@@ -379,60 +400,80 @@ function designScanFailure(files, root, since = "HEAD") {
   }
 }
 
-function checkDesign(paths, root, portable) {
+function checkDesign(paths, root) {
   const uiFiles = paths.filter((p) => isScannable(p, dirname(p), root));
-  const scanFailure = uiFiles.length ? designScanFailure(uiFiles, root) : null;
-  if (scanFailure) {
-    emitContext(
+  const failure = uiFiles.length ? designScanFailure(uiFiles, root) : null;
+  return (
+    failure && [
       `design scan failed on ${uiFiles.map((f) => basename(f)).join(", ")}`,
-      scanFailure.join("\n"),
-      portable,
-    );
-  }
+      failure.join("\n"),
+    ]
+  );
 }
 
-// Claude Code reports files a hook changed after its own edit tools; after a command, and in other clients, nothing does.
-function reportFormat({ changed, problem }, root, portable, byCommand) {
-  if (problem) emitContext("could not format", problem, portable);
-  if (!changed.length) return;
-  const names = changed.map((f) => posix(relative(root, f))).join(", ");
-  const detail = `Read again before editing: ${names}`;
-  if (portable) emitContext("formatted after your edit", detail, portable);
-  if (!byCommand) return;
-  const additionalContext = `[toris-stack hook] formatted after your edit\n${detail}`;
-  const hookSpecificOutput = { hookEventName: "PostToolUse", additionalContext };
-  process.stdout.write(`${JSON.stringify({ hookSpecificOutput })}\n`);
+const reread = (changed, root) => [
+  "formatted after your edit",
+  `Read again before editing: ${changed.map((f) => posix(relative(root, f))).join(", ")}`,
+];
+
+// Every problem goes out at once: the first to be sent ends the hook.
+function reportProblems([first, ...rest], portable) {
+  const detail = rest.flatMap(([label, text]) => [`${label}:`, compact(text)]);
+  emitContext(first[0], [compact(first[1]), ...detail].join("\n"), portable);
 }
 
-function handlePostToolUse(payload, portable, dataDir) {
-  const byCommand = payload?.tool_name === "Bash";
+// The files an edit or a command changed, all in one repo, or null.
+function editedFiles(payload, byCommand) {
   const cwd = payload?.cwd ? resolve(payload.cwd) : process.cwd();
   const named = byCommand ? touchedByCommand(payload, gitRoot(cwd)) : extractModifiedPaths(payload);
   const paths = named.map((p) => resolve(p)).filter(existsSync);
-  if (!paths.length) return;
-  const root = gitRoot(dirname(paths[0]));
-  if (!root) return;
-  writeSessionBase(dataDir, payload?.session_id, root);
-  const format = formatFiles(paths, root);
-  checkDesign(paths, root, portable);
-  checkDocLinks(paths, root, portable);
-  reportFormat(format, root, portable, byCommand);
+  const root = paths.length ? gitRoot(dirname(paths[0])) : null;
+  return root && { paths, root };
 }
 
-function checkDocLinks(paths, root, portable) {
+function handlePostToolUse(payload, portable, dataDir) {
+  const byCommand = !portable && payload?.tool_name === "Bash";
+  const edited = editedFiles(payload, byCommand);
+  if (!edited) return;
+  const { paths, root } = edited;
+  writeSessionBase(dataDir, payload?.session_id, root);
+  const { changed, problem } = formatFiles(paths, root);
+  const problems = [
+    problem && ["could not format", problem],
+    checkDesign(paths, root),
+    checkDocLinks(paths, root),
+  ].filter(Boolean);
+  // Claude Code reports files a hook changed after its own edit tools; after a command, and in other clients, nothing does.
+  const silent = !portable && !byCommand;
+  const notes = changed.length && !silent ? [reread(changed, root)] : [];
+  reportEdit(problems, notes, portable);
+}
+
+function reportEdit(problems, notes, portable) {
+  if (problems.length || (portable && notes.length))
+    reportProblems([...problems, ...notes], portable);
+  else if (notes.length) addContext("PostToolUse", notes[0].join("\n"));
+}
+
+// Tells Claude something without calling it a failure.
+function addContext(hookEventName, text) {
+  const hookSpecificOutput = { hookEventName, additionalContext: `[toris-stack hook] ${text}` };
+  process.stdout.write(`${JSON.stringify({ hookSpecificOutput })}\n`);
+}
+
+function checkDocLinks(paths, root) {
   const devDocsDir = join(root, "developer-docs") + sep;
   const docs = paths.filter(
     (p) => /^(AGENTS|CLAUDE)\.md$/.test(basename(p)) || p.startsWith(devDocsDir),
   );
-  if (!docs.length || !isToriRepo(root)) return;
+  if (!docs.length || !isToriRepo(root)) return null;
   const target = docs.every((p) => p.startsWith(devDocsDir)) ? join(root, "developer-docs") : root;
   const links = runCmd(
     "python3",
     ["-I", LINKS_PY, target, "--skip", "archive", "--skip", "templates"],
     root,
   );
-  if (links.status !== 0)
-    emitContext("broken documentation links", links.stdout + links.stderr, portable);
+  return links.status === 0 ? null : ["broken documentation links", links.stdout + links.stderr];
 }
 
 // A change to these files can cause a finding the scan reports against another path.
@@ -471,13 +512,16 @@ function changedRepoFailures(changed, root, base) {
   ].filter(([, findings]) => findings);
 }
 
+// A file with conflict markers can be neither formatted nor scanned.
+const UNMERGED = /^(?:U.|.U|AA|DD)/;
+
 function dirtyFiles(root) {
   const status = runCmd("git", ["status", "--porcelain", "-z", "-uall"], root);
   if (status.status !== 0) return [];
   const entries = status.stdout.split("\0").filter(Boolean);
   const files = [];
   for (let i = 0; i < entries.length; i++) {
-    files.push(entries[i].slice(3));
+    if (!UNMERGED.test(entries[i])) files.push(entries[i].slice(3));
     if (/^[RC]/.test(entries[i])) i++; // the next entry is the old name
   }
   return files;
@@ -510,13 +554,25 @@ function handleStop(payload, portable, dataDir) {
   const base = readSessionBase(dataDir, payload.session_id, root);
   const changed = [...new Set([...dirtyFiles(root), ...committedFiles(root, base)])];
   if (!changed.length) return;
-  const groups = changedRepoFailures(changed, root, base)
-    .map(([label, findings]) => [label, unseen(findings, dataDir, payload.session_id)])
-    .filter(([, findings]) => findings.length);
+  const groups = unseen(changedRepoFailures(changed, root, base), dataDir, payload.session_id);
   if (!groups.length) return;
-  const [first, ...rest] = groups;
-  const detail = [...first[1], ...rest.flatMap(([label, findings]) => [`${label}:`, ...findings])];
-  emitDeny(first[0], `${STOP_ADVICE}\n${detail.join("\n")}`, portable);
+  const { lines, shown, left } = stopReport(groups);
+  rememberSeen(shown, dataDir, payload.session_id);
+  const more = left ? [`${left} more, shown at the end of your next turn.`] : [];
+  emitDeny(groups[0][0], [STOP_ADVICE, ...lines, ...more].join("\n"), portable);
+}
+
+// As many findings as fit under the line limit. Only those count as shown.
+function stopReport(groups) {
+  const lines = [];
+  const shown = [];
+  for (const [label, findings] of groups) {
+    const fit = findings.slice(0, Math.max(0, MAX_FINDINGS - shown.length));
+    if (shown.length && fit.length) lines.push(`${label}:`);
+    lines.push(...fit);
+    shown.push(...fit);
+  }
+  return { lines, shown, left: groups.flatMap(([, f]) => f).length - shown.length };
 }
 
 function parseCli(argv) {

@@ -139,6 +139,15 @@ test("a file edited through Bash is formatted, and the agent is told to read it 
   assert.equal(ran(50).stdout, "");
 });
 
+test("one report holds the scan's findings and the files that were formatted", () => {
+  const dir = repo({ format: { "*.html": "oxfmt" } });
+  const text = "<p   >Ship 🚀</p>\n";
+  writeFileSync(join(dir, "page.html"), text);
+  const { stderr } = hook(["post-edit"], { cwd: dir, tool_name: "Bash", tool_input: { command: "x" }, duration_ms: 50 });
+  assert.notEqual(readFileSync(join(dir, "page.html"), "utf8"), text);
+  assert.match(stderr, /design scan failed on page\.html\nHL .*\nformatted after your edit:\nRead again before editing: page\.html/);
+});
+
 test("a push is blocked until lint passes on a committed fix", () => {
   const dir = repo({ push: ["node check.mjs"] });
   assert.equal(push(dir).status, 0);

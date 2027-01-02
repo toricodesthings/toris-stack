@@ -137,11 +137,13 @@ test("a fade mask is not a painted ramp, and a focus ring counts anywhere in the
   const far = ".x { color: inherit; }\n".repeat(15);
   const dir = app(CONTRACT(), {
     "src/mask.css": ".m { mask-image: linear-gradient(to top, transparent, black 24px); }\n",
+    "src/Hero.tsx": `export const A = () => <i className="[mask-image:var(--fade)] bg-[linear-gradient(90deg,#111,#222)]" />;\n`,
     "src/Field.svelte": `<input />\n<style>\ninput { outline: none; }\n${far}.wrap:focus-within { box-shadow: var(--ring); }\n</style>\n`,
     "src/Bad.svelte": `<input />\n<style>\ninput { outline: none; }\n</style>\n`,
   });
   const out = run(dir);
   assert.doesNotMatch(out, /mask\.css/);
+  assert.equal(out.match(/Hero\.tsx:1/g).length, 2, "a mask beside it hides no real ramp");
   assert.doesNotMatch(out, /Field\.svelte:3/);
   assert.match(out, /Bad\.svelte:3/);
 });

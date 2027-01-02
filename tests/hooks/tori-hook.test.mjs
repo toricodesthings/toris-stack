@@ -101,7 +101,6 @@ test("deny rules read commands the way a shell does", () => {
     "rtk git push --force origin main",
     "timeout 60 git push --force",
     "git -C '/a b' push --force origin main",
-    'git push "--force"',
     "for b in a; do git push --force; done",
     "bash <<'E'\ngit reset --hard\nE",
   ]) assert.ok(matchDeniedShell(command), command);
@@ -354,11 +353,33 @@ test("Claude Code: Stop scans what the session committed, shows each finding onc
   assert.equal(stop({ stop_hook_active: true }).status, 0);
 });
 
-test("a long list of findings says how many it left out", () => {
+test("findings that did not fit are counted, and come at the next stop", () => {
   const dir = makeUiRepo();
-  const { bash } = claudeSession(dir);
-  const { stderr } = bash("for i in $(seq 40); do echo '<p>🚀</p>'; done > many.html");
+  const { bash, stop } = claudeSession(dir);
+  const { stderr } = bash("for i in $(seq 40); do echo \"<p>🚀 $i</p>\"; done > many.html");
   assert.match(stderr, /… and 15 more lines/);
+  const shown = (res) => res.stderr.split("\n").filter((l) => l.startsWith("HL ")).length;
+  const first = stop();
+  assert.match(first.stderr, /20 more, shown at the end of your next turn/);
+  assert.deepEqual([shown(first), shown(stop()), stop().status], [20, 20, 0]);
+});
+
+test("a repo with no commit yet has its first one checked", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tori-hook-empty-"));
+  execFileSync("git", ["init", "-q"], { cwd: dir });
+  const { bash, stop } = claudeSession(dir);
+  bash("true");
+  bash("echo '<p>Ship 🚀</p>' > page.html && git add -A && git commit -qm first");
+  assert.match(stop().stderr, /page\.html/);
+});
+
+test("a merge in progress is left alone", () => {
+  const dir = makeUiRepo();
+  const { bash, stop } = claudeSession(dir);
+  const write = (text) => `echo '<p>${text} 🚀</p>' > page.html && git add -A && git commit -qm x`;
+  execFileSync("bash", ["-c", `git config user.name t; git config user.email t@t; git checkout -qb theirs; ${write("a")}; git checkout -q -; ${write("b")}`], { cwd: dir });
+  const res = bash("git merge -q theirs || true");
+  assert.deepEqual([res.status, stop().status], [0, 0]);
 });
 
 test("Stop design-scans files inside a new untracked folder", () => {

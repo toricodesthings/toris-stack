@@ -33,6 +33,7 @@ describe("measure.mjs", { concurrency: true }, () => {
     const page = (text) => `<!doctype html><html lang="en"><title>x</title><body><p>${text}</p></body></html>`;
     const server = createServer((req, res) => {
       const signedIn = /session=1/.test(req.headers.cookie ?? "");
+      if (req.url === "/spa") return res.setHeader("content-type", "text/html").end(page("x").replace("<body>", '<body><script>setTimeout(() => history.replaceState(0, "", "/login"), 600)</script>'));
       if (req.url === "/app" && !signedIn) return res.writeHead(302, { location: "/login" }).end();
       if (req.url === "/") return res.writeHead(302, { location: "/today" }).end();
       res.setHeader("content-type", "text/html").end(page(req.url));
@@ -46,6 +47,7 @@ describe("measure.mjs", { concurrency: true }, () => {
       const out = await runMeasure(`${base}/app`, ...quick);
       assert.equal(out.status, 1);
       assert.match(out.stderr, /not checked: .*\/app sent the browser to .*\/login/);
+      assert.match((await runMeasure(`${base}/spa`, ...quick)).stderr, /not checked/, "sent there by script");
       const signedIn = await runMeasure(`${base}/app`, ...quick, "--storage-state", state);
       assert.equal(signedIn.status, 0, signedIn.stderr);
       assert.match(signedIn.stdout.trim().split("\n").at(-1), /^measure: \d+ total, \d+ HL, exit 0$/);

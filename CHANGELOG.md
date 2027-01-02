@@ -16,7 +16,7 @@
 - A multi-line commit message or a heredoc can't hide a blocked command, and its text is never blocked.
 - The design scan skips re-indented lines and fade masks, and finds a focus ring on the wrapper.
 - The repo scan accepts Toris Stack's own scripts as gates, and a worktree without `developer-docs/`.
-- `prove.mjs` ends every process it started and never outlives its timeout.
+- `prove.mjs` ends the processes a command leaves behind and never waits past its timeout for them.
 
 ## [2.4.3] - 2027-01-02
 

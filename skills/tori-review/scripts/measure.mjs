@@ -126,18 +126,19 @@ async function throttle(context, page, cfg) {
 
 // A login page answers for every address behind it, so its findings would read as the app's.
 const LOGIN_PATH = /(?:^|[/_-])(?:login|log-in|signin|sign-in|auth|sso)(?:$|[/_-])/i;
+const LOOPBACK = /\/\/(?:127\.0\.0\.1|\[::1\])(?=[:/]|$)/;
 function refuseLogin(asked, landed) {
-  const [from, to] = [new URL(asked), new URL(landed)];
+  const [from, to] = [asked, landed].map((href) => new URL(href.replace(LOOPBACK, "//localhost")));
   const isLogin = from.origin !== to.origin || (LOGIN_PATH.test(to.pathname) && !LOGIN_PATH.test(from.pathname));
   if (isLogin) throw new Error(`not checked: ${asked} sent the browser to ${to.origin}${to.pathname}. Pass a signed-in session with --storage-state <file>, or measure that address itself`);
 }
 
 async function load(page, href, cfg, { settle = 800, timeout = 30000 } = {}) {
   await page.goto(href, { waitUntil: "networkidle", timeout });
-  if (!href.startsWith("file:")) refuseLogin(href, page.url());
   await page.evaluate(() => document.fonts.ready);
   if (contract?.themeAttr && cfg.scheme !== "no-preference") await page.evaluate(([a, v]) => document.documentElement.setAttribute(a, v), [contract.themeAttr.attr, contract.themeAttr[cfg.scheme]]);
   await page.waitForTimeout(settle); // let the entrance settle so it isn't read as a loop
+  if (!href.startsWith("file:")) refuseLogin(href, page.url()); // after the settle: many apps send you to the login from script
   if (!opt.rtl) return;
   // The flip itself moves everything; the observer skips the 300ms after it.
   await page.evaluate(() => { if (!document.documentElement.dir) { window.__toriFlip = performance.now(); document.documentElement.dir = "rtl"; } });

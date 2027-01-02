@@ -90,8 +90,8 @@ function swapIn(fixes) {
 /** Every process the command started, also those that moved to a group of their own, as turbo's tasks do. */
 function descendants(pid) {
   const children = new Map();
-  for (const line of spawnSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8" }).stdout?.split("\n") ?? []) {
-    const [child, parent] = line.trim().split(/\s+/).map(Number);
+  const table = spawnSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8" }).stdout ?? "";
+  for (const [, child, parent] of [...table.matchAll(/(\d+)\s+(\d+)/g)].map((m) => m.map(Number))) {
     children.set(parent, [...(children.get(parent) ?? []), child]);
   }
   const found = [pid];
@@ -101,17 +101,18 @@ function descendants(pid) {
 
 const GRACE_MS = 1_000;
 
+/** A process that has already ended throws, which is fine. */
+function killOne(pid) {
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch {}
+}
+
 /** Its own process group, so a timeout or Ctrl-C also ends what the command started. */
 function start([bin, ...args], seconds) {
   const child = spawn(bin, args, { detached: true, stdio: ["ignore", "pipe", "pipe"] });
   let out = "", timedOut = false;
-  const kill = () => {
-    for (const pid of [...descendants(child.pid), -child.pid]) {
-      try {
-        process.kill(pid, "SIGKILL");
-      } catch {}
-    }
-  };
+  const kill = () => child.pid && [...descendants(child.pid), -child.pid].forEach(killOne);
   const timer = setTimeout(() => {
     timedOut = true;
     kill();
@@ -121,9 +122,13 @@ function start([bin, ...args], seconds) {
     child.on("error", (e) => fail(new UsageError(`cannot run ${bin}: ${e.message}`)));
     const finish = (status) => done({ status, timedOut, out: stripVTControlCharacters(out) });
     child.on("close", finish);
-    // A process that outlived the kill can hold the pipe open, and then `close` never comes.
-    child.on("exit", (status) => timedOut && setTimeout(finish, GRACE_MS, status).unref());
-  }).finally(() => clearTimeout(timer));
+    // A process it left running can hold the pipe open, and then `close` never comes.
+    child.on("exit", (status) => setTimeout(finish, GRACE_MS, status));
+  }).finally(() => {
+    clearTimeout(timer);
+    if (child.pid) killOne(-child.pid);
+    for (const stream of [child.stdout, child.stderr]) stream.destroy();
+  });
   return { ended, kill };
 }
 

@@ -243,7 +243,7 @@ const toPx = (m) => {
 
 // Lines added or changed since `ref`, per absolute path (`true` = a new file, every line). Findings elsewhere are legacy.
 function changedLines(ref) {
-  const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 });
+  const git = (...a) => execFileSync("git", ["-c", "core.quotePath=false", ...a], { encoding: "utf8", maxBuffer: 1 << 28 });
   const top = git("rev-parse", "--show-toplevel").trim();
   const out = new Map(git("ls-files", "--others", "--exclude-standard", "--full-name").split("\n").filter(Boolean).map((f) => [join(top, f), true]));
   let cur = null;
@@ -341,7 +341,7 @@ function scanApp(contract, files, project) {
     for (const m of text.matchAll(/(?<![\w-])(?:linear|radial|conic)-gradient\(/g)) {
       const i = (text.slice(0, m.index).match(/\n/g) ?? []).length;
       if (lines[i].length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(lines[i])) continue;
-      if (/(?<![\w-])(?:-webkit-)?mask(?:-image)?\s*:[^;{}]*$/.test(text.slice(0, m.index))) continue; // a fade mask paints nothing
+      if (/(?<![\w-])(?:-webkit-)?mask(?:-image)?\s*:[^;{}\]"'`]*$/.test(text.slice(0, m.index))) continue; // a fade mask paints nothing
       const args = callArgs(text, m.index + m[0].length);
       if (linearRamp(args)) findings.push({ dim: 14, hl: null, check: "linear-ramp", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });
       if (hueSpread(args) > T("color.hue-gradient", "hue")) findings.push({ dim: 2, hl: null, check: "hue-gradient", where: `${where}:${i + 1}`, detail: lines[i].trim().slice(0, 140) });

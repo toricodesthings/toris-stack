@@ -182,3 +182,11 @@ setInterval(() => {}, 1000);
   assert.equal(source(), FIXED);
   clean(dir);
 });
+
+test("a command that exits but leaves a process on the pipe does not hang the proof", () => {
+  const check = `require("node:child_process").spawn("sleep", ["30"], { stdio: "inherit" }).unref();\n${CHECK}`;
+  const { dir } = repo({ check });
+  const began = Date.now();
+  assert.equal(prove(dir).status, 0);
+  assert.ok(Date.now() - began < 15_000);
+});
