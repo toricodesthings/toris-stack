@@ -92,7 +92,7 @@ A playbook names the principles it needs; the notes below say when the others ap
 - Commit each concern as it lands. Push once the verdict is `VERIFIED`, or at an approved plan's Ship step, unless that push deploys. No pull requests.
 - Work in the checkout you were started in, a worktree included. Create worktrees only in `achieve`.
 - **Spend few turns.** Every turn resends the whole context. Batch independent reads and commands into one call, and never reread what is already in your context.
-- **Spend few runs.** Run the touched tests after each unit and the full gates once, after the last edit, piped through `tail`. A result stands until a file it covers changes, so never rerun a pass to confirm it.
+- **Spend few runs.** Run the touched tests after each unit and the full gates once, after the last edit, as `set -o pipefail; <gates> 2>&1 | tail -15`, because a plain pipe hides a failed gate. A result stands until a file it covers changes, so never rerun a pass to confirm it.
 
 ---
 
@@ -102,6 +102,7 @@ A playbook names the principles it needs; the notes below say when the others ap
 - **You build.** An approved plan, a bug fix, a refactor or a small change is yours from first edit to last commit, however long the plan is. A builder would read again what you already hold, and you would then read its diff on top. "One agent builds every step" in a plan's contract means you, and a plan's independent workstreams set the order, not a worker each.
 - **Workers check, search or explore.** Start one for the build review or proof, a wide read-only search, separate investigations, or competing prototypes. A fix or speedup has a proof worker only on a trigger in its playbook.
 - **You fix what they find.** Findings from a review or proof come back to you, never to a fixer: you hold the code, and a new worker would have to learn it first. [`proof`](./playbooks/proof.md) step 5 says how a finding closes.
+- **Every round counts.** A later request in the same session routes again from §2. Before a push or a release, one fresh reviewer judges all the non-trivial work that none has seen. A long conversation, a small follow-up or the time it takes is no reason to skip that.
 - A long plan is safe in one context: each step is committed and ticked as it lands, so a new session resumes at the first open box.
 - When you do start a worker, start a fresh one, also to retry a search or repeat a check. Resume one only when it holds costly state: its checkout, uncommitted changes, or a running process.
 - With no subagent tool, [`proof`](./playbooks/proof.md) says how the verdict works.
@@ -110,4 +111,4 @@ A playbook names the principles it needs; the notes below say when the others ap
 
 ## 6. Reply
 
-Follow the matched playbook's `**Reply:**` line. Every claim carries real output or an evidence label from [`proof`](./playbooks/proof.md), and each fact appears once.
+Follow the matched playbook's `**Reply:**` line. Every claim carries real output or an evidence label from [`proof`](./playbooks/proof.md), and each fact appears once. Where a verdict is due, the reply gives it in its own word: work without `VERIFIED` is reported as unfinished, never as done with the review listed under what's left.

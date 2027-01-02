@@ -31,9 +31,10 @@ The one home for which browser tool a job gets. Every Tori skill and playbook fo
 `launchBrowser` looks for the package beside itself, then in the folder you run it from and every folder above. It searches nowhere else. For the browser it takes `CHROME_PATH`, then an installed Chrome or Chromium, then Playwright's own. So the folder you run from decides. Take the first of these that works, and stop there:
 
 1. **This repo:** the app's folder, which also covers the repo root. When a `package.json` lists Playwright but `node_modules` lacks it, run `pnpm install`.
-2. **The projects beside it:** one look from the repo root, `ls -d ../*/node_modules/playwright ../*/apps/*/node_modules/playwright`. Run your script from the project that has it, and change nothing there.
-3. **The MCP:** pass the same steps to `browser_run_code_unsafe`.
-4. **None of them:** report `Not checked` with the reason.
+2. **A web app without it:** install it with `node <tori-repo>/scripts/playwright.mjs <repo>`, then use it from there. Skip this when the user said to change nothing.
+3. **The projects beside it:** one look from the repo root, `ls -d ../*/node_modules/playwright ../*/apps/*/node_modules/playwright`. Run your script from the project that has it, and change nothing there.
+4. **The MCP:** pass the same steps to `browser_run_code_unsafe`.
+5. **None of them:** report `Not checked` with the reason.
 
 - Never search the home folder or the whole disk (`find /`, `find ~`): it takes minutes and holds up everything after it.
-- A web app that got past step 1 is missing a dependency. Say so in the report: a `tori-review` repo review installs it.
+- When step 2 changed `package.json`, say so in the report.

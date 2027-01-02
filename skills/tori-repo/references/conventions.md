@@ -209,7 +209,7 @@ A **shared** section has no `{placeholder}` in the template. It must appear in e
 ```
 
 - `format` runs after an agent writes a file. The first matching pattern wins, the file path is added at the end, and `null` leaves files alone. A pattern with no slash matches a file name in any folder. Give every text file type an entry; the scan lists the ones without.
-- `push` runs before an agent's `git push`, in order, within 4 minutes together. Use the lint and typecheck commands from "Commands and gates", and leave out checks that need system libraries most machines lack. Use `[]` when the repo's own `pre-push` git hook decides.
+- `push` runs before an agent's `git push` or `pnpm release`, in order, within 4 minutes together. Use the lint and typecheck commands from "Commands and gates", and leave out checks that need system libraries most machines lack. Use `[]` when the repo's own `pre-push` git hook decides.
 - Commands run from the root without a shell, with `node_modules/.bin` on the path. They read no project defaults they are not given: `rustfmt`, for one, needs `--edition`.
 - **Approve once:** the hooks ignore the file until the user approves it on this machine, and again after any change to it, so a cloned repo cannot run commands. The first write prints the approval command; run it, and Claude Code shows the user the commands. In another client, show them yourself first.
 - **Prove both:** then write a badly formatted file through the edit tool for each language and see it fixed, then run each push command once. Without the plugin installed, run each format command by hand instead.

@@ -89,8 +89,8 @@ awk '/^## /{p=/^## [56]\./}p' "<tori-design>/references/tokens-surfaces-and-mate
 
 Run the scripts after every edit and paste their counts. Never judge by eye what they measure, such as symmetry, radii, text sizes or contrast.
 
-- **Source gate:** `node <tori-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste `scan: N total, 0 HL`.
-- **Rendered gate (new or layout-changed screens and components):** `node <tori-review>/scripts/measure.mjs <url> --matrix --fail-on hl` exits `0` across desktop and phone, light and dark. Add `--compare-skeleton <loading-url>` when the screen has a skeleton. Paste the `matrix:` line. Then look, before and after the edit: a small edit needs one `--shot <file.png>` pair each time, a whole screen is explored in the Playwright MCP ([`browser.md`](../tori-review/references/browser.md)).
+- **Source gate:** `node <tori-review>/scripts/scan.mjs <edited files> --since HEAD --fail-on hl` (plus `oxlint` if wired) exits `0`. Paste its last line.
+- **Rendered gate (new or layout-changed screens and components):** `node <tori-review>/scripts/measure.mjs <url> --matrix --fail-on hl` exits `0` across desktop and phone, light and dark. Add `--compare-skeleton <loading-url>` when the screen has a skeleton. Paste its last line. Then look, before and after the edit: a small edit needs one `--shot <file.png>` pair each time, a whole screen is explored in the Playwright MCP ([`browser.md`](../tori-review/references/browser.md)).
 - **Landing page:** `design-contract.md` lists it under `landing`; without that, pass `--landing <its files>` to `scan.mjs` and `--landing` to `measure.mjs`. Never on an app screen.
 - **Hard lines:** zero `[HL]` findings remain, or each one cites a declared deviation ID from `design-contract.md`, or is an `[HL 5]`, `6`, `8` or `9` on *Crafted On Purpose* styling (philosophy §1C) that predates you or that the user asked for. List each one, since the gate then still exits `2`.
 

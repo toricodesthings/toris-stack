@@ -2,7 +2,7 @@
 
 ## Measure first
 
-Measure with a script ([`browser.md`](../../tori-review/references/browser.md)): Chromium with `4×` CPU throttling. During the interaction, collect `long-animation-frame` entries and the gaps between frames, over three runs. Frame gaps cannot see motion the compositor runs, so a clean trace proves nothing about a CSS transform: watch that one.
+Measure with a script ([`browser.md`](../../tori-review/references/browser.md)): Chromium with `4×` CPU throttling. During the interaction, collect `long-animation-frame` entries and the gaps between frames, over three runs. Print the WebGL renderer first: on SwiftShader or llvmpipe the browser draws in software, so its frame times say nothing about the app. Frame gaps cannot see motion the compositor runs, so a clean trace proves nothing about a CSS transform: watch that one.
 
 ## Find the cause
 
