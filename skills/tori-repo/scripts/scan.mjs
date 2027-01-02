@@ -3,7 +3,7 @@
 // Exit codes: 0 clean, 1 usage error, 2 findings matched --fail-on (default: error).
 // Evidence, not verdicts: confirm each flag in the file before it becomes a finding.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HOOK_CONFIG, formatCommand, globRe, loadHookConfig } from "./hook-config.mjs";
@@ -53,7 +53,7 @@ function checkLintPlugin(root, has, read, files, add) {
   try { pkgSlug = (JSON.parse(read("package.json"))?.name ?? "").replace(/^@[^/]+\//, "").toLowerCase(); } catch {}
   const candidates = [...new Set([basename(root).toLowerCase(), slug, pkgSlug].filter(Boolean))].map((s) => `tools/oxlint-${s}.mjs`);
   const plugin = candidates.find(has);
-  if (!plugin) return add("warn", "lint-plugin", "tools/", `no ${candidates[0]}: the repo's code conventions belong in one lint plugin`);
+  if (!plugin) return add("warn", "lint-plugin", "tools/", `no ${candidates.find((c) => !c.includes(" "))}: the repo's code conventions belong in one lint plugin`);
   const cfg = lintConfig(has, read);
   const name = basename(plugin, ".mjs");
   if (!(cfg?.jsPlugins ?? []).some((p) => (typeof p === "string" ? p : p?.specifier ?? "").endsWith(`${name}.mjs`))) add("warn", "lint-plugin", ".oxlintrc.json", `jsPlugins doesn't load ${plugin}`);
@@ -489,6 +489,10 @@ function* namedPaths(text) {
   }
 }
 
+// Toris Stack's own scripts, which an AGENTS.md may name as a gate.
+const SKILLS_DIR = join(HERE, "../..");
+const BUNDLED = new Set(readdirSync(SKILLS_DIR).map((skill) => join(SKILLS_DIR, skill, "scripts")).filter((d) => existsSync(d)).flatMap((d) => readdirSync(d)));
+
 // The templates a repo fills in place; _templates/ holds starters that keep their blanks.
 const TEMPLATE_DIR = join(HERE, "../assets/templates");
 const FILLED = new Map(readdirSync(TEMPLATE_DIR, { recursive: true }).map((f) => posix(String(f)))
@@ -701,7 +705,9 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   for (const r of named("README.md")) if (/\]\([^)]*AGENTS\.md/.test(read(r))) add("error", "cross-link", r, "links an AGENTS.md; humans don't read those");
 
   // [dev-docs] [dev-docs-link] [stray-docs]
-  const ciNoDevDocs = ci && earlierLayout && !has("developer-docs");
+  // A linked worktree never gets an ignored folder, so its absence there says nothing about the repo.
+  const inWorktree = !statSync(join(root, ".git"), { throwIfNoEntry: false })?.isDirectory();
+  const ciNoDevDocs = (ci || inWorktree) && earlierLayout && !has("developer-docs");
   const tracked = git(["ls-files"]).split("\n").filter((f) => f && has(f));
   if (has("developer-docs") || earlierLayout) checkDocPrivacy({ earlierLayout, files, tracked, read, ignoredSet, add });
   if (!has("developer-docs")) {
@@ -753,7 +759,7 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
     const missing = new Set();
     for (const p of namedPaths(read(a))) {
       // A path the developer-docs templates name may be optional (design/, map/); their own checks cover the required ones.
-      if ((ciNoDevDocs && p.startsWith("developer-docs/")) || TEMPLATE_PATHS.get(a)?.has(p)) continue;
+      if ((ciNoDevDocs && p.startsWith("developer-docs/")) || TEMPLATE_PATHS.get(a)?.has(p) || BUNDLED.has(p)) continue;
       if (existsSync(resolve(root, dirOf(a), p)) || existsSync(resolve(root, p)) || known.has(p.replace(/^(\.\.?\/)+/, ""))) continue;
       missing.add(p);
     }
@@ -912,6 +918,11 @@ export function scan(rootArg, { ci = process.env.CI === "true" } = {}) {
   return { root, findings, waterfall, workspace, ruleDirs };
 }
 
+// A report from an old copy of the plugin should show that it is one.
+function stackVersion() {
+  try { return JSON.parse(readFileSync(join(HERE, "../../../plugin.json"), "utf8")).version; } catch { return "(version unknown)"; }
+}
+
 const MAX_MINOR = 5; // printed per check; Blockers and Majors always print in full
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), asJson = args.includes("--json"), ciMode = args.includes("--ci") || process.env.CI === "true";
@@ -921,9 +932,14 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     console.error(`--fail-on must be error, major or warn, got "${failOn}"`);
     process.exit(1);
   }
+  const usage = "usage: node scan.mjs [--json] [--strict | --fail-on error|major|warn] [repo ...]";
+  if (args.includes("--help")) {
+    console.log(usage);
+    process.exit(0);
+  }
   const unknown = args.find((a) => a.startsWith("--") && !["--json", "--ci", "--strict", "--fail-on"].includes(a));
   if (unknown) {
-    console.error(`unknown flag ${unknown}\nusage: node scan.mjs [--json] [--strict | --fail-on error|major|warn] [repo ...]`);
+    console.error(`unknown flag ${unknown}\n${usage}`);
     process.exit(1);
   }
   const flagValues = new Set(failIdx >= 0 ? [failIdx + 1] : []);
@@ -936,7 +952,8 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const fails = (f) => (failOn === "warn" ? true : failOn === "major" ? f.level === "error" || f.severity === "Blocker" || f.severity === "Major" : f.level === "error");
   const failedCount = results.reduce((n, r) => n + r.findings.filter(fails).length, 0);
   if (asJson) console.log(JSON.stringify(results, null, 2));
-  else for (const { root, findings, waterfall, workspace } of results) {
+  else console.log(`tori-repo scan · Toris Stack ${stackVersion()} · ${HERE}`);
+  if (!asJson) for (const { root, findings, waterfall, workspace } of results) {
     const e = findings.filter((f) => f.level === "error").length;
     console.log(`\n== ${basename(root)}  (${root})`);
     console.log(`waterfall (${waterfall.length} AGENTS.md): ${waterfall.join(", ") || "none"}`);

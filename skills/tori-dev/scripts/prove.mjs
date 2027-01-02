@@ -7,7 +7,7 @@
 // Exit codes: 0 proven, 1 usage error, 2 not proven.
 import { spawn, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { breakFile, changedLines, pickBreaks } from "./breaks.mjs";
@@ -48,7 +48,8 @@ const isRegular = (file) => !existsSync(file) || lstatSync(file).isFile();
 
 function readFixes({ fix, base }) {
   git(["rev-parse", "--verify", "--quiet", `${base}^{commit}`]);
-  return fix.map((file) => {
+  return fix.map((path) => {
+    const file = relative(process.cwd(), resolve(path)) || "."; // git reads an absolute path as one that never existed
     if (!isRegular(file)) throw new UsageError(`${file} is not a regular file`);
     const before = baseContent(base, file), now = existsSync(file) ? readFileSync(file) : null;
     if (!before && !now) throw new UsageError(`${file} exists neither here nor at ${base}`);
@@ -87,17 +88,32 @@ function swapIn(fixes) {
   };
 }
 
+/** Every process the command started, also those that moved to a group of their own, as turbo's tasks do. */
+function descendants(pid) {
+  const children = new Map();
+  const table = spawnSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8" }).stdout ?? "";
+  for (const [, child, parent] of [...table.matchAll(/(\d+)\s+(\d+)/g)].map((m) => m.map(Number))) {
+    children.set(parent, [...(children.get(parent) ?? []), child]);
+  }
+  const found = [pid];
+  for (const one of found) found.push(...(children.get(one) ?? []));
+  return found;
+}
+
+const GRACE_MS = 1_000;
+
+/** A process that has already ended throws, which is fine. */
+function killOne(pid) {
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch {}
+}
+
 /** Its own process group, so a timeout or Ctrl-C also ends what the command started. */
 function start([bin, ...args], seconds) {
   const child = spawn(bin, args, { detached: true, stdio: ["ignore", "pipe", "pipe"] });
   let out = "", timedOut = false;
-  const kill = () => {
-    try {
-      process.kill(-child.pid, "SIGKILL");
-    } catch {
-      child.kill("SIGKILL");
-    }
-  };
+  const kill = () => child.pid && [...descendants(child.pid), -child.pid].forEach(killOne);
   const timer = setTimeout(() => {
     timedOut = true;
     kill();
@@ -105,8 +121,15 @@ function start([bin, ...args], seconds) {
   for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (d) => (out += d));
   const ended = new Promise((done, fail) => {
     child.on("error", (e) => fail(new UsageError(`cannot run ${bin}: ${e.message}`)));
-    child.on("close", (status) => done({ status, timedOut, out: stripVTControlCharacters(out) }));
-  }).finally(() => clearTimeout(timer));
+    const finish = (status) => done({ status, timedOut, out: stripVTControlCharacters(out) });
+    child.on("close", finish);
+    // A process it left running can hold the pipe open, and then `close` never comes.
+    child.on("exit", (status) => setTimeout(finish, GRACE_MS, status));
+  }).finally(() => {
+    clearTimeout(timer);
+    if (child.pid) killOne(-child.pid);
+    for (const stream of [child.stdout, child.stderr]) stream.destroy();
+  });
   return { ended, kill };
 }
 
@@ -169,7 +192,7 @@ async function tryBreaks(fixes, options, greenMs) {
 /** The last run is on the fixed files again, so no build keeps a broken one. */
 async function withBreaks(proof, fixes, options, greenMs) {
   const report = await tryBreaks(fixes, options, greenMs);
-  const last = await start(options.command, Number(options.timeout)).ended;
+  const last = await runWith([], options.command, Number(options.timeout));
   if (last.status !== 0) return { proven: false, report: `the command passed with the fix, then failed on the same files after the breaks. Either it is flaky, or a break left a file, lock or process behind: clean up, then run it alone\n\n${tail(last.out, 30)}` };
   return { ...proof, report: `${proof.report}\n\n${report}` };
 }
@@ -183,7 +206,7 @@ async function prove(options) {
   const issue = redIssue(red, options.expect);
   if (issue) return { proven: false, report: `${issue}\n\n${tail(red.out, 20)}` };
   const began = Date.now();
-  const green = await start(options.command, Number(options.timeout)).ended;
+  const green = await runWith([], options.command, Number(options.timeout));
   if (green.status !== 0) return { proven: false, report: `the command still ${green.timedOut ? "times out" : "fails"} with the fix\n\n${tail(green.out, 30)}` };
   const greenMs = Date.now() - began;
   const proof = { proven: true, report: `RED without the fix (exit ${red.status}):\n${around(red.out, options.expect)}\n\nGREEN with the fix (exit 0):\n${tail(green.out, 6)}` };

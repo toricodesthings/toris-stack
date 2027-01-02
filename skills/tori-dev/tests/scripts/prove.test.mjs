@@ -167,3 +167,34 @@ test("a cached Python build never stands in for the swapped file", () => {
   assert.match(run.stdout, /BREAKS: the command caught 2 of 2$/m);
   assert.equal(spawnSync("python3", ["check.py"], { cwd: dir }).status, 0);
 });
+
+test("a timeout ends processes that moved to their own group, and never waits on one that holds the pipe", () => {
+  const check = `const { spawn } = require("node:child_process");
+require("node:fs").writeFileSync("pid", String(spawn("sleep", ["30"], { detached: true, stdio: "inherit" }).pid));
+setInterval(() => {}, 1000);
+`;
+  const { dir, source } = repo({ check });
+  const began = Date.now();
+  assert.match(prove(dir, { extra: ["--timeout", "1"] }).stdout, /timed out without the fix/);
+  assert.ok(Date.now() - began < 10_000);
+  const left = spawnSync("ps", ["-o", "stat=", "-p", readFileSync(join(dir, "pid"), "utf8")], { encoding: "utf8" }).stdout.trim();
+  assert.doesNotMatch(left, /^[^Z]/, "still running"); // gone, or dead and waiting for its parent
+  assert.equal(source(), FIXED);
+  clean(dir);
+});
+
+test("a command that exits but leaves a process on the pipe does not hang the proof", () => {
+  const check = `require("node:child_process").spawn("sleep", ["30"], { stdio: "inherit" }).unref();\n${CHECK}`;
+  const { dir } = repo({ check });
+  const began = Date.now();
+  assert.equal(prove(dir).status, 0);
+  assert.ok(Date.now() - began < 15_000);
+});
+
+test("a fix named by its full path is proven against the same file", () => {
+  const { dir, source } = repo();
+  const run = prove(dir, { fix: [join(dir, "total.js")] });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.equal(source(), FIXED);
+  assert.equal(prove(repo({ now: BUGGY }).dir, { fix: ["total.js"] }).status, 2);
+});

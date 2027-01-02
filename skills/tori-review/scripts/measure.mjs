@@ -2,10 +2,11 @@
 // usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix]
 //        [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20]
 //        [--isolate] [--no-tab] [--compare-skeleton <loading url or file>]
-//        [--contract <file>|none] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]
+//        [--contract <file>|none] [--storage-state <file>] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]
 // --landing says this URL is a landing page, dropping the rules it replaces (tori-design/rules.md, Landing pages).
 // A contract's `landing` routes do the same with no flag, and refuse any other route.
 // A URL names no app: with an app contract below the working directory, pass --contract <file>, or `none` for an app without one.
+// --storage-state is a signed-in session saved by Playwright (context.storageState). Without it, a page behind a login is refused, never measured as the app.
 // --slow loads cold on Slow 4G (4x CPU on touch views) and lifts both before interacting.
 // Without --click, triggers are discovered from ARIA and HTML semantics (menus, dialogs, tabs, <details>), never arbitrary buttons.
 // --matrix runs 1440x900 and 390x844 touch, each light and dark, in one browser. A finding an earlier view printed is only counted.
@@ -29,7 +30,7 @@ if (args.includes("--probe")) {
   process.exit(0);
 }
 
-const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>|none] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]";
+const usage = "usage: node measure.mjs <url or file> [--width 1440] [--height 900] [--touch] [--dark | --light] [--rtl] [--matrix] [--scope <selector>] [--click <selector>]... [--hover <selector>]... [--no-discover] [--max-triggers 20] [--isolate] [--no-tab] [--compare-skeleton <url or file>] [--contract <file>|none] [--storage-state <file>] [--slow] [--landing] [--fail-on none|hl|any|<rule-id>,...] [--json out.json] [--shot out.png]";
 const opt = { width: 1440, height: 900, click: [], hover: [], failOn: "none", maxTriggers: 20 };
 const FLAGS = ["touch", "dark", "light", "no-tab", "rtl", "matrix", "no-discover", "isolate", "slow", "landing"];
 const positionals = [];
@@ -47,6 +48,10 @@ for (let i = 0; i < args.length; i++) {
   else if (name === "scope") opt.scope = value;
   else if (name === "contract") opt.contract = value;
   else if (name === "compare-skeleton") opt.skeleton = value;
+  else if (name === "storage-state") {
+    if (!statSync(value, { throwIfNoEntry: false })?.isFile()) fail(`--storage-state: no such file ${value}`);
+    opt.storageState = value;
+  }
   else if (name === "fail-on") {
     const unknown = value.split(",").filter((id) => !RULES.some((r) => r.id === id));
     if (!["none", "hl", "any"].includes(value) && unknown.length) fail(`--fail-on must be none, hl, any or rule IDs, got "${unknown.join(",")}"`);
@@ -119,11 +124,21 @@ async function throttle(context, page, cfg) {
   };
 }
 
+// A login page answers for every address behind it, so its findings would read as the app's.
+const LOGIN_PATH = /(?:^|[/_-])(?:login|log-in|signin|sign-in|auth|sso)(?:$|[/_-])/i;
+const LOOPBACK = /\/\/(?:127\.0\.0\.1|\[::1\])(?=[:/]|$)/;
+function refuseLogin(asked, landed) {
+  const [from, to] = [asked, landed].map((href) => new URL(href.replace(LOOPBACK, "//localhost")));
+  const isLogin = from.origin !== to.origin || (LOGIN_PATH.test(to.pathname) && !LOGIN_PATH.test(from.pathname));
+  if (isLogin) throw new Error(`not checked: ${asked} sent the browser to ${to.origin}${to.pathname}. Pass a signed-in session with --storage-state <file>, or measure that address itself`);
+}
+
 async function load(page, href, cfg, { settle = 800, timeout = 30000 } = {}) {
   await page.goto(href, { waitUntil: "networkidle", timeout });
   await page.evaluate(() => document.fonts.ready);
   if (contract?.themeAttr && cfg.scheme !== "no-preference") await page.evaluate(([a, v]) => document.documentElement.setAttribute(a, v), [contract.themeAttr.attr, contract.themeAttr[cfg.scheme]]);
   await page.waitForTimeout(settle); // let the entrance settle so it isn't read as a loop
+  if (!href.startsWith("file:")) refuseLogin(href, page.url()); // after the settle: many apps send you to the login from script
   if (!opt.rtl) return;
   // The flip itself moves everything; the observer skips the 300ms after it.
   await page.evaluate(() => { if (!document.documentElement.dir) { window.__toriFlip = performance.now(); document.documentElement.dir = "rtl"; } });
@@ -245,7 +260,7 @@ async function keyboard(page, run, report) {
 async function measure(browser, cfg) {
   const run = runIn(cfg);
   const report = { interactions: [], uninterrupted: [], keyboard: null, triggers: null, run: cfg };
-  const context = await browser.newContext({ viewport: { width: cfg.width, height: cfg.height }, colorScheme: cfg.scheme, hasTouch: cfg.touch, isMobile: cfg.touch });
+  const context = await browser.newContext({ viewport: { width: cfg.width, height: cfg.height }, colorScheme: cfg.scheme, hasTouch: cfg.touch, isMobile: cfg.touch, storageState: opt.storageState });
   await context.addInitScript(CLS_OBSERVER);
   const page = await context.newPage();
   const lift = opt.slow ? await throttle(context, page, cfg) : null;
@@ -327,10 +342,16 @@ const shots = [];
 try {
   for (const cfg of RUNS) reports.push(await measure(browser, cfg));
   if (opt.shot) await saveSheets(browser);
+} catch (error) {
+  if (!error.message.startsWith("not checked:")) throw error;
+  console.error(error.message);
+  process.exitCode = 1;
 } finally {
   await browser.close();
 }
+if (process.exitCode) process.exit();
 if (opt.json) writeFileSync(opt.json, JSON.stringify(opt.matrix ? { runs: reports } : reports[0], null, 2));
 const failed = reports.map((r, i) => { if (i) console.log("\n---\n"); return print(r); });
 if (opt.matrix) console.log(`\nmatrix: ${reports.map((r) => `${r.meta.viewport}${r.run.touch ? " touch" : ""} ${r.run.scheme} ${r.findings.length} findings`).join(" · ")}`);
+console.log(`measure: ${reports.reduce((n, r) => n + r.findings.length, 0)} total, ${reports.reduce((n, r) => n + r.findings.filter((f) => f.hl).length, 0)} HL, exit ${failed.some(Boolean) ? 2 : 0}`); // last, so a pipe through tail keeps it
 if (failed.some(Boolean)) process.exit(2);

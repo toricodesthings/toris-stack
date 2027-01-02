@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The Stop hook shows each finding once per session and no longer checks map cards.
+- Push checks also run before `pnpm release`, and the hook says when they passed.
+- `tori-dev` reviews every round before a push or release, and ends with a verdict.
+- `measure.mjs` refuses a login page instead of measuring it. `--storage-state` passes a signed-in session.
+- Browser scripts use the GPU under WSL.
+
+### Fixed
+
+- Claude Code hooks now see files edited through Bash and work the session already committed.
+- Hooks read a command the way bash does, so a commit message can't hide a blocked one or be blocked itself.
+- An approval must spell out the repo's path, so the user sees which commands they allow.
+- The design scan skips re-indented lines and fade masks, and finds a focus ring on the wrapper.
+- The repo scan accepts Toris Stack's own scripts as gates, and a worktree without `developer-docs/`.
+- `prove.mjs` ends the processes a command leaves behind and never waits past its timeout for them.
+
 ## [2.4.3] - 2027-01-02
 
 ### Changed

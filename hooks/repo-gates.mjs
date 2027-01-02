@@ -16,28 +16,38 @@ import {
   formatCommand,
   loadHookConfig,
 } from "../skills/tori-repo/scripts/hook-config.mjs";
+import { readCommands, unwrapAt } from "./shell.mjs";
 import { approvalRequest, firstRequest, isApproved } from "./approve.mjs";
 
 // Both limits must stay under the timeouts in hooks/hooks.json: a hook the client stops lets the push through.
 const FORMAT_LIMIT_MS = 8_000;
 const PUSH_LIMIT_MS = 240_000;
 const GIT_OPTS_WITH_ARG = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace"]);
-const SHELL_WORD = /(?:"(?:\\[^]|[^"\\])*"|'[^']*'|\\[^]|[^\s"'\\;|&])+|[;|&\n]/g;
-const SHELL_PREFIX = /^(?:\w+=.*|[({!]|then|do|else|time|command|env)$/s;
 
-const unquote = (word) =>
-  word.replace(/"((?:\\[^]|[^"\\])*)"|'([^']*)'/g, (_, double, single) => double ?? single);
-
-function shellCommands(command) {
-  const commands = [[]];
-  for (const [word] of command.replace(/\\\n/g, " ").matchAll(SHELL_WORD)) {
-    if (/^[;|&\n]$/.test(word)) commands.push([]);
-    else commands.at(-1).push(unquote(word).replace(/^\(+(?=.)/, ""));
-  }
-  return commands.map((words) => {
-    const start = words.findIndex((w) => !SHELL_PREFIX.test(w));
-    return start < 0 ? [] : words.slice(start);
+// The commands in a shell line with their wrappers taken off, as plain words.
+const shellCommands = (command) =>
+  readCommands(command).map((words) => {
+    const [name, ...args] = words.slice(unwrapAt(words)).map((w) => w.text);
+    return name === undefined ? [] : [name.replace(/^.*\/git$/, "git"), ...args];
   });
+
+const gitOptionsEnd = (words) => {
+  let i = 1;
+  while (words[i]?.startsWith("-")) i += GIT_OPTS_WITH_ARG.has(words[i]) ? 2 : 1;
+  return i;
+};
+
+// Each command in the forms a permission rule may spell: as written, without its wrappers, and without `git -C <dir>`.
+export function commandLines(command) {
+  const lines = readCommands(command).flatMap((words) => {
+    const bare = words.map((w) => w.bare);
+    const at = unwrapAt(words);
+    const real = bare.slice(at);
+    if (at < words.length) real[0] = words[at].text.replace(/^.*\/git$/, "git");
+    const plain = real[0] === "git" ? ["git", ...real.slice(gitOptionsEnd(real))] : real;
+    return [bare, real, plain].map((form) => form.join(" "));
+  });
+  return [...new Set(lines)].filter(Boolean);
 }
 
 const enter = (dir, to = "~") => resolve(dir, to.replace(/^~(?=\/|$)/, homedir()));
@@ -49,14 +59,14 @@ function parseGit(words, cwd) {
     if (words[i] === "-C") dir = enter(dir, words[i + 1]);
     i += GIT_OPTS_WITH_ARG.has(words[i]) ? 2 : 1;
   }
-  return { sub: words[i], args: words.slice(i + 1).map((a) => a.replace(/\)+$/, "")), dir };
+  return { sub: words[i], args: words.slice(i + 1), dir };
 }
 
 // The repo an approval command names, so the client can show the user what they are approving.
 export function approvalTarget(command) {
   for (const words of shellCommands(command)) {
     const i = words.findIndex((w) => /(?:^|[/\\])approve\.mjs$/.test(w));
-    if (i >= 0 && words[i + 1]) return words[i + 1];
+    if (i >= 0 && words.length > i + 1) return words[i + 1];
   }
   return null;
 }
@@ -69,11 +79,49 @@ export function gitCalls(command, cwd = process.cwd()) {
     if (words[0] === "cd") dir = enter(dir, words[1]);
     if (words[0] === "git") calls.push(parseGit(words, dir));
   }
-  return calls.map((c) => ({ ...c, sub: c.sub?.replace(/\)+$/, "") }));
+  return calls;
 }
 
 export const isRealPush = ({ sub, args }) =>
   sub === "push" && !args.some((a) => ["--dry-run", "-n", "--delete", "-d"].includes(a));
+
+// release-it pushes from inside itself, so the release command is the last place the checks can run.
+const PACKAGE_RUNNER = /^(?:pnpm|npm|npx|yarn|bun|bunx)$/;
+const RUNNER_OPTS_WITH_ARG = new Set(["-C", "--dir", "--prefix", "--filter", "-F"]);
+const RELEASE = /^release(?:$|:)|^release-it(?:@.*)?$/;
+const NO_RELEASE = /^(?:--dry-run|-d|--help|-h|--version|-v|--release-version|--changelog)$/;
+
+// Splits `pnpm -C web run release patch` into the folder it runs in and the script with its arguments.
+function runnerCall(words, cwd) {
+  let dir = cwd;
+  let i = 1;
+  while (/^(?:-|run$|exec$|dlx$)/.test(words[i] ?? "")) {
+    if (["-C", "--dir", "--prefix"].includes(words[i])) dir = enter(dir, words[i + 1]);
+    i += RUNNER_OPTS_WITH_ARG.has(words[i]) ? 2 : 1;
+  }
+  return { dir, script: words.slice(i) };
+}
+
+function releaseDir(words, cwd) {
+  const bare = words[0] === "release-it";
+  if (!bare && !PACKAGE_RUNNER.test(words[0])) return null;
+  const { dir, script } = bare ? { dir: cwd, script: words } : runnerCall(words, cwd);
+  return RELEASE.test(script[0]) && !script.some((w) => NO_RELEASE.test(w)) ? dir : null;
+}
+
+// Every folder a shell command would push from, by `git push` or by a release script.
+export function pushDirs(command, cwd = process.cwd()) {
+  const pushes = gitCalls(command, cwd)
+    .filter(isRealPush)
+    .map(({ dir }) => dir);
+  let dir = cwd;
+  for (const words of shellCommands(command)) {
+    if (words[0] === "cd") dir = enter(dir, words[1]);
+    const release = releaseDir(words, dir);
+    if (release) pushes.push(release);
+  }
+  return [...new Set(pushes)];
+}
 
 function run(command, extra, root, options) {
   const [bin, ...args] = command.trim().split(/\s+/);
@@ -91,21 +139,29 @@ export function formatFiles(files, root) {
   if (!config) return { changed: [], problem: null };
   if (config.error) return { changed: [], problem: `${HOOK_CONFIG} ${config.error}` };
   if (!isApproved(root)) return { changed: [], problem: firstRequest(root) };
+  const jobs = files
+    .map((file) => [file, formatCommand(config, relative(root, file).split(sep).join("/"))])
+    .filter(([, command]) => command);
   const deadline = Date.now() + FORMAT_LIMIT_MS;
   const changed = [];
   const missing = new Set();
-  for (const file of files) {
-    const command = formatCommand(config, relative(root, file).split(sep).join("/"));
-    if (!command) continue;
+  let done = 0;
+  for (; done < jobs.length && Date.now() < deadline; done++) {
+    const [file, command] = jobs[done];
     const before = readFileSync(file);
     const res = run(command, [file], root, { timeout: Math.max(1, deadline - Date.now()) });
     if (res.error?.code === "ENOENT") missing.add(command);
     else if (!before.equals(readFileSync(file))) changed.push(file);
   }
-  const problem = missing.size
-    ? `Not installed, so nothing was formatted: ${[...missing].join(", ")}`
-    : null;
-  return { changed, problem };
+  return { changed, problem: formatGaps(missing, jobs.length - done) };
+}
+
+function formatGaps(missing, left) {
+  const gaps = [
+    missing.size && `Not installed, so nothing was formatted: ${[...missing].join(", ")}`,
+    left && `Out of time with ${left} files left. Run the formatter on them yourself.`,
+  ];
+  return gaps.filter(Boolean).join("\n") || null;
 }
 
 const gitOut = (root, ...args) =>
@@ -137,6 +193,9 @@ function firstFailure(commands, root, limit) {
   }
   return null;
 }
+
+// The checks a push from this repo runs, for the line that says they passed.
+export const pushChecks = (root) => loadHookConfig(root)?.push ?? [];
 
 // Returns [label, detail] when the push must not happen, else null.
 export function pushFailure(root, limit = PUSH_LIMIT_MS) {
