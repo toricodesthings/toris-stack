@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.4.3] - 2027-01-02
+
 ### Changed
 
 - Agents ask before merging a pull request, like a push, instead of being blocked.
