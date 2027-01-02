@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.4.2] - 2027-01-02
+
 ### Changed
 
 - `tori-repo` tells agents to delete a repo's Toris Stack plugin entry, since the plugin is installed per user.
