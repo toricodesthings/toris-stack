@@ -119,6 +119,9 @@ test("a merge is asked, not denied, and the repo's own deny and ask rules decide
 
   permissions({ deny: ["Bash(git push --force*)"], ask: ["Bash(git push --force*)"] });
   assert.equal(bash(force), 2, "deny wins over ask");
+
+  permissions({ deny: null, ask: "Bash(git push --force*)" });
+  assert.equal(bash(force), 2, "broken settings keep the baseline");
 });
 
 test("Claude Code post-edit and stop block hard-line violations and respect stop_hook_active", () => {

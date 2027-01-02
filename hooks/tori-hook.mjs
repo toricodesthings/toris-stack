@@ -84,20 +84,22 @@ function hasDesignContract(dir, root) {
   return process.env.TORI_HOOKS === "1" || Boolean(findContractUp(dir, root));
 }
 
-function repoPermissions(root) {
+// Broken settings add no rules, so the baseline still holds.
+function repoRules(root) {
+  const strings = (list) => (Array.isArray(list) ? list.filter((r) => typeof r === "string") : []);
   try {
-    return JSON.parse(readFileSync(join(root, ".claude/settings.json"), "utf8"))?.permissions ?? {};
+    const settings = JSON.parse(readFileSync(join(root, ".claude/settings.json"), "utf8"));
+    return { deny: strings(settings?.permissions?.deny), ask: strings(settings?.permissions?.ask) };
   } catch {
-    return {};
+    return { deny: [], ask: [] };
   }
 }
 
 // A repo may ask before a baseline command instead of denying it. Only Claude Code can ask, so other clients still deny it.
 function loadDenyRules(root, portable) {
-  const { deny = [], ask = [] } = root ? repoPermissions(root) : {};
-  const asked = new Set(portable ? [] : ask.filter((r) => String(r).startsWith("Bash(")));
-  const baseline = DENY_BASELINE.filter((r) => !asked.has(r));
-  return [...new Set([...baseline, ...deny.filter((r) => typeof r === "string")])];
+  const { deny, ask } = repoRules(root);
+  const asked = new Set(portable ? [] : ask.filter((r) => r.startsWith("Bash(")));
+  return [...new Set([...DENY_BASELINE.filter((r) => !asked.has(r)), ...deny])];
 }
 
 // `-n` skips hooks on commit, alone or bundled (`-anm`); on push it only means dry run.
