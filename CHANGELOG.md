@@ -13,7 +13,8 @@
 ### Fixed
 
 - Claude Code hooks now see files edited through Bash and work the session already committed.
-- A multi-line commit message or a heredoc can't hide a blocked command, and its text is never blocked.
+- Hooks read a command the way bash does, so a commit message can't hide a blocked one or be blocked itself.
+- An approval must spell out the repo's path, so the user sees which commands they allow.
 - The design scan skips re-indented lines and fade masks, and finds a focus ring on the wrapper.
 - The repo scan accepts Toris Stack's own scripts as gates, and a worktree without `developer-docs/`.
 - `prove.mjs` ends the processes a command leaves behind and never waits past its timeout for them.

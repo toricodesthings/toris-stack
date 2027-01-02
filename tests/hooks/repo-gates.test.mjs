@@ -104,6 +104,12 @@ test("Claude Code must ask the user before an approval runs, showing the command
   assert.equal(approvalTarget("git status"), null);
 });
 
+test("an approval whose path is not spelled out is refused, never let through unasked", () => {
+  const dir = repo({ push: ["node check.mjs"] }, false);
+  for (const path of ['"$(pwd)"', "$(git rev-parse --show-toplevel)", "`pwd`", '"$PWD"'])
+    assert.match(push(dir, `node "${APPROVE}" ${path} ${idOf(dir)}`).stderr, /Write its full path/, path);
+});
+
 test("portable clients are told to read a reformatted file again", () => {
   const dir = repo({ format: { "*.ts": "oxfmt" } });
   const file = join(dir, "a.ts");

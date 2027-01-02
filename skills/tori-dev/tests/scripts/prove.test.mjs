@@ -190,3 +190,11 @@ test("a command that exits but leaves a process on the pipe does not hang the pr
   assert.equal(prove(dir).status, 0);
   assert.ok(Date.now() - began < 15_000);
 });
+
+test("a fix named by its full path is proven against the same file", () => {
+  const { dir, source } = repo();
+  const run = prove(dir, { fix: [join(dir, "total.js")] });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.equal(source(), FIXED);
+  assert.equal(prove(repo({ now: BUGGY }).dir, { fix: ["total.js"] }).status, 2);
+});

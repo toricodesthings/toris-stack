@@ -66,7 +66,7 @@ function parseGit(words, cwd) {
 export function approvalTarget(command) {
   for (const words of shellCommands(command)) {
     const i = words.findIndex((w) => /(?:^|[/\\])approve\.mjs$/.test(w));
-    if (i >= 0 && words[i + 1]) return words[i + 1];
+    if (i >= 0 && words.length > i + 1) return words[i + 1];
   }
   return null;
 }

@@ -364,12 +364,21 @@ test("findings that did not fit are counted, and come at the next stop", () => {
   assert.deepEqual([shown(first), shown(stop()), stop().status], [20, 20, 0]);
 });
 
+test("of two alike findings, showing one does not hide the other", () => {
+  const dir = makeUiRepo();
+  const { bash, stop } = claudeSession(dir);
+  bash("for i in $(seq 30); do printf '.r%s {\\n  outline: none;\\n}\\n' $i; done > a.css");
+  const shown = () => stop().stderr.split("\n").filter((l) => l.startsWith("HL ")).length;
+  assert.deepEqual([shown(), shown(), shown()], [20, 10, 0]);
+});
+
 test("a repo with no commit yet has its first one checked", () => {
   const dir = mkdtempSync(join(tmpdir(), "tori-hook-empty-"));
   execFileSync("git", ["init", "-q"], { cwd: dir });
   const { bash, stop } = claudeSession(dir);
   bash("true");
-  bash("echo '<p>Ship 🚀</p>' > page.html && git add -A && git commit -qm first");
+  assert.match(bash("echo '<p>Ship 🚀</p>' > page.html").stderr, /HL \d+ icon\.emoji page\.html/);
+  bash("git add -A && git commit -qm first");
   assert.match(stop().stderr, /page\.html/);
 });
 

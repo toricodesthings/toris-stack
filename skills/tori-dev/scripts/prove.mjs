@@ -7,7 +7,7 @@
 // Exit codes: 0 proven, 1 usage error, 2 not proven.
 import { spawn, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { breakFile, changedLines, pickBreaks } from "./breaks.mjs";
@@ -48,7 +48,8 @@ const isRegular = (file) => !existsSync(file) || lstatSync(file).isFile();
 
 function readFixes({ fix, base }) {
   git(["rev-parse", "--verify", "--quiet", `${base}^{commit}`]);
-  return fix.map((file) => {
+  return fix.map((path) => {
+    const file = relative(process.cwd(), resolve(path)) || "."; // git reads an absolute path as one that never existed
     if (!isRegular(file)) throw new UsageError(`${file} is not a regular file`);
     const before = baseContent(base, file), now = existsSync(file) ? readFileSync(file) : null;
     if (!before && !now) throw new UsageError(`${file} exists neither here nor at ${base}`);
@@ -191,7 +192,7 @@ async function tryBreaks(fixes, options, greenMs) {
 /** The last run is on the fixed files again, so no build keeps a broken one. */
 async function withBreaks(proof, fixes, options, greenMs) {
   const report = await tryBreaks(fixes, options, greenMs);
-  const last = await start(options.command, Number(options.timeout)).ended;
+  const last = await runWith([], options.command, Number(options.timeout));
   if (last.status !== 0) return { proven: false, report: `the command passed with the fix, then failed on the same files after the breaks. Either it is flaky, or a break left a file, lock or process behind: clean up, then run it alone\n\n${tail(last.out, 30)}` };
   return { ...proof, report: `${proof.report}\n\n${report}` };
 }
@@ -205,7 +206,7 @@ async function prove(options) {
   const issue = redIssue(red, options.expect);
   if (issue) return { proven: false, report: `${issue}\n\n${tail(red.out, 20)}` };
   const began = Date.now();
-  const green = await start(options.command, Number(options.timeout)).ended;
+  const green = await runWith([], options.command, Number(options.timeout));
   if (green.status !== 0) return { proven: false, report: `the command still ${green.timedOut ? "times out" : "fails"} with the fix\n\n${tail(green.out, 30)}` };
   const greenMs = Date.now() - began;
   const proof = { proven: true, report: `RED without the fix (exit ${red.status}):\n${around(red.out, options.expect)}\n\nGREEN with the fix (exit 0):\n${tail(green.out, 6)}` };

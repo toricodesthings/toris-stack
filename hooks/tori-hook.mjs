@@ -4,7 +4,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
-  appendFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -207,6 +206,8 @@ function readState(file) {
 
 // A repo with no commit yet has no HEAD, so its session starts from git's empty tree.
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+const headOf = (root) =>
+  runCmd("git", ["rev-parse", "--verify", "--quiet", "HEAD"], root).stdout.trim() || EMPTY_TREE;
 
 // { sha, moves }: where HEAD was when the session began, and how many times it had moved before that.
 function readSessionBase(dataDir, sessionId, root) {
@@ -219,32 +220,36 @@ function readSessionBase(dataDir, sessionId, root) {
 function writeSessionBase(dataDir, sessionId, root) {
   const file = root && baseFile(dataDir, sessionId, root);
   if (!file || readSessionBase(dataDir, sessionId, root)) return;
-  const head = runCmd("git", ["rev-parse", "--verify", "--quiet", "HEAD"], root);
   try {
     mkdirSync(dataDir, { recursive: true });
-    writeFileSync(file, `${head.stdout.trim() || EMPTY_TREE} ${reflogLength(root)}\n`);
+    writeFileSync(file, `${headOf(root)} ${reflogLength(root)}\n`);
   } catch {}
 }
 
 // A finding's line number may move, so it does not count.
-const findingKey = (finding) => hash(finding.replace(/:\d+/g, ""));
+const findingKey = (finding) => hash(finding.replace(/:\d+(?=: )/, ""));
 
-const seenFile = (dataDir, sessionId) => sessionFilePath(dataDir, sessionId, "stop-seen");
+const seenFile = (dataDir, sessionId, root) =>
+  sessionFilePath(dataDir, sessionId, `stop-seen-${hash(root)}`);
 
-// The groups without the findings this session was already shown.
-function unseen(groups, dataDir, sessionId) {
-  const seen = new Set(readState(seenFile(dataDir, sessionId)).split("\n"));
-  return groups
-    .map(([label, findings]) => [label, findings.filter((f) => !seen.has(findingKey(f)))])
-    .filter(([, findings]) => findings.length);
+// Splits the findings in those this session was already shown and the rest. Of two alike, one shown covers one.
+function splitSeen(groups, file) {
+  const left = readState(file).split("\n");
+  const old = [];
+  const isNew = (finding) => {
+    const at = left.indexOf(findingKey(finding));
+    if (at >= 0) old.push(...left.splice(at, 1));
+    return at < 0;
+  };
+  const fresh = groups.map(([label, findings]) => [label, findings.filter(isNew)]);
+  return { old, fresh: fresh.filter(([, findings]) => findings.length) };
 }
 
-function rememberSeen(findings, dataDir, sessionId) {
-  const file = seenFile(dataDir, sessionId);
+function rememberSeen(keys, file, dataDir) {
   if (!file) return;
   try {
     mkdirSync(dataDir, { recursive: true });
-    appendFileSync(file, findings.map((f) => `${findingKey(f)}\n`).join(""));
+    writeFileSync(file, `${keys.join("\n")}\n`);
   } catch {}
 }
 
@@ -316,8 +321,18 @@ function handlePreToolUse(payload, portable, dataDir) {
   if (cmd) checkCommand(cmd, { cwd, root, denyRules, portable });
 }
 
+// A command the reader fails on must not slip through as allowed.
+function readableDeny(cmd, denyRules, portable) {
+  try {
+    return matchDeniedShell(cmd, denyRules);
+  } catch (error) {
+    const detail = `${error.message}. Nothing in this command ran. Split it into smaller commands.`;
+    return emitDeny("could not read this command", detail, portable);
+  }
+}
+
 function checkCommand(cmd, { cwd, root, denyRules, portable }) {
-  const hit = matchDeniedShell(cmd, denyRules);
+  const hit = readableDeny(cmd, denyRules, portable);
   if (hit) emitDeny(`blocked ${hit}`, denyDetail(hit, root), portable);
   const passed = checkPush(cmd, cwd, portable);
   if (portable) return;
@@ -330,7 +345,13 @@ function checkCommand(cmd, { cwd, root, denyRules, portable }) {
 // Agent Plugins 1.1 has no such decision: other clients apply their own rule for shell commands.
 function askApproval(cmd, cwd) {
   const target = approvalTarget(cmd);
-  if (!target) return false;
+  if (target === null) return false;
+  if (/^$|[$`]/.test(target))
+    emitDeny(
+      "the repo to approve is not spelled out",
+      "Write its full path, so the user can see which commands they allow.",
+      false,
+    );
   const repo = resolve(cwd, target);
   const hookSpecificOutput = {
     hookEventName: "PreToolUse",
@@ -384,7 +405,7 @@ function touchedByCommand(payload, root) {
 }
 
 // Hard lines only, one per line: a hook is no place for advice.
-function designScanFailure(files, root, since = "HEAD") {
+function designScanFailure(files, root, since = headOf(root)) {
   const dir = mkdtempSync(join(tmpdir(), "tori-scan-"));
   const out = join(dir, "scan.json");
   const args = [DESIGN_SCAN, ...files, "--since", since, "--fail-on", "hl", "--json", out];
@@ -552,14 +573,16 @@ function handleStop(payload, portable, dataDir) {
   const root = gitRoot(payload.cwd ? resolve(payload.cwd) : process.cwd());
   if (!root) return;
   const base = readSessionBase(dataDir, payload.session_id, root);
-  const changed = [...new Set([...dirtyFiles(root), ...committedFiles(root, base)])];
+  const dirty = isMerging(root) ? [] : dirtyFiles(root);
+  const changed = [...new Set([...dirty, ...committedFiles(root, base)])];
   if (!changed.length) return;
-  const groups = unseen(changedRepoFailures(changed, root, base), dataDir, payload.session_id);
-  if (!groups.length) return;
-  const { lines, shown, left } = stopReport(groups);
-  rememberSeen(shown, dataDir, payload.session_id);
+  const file = seenFile(dataDir, payload.session_id, root);
+  const { old, fresh } = splitSeen(changedRepoFailures(changed, root, base), file);
+  const { lines, shown, left } = stopReport(fresh);
+  rememberSeen([...old, ...shown.map(findingKey)], file, dataDir);
+  if (!shown.length) return;
   const more = left ? [`${left} more, shown at the end of your next turn.`] : [];
-  emitDeny(groups[0][0], [STOP_ADVICE, ...lines, ...more].join("\n"), portable);
+  emitDeny(fresh[0][0], [STOP_ADVICE, ...lines, ...more].join("\n"), portable);
 }
 
 // As many findings as fit under the line limit. Only those count as shown.
