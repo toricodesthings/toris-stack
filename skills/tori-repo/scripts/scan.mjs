@@ -225,8 +225,8 @@ const WIREFRAME_COMMANDS = ["wireframe", "wireframe:shots", "wireframe:move"];
 
 // A kit counts as movable once the root package.json has all three commands. Older kits only warn.
 function missingWireframeCommands(has, read) {
-  let scripts = {};
-  try { scripts = JSON.parse(has("package.json") ? read("package.json") : "{}")?.scripts ?? {}; } catch {}
+  let scripts;
+  try { scripts = JSON.parse(has("package.json") ? read("package.json") : "{}")?.scripts ?? {}; } catch { scripts = {}; }
   return WIREFRAME_COMMANDS.filter((name) => !scripts[name]);
 }
 

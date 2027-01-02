@@ -17,7 +17,7 @@
 }
 
 /* Small or phone-fitted screens: the caption takes its own line, so it never covers the design. */
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .wf-caption {
     position: static;
     max-width: none;

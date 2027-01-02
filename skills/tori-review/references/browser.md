@@ -24,7 +24,7 @@ The one home for which browser tool a job gets. Every Tori skill and playbook fo
 
 The reader may be on a phone, where a picture that fails to load can't be opened.
 
-- **Pictures:** use the repo's `wireframe:shots` or the `--shot` sheets. Write each as `![what it shows](/absolute/path.png)` on its own line.
+- **Pictures:** use the repo's `wireframe:shots` or the `--shot` sheets. Write each as a Markdown image with its absolute path, alone on its line.
 - **Spaces break the path:** write each one as `%20`, because Markdown ends the address at a raw space and the chat shows plain text.
 - **Folder:** send pictures only from a folder that stays put, never from a temp folder or a draft that is about to move, because the chat loads the file each time it is opened.
 - **Links:** send one `http://localhost:<port>/…` link per option, and keep that server running. Use `localhost` rather than `127.0.0.1`, which some phone previews rewrite.
